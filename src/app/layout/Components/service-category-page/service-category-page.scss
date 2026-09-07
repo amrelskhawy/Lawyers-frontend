@@ -84,6 +84,7 @@
     color: var(--color-on-dark-muted);
     font-size: var(--fs-lg);
     line-height: var(--lh-body);
+    text-align: justify;
   }
 }
 
@@ -179,7 +180,7 @@
     overflow: hidden;
   }
 
-  .book-now-btn {
+  .contact-btn {
     margin-top: auto;
     display: inline-flex;
     align-items: center;
@@ -191,6 +192,7 @@
     border: none;
     border-radius: var(--radius-pill);
     font-weight: var(--fw-bold);
+    text-decoration: none;
     cursor: pointer;
 
     &:hover {
@@ -253,6 +255,13 @@
     }
   }
 
+  .cta-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
   .cta-button {
     display: inline-flex;
     align-items: center;
@@ -268,6 +277,18 @@
 
     &:hover {
       box-shadow: var(--glow-gold), 0 8px 20px rgba(var(--gold-rgb), 0.28);
+    }
+
+    &--outline {
+      background: transparent;
+      color: var(--gold-300);
+      border: 1px solid rgba(var(--gold-rgb), 0.5);
+      box-shadow: none;
+
+      &:hover {
+        background: rgba(var(--gold-rgb), 0.1);
+        box-shadow: none;
+      }
     }
   }
 }
@@ -312,5 +333,10 @@
   .cta-box {
     flex-direction: column;
     text-align: center;
+  }
+
+  .cta-actions {
+    justify-content: center;
+    width: 100%;
   }
 }

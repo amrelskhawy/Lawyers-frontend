@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { switchMap } from 'rxjs';
 import { Data } from '../../../core/Servies/data';
@@ -31,7 +31,6 @@ export class ServiceCategoryPage implements OnInit {
     private data: Data,
     private seo: Seo,
     private translate: TranslateService,
-    private router: Router,
   ) {}
 
   ngOnInit(): void {
@@ -83,11 +82,6 @@ export class ServiceCategoryPage implements OnInit {
   showServiceDetails(service: ICategoryService) {
     this.selectedService.set(service);
     this.showDetails.set(true);
-  }
-
-  bookService(event: Event, service: ICategoryService) {
-    event.stopPropagation();
-    this.router.navigate(['/booking'], { queryParams: { serviceId: service.id } });
   }
 
   /**

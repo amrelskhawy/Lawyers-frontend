@@ -33,10 +33,10 @@
     </section>
 
     <!-- Services -->
+      @if (cat.services.length) {
     <section class="category-services container">
       <h2 class="services-title">{{ 'category_services_title' | translate }}</h2>
 
-      @if (cat.services.length) {
         <div class="services-grid">
           @for (service of cat.services; track service.id) {
             <div
@@ -46,29 +46,23 @@
               (click)="showServiceDetails(service)"
               (keydown.enter)="showServiceDetails(service)"
               (keydown.space)="showServiceDetails(service); $event.preventDefault()">
-              @if (!service.isFree) {
+              <!--@if (!service.isFree) {
                 <div class="service-price-badge">
                   <span class="price-value">{{ service.price }}</span>
                   <span class="price-currency">﷼</span>
                 </div>
-              }
+              }-->
               <h3 class="service-title">{{ serviceName(service) }}</h3>
               <p class="service-desc">{{ serviceDescription(service) }}</p>
-              <button type="button" class="book-now-btn" (click)="bookService($event, service)">
-                <i class="fa-solid fa-check" aria-hidden="true"></i>
-                {{ 'book_now' | translate }}
-              </button>
+              <a class="contact-btn" href="tel:+966535041555" (click)="$event.stopPropagation()">
+                <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                {{ 'CONTACT_US_NOW' | translate }}
+              </a>
             </div>
           }
         </div>
-      } @else {
-        <div class="empty-state">
-          <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-          <h3>{{ 'category_empty_title' | translate }}</h3>
-          <p>{{ 'category_empty_desc' | translate }}</p>
-        </div>
-      }
     </section>
+      }
 
     <!-- Consultation CTA -->
     <section class="category-cta container">
@@ -77,10 +71,16 @@
           <h3>{{ 'category_cta_title' | translate }}</h3>
           <p>{{ 'category_cta_desc' | translate }}</p>
         </div>
-        <a class="cta-button" [routerLink]="['/booking']">
-          <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
-          {{ 'category_cta_button' | translate }}
-        </a>
+        <div class="cta-actions">
+          <a class="cta-button cta-button--outline" [routerLink]="['/booking']">
+            <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+            {{ 'category_cta_button' | translate }}
+          </a>
+          <a class="cta-button cta-button" href="tel:+966535041555">
+            <i class="fa-solid fa-phone" aria-hidden="true"></i>
+            {{ 'CONTACT_US_NOW' | translate }}
+          </a>
+        </div>
       </div>
     </section>
   }
