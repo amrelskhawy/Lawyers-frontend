@@ -187,6 +187,18 @@ $white: #ffffff;
       color: $error-red;
       font-size: 0.8rem;
     }
+
+    .hint-msg {
+      color: $gray-text;
+      font-size: 0.8rem;
+    }
+  }
+
+  .category-selected,
+  .category-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
 

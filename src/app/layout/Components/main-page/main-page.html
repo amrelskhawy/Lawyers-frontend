@@ -18,6 +18,12 @@
 }
 
 @defer (on viewport; prefetch on idle) {
+  <app-service-categories id="PracticeAreas"></app-service-categories>
+} @placeholder {
+  <div id="PracticeAreas"></div>
+}
+
+@defer (on viewport; prefetch on idle) {
   <app-team-work id="teamWork"></app-team-work>
   <app-counter></app-counter>
 } @placeholder {

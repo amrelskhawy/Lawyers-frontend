@@ -1,8 +1,10 @@
 import { Component, OnInit, signal, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { IDataServies } from '../../core/Models/servies.model';
+import { IServiceCategory } from '../../core/Models/service-category.model';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { IColumn } from '../types/shared';
+import { Data } from '../../core/Servies/data';
 
 @Component({
   selector: 'app-add-servies',
@@ -13,7 +15,10 @@ import { IColumn } from '../types/shared';
 export class AddServies implements OnInit {
   @ViewChild(DashboardCrudPage) crudPage!: DashboardCrudPage;
 
-  constructor(private translate: TranslateService) { }
+  constructor(
+    private translate: TranslateService,
+    private data: Data,
+  ) { }
 
   columns: IColumn[] = [];
   searchFields = [
@@ -27,11 +32,17 @@ export class AddServies implements OnInit {
   visibelform = signal<boolean>(false);
   visibelAllData = signal<boolean>(false);
 
+  /** Populated once from the fixed category list; keyed by categoryId. */
+  private categoryById = new Map<string, IServiceCategory>();
+
   dataMapper = (item: any, index: number) => ({
     ...item,
     index: index + 1,
     priceFormatted: item.price + ' ﷼',
     isInstallmentPlansFormatted: item.isInstallmentPlans ? '✓' : '—',
+    categoryName: item.categoryId
+      ? (this.categoryById.get(item.categoryId)?.name_ar ?? '—')
+      : this.translate.instant('service_category_none'),
   });
 
   ngOnInit() {
@@ -44,7 +55,16 @@ export class AddServies implements OnInit {
       { key: 'created_At', value: 'createdAt' },
       { key: this.translate.instant('price'), value: 'priceFormatted' },
       { key: this.translate.instant('is_installment_plans_label'), value: 'isInstallmentPlansFormatted' },
+      { key: this.translate.instant('service_category'), value: 'categoryName' },
     ];
+
+    // Static, fixed list — fetched once so the table can show each row's
+    // category name instead of the raw enum id.
+    this.data.get<any>('public/service-categories').subscribe((res) => {
+      const list: IServiceCategory[] = res?.data ?? [];
+      this.categoryById = new Map(list.map((c) => [c.id, c]));
+      this.crudPage?.loadData();
+    });
   }
 
   onEditData(item: IDataServies) {

@@ -12,6 +12,9 @@ import { GoogleTagManagerService } from 'angular-google-tag-manager';
 })
 export class App implements OnInit {
   protected readonly title = signal('LawyeringFrelancer');
+  /** The install-app banner is a dashboard-only affordance — staff install it
+   * as a desktop/mobile app; site visitors on the public pages should not see it. */
+  protected readonly isDashboardRoute = signal(false);
   constructor(
     private router: Router,
     private seo: Seo,
@@ -31,7 +34,8 @@ export class App implements OnInit {
   }
 
   ngOnInit(): void {
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event) => {
+      this.isDashboardRoute.set((event as NavigationEnd).urlAfterRedirects.startsWith('/dashboard'));
       // Clear the previous route's claim first: without this the article page's
       // og:image and published date would follow the visitor onto whatever page
       // they open next, and get shared from there.
@@ -41,6 +45,7 @@ export class App implements OnInit {
         this.IntialContentPage();
       }, 0);
     });
+    this.isDashboardRoute.set(this.router.url.startsWith('/dashboard'));
     this.IntialContentPage();
   }
 

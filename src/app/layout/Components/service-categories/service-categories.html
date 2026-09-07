@@ -1,0 +1,39 @@
+<section class="categories-section container" [dir]="getcuurentLangauage() === 'ar' ? 'rtl' : 'ltr'">
+  <div class="section-title">
+    <h2 pAnimateOnScroll enterClass="my-enter-top" leaveClass="my-leave-animation">
+      {{ 'PRACTICE_AREAS_TITLE' | translate }}
+    </h2>
+  </div>
+  <h1 pAnimateOnScroll enterClass="my-enter-zoom" leaveClass="my-leave-animation">
+    {{ 'PRACTICE_AREAS_SUBTITLE' | translate }}
+  </h1>
+
+  <div class="categories-grid">
+    @if (loading()) {
+      @for (placeholder of skeletons; track $index) {
+        <div class="category-card category-card--skeleton"></div>
+      }
+    } @else {
+      @for (category of categories(); track category.id) {
+        <a
+          class="category-card"
+          [routerLink]="['/services', category.slug]"
+          [style.--cat-color]="category.color"
+          [attr.aria-label]="getcuurentLangauage() === 'ar' ? category.name_ar : category.name_en"
+          pAnimateOnScroll enterClass="my-enter-zoom" leaveClass="my-leave-animation">
+          <span class="category-icon"><i class="fa-solid" [ngClass]="category.icon" aria-hidden="true"></i></span>
+          <h3 class="category-name">
+            {{ getcuurentLangauage() === 'ar' ? category.name_ar : category.name_en }}
+          </h3>
+          <p class="category-desc">
+            {{ getcuurentLangauage() === 'ar' ? category.description_ar : category.description_en }}
+          </p>
+          <span class="category-cta">
+            {{ 'category_explore' | translate }}
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          </span>
+        </a>
+      }
+    }
+  </div>
+</section>

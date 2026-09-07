@@ -1,0 +1,92 @@
+<app-top-header></app-top-header>
+<app-header></app-header>
+<app-drawer-left></app-drawer-left>
+
+<main class="category-page" [dir]="getcuurentLangauage() === 'ar' ? 'rtl' : 'ltr'">
+  @if (loading()) {
+    <div class="container">
+      <div class="skeleton-hero"></div>
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line short"></div>
+    </div>
+  } @else if (notFound() || !category()) {
+    <div class="container not-found">
+      <i class="fa-regular fa-face-frown"></i>
+      <p>{{ 'category_not_found' | translate }}</p>
+      <a class="back-link" [routerLink]="['/services']">{{ 'category_back_to_list' | translate }}</a>
+    </div>
+  } @else if (category(); as cat) {
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs container" aria-label="breadcrumb">
+      <a [routerLink]="['/']">{{ 'NAV_HOME' | translate }}</a>
+      <i class="fa-solid" [ngClass]="getcuurentLangauage() === 'ar' ? 'fa-chevron-left' : 'fa-chevron-right'" aria-hidden="true"></i>
+      <a [routerLink]="['/services']">{{ 'NAV_SERVICES' | translate }}</a>
+      <i class="fa-solid" [ngClass]="getcuurentLangauage() === 'ar' ? 'fa-chevron-left' : 'fa-chevron-right'" aria-hidden="true"></i>
+      <span class="current">{{ categoryName(cat) }}</span>
+    </nav>
+
+    <!-- Hero -->
+    <section class="category-hero container" [style.--cat-color]="cat.color">
+      <span class="hero-icon"><i class="fa-solid" [ngClass]="cat.icon" aria-hidden="true"></i></span>
+      <h1>{{ categoryName(cat) }}</h1>
+      <p class="hero-intro">{{ categoryIntro(cat) }}</p>
+    </section>
+
+    <!-- Services -->
+    <section class="category-services container">
+      <h2 class="services-title">{{ 'category_services_title' | translate }}</h2>
+
+      @if (cat.services.length) {
+        <div class="services-grid">
+          @for (service of cat.services; track service.id) {
+            <div
+              class="service-card"
+              [style.--cat-color]="cat.color"
+              role="button" tabindex="0"
+              (click)="showServiceDetails(service)"
+              (keydown.enter)="showServiceDetails(service)"
+              (keydown.space)="showServiceDetails(service); $event.preventDefault()">
+              @if (!service.isFree) {
+                <div class="service-price-badge">
+                  <span class="price-value">{{ service.price }}</span>
+                  <span class="price-currency">﷼</span>
+                </div>
+              }
+              <h3 class="service-title">{{ serviceName(service) }}</h3>
+              <p class="service-desc">{{ serviceDescription(service) }}</p>
+              <button type="button" class="book-now-btn" (click)="bookService($event, service)">
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                {{ 'book_now' | translate }}
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+          <h3>{{ 'category_empty_title' | translate }}</h3>
+          <p>{{ 'category_empty_desc' | translate }}</p>
+        </div>
+      }
+    </section>
+
+    <!-- Consultation CTA -->
+    <section class="category-cta container">
+      <div class="cta-box">
+        <div class="cta-text">
+          <h3>{{ 'category_cta_title' | translate }}</h3>
+          <p>{{ 'category_cta_desc' | translate }}</p>
+        </div>
+        <a class="cta-button" [routerLink]="['/booking']">
+          <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+          {{ 'category_cta_button' | translate }}
+        </a>
+      </div>
+    </section>
+  }
+</main>
+
+<app-deatails-descrption [objData]="selectedService()" [(visible)]="showDetails"></app-deatails-descrption>
+
+<app-footer></app-footer>
+<app-contact-fab></app-contact-fab>

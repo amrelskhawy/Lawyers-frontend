@@ -13,4 +13,6 @@ export interface IDataServies {
   price: string;
   isFree: boolean;
   isInstallmentPlans: boolean;
+  /** One of the 8 fixed `ServiceCategoryId` values, or null when unassigned. */
+  categoryId: string | null;
 }

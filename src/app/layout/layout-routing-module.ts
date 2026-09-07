@@ -4,12 +4,16 @@ import { RouterModule, Routes } from '@angular/router';
 import { Reservations } from './Components/reservations/reservations';
 import { ArticlesList } from './Components/articles-list/articles-list';
 import { ArticleDetails } from './Components/article-details/article-details';
+import { ServicesIndex } from './Components/services-index/services-index';
+import { ServiceCategoryPage } from './Components/service-category-page/service-category-page';
 
 const routes: Routes = [
   {path:"",component:MainPage},
   {path:"booking",component:Reservations},
   {path:"articles",component:ArticlesList},
   {path:"articles/:slug",component:ArticleDetails},
+  {path:"services",component:ServicesIndex},
+  {path:"services/:slug",component:ServiceCategoryPage},
 ];
 
 @NgModule({

@@ -2,5 +2,7 @@
 <app-success></app-success>
 <app-error></app-error>
 <app-pwa-update></app-pwa-update>
-<app-pwa-install></app-pwa-install>
+@if (isDashboardRoute()) {
+  <app-pwa-install></app-pwa-install>
+}
 <router-outlet></router-outlet>

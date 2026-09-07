@@ -1,6 +1,7 @@
 import { Data } from './../../../core/Servies/data';
 import { Component, EventEmitter, Input, model, Output, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { IServiceCategory } from '../../../core/Models/service-category.model';
 
 @Component({
   selector: 'app-formservies',
@@ -14,8 +15,13 @@ export class Formservies {
     private Data: Data,
   ) {}
 
+  categories = signal<IServiceCategory[]>([]);
+
   ngOnInit(): void {
     this.createForm();
+    this.Data.get<any>('public/service-categories').subscribe((res) => {
+      this.categories.set(res?.data ?? []);
+    });
   }
 
   //************************************Varibels***************************************//
@@ -40,6 +46,7 @@ export class Formservies {
       price: +value.price,
       isFree: value.isFree ?? false,
       isInstallmentPlans: value.isInstallmentPlans ?? false,
+      categoryId: value.categoryId ?? null,
     });
   }
   //************************************Varibels***************************************//
@@ -68,6 +75,7 @@ export class Formservies {
         price: [0, Validators.required],
         isFree: [false],
         isInstallmentPlans: [false],
+        categoryId: [null],
       }),
     );
   }

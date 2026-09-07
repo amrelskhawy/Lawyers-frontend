@@ -72,6 +72,36 @@
             </small>
           </div>
 
+          <!-- Category -->
+          <div class="input-group">
+            <label>{{ 'service_category' | translate }}</label>
+            <p-select
+              formControlName="categoryId"
+              [options]="categories()"
+              optionLabel="name_ar"
+              optionValue="id"
+              [showClear]="true"
+              [filter]="true"
+              filterBy="name_ar"
+              appendTo="body"
+              placeholder="{{ 'service_category_placeholder' | translate }}"
+              [style]="{ width: '100%' }">
+              <ng-template pTemplate="selectedItem" let-category>
+                <span class="category-selected">
+                  <i class="fa-solid" [ngClass]="category.icon" [style.color]="category.color"></i>
+                  {{ category.name_ar }}
+                </span>
+              </ng-template>
+              <ng-template pTemplate="item" let-category>
+                <span class="category-option">
+                  <i class="fa-solid" [ngClass]="category.icon" [style.color]="category.color"></i>
+                  {{ category.name_ar }}
+                </span>
+              </ng-template>
+            </p-select>
+            <small class="hint-msg">{{ 'service_category_hint' | translate }}</small>
+          </div>
+
           <!-- Price -->
           <div class="input-group">
             <label>{{ 'price_sevies' | translate }}</label>

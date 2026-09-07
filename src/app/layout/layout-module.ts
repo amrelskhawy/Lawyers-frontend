@@ -29,6 +29,9 @@ import { Payment } from './Components/reservations/payment/payment';
 import { Counter } from './Components/counter/counter';
 import { ArticlesList } from './Components/articles-list/articles-list';
 import { ArticleDetails } from './Components/article-details/article-details';
+import { ServiceCategories } from './Components/service-categories/service-categories';
+import { ServicesIndex } from './Components/services-index/services-index';
+import { ServiceCategoryPage } from './Components/service-category-page/service-category-page';
 @NgModule({
   declarations: [
     MainPage,
@@ -47,6 +50,9 @@ import { ArticleDetails } from './Components/article-details/article-details';
     Counter,
     ArticlesList,
     ArticleDetails,
+    ServiceCategories,
+    ServicesIndex,
+    ServiceCategoryPage,
   ],
   imports: [
     TranslateModule,
