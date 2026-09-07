@@ -8,7 +8,7 @@
         (keydown.space)="showData(service); $event.preventDefault()"
         role="button" tabindex="0"
         [attr.aria-label]="getcuurentLangauage() == 'ar' ? service.name_ar : service.name_en"
-        class="card animation-duration-1000" pAnimateOnScroll enterClass="my-enter-zoom"
+        class="card animation-duration-1000" pAnimateOnScroll [threshold]="0" enterClass="my-enter-zoom"
         leaveClass="my-leave-animation">
         <div class="card-band">
           <div class="card-icon">

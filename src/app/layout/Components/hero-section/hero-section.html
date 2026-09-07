@@ -4,24 +4,24 @@
 
   <div class="hero-section container">
     <div class="title-hero-section">
-      <span class="hero-eyebrow" pAnimateOnScroll enterClass="my-enter-right" leaveClass="my-leave-animation">
+      <span class="hero-eyebrow" pAnimateOnScroll [threshold]="0" enterClass="my-enter-right" leaveClass="my-leave-animation">
         {{ "BRAND_NAME" | translate }}
       </span>
-      <h1 class="hero-heading" pAnimateOnScroll enterClass="my-enter-top" leaveClass="my-leave-animation">
+      <h1 class="hero-heading" pAnimateOnScroll [threshold]="0" enterClass="my-enter-top" leaveClass="my-leave-animation">
         {{ "EXCEPTIONAL_SERVICE" | translate }}
       </h1>
-      <p class="hero-lead" pAnimateOnScroll enterClass="my-enter-right" leaveClass="my-leave-animation">
+      <p class="hero-lead" pAnimateOnScroll [threshold]="0" enterClass="my-enter-right" leaveClass="my-leave-animation">
         {{ "LEGAL_CONSULTANCY_DESC" | translate }}
       </p>
 
-      <a href="tel:+966535041555" target="_blank" rel="noopener noreferrer" pAnimateOnScroll
+      <a href="tel:+966535041555" target="_blank" rel="noopener noreferrer" pAnimateOnScroll [threshold]="0"
         enterClass="my-enter-zoom" leaveClass="my-leave-animation" class="btn-hero-section">
         {{ "CONTACT_US_NOW" | translate }}
         <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
       </a>
     </div>
 
-    <div class="img-hero-section" pAnimateOnScroll enterClass="my-enter-top" leaveClass="my-leave-animation">
+    <div class="img-hero-section" pAnimateOnScroll [threshold]="0" enterClass="my-enter-top" leaveClass="my-leave-animation">
       <div class="imges">
         <!-- The clip has a baked flat #292B3B background (no alpha, and the scale's
              own column sits ~7/255 away from it, so it can't be keyed). Instead the

@@ -1,10 +1,10 @@
 <section class="categories-section container" [dir]="getcuurentLangauage() === 'ar' ? 'rtl' : 'ltr'">
   <div class="section-title">
-    <h2 pAnimateOnScroll enterClass="my-enter-top" leaveClass="my-leave-animation">
+    <h2 pAnimateOnScroll [threshold]="0" enterClass="my-enter-top" leaveClass="my-leave-animation">
       {{ 'PRACTICE_AREAS_TITLE' | translate }}
     </h2>
   </div>
-  <h1 pAnimateOnScroll enterClass="my-enter-zoom" leaveClass="my-leave-animation">
+  <h1 pAnimateOnScroll [threshold]="0" enterClass="my-enter-zoom" leaveClass="my-leave-animation">
     {{ 'PRACTICE_AREAS_SUBTITLE' | translate }}
   </h1>
 
@@ -20,7 +20,7 @@
           [routerLink]="['/services', category.slug]"
           [style.--cat-color]="category.color"
           [attr.aria-label]="getcuurentLangauage() === 'ar' ? category.name_ar : category.name_en"
-          pAnimateOnScroll enterClass="my-enter-zoom" leaveClass="my-leave-animation">
+          pAnimateOnScroll [threshold]="0" enterClass="my-enter-zoom" leaveClass="my-leave-animation">
           <span class="category-icon"><i class="fa-solid" [ngClass]="category.icon" aria-hidden="true"></i></span>
           <h3 class="category-name">
             {{ getcuurentLangauage() === 'ar' ? category.name_ar : category.name_en }}
