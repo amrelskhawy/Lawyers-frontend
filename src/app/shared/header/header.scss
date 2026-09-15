@@ -55,6 +55,80 @@
     position: relative;
   }
 
+  .services-menu {
+    &__trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+
+      .fa-chevron-down {
+        font-size: 0.7em;
+        transition: transform var(--dur-fast) var(--ease-out);
+      }
+
+      &[aria-expanded='true'] .fa-chevron-down {
+        transform: rotate(180deg);
+      }
+    }
+
+    &__panel {
+      position: absolute;
+      z-index: 10;
+      /* Keep the panel within the parent hover area. A physical gap here made
+         the menu close before the pointer could reach a category link. */
+      top: 100%;
+      inset-inline-start: 0;
+      display: grid;
+      margin-top: var(--space-3);
+      min-width: 230px;
+      padding: var(--space-2);
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid rgba(var(--gold-rgb), 0.28);
+      border-radius: var(--radius-md);
+      box-shadow: 0 18px 40px rgba(3, 8, 22, 0.32);
+      animation: services-menu-in var(--dur-fast) var(--ease-out) both;
+    }
+
+    /* Preserves the small visual offset while keeping the pointer inside the
+       services-menu <li> as it travels from trigger to panel. */
+    &::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      inset-inline: 0;
+      height: var(--space-3);
+    }
+
+    &__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 11px var(--space-4);
+      color: var(--obsidian-900);
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      line-height: 1.35;
+      text-decoration: none;
+      white-space: nowrap;
+      border-radius: calc(var(--radius-md) - 4px);
+      transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+
+      i {
+        width: 1.2em;
+        color: var(--gold-600);
+        text-align: center;
+      }
+
+      &:hover,
+      &:focus-visible {
+        color: var(--gold-700);
+        background: rgba(var(--gold-rgb), 0.12);
+        outline: none;
+      }
+    }
+  }
+
   .nav-link {
     position: relative;
     display: inline-block;
@@ -97,6 +171,18 @@
     &:focus-visible::after {
       width: 60%;
     }
+  }
+}
+
+@keyframes services-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

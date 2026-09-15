@@ -16,10 +16,30 @@
             {{ 'NAV_ABOUT' | translate }}
           </button>
         </li>
-        <li>
-          <button class="nav-link" type="button" (click)="onClickListActive('Services')">
+        <li class="services-menu" (mouseenter)="openServicesMenu()" (mouseleave)="closeServicesMenu()">
+          <button class="nav-link services-menu__trigger" type="button" (click)="toggleServicesMenu()"
+            [attr.aria-expanded]="servicesMenuOpen()" aria-haspopup="menu" aria-controls="services-menu-list"
+            (keydown.escape)="closeServicesMenu()">
             {{ 'NAV_SERVICES' | translate }}
+            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
           </button>
+
+          @if (servicesMenuOpen()) {
+            <div id="services-menu-list" class="services-menu__panel" role="menu" [attr.aria-label]="'NAV_SERVICES' | translate"
+              (focusin)="openServicesMenu()" (keydown.escape)="closeServicesMenu()">
+              @for (category of categories(); track category.id) {
+                <a class="services-menu__item" role="menuitem" [routerLink]="['/services', category.slug]"
+                  (click)="closeServicesMenu()">
+                  <i class="fa-solid" [ngClass]="category.icon" aria-hidden="true"></i>
+                  <span>{{ categoryName(category) }}</span>
+                </a>
+              } @empty {
+                <a class="services-menu__item" role="menuitem" [routerLink]="['/services']" (click)="closeServicesMenu()">
+                  {{ 'NAV_SERVICES' | translate }}
+                </a>
+              }
+            </div>
+          }
         </li>
         <li>
           <button class="nav-link" type="button" (click)="onClickListActive('teamWork')">
