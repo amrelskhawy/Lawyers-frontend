@@ -20,7 +20,10 @@
 
 .categories-section > h1 {
   background-color: transparent !important;
-  text-align: center;
+  /* Justify for straight edges, but keep the wrapped last line centred so it
+     doesn't get stretched into oversized word gaps like the other lines. */
+  text-align: justify;
+  text-align-last: center;
   margin: 0 auto var(--space-8);
   color: var(--color-on-dark);
   font-family: var(--font-display);
@@ -28,7 +31,6 @@
   font-weight: var(--fw-extrabold);
   line-height: var(--lh-heading);
   max-width: 900px;
-  text-wrap: balance;
   position: relative;
 
   &::after {
