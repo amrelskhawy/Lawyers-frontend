@@ -108,6 +108,15 @@
       order: 2;
     }
   }
+
+  /* Short-viewport phones (small height, e.g. landscape or compact devices):
+     the stacked hero content can push the CTA below the fold. Tighten the
+     vertical rhythm so the button stays reachable without scrolling. */
+  @media (max-width: 768px) and (max-height: 700px) {
+    gap: var(--space-2);
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-4);
+  }
 }
 
 .title-hero-section {
@@ -238,6 +247,10 @@
     @media (max-width: 768px) {
       order: 1;
     }
+
+    @media (max-width: 768px) and (max-height: 700px) {
+      padding: var(--space-3) var(--space-6);
+    }
   }
 
   /* PrimeNG's scroll observer does not always fire for content already in the
@@ -281,6 +294,11 @@
       border-radius: 50%;
       /* Matches .hero-video's offset so the glow stays under the subject. */
       margin-block-start: var(--space-8);
+
+      @media (max-width: 768px) and (max-height: 700px) {
+        margin-block-start: var(--space-3);
+      }
+
       /* Holds full colour out to where the video's own mask is still opaque,
          then falls off past the video's edge so the two blend without a ring. */
       /* Tinted to the hero's own navy (and kept translucent) rather than the
@@ -307,6 +325,11 @@
     /* Drops the scale down so it optically centres against the copy — the clip
        carries more empty headroom above the subject than below it. */
     margin-block-start: var(--space-8);
+
+    @media (max-width: 768px) and (max-height: 700px) {
+      width: clamp(220px, 34vw, 300px);
+      margin-block-start: var(--space-3);
+    }
 
     /* Feathers the square frame away. Stops are a fraction of the gradient
        radius (= half the box for closest-side), NOT of the box: the subject
