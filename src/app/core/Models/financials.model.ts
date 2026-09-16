@@ -65,14 +65,16 @@ export interface IFinancialsLawyerTotals {
 
 export interface IFinancialsSummary {
   scope: FinancialsScope;
-  year: number | null;
-  month: number | null;
+  contractYear: number | null;
+  contractMonth: number | null;
+  paymentYear: number | null;
+  paymentMonth: number | null;
   contractsCount: number;
-  /** Value of contracts signed inside the period. */
+  /** Value of the matched contracts (see contractYear/contractMonth). */
   contractsTotal: number;
   /** Lifetime collections on those contracts. */
   paidTotal: number;
-  /** Collections that happened inside the period. */
+  /** Collections that happened inside the selected payment period. */
   paidInPeriod: number;
   /** Lifetime debt still owed on those contracts. */
   remainingTotal: number;

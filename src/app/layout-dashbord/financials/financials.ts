@@ -17,9 +17,9 @@ const SELF_SCOPED_ROLES = ['RECEPTIONIST', 'LAWYER', 'CONSULTANT'];
 
 /**
  * Money view over the lawyer fees contracts, split by where the client came
- * from: company clients vs. clients a lawyer brought in. The year/month
- * filter buckets by payment date, not contract date — a contract shows up
- * for a period only if it collected money inside it.
+ * from: company clients vs. clients a lawyer brought in. Two independent
+ * period filters are offered — one on the contract date, one on the payment
+ * date — so e.g. "signed in July, collected in September" is expressible.
  */
 @Component({
   selector: 'app-financials',
@@ -45,14 +45,17 @@ export class Financials implements OnInit {
   scope = signal<FinancialsScope>(this.selfScoped ? 'LAWYER' : 'COMPANY');
   /** Which tab is shown — the two report scopes, or the Consulting CRUD tab (admin/moderator only). */
   activeTab = signal<FinancialsTab>(this.scope());
-  /** null = the whole year. */
-  month = signal<number | null>(null);
-  year = signal<number | null>(null);
+  /** null = the whole year; null year = no filter on that axis at all. */
+  contractMonth = signal<number | null>(null);
+  contractYear = signal<number | null>(null);
+  paymentMonth = signal<number | null>(null);
+  paymentYear = signal<number | null>(null);
   /** null = every lawyer in the lawyer scope. */
   sourceLawyerId = signal<string | null>(null);
   search = signal<string>('');
 
-  years = signal<number[]>([]);
+  contractYears = signal<number[]>([]);
+  paymentYears = signal<number[]>([]);
   summary = signal<IFinancialsSummary | null>(null);
   /**
    * Per-lawyer totals for the chip row. Held separately from `summary` because
@@ -91,25 +94,33 @@ export class Financials implements OnInit {
     this.loadYears();
   }
 
-  /** Defaults to the newest year that has contracts, then loads that period. */
+  /** Defaults the payment-year filter to the newest year that collected money, then loads. */
   private loadYears() {
-    this.data.get<{ data: number[] }>('financials/years').subscribe({
-      next: (res) => {
-        const list = res.data ?? [];
-        this.years.set(list);
-        if (this.year() === null && list.length) this.year.set(list[0]);
-        this.reload();
-      },
-      error: () => this.reload(),
-    });
+    this.data
+      .get<{ data: { contractYears: number[]; paymentYears: number[] } }>('financials/years')
+      .subscribe({
+        next: (res) => {
+          const contractList = res.data?.contractYears ?? [];
+          const paymentList = res.data?.paymentYears ?? [];
+          this.contractYears.set(contractList);
+          this.paymentYears.set(paymentList);
+          if (this.paymentYear() === null && paymentList.length) {
+            this.paymentYear.set(paymentList[0]);
+          }
+          this.reload();
+        },
+        error: () => this.reload(),
+      });
   }
 
   private params(): Record<string, unknown> {
     return {
       scope: this.scope(),
       sourceLawyerId: this.sourceLawyerId() ?? undefined,
-      year: this.year() ?? undefined,
-      month: this.month() ?? undefined,
+      contractYear: this.contractYear() ?? undefined,
+      contractMonth: this.contractMonth() ?? undefined,
+      paymentYear: this.paymentYear() ?? undefined,
+      paymentMonth: this.paymentMonth() ?? undefined,
       search: this.search() || undefined,
     };
   }
@@ -181,13 +192,25 @@ export class Financials implements OnInit {
     this.refilter();
   }
 
-  setYear(year: number | null) {
-    this.year.set(year);
+  setContractYear(year: number | null) {
+    this.contractYear.set(year);
+    if (year === null) this.contractMonth.set(null);
     this.refilter();
   }
 
-  setMonth(month: number | null) {
-    this.month.set(this.month() === month ? null : month);
+  setContractMonth(month: number | null) {
+    this.contractMonth.set(this.contractMonth() === month ? null : month);
+    this.refilter();
+  }
+
+  setPaymentYear(year: number | null) {
+    this.paymentYear.set(year);
+    if (year === null) this.paymentMonth.set(null);
+    this.refilter();
+  }
+
+  setPaymentMonth(month: number | null) {
+    this.paymentMonth.set(this.paymentMonth() === month ? null : month);
     this.refilter();
   }
 

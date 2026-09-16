@@ -945,6 +945,8 @@
   "total_paid": "المدفوع",
   "paid_in_period": "المحصل خلال الفترة",
   "paid_all_time": "إجمالي المحصل (كل الوقت)",
+  "contract_date_filter": "تاريخ العقد",
+  "payment_date_filter": "تاريخ الدفع",
   "remaining": "المتبقي",
   "no_contracts_in_period": "لا توجد عقود في هذه الفترة",
   "contract_payments": "الدفعات",

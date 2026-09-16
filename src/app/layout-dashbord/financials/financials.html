@@ -48,22 +48,45 @@
     </p>
   </div>
 
-  <!-- Period bar -->
+  <!-- Contract-date period bar -->
   <div class="period-bar">
     <div class="year-picker">
-      <label>{{ 'year' | translate }}</label>
-      <select [value]="year() ?? ''" (change)="setYear($any($event.target).value ? +$any($event.target).value : null)">
+      <label>{{ 'contract_date_filter' | translate }}</label>
+      <select [value]="contractYear() ?? ''"
+        (change)="setContractYear($any($event.target).value ? +$any($event.target).value : null)">
         <option value="">{{ 'all_years' | translate }}</option>
-        <option *ngFor="let y of years()" [value]="y">{{ y }}</option>
+        <option *ngFor="let y of contractYears()" [value]="y">{{ y }}</option>
       </select>
     </div>
 
-    <div class="month-chips" [class.disabled]="!year()">
-      <button type="button" class="chip" [class.active]="!month()" (click)="setMonth(null)">
+    <div class="month-chips" [class.disabled]="!contractYear()">
+      <button type="button" class="chip" [class.active]="!contractMonth()" (click)="setContractMonth(null)">
         {{ 'whole_year' | translate }}
       </button>
-      <button type="button" class="chip" *ngFor="let m of months" [class.active]="month() === m"
-        [disabled]="!year()" (click)="setMonth(m)">
+      <button type="button" class="chip" *ngFor="let m of months" [class.active]="contractMonth() === m"
+        [disabled]="!contractYear()" (click)="setContractMonth(m)">
+        {{ m }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Payment-date period bar -->
+  <div class="period-bar">
+    <div class="year-picker">
+      <label>{{ 'payment_date_filter' | translate }}</label>
+      <select [value]="paymentYear() ?? ''"
+        (change)="setPaymentYear($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="">{{ 'all_years' | translate }}</option>
+        <option *ngFor="let y of paymentYears()" [value]="y">{{ y }}</option>
+      </select>
+    </div>
+
+    <div class="month-chips" [class.disabled]="!paymentYear()">
+      <button type="button" class="chip" [class.active]="!paymentMonth()" (click)="setPaymentMonth(null)">
+        {{ 'whole_year' | translate }}
+      </button>
+      <button type="button" class="chip" *ngFor="let m of months" [class.active]="paymentMonth() === m"
+        [disabled]="!paymentYear()" (click)="setPaymentMonth(m)">
         {{ m }}
       </button>
     </div>

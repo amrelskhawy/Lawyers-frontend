@@ -944,6 +944,8 @@
   "total_paid": "Paid",
   "paid_in_period": "Collected in period",
   "paid_all_time": "Collected (all time)",
+  "contract_date_filter": "Contract date",
+  "payment_date_filter": "Payment date",
   "remaining": "Remaining",
   "no_contracts_in_period": "No contracts in this period",
   "contract_payments": "Payments",
