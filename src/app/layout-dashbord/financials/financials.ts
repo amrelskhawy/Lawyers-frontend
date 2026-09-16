@@ -17,9 +17,9 @@ const SELF_SCOPED_ROLES = ['RECEPTIONIST', 'LAWYER', 'CONSULTANT'];
 
 /**
  * Money view over the lawyer fees contracts, split by where the client came
- * from: company clients vs. clients a lawyer brought in. Contracts are counted
- * by their contract date; collections by the date the client actually paid —
- * the two answer different questions and are labelled separately.
+ * from: company clients vs. clients a lawyer brought in. The year/month
+ * filter buckets by payment date, not contract date — a contract shows up
+ * for a period only if it collected money inside it.
  */
 @Component({
   selector: 'app-financials',
@@ -82,9 +82,9 @@ export class Financials implements OnInit {
   /** Naming who sourced a contract is noise when every row is the viewer's own. */
   showSourceLawyer = computed(() => this.scope() === 'LAWYER' && !this.selfScoped);
 
-  /** Seven fixed columns, plus the source-lawyer and actions ones when shown. */
+  /** Eight fixed columns, plus the source-lawyer and actions ones when shown. */
   tableColumns = computed(
-    () => 7 + (this.showSourceLawyer() ? 1 : 0) + (this.selfScoped ? 0 : 1),
+    () => 8 + (this.showSourceLawyer() ? 1 : 0) + (this.selfScoped ? 0 : 1),
   );
 
   ngOnInit() {

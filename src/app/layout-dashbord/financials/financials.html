@@ -133,7 +133,8 @@
             <th *ngIf="showSourceLawyer()">{{ 'source_lawyer' | translate }}</th>
             <th>{{ 'contract_date' | translate }}</th>
             <th>{{ 'contract_total' | translate }}</th>
-            <th>{{ 'total_paid' | translate }}</th>
+            <th>{{ 'paid_in_period' | translate }}</th>
+            <th>{{ 'paid_all_time' | translate }}</th>
             <th>{{ 'remaining' | translate }}</th>
             <th class="actions-cell" *ngIf="!selfScoped">{{ 'actions' | translate }}</th>
           </tr>
@@ -146,6 +147,7 @@
             <td *ngIf="showSourceLawyer()">{{ r.sourceLawyerName || '—' }}</td>
             <td>{{ r.contractDate ? (r.contractDate | date: 'yyyy-MM-dd') : '—' }}</td>
             <td>{{ r.totalFees | number: '1.0-2' }}</td>
+            <td>{{ r.paidInPeriod | number: '1.0-2' }}</td>
             <td class="paid-cell">
               {{ r.paidTotal | number: '1.0-2' }}
               <div class="row-progress">
