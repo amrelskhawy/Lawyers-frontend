@@ -68,6 +68,7 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { Articles } from './articles/articles';
 import { FormArticle } from './articles/form-article/form-article';
 import { ShowArticleData } from './articles/show-article-data/show-article-data';
+import { Feedback } from './feedback/feedback';
 
 @NgModule({
   declarations: [
@@ -122,6 +123,7 @@ import { ShowArticleData } from './articles/show-article-data/show-article-data'
     Articles,
     FormArticle,
     ShowArticleData,
+    Feedback,
   ],
   imports: [
     CommonModule,

@@ -22,6 +22,7 @@ import { Financials } from './financials/financials';
 import { DocumentSigner } from './document-signer/document-signer';
 import { Tasks } from './tasks/tasks';
 import { Articles } from './articles/articles';
+import { Feedback } from './feedback/feedback';
 
 const routes: Routes = [
   {
@@ -193,6 +194,13 @@ const routes: Routes = [
       {
         path: 'articles',
         component: Articles,
+        canActivate: [roleGuard('ADMIN', 'MODERATOR')],
+      },
+
+      // ── Admin + Moderator: customer feedback moderation ──────────────────
+      {
+        path: 'feedback',
+        component: Feedback,
         canActivate: [roleGuard('ADMIN', 'MODERATOR')],
       },
 

@@ -1,0 +1,59 @@
+<ng-template #messageCell let-item>
+  <span class="message-cell" [pTooltip]="item.message" tooltipPosition="top">{{ item.message }}</span>
+</ng-template>
+
+<ng-template #statusCell let-item>
+  <span class="tag" [ngClass]="'status-' + item.status">
+    {{ 'feedback_status_' + item.status | translate }}
+  </span>
+</ng-template>
+
+<ng-template #actions let-item let-onDelete="delete">
+  <div class="action-btn">
+    @if (item.status !== 'APPROVED') {
+      <button [attr.aria-label]="'feedback_approve' | translate" (click)="onApprove(item)" class="approve-btn">
+        <i class="fa-solid fa-check"></i>
+      </button>
+    }
+    @if (item.status !== 'REJECTED') {
+      <button [attr.aria-label]="'feedback_reject' | translate" (click)="onReject(item)" class="reject-btn">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    }
+    <button [attr.aria-label]="'delete' | translate" (click)="onDelete(item)" class="delete-btn">
+      <i class="fa-solid fa-trash"></i>
+    </button>
+  </div>
+</ng-template>
+
+<div class="scope-tabs">
+  <button [class.active]="activeScope() === 'PENDING'" (click)="setScope('PENDING')">
+    {{ 'feedback_scope_pending' | translate }}
+  </button>
+  <button [class.active]="activeScope() === 'APPROVED'" (click)="setScope('APPROVED')">
+    {{ 'feedback_scope_approved' | translate }}
+  </button>
+  <button [class.active]="activeScope() === 'REJECTED'" (click)="setScope('REJECTED')">
+    {{ 'feedback_scope_rejected' | translate }}
+  </button>
+  <button [class.active]="activeScope() === 'all'" (click)="setScope('all')">
+    {{ 'feedback_scope_all' | translate }}
+  </button>
+</div>
+
+<app-dashboard-crud-page
+  endpoint="feedback"
+  deleteEndpoint="feedback"
+  bulkDeleteEndpoint="feedback/many"
+  [columns]="columns"
+  [searchFields]="searchFields"
+  [selectable]="true"
+  [dataMapper]="dataMapper"
+  [actionsTemplate]="actions"
+  [extraParams]="extraParams()"
+  [showAddButton]="false"
+  [columnTemplates]="{
+    message: messageCell,
+    statusLabel: statusCell
+  }">
+</app-dashboard-crud-page>

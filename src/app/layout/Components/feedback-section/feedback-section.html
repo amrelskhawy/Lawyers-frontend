@@ -1,0 +1,135 @@
+<section class="feedback-section" id="Feedback">
+  <div class="bg-decoration">
+    <div class="glow glow-gold"></div>
+    <div class="glow glow-navy"></div>
+  </div>
+
+  <div class="container">
+    <div class="feedback-intro glass-panel">
+      <div class="section-title">
+        <h2 pAnimateOnScroll [threshold]="0" enterClass="my-enter-zoom" leaveClass="my-leave-animation">
+          {{ 'feedback' | translate }}
+        </h2>
+      </div>
+      <h2 class="main-title">{{ 'FEEDBACK_TITLE' | translate }}</h2>
+      <p class="section-subtitle">{{ 'FEEDBACK_SUBTITLE' | translate }}</p>
+    </div>
+
+    <!-- Approved testimonials -->
+    @if (!loadingTestimonials() && testimonials().length > 0) {
+      <p-carousel [value]="testimonials()" [numVisible]="3" [numScroll]="1" [showIndicators]="false"
+        [responsiveOptions]="responsiveOptions" class="testimonials-carousel">
+        <ng-template let-item #item>
+          <div class="testimonial-card">
+            <i class="fa-solid fa-quote-right quote-icon" aria-hidden="true"></i>
+            @if (item.rating) {
+              <div class="stars" aria-hidden="true">
+                @for (s of stars; track s) {
+                  <i class="fa-solid fa-star" [class.filled]="s <= item.rating"></i>
+                }
+              </div>
+            }
+            <p class="testimonial-message">{{ item.message }}</p>
+            <span class="testimonial-name">{{ item.name }}</span>
+          </div>
+        </ng-template>
+      </p-carousel>
+    } @else if (!loadingTestimonials()) {
+      <p class="no-feedback">{{ 'FEEDBACK_EMPTY' | translate }}</p>
+    }
+
+    <!-- Submission form -->
+    <div class="feedback-form-wrapper">
+      <div class="header-information">
+        <i class="fa-solid fa-comment-dots"></i>
+        <div>
+          <h3>{{ 'FEEDBACK_FORM_TITLE' | translate }}</h3>
+          <p>{{ 'FEEDBACK_FORM_DESC' | translate }}</p>
+        </div>
+      </div>
+
+      @if (submitStatus() === 'success') {
+        <div class="feedback-alert feedback-alert--success">
+          <i class="fa-solid fa-circle-check"></i>
+          {{ 'FEEDBACK_SUBMIT_SUCCESS' | translate }}
+        </div>
+      }
+      @if (submitStatus() === 'error') {
+        <div class="feedback-alert feedback-alert--error">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          {{ 'FEEDBACK_SUBMIT_ERROR' | translate }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="Group">
+          <label>{{ 'name' | translate }}</label>
+          <input formControlName="name" autocomplete="name" placeholder="{{ 'name' | translate }}" />
+          <div class="wrapper-error">
+            <small class="error-message" *ngIf="getControl('name')?.errors?.['required'] && getControl('name')?.touched">
+              {{ 'filed_reqierd' | translate }}
+            </small>
+          </div>
+        </div>
+
+        <div class="Group">
+          <label>{{ 'email' | translate }}</label>
+          <input formControlName="email" type="email" autocomplete="email" placeholder="{{ 'email' | translate }}" />
+          <div class="wrapper-error">
+            <small class="error-message" *ngIf="getControl('email')?.errors?.['required'] && getControl('email')?.touched">
+              {{ 'filed_reqierd' | translate }}
+            </small>
+            <small class="error-message" *ngIf="getControl('email')?.errors?.['email'] && getControl('email')?.touched">
+              {{ 'vaild_email' | translate }}
+            </small>
+          </div>
+        </div>
+
+        <div class="Group">
+          <label>{{ 'phone' | translate }}</label>
+          <input formControlName="phone" type="tel" inputmode="tel" placeholder="{{ 'phone' | translate }}" />
+          <div class="wrapper-error">
+            <small class="error-message" *ngIf="getControl('phone')?.errors?.['required'] && getControl('phone')?.touched">
+              {{ 'filed_reqierd' | translate }}
+            </small>
+            <small class="error-message" *ngIf="getControl('phone')?.errors?.['pattern'] && getControl('phone')?.touched">
+              {{ 'vaild_phone' | translate }}
+            </small>
+          </div>
+        </div>
+
+        <div class="Group">
+          <label>{{ 'FEEDBACK_RATING_LABEL' | translate }}</label>
+          <div class="rating-input">
+            @for (s of stars; track s) {
+              <button type="button" class="star-btn" [attr.aria-label]="s + ' ' + ('FEEDBACK_STARS' | translate)"
+                (click)="setRating(s)">
+                <i class="fa-solid fa-star" [class.filled]="s <= form.value.rating"></i>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="Group full">
+          <label>{{ 'FEEDBACK_MESSAGE_LABEL' | translate }}</label>
+          <textarea formControlName="message" rows="4" placeholder="{{ 'FEEDBACK_MESSAGE_PLACEHOLDER' | translate }}"></textarea>
+          <div class="wrapper-error">
+            <small class="error-message" *ngIf="getControl('message')?.errors?.['required'] && getControl('message')?.touched">
+              {{ 'filed_reqierd' | translate }}
+            </small>
+            <small class="error-message" *ngIf="getControl('message')?.errors?.['minlength'] && getControl('message')?.touched">
+              {{ 'FEEDBACK_MESSAGE_TOO_SHORT' | translate }}
+            </small>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" [disabled]="submitting()">
+          @if (submitting()) {
+            <i class="fa-solid fa-spinner fa-spin"></i>
+          }
+          {{ 'FEEDBACK_SUBMIT_BTN' | translate }}
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

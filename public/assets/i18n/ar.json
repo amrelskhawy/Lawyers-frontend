@@ -1054,5 +1054,31 @@
   "article_read_more": "اقرأ المقال",
   "article_back_to_list": "العودة إلى كل المقالات",
   "article_related": "اقرأ أيضًا",
-  "article_not_found": "هذا المقال لم يعد متاحًا."
+  "article_not_found": "هذا المقال لم يعد متاحًا.",
+
+  "feedback": "آراء العملاء",
+  "FEEDBACK_TITLE": "ماذا يقول عملاؤنا",
+  "FEEDBACK_SUBTITLE": "آراء حقيقية من عملاء تشرفنا بخدمتهم.",
+  "FEEDBACK_EMPTY": "لا توجد آراء منشورة حتى الآن.",
+  "FEEDBACK_FORM_TITLE": "شاركنا رأيك",
+  "FEEDBACK_FORM_DESC": "أخبرنا عن تجربتك — دون الحاجة لإنشاء حساب.",
+  "FEEDBACK_RATING_LABEL": "التقييم (اختياري)",
+  "FEEDBACK_STARS": "نجوم",
+  "FEEDBACK_MESSAGE_LABEL": "رأيك",
+  "FEEDBACK_MESSAGE_PLACEHOLDER": "اكتب رأيك هنا...",
+  "FEEDBACK_MESSAGE_TOO_SHORT": "يرجى كتابة 5 أحرف على الأقل",
+  "FEEDBACK_SUBMIT_BTN": "إرسال الرأي",
+  "FEEDBACK_SUBMIT_SUCCESS": "شكرًا لك! تم إرسال رأيك وسيظهر بعد المراجعة.",
+  "FEEDBACK_SUBMIT_ERROR": "حدث خطأ أثناء إرسال رأيك. يرجى المحاولة مرة أخرى.",
+
+  "feedback_status": "الحالة",
+  "feedback_status_PENDING": "قيد المراجعة",
+  "feedback_status_APPROVED": "مقبول",
+  "feedback_status_REJECTED": "مرفوض",
+  "feedback_scope_pending": "قيد المراجعة",
+  "feedback_scope_approved": "مقبول",
+  "feedback_scope_rejected": "مرفوض",
+  "feedback_scope_all": "الكل",
+  "feedback_approve": "قبول",
+  "feedback_reject": "رفض"
 }

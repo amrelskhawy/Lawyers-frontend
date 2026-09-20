@@ -1053,5 +1053,31 @@
   "article_read_more": "Read the article",
   "article_back_to_list": "Back to all articles",
   "article_related": "Keep reading",
-  "article_not_found": "This article is no longer available."
+  "article_not_found": "This article is no longer available.",
+
+  "feedback": "Feedback",
+  "FEEDBACK_TITLE": "What our clients say",
+  "FEEDBACK_SUBTITLE": "Real feedback from clients we've had the honor of serving.",
+  "FEEDBACK_EMPTY": "No feedback has been published yet.",
+  "FEEDBACK_FORM_TITLE": "Share your feedback",
+  "FEEDBACK_FORM_DESC": "Tell us about your experience — no account needed.",
+  "FEEDBACK_RATING_LABEL": "Rating (optional)",
+  "FEEDBACK_STARS": "stars",
+  "FEEDBACK_MESSAGE_LABEL": "Your feedback",
+  "FEEDBACK_MESSAGE_PLACEHOLDER": "Write your feedback here...",
+  "FEEDBACK_MESSAGE_TOO_SHORT": "Please write at least 5 characters",
+  "FEEDBACK_SUBMIT_BTN": "Submit feedback",
+  "FEEDBACK_SUBMIT_SUCCESS": "Thank you! Your feedback was submitted and will appear after review.",
+  "FEEDBACK_SUBMIT_ERROR": "Something went wrong while submitting your feedback. Please try again.",
+
+  "feedback_status": "Status",
+  "feedback_status_PENDING": "Pending review",
+  "feedback_status_APPROVED": "Approved",
+  "feedback_status_REJECTED": "Rejected",
+  "feedback_scope_pending": "Pending",
+  "feedback_scope_approved": "Approved",
+  "feedback_scope_rejected": "Rejected",
+  "feedback_scope_all": "All",
+  "feedback_approve": "Approve",
+  "feedback_reject": "Reject"
 }
