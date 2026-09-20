@@ -72,10 +72,12 @@
         <!-- Body — fonts, sizes, colours, alignment and inline images -->
         <div class="Group">
           <label>{{ 'article_content' | translate }}</label>
+          <small class="hint">{{ 'article_media_placement_hint' | translate }}</small>
 
           <input #bodyImageInput type="file" accept="image/*" hidden (change)="onBodyImageSelected($event)" />
+          <input #bodyVideoInput type="file" accept="video/*" hidden (change)="onBodyVideoSelected($event)" />
 
-          <div class="rich-editor-wrap" [class.busy]="uploadingBodyImage()">
+          <div #richEditorWrap class="rich-editor-wrap" [class.busy]="uploadingBodyImage() || uploadingBodyVideo()">
             <p-editor formControlName="content" [style]="{ height: '340px' }" (onEditorInit)="onEditorInit($event)">
               <ng-template pTemplate="header">
                 <span class="ql-formats">
@@ -110,6 +112,7 @@
                 <span class="ql-formats">
                   <button type="button" class="ql-link"></button>
                   <button type="button" class="ql-image"></button>
+                  <button type="button" class="ql-video"></button>
                 </span>
                 <span class="ql-formats">
                   <button type="button" class="ql-clean"></button>
@@ -120,6 +123,11 @@
             @if (uploadingBodyImage()) {
               <div class="editor-uploading">
                 <i class="fa-solid fa-spinner fa-spin"></i> {{ 'article_uploading_image' | translate }}
+              </div>
+            }
+            @if (uploadingBodyVideo()) {
+              <div class="editor-uploading">
+                <i class="fa-solid fa-spinner fa-spin"></i> {{ 'article_uploading_video' | translate }}
               </div>
             }
           </div>

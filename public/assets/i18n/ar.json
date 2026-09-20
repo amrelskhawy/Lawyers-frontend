@@ -1027,6 +1027,8 @@
   "article_save_draft": "حفظ المسودة",
   "article_save_published": "حفظ التعديلات",
   "article_uploading_image": "جارٍ رفع الصورة…",
+  "article_uploading_video": "جارٍ رفع الفيديو…",
+  "article_media_placement_hint": "اضغط على أي صورة أو فيديو لمحاذاته أو تغيير حجمه — اسحب المقبض في الزاوية لتغيير الحجم، أو اسحب العنصر نفسه لنقله لمكان آخر.",
   "article_open_public": "فتح في الموقع",
   "article_scope_all": "كل المقالات",
   "article_scope_published": "المنشورة",

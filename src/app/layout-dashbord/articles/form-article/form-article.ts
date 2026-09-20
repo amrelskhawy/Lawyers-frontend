@@ -1,11 +1,15 @@
-import { Component, EventEmitter, Input, OnInit, Output, signal, ViewChild, ElementRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, signal, ViewChild, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { map, Observable } from 'rxjs';
 import { Data } from '../../../core/Servies/data';
 import { ArticleStatus, IArticle, IArticlePayload } from '../../../core/Models/article.model';
+import { MediaPlacementController, registerVideoBlot } from './media-placement';
 
 /** 5 MB — matches the limit multer enforces on the upload endpoint. */
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+/** 50 MB — matches the limit multer enforces on the video upload endpoint. */
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
 /**
  * Where Google starts truncating. The fields are not capped at these lengths —
@@ -27,7 +31,7 @@ export const SEO_DESCRIPTION_LIMIT = 160;
   templateUrl: './form-article.html',
   styleUrl: './form-article.scss',
 })
-export class FormArticle implements OnInit {
+export class FormArticle implements OnInit, OnDestroy {
   @Input() visible: boolean = false;
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() success = new EventEmitter<boolean>();
@@ -39,16 +43,23 @@ export class FormArticle implements OnInit {
 
   /** Hidden picker used by the editor's image button. */
   @ViewChild('bodyImageInput') bodyImageInput!: ElementRef<HTMLInputElement>;
+  /** Hidden picker used by the editor's video button. */
+  @ViewChild('bodyVideoInput') bodyVideoInput!: ElementRef<HTMLInputElement>;
+  /** Host element the align/resize overlay is drawn into. */
+  @ViewChild('richEditorWrap') richEditorWrap!: ElementRef<HTMLElement>;
 
   Form = signal<FormGroup>(new FormGroup({}));
   editing = signal<IArticle | null>(null);
   uploadingCover = signal<boolean>(false);
   uploadingBodyImage = signal<boolean>(false);
+  uploadingBodyVideo = signal<boolean>(false);
   imageError = signal<string>('');
   saving = signal<boolean>(false);
 
   /** The Quill instance behind the editor, once it has initialised. */
   private quill: any = null;
+  /** Drives the align/resize overlay for the image or video under selection. */
+  private mediaPlacement: MediaPlacementController | null = null;
 
   constructor(
     private FB: FormBuilder,
@@ -125,9 +136,27 @@ export class FormArticle implements OnInit {
    */
   onEditorInit(event: any) {
     this.quill = event?.editor ?? null;
+    if (this.quill) registerVideoBlot(this.quill.constructor);
     this.quill?.getModule('toolbar')?.addHandler('image', () => {
       this.bodyImageInput?.nativeElement.click();
     });
+    // Quill's own video handler prompts for an embed URL (YouTube/Vimeo
+    // iframe) — ours uploads a real file instead and inserts a <video> tag.
+    this.quill?.getModule('toolbar')?.addHandler('video', () => {
+      this.bodyVideoInput?.nativeElement.click();
+    });
+
+    // The dialog can reopen without destroying this component, so tear down
+    // any overlay left over from a previous editor instance first.
+    this.mediaPlacement?.destroy();
+    this.mediaPlacement =
+      this.quill && this.richEditorWrap?.nativeElement
+        ? new MediaPlacementController(this.quill, this.richEditorWrap.nativeElement)
+        : null;
+  }
+
+  ngOnDestroy(): void {
+    this.mediaPlacement?.destroy();
   }
 
   onBodyImageSelected(event: Event) {
@@ -157,6 +186,43 @@ export class FormArticle implements OnInit {
       error: (err) => {
         this.uploadingBodyImage.set(false);
         this.imageError.set(err?.error?.message ?? 'تعذّر رفع الصورة، حاول مرة أخرى');
+        input.value = '';
+      },
+    });
+  }
+
+  onBodyVideoSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (!this.isValidVideo(file)) {
+      input.value = '';
+      return;
+    }
+
+    const index = this.quill?.getSelection(true)?.index ?? this.quill?.getLength() ?? 0;
+
+    this.uploadingBodyVideo.set(true);
+    this.uploadVideo(file).subscribe({
+      next: (url) => {
+        this.uploadingBodyVideo.set(false);
+        // Quill has no built-in blot for a plain file URL, so the tag is
+        // inserted as raw HTML rather than through insertEmbed.
+        // Parsed through the custom video blot registered in onEditorInit —
+        // it reads `src` here and rebuilds the <video controls draggable>
+        // element itself.
+        this.quill?.clipboard.dangerouslyPasteHTML(
+          index,
+          `<video src="${url}"></video>`,
+          'user',
+        );
+        this.quill?.setSelection(index + 1, 0);
+        input.value = '';
+      },
+      error: (err: any) => {
+        this.uploadingBodyVideo.set(false);
+        this.imageError.set(err?.error?.message ?? 'تعذّر رفع الفيديو، حاول مرة أخرى');
         input.value = '';
       },
     });
@@ -207,12 +273,34 @@ export class FormArticle implements OnInit {
     return true;
   }
 
+  private isValidVideo(file: File): boolean {
+    this.imageError.set('');
+    if (!file.type.startsWith('video/')) {
+      this.imageError.set('يُسمح بملفات الفيديو فقط');
+      return false;
+    }
+    if (file.size > MAX_VIDEO_BYTES) {
+      this.imageError.set('حجم الفيديو يتجاوز 50 ميجابايت');
+      return false;
+    }
+    return true;
+  }
+
   /** Upload one image and hand back the public URL the server stored it under. */
   private upload(file: File): Observable<string> {
     const formData = new FormData();
     formData.append('file', file);
     return this.Data
       .post<{ data: { url: string } }>('articles/upload-image', formData)
+      .pipe(map((res) => res?.data?.url ?? ''));
+  }
+
+  /** Upload one video and hand back the public URL the server stored it under. */
+  private uploadVideo(file: File): Observable<string> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.Data
+      .post<{ data: { url: string } }>('articles/upload-video', formData)
       .pipe(map((res) => res?.data?.url ?? ''));
   }
 

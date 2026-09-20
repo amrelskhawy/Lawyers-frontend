@@ -1026,6 +1026,8 @@
   "article_save_draft": "Save draft",
   "article_save_published": "Save changes",
   "article_uploading_image": "Uploading image…",
+  "article_uploading_video": "Uploading video…",
+  "article_media_placement_hint": "Click an image or video to align or resize it — drag its corner handle to resize, or drag the media itself to move it.",
   "article_open_public": "Open on the website",
   "article_scope_all": "All articles",
   "article_scope_published": "Published",

@@ -87,6 +87,12 @@
       margin: 0.75rem 0;
     }
 
+    video {
+      max-width: 100%;
+      border-radius: 8px;
+      margin: 0.75rem 0;
+    }
+
     h1, h2, h3, h4 {
       color: var(--primary-navy);
       margin: 1.2rem 0 0.6rem;
