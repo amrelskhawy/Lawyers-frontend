@@ -6,6 +6,7 @@ import { ArticlesList } from './Components/articles-list/articles-list';
 import { ArticleDetails } from './Components/article-details/article-details';
 import { ServicesIndex } from './Components/services-index/services-index';
 import { ServiceCategoryPage } from './Components/service-category-page/service-category-page';
+import { FeedbackPage } from './Components/feedback-page/feedback-page';
 
 const routes: Routes = [
   {path:"",component:MainPage},
@@ -14,6 +15,7 @@ const routes: Routes = [
   {path:"articles/:slug",component:ArticleDetails},
   {path:"services",component:ServicesIndex},
   {path:"services/:slug",component:ServiceCategoryPage},
+  {path:"feedback",component:FeedbackPage},
 ];
 
 @NgModule({
