@@ -17,11 +17,20 @@
 
     <!-- Approved testimonials -->
     @if (!loadingTestimonials() && testimonials().length > 0) {
-      <p-carousel [value]="testimonials()" [numVisible]="3" [numScroll]="1" [showIndicators]="false"
+      <p-carousel #testimonialCarousel [value]="testimonials()" [numVisible]="3" [numScroll]="1"
+        [showIndicators]="false" [showNavigators]="false"
         [responsiveOptions]="responsiveOptions" class="testimonials-carousel">
         <ng-template let-item #item>
           <div class="testimonial-card">
-            <i class="fa-solid fa-quote-right quote-icon" aria-hidden="true"></i>
+            <div class="testimonial-header">
+              <span class="testimonial-avatar" aria-hidden="true">{{ item.name?.charAt(0) }}</span>
+              <div class="testimonial-identity">
+                <span class="testimonial-name">{{ item.name }}</span>
+                <span class="testimonial-role">{{ 'FEEDBACK_VERIFIED_CLIENT' | translate }}</span>
+              </div>
+              <i class="fa-solid fa-quote-right quote-icon" aria-hidden="true"></i>
+            </div>
+            <p class="testimonial-message">{{ item.message }}</p>
             @if (item.rating) {
               <div class="stars" aria-hidden="true">
                 @for (s of stars; track s) {
@@ -29,11 +38,19 @@
                 }
               </div>
             }
-            <p class="testimonial-message">{{ item.message }}</p>
-            <span class="testimonial-name">{{ item.name }}</span>
           </div>
         </ng-template>
       </p-carousel>
+      <div class="testimonials-nav">
+        <button type="button" class="nav-btn nav-btn--prev" [attr.aria-label]="'prev' | translate"
+          (click)="testimonialCarousel.navBackward($event)">
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="nav-btn nav-btn--next" [attr.aria-label]="'next' | translate"
+          (click)="testimonialCarousel.navForward($event)">
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+      </div>
     } @else if (!loadingTestimonials()) {
       <p class="no-feedback">{{ 'FEEDBACK_EMPTY' | translate }}</p>
     }

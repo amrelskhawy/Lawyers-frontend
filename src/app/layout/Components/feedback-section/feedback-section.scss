@@ -50,12 +50,12 @@
   .section-subtitle {
     color: var(--ink-600);
     max-width: 640px;
-    margin: var(--space-3) auto var(--space-8);
+    margin: var(--space-3) auto var(--space-10);
   }
 
   // ── Testimonials carousel ────────────────────────────────────────────
   .testimonials-carousel {
-    margin-bottom: var(--space-10);
+    margin-bottom: 0;
   }
 
   .no-feedback {
@@ -64,46 +64,147 @@
   }
 
   .testimonial-card {
-    background: var(--color-surface-light);
-    border: 1px solid var(--color-border-light);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
+      rgba(26, 31, 58, 0.5);
+    border: 1px solid rgba(var(--gold-rgb), 0.18);
     border-radius: var(--radius-lg);
     padding: var(--space-6);
-    margin: var(--space-2);
+    margin: var(--space-3);
     text-align: start;
     position: relative;
-    min-height: 220px;
+    min-height: 240px;
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-4);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: transform var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 
-    .quote-icon {
-      color: rgba(var(--gold-rgb), 0.25);
-      font-size: 1.6rem;
+    &:hover {
+      transform: translateY(-4px);
+      border-color: rgba(var(--gold-rgb), 0.4);
+      box-shadow: var(--glow-gold), 0 8px 32px rgba(0, 0, 0, 0.35);
     }
 
-    .stars {
+    .testimonial-header {
       display: flex;
-      gap: var(--space-1);
-      font-size: 0.85rem;
+      align-items: center;
+      gap: var(--space-3);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid rgba(var(--gold-rgb), 0.15);
+    }
 
-      i {
-        color: var(--color-border-light);
-        &.filled {
-          color: var(--gold-500);
-        }
-      }
+    .testimonial-avatar {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--gradient-gold);
+      color: var(--obsidian-900);
+      font-weight: var(--fw-bold);
+      font-size: var(--fs-body);
+    }
+
+    .testimonial-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .testimonial-name {
+      font-weight: var(--fw-semibold);
+      color: var(--color-on-dark, #f2f0ea);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .testimonial-role {
+      font-size: var(--fs-caption);
+      color: var(--color-on-dark-muted);
+    }
+
+    .quote-icon {
+      margin-inline-start: auto;
+      color: rgba(var(--gold-rgb), 0.3);
+      font-size: 1.5rem;
+      flex-shrink: 0;
     }
 
     .testimonial-message {
-      color: var(--ink-800);
+      color: var(--color-on-dark, #f2f0ea);
       font-size: var(--fs-body);
       line-height: 1.7;
       flex: 1;
     }
 
-    .testimonial-name {
-      font-weight: var(--fw-semibold);
-      color: var(--ink-900);
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-1);
+      font-size: 0.9rem;
+      padding-top: var(--space-3);
+      border-top: 1px solid rgba(var(--gold-rgb), 0.15);
+
+      i {
+        color: rgba(255, 255, 255, 0.15);
+        &.filled {
+          color: var(--gold-500);
+        }
+      }
+    }
+  }
+
+  // ── Carousel navigation ─────────────────────────────────────────────
+  .testimonials-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-8);
+
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all var(--dur-fast) ease;
+
+      &--prev {
+        background: transparent;
+        color: var(--color-on-dark, #f2f0ea);
+        border: 1.5px solid rgba(var(--gold-rgb), 0.35);
+
+        &:hover {
+          border-color: var(--gold-500);
+          background: rgba(var(--gold-rgb), 0.12);
+        }
+      }
+
+      &--next {
+        background: var(--gradient-gold);
+        color: var(--obsidian-900);
+        border: none;
+        box-shadow: var(--shadow-gold);
+
+        &:hover {
+          filter: brightness(1.08);
+          box-shadow: var(--glow-gold), var(--shadow-gold);
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--gold-500);
+        outline-offset: 2px;
+      }
     }
   }
 
