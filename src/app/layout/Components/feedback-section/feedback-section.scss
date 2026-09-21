@@ -58,6 +58,17 @@
     margin-bottom: 0;
   }
 
+  ::ng-deep .testimonials-carousel .p-carousel-item-list {
+    display: flex;
+    align-items: stretch;
+  }
+
+  ::ng-deep .testimonials-carousel .p-carousel-item {
+    display: flex;
+    padding-inline: var(--space-3);
+    box-sizing: border-box;
+  }
+
   .no-feedback {
     color: var(--ink-500);
     margin-bottom: var(--space-8);
@@ -69,7 +80,8 @@
     border: 1px solid rgba(var(--gold-rgb), 0.18);
     border-radius: var(--radius-lg);
     padding: var(--space-6);
-    margin: var(--space-3);
+    margin-block: var(--space-3);
+    width: 100%;
     text-align: start;
     position: relative;
     min-height: 240px;
