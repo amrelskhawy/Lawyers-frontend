@@ -5,5 +5,5 @@ export const environment = {
     // actually land on (www vs apex) exactly.
     siteUrl: "http://localhost:4200",
     production: false,
-    gtmId: 'AW-18117334418',
+    gtmId: 'GTM-PWZKGMHH',
 }

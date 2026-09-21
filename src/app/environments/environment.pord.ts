@@ -10,5 +10,5 @@ export const environment = {
   siteUrl: "https://www.saadalboqami.com",
   // baseApi: "http://localhost:8000/api/v1/",
   production: true,
-  gtmId: 'AW-18117334418',
+  gtmId: 'GTM-PWZKGMHH',
 }
