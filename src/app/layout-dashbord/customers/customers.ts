@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { IDataCustomer } from '../../core/Models/customers.model';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { IColumn } from '../types/shared';
+import { Auth } from '../../core/Servies/auth';
 
 @Component({
   selector: 'app-customers',
@@ -13,7 +14,7 @@ import { IColumn } from '../types/shared';
 export class Customers implements OnInit {
   @ViewChild(DashboardCrudPage) crudPage!: DashboardCrudPage;
 
-  constructor(private translate: TranslateService) { }
+  constructor(private translate: TranslateService, private auth: Auth) { }
 
   columns: IColumn[] = [];
   searchFields = ['fullName', 'email', 'phone', 'location'];
@@ -23,6 +24,11 @@ export class Customers implements OnInit {
 
   consultingObjdata = signal<any>(null);
   visibelConsultingForm = signal<boolean>(false);
+  broadcastVisible = signal<boolean>(false);
+
+  get broadcastFilters() {
+    return this.crudPage?.getActiveFilters() ?? {};
+  }
 
   ngOnInit() {
     this.columns = [
@@ -63,5 +69,13 @@ export class Customers implements OnInit {
   onConsultingSuccess() {
     this.visibelConsultingForm.set(false);
     this.consultingObjdata.set(null);
+  }
+
+  openBroadcast() {
+    this.broadcastVisible.set(true);
+  }
+
+  get canBroadcast() {
+    return this.auth.currentUser()?.role === 'ADMIN';
   }
 }

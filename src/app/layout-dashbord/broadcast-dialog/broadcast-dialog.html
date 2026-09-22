@@ -1,0 +1,44 @@
+<p-dialog [(visible)]="visible" (onShow)="onShow()" (onHide)="close()" [modal]="true" [draggable]="false"
+  [style]="{ width: 'min(94vw, 560px)' }" styleClass="broadcast-dialog" dir="rtl">
+  <ng-template #header>
+    <div class="dialog-title"><i class="fa-brands fa-whatsapp"></i> إرسال رسالة إلى {{ audienceLabel }}</div>
+  </ng-template>
+
+  <p class="scope-note">سيتم الإرسال إلى جميع {{ audienceLabel }} المطابقين للفلاتر والبحث الحاليين.</p>
+
+  @if (isUsers) {
+    <div class="role-section">
+      <label>الأدوار المستهدفة</label>
+      <div class="role-tabs">
+        @for (role of roles; track role.value) {
+          <button type="button" class="role-tab" [class.active]="selectedRoles.includes(role.value)" (click)="toggleRole(role.value)">
+            {{ role.label }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <label class="field-label" for="broadcast-message">الرسالة</label>
+  <textarea id="broadcast-message" [(ngModel)]="message" rows="5" placeholder="اكتب رسالتك هنا..."></textarea>
+
+  <div class="file-row">
+    <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)">
+    <button type="button" class="image-button" (click)="fileInput.click()"><i class="fa-solid fa-image"></i> إرفاق صورة</button>
+    @if (file) {
+      <span class="file-name">{{ file.name }}</span>
+      <button type="button" class="remove-file" (click)="file = null" aria-label="إزالة الصورة">×</button>
+    }
+  </div>
+  <small>الصورة تُرسل كرسالة وسائط عبر واتساب، بحد أقصى 5 ميجابايت.</small>
+
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (result()) { <p class="success">{{ result() }}</p> }
+
+  <ng-template #footer>
+    <button type="button" class="cancel" (click)="close()">إلغاء</button>
+    <button type="button" class="send" [disabled]="saving()" (click)="submit()">
+      <i class="fa-brands fa-whatsapp"></i> {{ saving() ? 'جارٍ الإرسال...' : 'إرسال' }}
+    </button>
+  </ng-template>
+</p-dialog>

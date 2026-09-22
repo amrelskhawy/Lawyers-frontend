@@ -16,7 +16,10 @@ export class TopGrid {
   }
 
   @Input() showAddButton = true;
+  @Input() showBroadcastButton = false;
+  @Input() broadcastLabel = 'إرسال رسالة';
   @Output() visibelformadd = new EventEmitter<boolean>();
+  @Output() broadcast = new EventEmitter<void>();
   @Output() search = new EventEmitter<string>();
 
   pages = signal<string>('');
@@ -37,6 +40,10 @@ export class TopGrid {
 
   visibelform() {
     this.visibelformadd.emit(true);
+  }
+
+  sendBroadcast() {
+    this.broadcast.emit();
   }
 
   /** Emits only on an explicit search (icon click or Enter), not on each keystroke. */

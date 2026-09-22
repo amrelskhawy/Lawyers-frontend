@@ -41,12 +41,15 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   @Input() actionsTemplate!: TemplateRef<any>;
   @Input() columnTemplates: { [columnValue: string]: TemplateRef<any> } = {};
   @Input() showAddButton = true;
+  @Input() showBroadcastButton = false;
+  @Input() broadcastLabel = 'إرسال رسالة';
   /** Default rows per page. */
   @Input() pageSize = 10;
   /** Extra query params (server-side filters) merged into every request. */
   @Input() extraParams: { [key: string]: any } = {};
 
   @Output() addNew = new EventEmitter<void>();
+  @Output() broadcast = new EventEmitter<void>();
   /** Emits the freshly loaded (and mapped) rows after every load/refresh. */
   @Output() loaded = new EventEmitter<any[]>();
   /** Emits the pagination metadata (incl. any endpoint extras) after each load. */
@@ -99,6 +102,14 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   /** Public reload (kept for callers that refresh after create/edit). */
   loadData() {
     this.fetch();
+  }
+
+  /** Filters currently applied to the complete server-side result set. */
+  getActiveFilters(): { [key: string]: any } {
+    return {
+      ...this.extraParams,
+      ...(this.searchValue ? { search: this.searchValue } : {}),
+    };
   }
 
   deleteHandler = (item: any) => {

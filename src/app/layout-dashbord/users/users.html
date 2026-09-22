@@ -69,8 +69,12 @@
   [columnTemplates]="{ roleLabel: roleCell }"
   [searchFields]="searchFields"
   [dataMapper]="dataMapper"
+  [extraParams]="userQueryParams()"
   [actionsTemplate]="actions"
   [showAddButton]="true"
+  [showBroadcastButton]="true"
+  broadcastLabel="إرسال رسالة"
+  (broadcast)="openBroadcast()"
   (addNew)="openCreate()">
 
   <app-form-user
@@ -79,5 +83,11 @@
     [user]="editingUser()"
     (saved)="onSaved()">
   </app-form-user>
+
+  <app-broadcast-dialog
+    audience="users"
+    [filters]="broadcastFilters"
+    [(visible)]="broadcastVisible">
+  </app-broadcast-dialog>
 
 </app-dashboard-crud-page>

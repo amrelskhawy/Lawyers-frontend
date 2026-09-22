@@ -5,6 +5,12 @@
   </button>
   }
 
+  @if (showBroadcastButton) {
+  <button class="btn-broadcast" (click)="sendBroadcast()">
+    <i class="fa-brands fa-whatsapp"></i> {{ broadcastLabel }}
+  </button>
+  }
+
   <div class="filed-search">
     <input #searchInput (keyup.enter)="onSearch(searchInput.value)" placeholder="{{ 'searchByName' | translate }}" />
     <i class="fa-solid fa-magnifying-glass search-trigger" (click)="onSearch(searchInput.value)"></i>

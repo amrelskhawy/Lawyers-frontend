@@ -69,6 +69,7 @@ import { Articles } from './articles/articles';
 import { FormArticle } from './articles/form-article/form-article';
 import { ShowArticleData } from './articles/show-article-data/show-article-data';
 import { Feedback } from './feedback/feedback';
+import { BroadcastDialog } from './broadcast-dialog/broadcast-dialog';
 
 @NgModule({
   declarations: [
@@ -124,6 +125,7 @@ import { Feedback } from './feedback/feedback';
     FormArticle,
     ShowArticleData,
     Feedback,
+    BroadcastDialog,
   ],
   imports: [
     CommonModule,

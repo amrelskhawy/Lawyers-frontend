@@ -54,11 +54,16 @@ export class Users implements OnInit {
     { label: 'مستشار قانوني', value: 'CONSULTANT' },
   ];
   activeRoleFilter = signal<string>('');
+  userQueryParams = signal<{ role: string }>({ role: '' });
 
   get endpoint() {
-    const r = this.activeRoleFilter();
-    return r ? `admin/users?role=${r}` : 'admin/users';
+    return 'admin/users';
   }
+
+  get broadcastFilters() {
+    return this.crudPage?.getActiveFilters() ?? { role: this.activeRoleFilter() };
+  }
+  broadcastVisible = signal(false);
 
   dataMapper = (item: IUser, index: number) => ({
     ...item,
@@ -116,7 +121,11 @@ export class Users implements OnInit {
 
   setRoleFilter(role: string) {
     this.activeRoleFilter.set(role);
-    setTimeout(() => this.crudPage?.refresh(), 0);
+    this.userQueryParams.set({ role });
+  }
+
+  openBroadcast() {
+    this.broadcastVisible.set(true);
   }
 
   /**

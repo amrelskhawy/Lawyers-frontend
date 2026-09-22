@@ -1,4 +1,4 @@
-<app-top-grid (search)="onSearch($event)" [page]="page" [showAddButton]="showAddButton" (visibelformadd)="addNew.emit()"></app-top-grid>
+<app-top-grid (search)="onSearch($event)" [page]="page" [showAddButton]="showAddButton" [showBroadcastButton]="showBroadcastButton" [broadcastLabel]="broadcastLabel" (visibelformadd)="addNew.emit()" (broadcast)="broadcast.emit()"></app-top-grid>
 
 <ng-content></ng-content>
 

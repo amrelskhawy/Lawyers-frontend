@@ -61,6 +61,15 @@ $border-color: #e9ecef;
   }
 }
 
+.btn-broadcast {
+  @extend .btn-add;
+  min-width: auto;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  box-shadow: 0 4px 15px rgba(37, 211, 102, .25);
+
+  &:hover { box-shadow: 0 8px 25px rgba(37, 211, 102, .35); }
+}
+
 // 2. Modern Search Bar
 .filed-search {
   position: relative;

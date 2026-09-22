@@ -18,6 +18,9 @@
   [searchFields]="searchFields"
   [selectable]="true"
   [actionsTemplate]="actions"
+  [showBroadcastButton]="canBroadcast"
+  broadcastLabel="إرسال رسالة"
+  (broadcast)="openBroadcast()"
   (addNew)="visibelform.set(true)">
 
   <app-form-customer (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"
@@ -25,4 +28,9 @@
   <app-show-customer-data (visibleChange)="ResetForm()" [(visible)]="visibelAllData" [objdata]="objdata()"></app-show-customer-data>
   <app-form-consulting (ResSuccess)="onConsultingSuccess()" [objdata]="consultingObjdata()"
     [(visible)]="visibelConsultingForm"></app-form-consulting>
+  <app-broadcast-dialog
+    audience="customers"
+    [filters]="broadcastFilters"
+    [(visible)]="broadcastVisible">
+  </app-broadcast-dialog>
 </app-dashboard-crud-page>
