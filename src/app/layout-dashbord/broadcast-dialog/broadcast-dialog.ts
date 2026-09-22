@@ -24,6 +24,7 @@ export class BroadcastDialog {
     { label: 'مستشار قانوني', value: 'CONSULTANT' },
   ];
   selectedRoles = this.roles.map((role) => role.value);
+  label = '';
   message = '';
   file: File | null = null;
   saving = signal(false);
@@ -36,6 +37,7 @@ export class BroadcastDialog {
   get audienceLabel() { return this.isUsers ? 'المستخدمين' : 'العملاء'; }
 
   onShow() {
+    this.label = '';
     this.message = '';
     this.file = null;
     this.selectedRoles = this.roles.map((role) => role.value);
@@ -68,6 +70,11 @@ export class BroadcastDialog {
   }
 
   submit() {
+    if (!this.label.trim() || this.label.trim().length > 120) {
+      this.error.set('أدخل اسم حملة لا يتجاوز 120 حرفاً');
+      return;
+    }
+    if (this.result()) return;
     if (this.saving() || (!this.message.trim() && !this.file)) {
       if (!this.message.trim() && !this.file) this.error.set('اكتب رسالة أو أرفق صورة لإرسالها');
       return;
@@ -77,6 +84,7 @@ export class BroadcastDialog {
       return;
     }
     const form = new FormData();
+    form.append('label', this.label.trim());
     form.append('message', this.message.trim());
     if (this.file) form.append('file', this.file);
     if (this.filters['search']) form.append('search', this.filters['search']);
@@ -86,7 +94,7 @@ export class BroadcastDialog {
     }
     this.saving.set(true);
     this.error.set('');
-    this.data.post<{ data: { recipients: number; sent: number; failed: number } }>(`broadcasts/${this.audience}`, form).subscribe({
+    this.data.post<{ data: { broadcastId: string; recipients: number; sent: number; failed: number } }>(`broadcasts/${this.audience}`, form).subscribe({
       next: (response) => {
         this.saving.set(false);
         const data = response.data;

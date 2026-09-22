@@ -58,6 +58,7 @@
     (click)="setRoleFilter(r.value)">
     {{ r.label }}
   </button>
+  <a class="history-link" routerLink="/dashboard/content/broadcasts" [queryParams]="{ audience: 'USER' }">سجل الرسائل</a>
 </div>
 
 <app-dashboard-crud-page

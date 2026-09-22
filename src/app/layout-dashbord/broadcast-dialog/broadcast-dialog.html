@@ -6,6 +6,9 @@
 
   <p class="scope-note">سيتم الإرسال إلى جميع {{ audienceLabel }} المطابقين للفلاتر والبحث الحاليين.</p>
 
+  <label class="field-label" for="broadcast-label">اسم الحملة</label>
+  <input id="broadcast-label" class="label-input" [(ngModel)]="label" maxlength="120" placeholder="مثال: التهنئة" />
+
   @if (isUsers) {
     <div class="role-section">
       <label>الأدوار المستهدفة</label>
@@ -37,7 +40,7 @@
 
   <ng-template #footer>
     <button type="button" class="cancel" (click)="close()">إلغاء</button>
-    <button type="button" class="send" [disabled]="saving()" (click)="submit()">
+    <button type="button" class="send" [disabled]="saving() || !!result()" (click)="submit()">
       <i class="fa-brands fa-whatsapp"></i> {{ saving() ? 'جارٍ الإرسال...' : 'إرسال' }}
     </button>
   </ng-template>

@@ -19,6 +19,7 @@
   &:hover { border-color: #6366f1; color: #6366f1; }
   &.active { background: #6366f1; color: #fff; border-color: #6366f1; }
 }
+.history-link { padding: .35rem 1rem; border-radius: 20px; background: #dcfce7; color: #166534; text-decoration: none; font-size: .82rem; }
 
 /* The shared table clips every cell at max-width:200px with an ellipsis. The role
    column holds the role name + a variable number of case-count badges, so that cap

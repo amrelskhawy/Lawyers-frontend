@@ -23,6 +23,7 @@ import { DocumentSigner } from './document-signer/document-signer';
 import { Tasks } from './tasks/tasks';
 import { Articles } from './articles/articles';
 import { Feedback } from './feedback/feedback';
+import { BroadcastHistory } from './broadcast-history/broadcast-history';
 
 const routes: Routes = [
   {
@@ -42,6 +43,11 @@ const routes: Routes = [
       {
         path: 'users',
         component: Users,
+        canActivate: [roleGuard('ADMIN')],
+      },
+      {
+        path: 'broadcasts',
+        component: BroadcastHistory,
         canActivate: [roleGuard('ADMIN')],
       },
 

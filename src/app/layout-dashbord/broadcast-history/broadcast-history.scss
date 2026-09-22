@@ -1,0 +1,13 @@
+.broadcast-history { padding: 1.5rem; }
+header, .filters { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+header { margin-bottom: 1rem; } h2 { margin: 0 0 .25rem; color: #1e293b; } p { margin: 0; color: #64748b; }
+.filters { justify-content: flex-start; margin-bottom: 1rem; } .filters input { min-width: min(100%, 340px); flex: 1; }
+input, select, button { font: inherit; padding: .6rem .8rem; border: 1px solid #cbd5e1; border-radius: .5rem; background: white; }
+button { cursor: pointer; background: #128c7e; color: white; border-color: #128c7e; } button:disabled { opacity: .6; }
+.table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: .7rem; background: white; }
+table { width: 100%; border-collapse: collapse; text-align: right; } th, td { padding: .8rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; } th { background: #f8fafc; white-space: nowrap; }
+.message-id { max-width: 240px; overflow-wrap: anywhere; } .empty { text-align: center; color: #64748b; }
+.broadcast-id { display: block; color: #94a3b8; font-size: .7rem; overflow-wrap: anywhere; }
+.status { color: #166534; background: #dcfce7; border-radius: 1rem; padding: .2rem .6rem; white-space: nowrap; }
+.status.failed { color: #991b1b; background: #fee2e2; } .status.pending { color: #92400e; background: #fef3c7; }
+.error { color: #b91c1c; margin-bottom: .75rem; }

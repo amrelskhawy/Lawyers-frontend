@@ -10,6 +10,12 @@
   </div>
 </ng-template>
 
+@if (canBroadcast) {
+  <div class="broadcast-history-link" dir="rtl">
+    <a routerLink="/dashboard/content/broadcasts" [queryParams]="{ audience: 'CUSTOMER' }">سجل الرسائل</a>
+  </div>
+}
+
 <app-dashboard-crud-page
   endpoint="customers"
   deleteEndpoint="customers"

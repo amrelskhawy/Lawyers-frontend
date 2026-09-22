@@ -7,6 +7,7 @@
 .role-tab { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
 .role-tab.active { background: #dcfce7; color: #166534; border-color: #86efac; }
 textarea { box-sizing: border-box; width: 100%; resize: vertical; padding: .75rem; border: 1px solid #cbd5e1; border-radius: .5rem; font: inherit; }
+.label-input { box-sizing: border-box; width: 100%; padding: .7rem; margin-bottom: 1rem; border: 1px solid #cbd5e1; border-radius: .5rem; font: inherit; }
 .file-row { display: flex; align-items: center; gap: .55rem; margin-top: 1rem; }
 .image-button { color: #166534; background: #dcfce7; }
 .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #475569; font-size: .85rem; }

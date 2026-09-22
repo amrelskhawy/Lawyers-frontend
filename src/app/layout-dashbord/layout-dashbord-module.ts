@@ -70,6 +70,7 @@ import { FormArticle } from './articles/form-article/form-article';
 import { ShowArticleData } from './articles/show-article-data/show-article-data';
 import { Feedback } from './feedback/feedback';
 import { BroadcastDialog } from './broadcast-dialog/broadcast-dialog';
+import { BroadcastHistory } from './broadcast-history/broadcast-history';
 
 @NgModule({
   declarations: [
@@ -126,6 +127,7 @@ import { BroadcastDialog } from './broadcast-dialog/broadcast-dialog';
     ShowArticleData,
     Feedback,
     BroadcastDialog,
+    BroadcastHistory,
   ],
   imports: [
     CommonModule,
