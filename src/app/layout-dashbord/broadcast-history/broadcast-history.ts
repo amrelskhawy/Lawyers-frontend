@@ -54,6 +54,7 @@ export class BroadcastHistory implements OnInit {
         this.rows.set(response.data ?? []);
         this.total.set(response.meta?.total ?? 0);
         this.loading.set(false);
+        this.refreshStatuses();
       },
       error: () => {
         this.rows.set([]);
@@ -62,6 +63,40 @@ export class BroadcastHistory implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  /** Re-checks WAAPI for the currently visible "submitted" rows, since a message
+   *  accepted at send time can still bounce afterwards without us hearing about it. */
+  private refreshStatuses() {
+    const messageIds = this.rows()
+      .filter((row) => row.status === 'SUBMITTED' && row.messageId)
+      .map((row) => row.messageId as string);
+    if (!messageIds.length) return;
+
+    this.data
+      .post<{ data: { messageId: string; status?: 'FAILED'; providerStatus: string }[] }>(
+        'broadcasts/deliveries/refresh-status',
+        { messageIds },
+      )
+      .subscribe({
+        next: (response) => {
+          const updates = new Map((response.data ?? []).map((update) => [update.messageId, update]));
+          if (!updates.size) return;
+          this.rows.update((rows) =>
+            rows.map((row) => {
+              const update = row.messageId ? updates.get(row.messageId) : undefined;
+              if (!update) return row;
+              return {
+                ...row,
+                status: update.status ?? row.status,
+                providerStatus: update.providerStatus,
+                failureReason: update.status === 'FAILED' ? 'تعذر تسليم الرسالة' : row.failureReason,
+              };
+            }),
+          );
+        },
+        error: () => {},
+      });
   }
 
   changePage(event: { page?: number; rows?: number }) {
