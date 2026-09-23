@@ -26,14 +26,14 @@
   <textarea id="broadcast-message" [(ngModel)]="message" rows="5" placeholder="اكتب رسالتك هنا..."></textarea>
 
   <div class="file-row">
-    <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)">
-    <button type="button" class="image-button" (click)="fileInput.click()"><i class="fa-solid fa-image"></i> إرفاق صورة</button>
+    <input #fileInput type="file" accept="image/*,video/*,application/pdf" hidden (change)="onFileSelected($event)">
+    <button type="button" class="image-button" (click)="fileInput.click()"><i class="fa-solid fa-paperclip"></i> إرفاق ملف</button>
     @if (file) {
       <span class="file-name">{{ file.name }}</span>
-      <button type="button" class="remove-file" (click)="file = null" aria-label="إزالة الصورة">×</button>
+      <button type="button" class="remove-file" (click)="file = null" aria-label="إزالة الملف">×</button>
     }
   </div>
-  <small>الصورة تُرسل كرسالة وسائط عبر واتساب، بحد أقصى 5 ميجابايت.</small>
+  <small>يُرسل الملف كرسالة وسائط عبر واتساب. الحد الأقصى: صورة 5 ميجابايت، فيديو 16 ميجابايت، PDF‏ 100 ميجابايت.</small>
 
   @if (error()) { <p class="error">{{ error() }}</p> }
   @if (result()) { <p class="success">{{ result() }}</p> }
