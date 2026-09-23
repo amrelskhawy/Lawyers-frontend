@@ -34,7 +34,7 @@
             <td>{{ row.broadcast.audience === 'USER' ? 'مستخدم' : 'عميل' }}</td>
             <td dir="ltr">{{ row.phone }}</td>
             <td><span>{{ row.broadcast.label }}</span><small class="broadcast-id" dir="ltr">{{ row.broadcast.id }}</small></td>
-            <td><span class="status" [class.failed]="row.status === 'FAILED'" [class.pending]="row.status === 'PENDING'">{{ statusLabel(row.status) }}</span></td>
+            <td><span class="status" [class.failed]="row.status === 'FAILED'" [class.pending]="row.status === 'PENDING'" [class.read]="row.status === 'SUBMITTED' && row.providerStatus === 'read'">{{ statusLabel(row) }}</span></td>
             <td class="message-id" dir="ltr">{{ row.messageId || '—' }}</td>
             <td>{{ row.failureReason || '—' }}</td>
             <td>{{ row.createdAt | date:'short' }}</td>

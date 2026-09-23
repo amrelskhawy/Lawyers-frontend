@@ -2,6 +2,9 @@ import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Data } from '../../core/Servies/data';
 
+/** الحالات المتوقعة (WAAPI docs): queued, sent, delivered, read, failed. */
+type WaapiDeliveryStatus = 'queued' | 'sent' | 'delivered' | 'read' | 'failed';
+
 interface Delivery {
   id: string;
   recipientId: string;
@@ -9,7 +12,7 @@ interface Delivery {
   phone: string;
   status: 'PENDING' | 'SUBMITTED' | 'FAILED';
   messageId: string | null;
-  providerStatus: string | null;
+  providerStatus: WaapiDeliveryStatus | null;
   failureReason: string | null;
   createdAt: string;
   broadcast: { id: string; label: string; audience: 'USER' | 'CUSTOMER' };
@@ -74,7 +77,7 @@ export class BroadcastHistory implements OnInit {
     if (!messageIds.length) return;
 
     this.data
-      .post<{ data: { messageId: string; status?: 'FAILED'; providerStatus: string }[] }>(
+      .post<{ data: { messageId: string; status?: 'FAILED'; providerStatus: WaapiDeliveryStatus }[] }>(
         'broadcasts/deliveries/refresh-status',
         { messageIds },
       )
@@ -105,7 +108,20 @@ export class BroadcastHistory implements OnInit {
     this.load();
   }
 
-  statusLabel(status: Delivery['status']) {
-    return { PENDING: 'قيد الإرسال', SUBMITTED: 'قُبلت من واتساب', FAILED: 'فشل الإرسال' }[status];
+  private static readonly PROVIDER_STATUS_LABELS: Record<WaapiDeliveryStatus, string> = {
+    queued: 'في قائمة الانتظار',
+    sent: 'أُرسلت',
+    delivered: 'تم التسليم',
+    read: 'تمت القراءة',
+    failed: 'فشل الإرسال',
+  };
+
+  /** `SUBMITTED` only means WAAPI accepted the message — show the finer-grained
+   *  provider status (queued/sent/delivered/read) once we have it instead of the generic label. */
+  statusLabel(row: Delivery) {
+    if (row.status === 'SUBMITTED' && row.providerStatus) {
+      return BroadcastHistory.PROVIDER_STATUS_LABELS[row.providerStatus] ?? 'قُبلت من واتساب';
+    }
+    return { PENDING: 'قيد الإرسال', SUBMITTED: 'قُبلت من واتساب', FAILED: 'فشل الإرسال' }[row.status];
   }
 }
