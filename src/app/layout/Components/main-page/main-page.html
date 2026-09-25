@@ -32,6 +32,12 @@
 }
 
 @defer (on viewport; prefetch on idle) {
+  <app-latest-articles id="Articles"></app-latest-articles>
+} @placeholder {
+  <div id="Articles"></div>
+}
+
+@defer (on viewport; prefetch on idle) {
   <app-feedback-section id="Feedback"></app-feedback-section>
 } @placeholder {
   <div id="Feedback"></div>

@@ -1,0 +1,49 @@
+@use '../../../../styles' as *;
+@use '../../Anmitions.scss' as *;
+
+.latest-articles {
+  padding-block: var(--section-y);
+  text-align: center;
+}
+
+@include section-header();
+
+.section-subtitle {
+  color: var(--color-on-dark);
+  opacity: 0.85;
+  margin: 0 auto var(--space-8);
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  text-align: start;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-8);
+  border: 1px solid var(--gold-500);
+  color: var(--gold-500);
+  border-radius: var(--radius-pill);
+  padding: var(--space-3) var(--space-6);
+  text-decoration: none;
+  font-weight: var(--fw-bold);
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+
+  &:hover {
+    background: var(--gold-500);
+    color: var(--obsidian-900);
+  }
+}

@@ -34,6 +34,8 @@ import { ServicesIndex } from './Components/services-index/services-index';
 import { ServiceCategoryPage } from './Components/service-category-page/service-category-page';
 import { FeedbackSection } from './Components/feedback-section/feedback-section';
 import { FeedbackPage } from './Components/feedback-page/feedback-page';
+import { ArticleCard } from './Components/article-card/article-card';
+import { LatestArticles } from './Components/latest-articles/latest-articles';
 @NgModule({
   declarations: [
     MainPage,
@@ -57,6 +59,8 @@ import { FeedbackPage } from './Components/feedback-page/feedback-page';
     ServiceCategoryPage,
     FeedbackSection,
     FeedbackPage,
+    ArticleCard,
+    LatestArticles,
   ],
   imports: [
     TranslateModule,

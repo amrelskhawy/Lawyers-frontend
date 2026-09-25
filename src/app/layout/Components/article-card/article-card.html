@@ -1,0 +1,31 @@
+<a class="card" [routerLink]="['/articles', article().slug]">
+  <div class="card-cover">
+    @if (article().coverImage && !coverFailed()) {
+      <img [src]="article().coverImage" [alt]="article().title" loading="lazy"
+        (error)="coverFailed.set(true)" />
+    } @else {
+      <span class="cover-fallback"><i class="fa-regular fa-newspaper"></i></span>
+    }
+  </div>
+
+  <div class="card-body">
+    <h2>{{ article().title }}</h2>
+    @if (article().excerpt) {
+      <p class="card-excerpt">{{ article().excerpt }}</p>
+    }
+
+    <div class="card-meta">
+      @if (article().publishedAt) {
+        <span>{{ article().publishedAt | date: 'mediumDate' }}</span>
+      }
+      @if (article().createdBy?.name) {
+        <span>{{ article().createdBy?.name }}</span>
+      }
+    </div>
+
+    <span class="card-cta">
+      {{ 'article_read_more' | translate }}
+      <i class="fa-solid fa-arrow-left"></i>
+    </span>
+  </div>
+</a>

@@ -1,0 +1,21 @@
+@if (articles().length) {
+  <section class="latest-articles container">
+    <div class="section-title">
+      <h2 pAnimateOnScroll [threshold]="0" enterClass="my-enter-top" leaveClass="my-leave-animation">
+        {{ 'LATEST_ARTICLES_TITLE' | translate }}
+      </h2>
+    </div>
+    <p class="section-subtitle">{{ 'articles_page_subtitle' | translate }}</p>
+
+    <div class="cards-grid">
+      @for (article of articles(); track article.id) {
+        <app-article-card class="article-card--dark" [article]="article" />
+      }
+    </div>
+
+    <a class="view-all" routerLink="/articles">
+      {{ 'LATEST_ARTICLES_VIEW_ALL' | translate }}
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+    </a>
+  </section>
+}
