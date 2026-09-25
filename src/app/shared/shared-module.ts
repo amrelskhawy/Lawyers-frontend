@@ -24,6 +24,7 @@ import { NoData } from './no-data/no-data';
 import { HijriDatepicker } from './hijri-datepicker/hijri-datepicker';
 import { Time12Pipe } from './time12-pipe';
 import { ArticleHtmlPipe } from './article-html-pipe';
+import { WhatsappUrlPipe } from './whatsapp-url-pipe';
 import { FormsModule } from '@angular/forms';
 import { PwaUpdate } from './pwa-update/pwa-update';
 import { PwaInstall } from './pwa-install/pwa-install';
@@ -47,6 +48,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     HijriDatepicker,
     Time12Pipe,
     ArticleHtmlPipe,
+    WhatsappUrlPipe,
     PwaUpdate,
     PwaInstall,
     ContactFab,
@@ -77,6 +79,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     HijriDatepicker,
     Time12Pipe,
     ArticleHtmlPipe,
+    WhatsappUrlPipe,
     PwaUpdate,
     PwaInstall,
     ContactFab,

@@ -1,3 +1,16 @@
+<!-- Phone cell: the number plus a WhatsApp shortcut when it can be dialled -->
+<ng-template #phoneCell let-row>
+  <span class="phone-cell">
+    <span dir="ltr">{{ row.phone || '—' }}</span>
+    @if (row.phone | whatsappUrl; as wa) {
+      <a class="whatsapp-link" [href]="wa" target="_blank" rel="noopener noreferrer"
+        [attr.aria-label]="'WHATSAPP' | translate" [pTooltip]="'WHATSAPP' | translate" tooltipPosition="top">
+        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+      </a>
+    }
+  </span>
+</ng-template>
+
 <ng-template #actions let-item let-onDelete="delete">
   <div class="action-btn">
     <button [attr.aria-label]="'edit'|translate" (click)="onEditData(item)" class="edit-btn">
@@ -21,6 +34,7 @@
   deleteEndpoint="customers"
   bulkDeleteEndpoint="customers/many"
   [columns]="columns"
+  [columnTemplates]="{ phone: phoneCell }"
   [searchFields]="searchFields"
   [selectable]="true"
   [actionsTemplate]="actions"
