@@ -3,7 +3,7 @@
 
 .about-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   position: relative;
   align-items: center;
   gap: var(--space-8);
@@ -51,6 +51,9 @@
   }
 
   .img-1 {
+    max-width: 100%;
+    height: auto;
+    max-height: 300px;
     object-fit: contain;
     object-position: center;
     filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
@@ -185,7 +188,7 @@
 
 @media (max-width: 1200px) {
   .about-section {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     text-align: center;
     gap: var(--space-7);
   }
@@ -204,7 +207,6 @@
     }
 
     ul {
-      display: inline-block;
 
       li {
         justify-content: flex-start;
