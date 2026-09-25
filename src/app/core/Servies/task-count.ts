@@ -1,6 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Data } from './data';
 
+export type TaskScopeCounts = { all: number; assigned: number; created: number; completed: number };
+
 /**
  * Open-task counter behind the sidebar badge. It lives in a service rather than
  * in the menu component so the tasks page can refresh it the moment a task is
@@ -14,6 +16,9 @@ export class TaskCount {
   /** Tasks visible to me that are not DONE yet. */
   readonly openCount = signal<number>(0);
 
+  /** Per-tab totals for the tasks page, from the same request as the badge. */
+  readonly scopeCounts = signal<TaskScopeCounts>({ all: 0, assigned: 0, created: 0, completed: 0 });
+
   private timer: any = null;
 
   /** Poll cadence — slow on purpose: this is a badge, not a live feed. */
@@ -22,7 +27,10 @@ export class TaskCount {
   refresh() {
     if (!sessionStorage.getItem('token')) return;
     this.data.get<any>('tasks/open-count').subscribe({
-      next: (res) => this.openCount.set(res?.data?.count ?? 0),
+      next: (res) => {
+        this.openCount.set(res?.data?.count ?? 0);
+        if (res?.data?.scopes) this.scopeCounts.set(res.data.scopes);
+      },
       // A failing badge must never surface as an error to the user.
       error: () => {},
     });
