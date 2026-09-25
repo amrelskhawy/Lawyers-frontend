@@ -10,13 +10,13 @@ $gray-text: #64748b;
 .modern-chatbot-wrapper {
   position: fixed;
   bottom: 12px;
-  right: 12px;
+  left: 12px;
   z-index: 99999;
   font-family: inherit;
 
   :host-context([dir='rtl']) & {
-    right: auto;
-    left: 12px;
+    left: auto;
+    right: 12px;
   }
 
   // Floating Action Button
@@ -34,12 +34,12 @@ $gray-text: #64748b;
     justify-content: center;
     position: absolute;
     bottom: 0;
-    right: 0;
+    left: 0;
     overflow: hidden;
 
     :host-context([dir='rtl']) & {
-      right: auto;
-      left: 0;
+      left: auto;
+      right: 0;
     }
 
     &:hover {
@@ -58,7 +58,7 @@ $gray-text: #64748b;
   .chatbot-window {
     position: absolute;
     bottom: 85px; // above FAB
-    right: 0;
+    left: 0;
     width: 360px;
     height: 600px;
     max-height: calc(100vh - 120px);
@@ -68,16 +68,16 @@ $gray-text: #64748b;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transform-origin: bottom right;
+    transform-origin: bottom left;
     transform: scale(0.6) translateY(20px);
     opacity: 0;
     pointer-events: none;
     transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 
     :host-context([dir='rtl']) & {
-      right: auto;
-      left: 0;
-      transform-origin: bottom left;
+      left: auto;
+      right: 0;
+      transform-origin: bottom right;
     }
 
     &.is-open {
@@ -561,11 +561,11 @@ $gray-text: #64748b;
 @media (max-width: 768px) {
   .modern-chatbot-wrapper {
     bottom: 10px;
-    right: 10px;
+    left: 10px;
 
     :host-context([dir='rtl']) & {
-      right: auto;
-      left: 10px;
+      left: auto;
+      right: 10px;
     }
 
     .chatbot-fab {

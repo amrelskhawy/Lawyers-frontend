@@ -1,4 +1,4 @@
-<div class="contact-fab-stack" [class.with-chat]="withChat">
+<div class="contact-fab-stack">
 
   <!-- Call Button -->
   <a [href]="'tel:' + phone" class="contact-fab call-fab" [attr.aria-label]="'CALL_US' | translate"
@@ -10,6 +10,12 @@
   <a [href]="whatsapp" target="_blank" rel="noopener noreferrer" class="contact-fab whatsapp-fab"
     [attr.aria-label]="'WHATSAPP' | translate" [attr.title]="'WHATSAPP' | translate">
     <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+  </a>
+
+  <!-- Location Button -->
+  <a [href]="location" target="_blank" rel="noopener noreferrer" class="contact-fab location-fab"
+    [attr.aria-label]="'OUR_LOCATION' | translate" [attr.title]="'OUR_LOCATION' | translate">
+    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
   </a>
 
 </div>
