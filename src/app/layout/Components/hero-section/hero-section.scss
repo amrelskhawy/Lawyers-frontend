@@ -215,6 +215,10 @@
     border-radius: var(--radius-pill);
     text-decoration: none;
     box-shadow: var(--shadow-gold);
+    /* The scale's halo (.imges::before, 150% of the video) extends past the
+       video and would otherwise paint over the button when stacked below it. */
+    position: relative;
+    z-index: 1;
 
     i {
       transition: transform var(--dur-fast) var(--ease-out);
