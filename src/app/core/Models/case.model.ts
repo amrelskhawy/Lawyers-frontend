@@ -56,12 +56,14 @@ export interface IDataCase {
   preferredLawyerId: string | null;
   preferredLawyerName: string | null;
   assignmentStatus: CaseAssignmentStatus;
+  lawyerAssignedAt: string | null;
   assignmentRejectedAt: string | null;
   assignmentRejectionReason: string | null;
   // Consultant slot (independent lifecycle)
   consultantId: string | null;
   consultantName: string | null;
   consultantAssignmentStatus: CaseAssignmentStatus;
+  consultantAssignedAt: string | null;
   consultantAssignmentRejectedAt: string | null;
   consultantAssignmentRejectionReason: string | null;
   // Stand-ins: who covers each slot while its holder is away. Set directly by
