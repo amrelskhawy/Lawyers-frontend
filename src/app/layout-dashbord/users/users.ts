@@ -146,11 +146,10 @@ export class Users implements OnInit {
 
   /** Open the cases page filtered to this user's closed (completed) cases. */
   goToUserClosedCases(row: IUser) {
-    this.router.navigate(['/dashboard/content/client-cases'], {
+    this.router.navigate(['/dashboard/content/closed-cases'], {
       queryParams: {
         lawyerId: row.id,
         assigneeName: row.nameAr || row.name,
-        onlyClosed: 'true',
       },
     });
   }

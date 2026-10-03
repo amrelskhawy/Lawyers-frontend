@@ -89,7 +89,15 @@ const routes: Routes = [
       {
         path: 'client-cases',
         component: ClientCases,
-        data: { fixedFilter: { isRealCustomer: 'true' } },
+        // Closed (completed) cases are listed on their own page, not mixed in here.
+        data: { fixedFilter: { isRealCustomer: 'true', excludeClosed: 'true' } },
+        canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT')],
+      },
+      // ── Closed Cases: the same table, narrowed to completed client cases ──
+      {
+        path: 'closed-cases',
+        component: ClientCases,
+        data: { fixedFilter: { isRealCustomer: 'true', onlyClosed: 'true' }, closedView: true },
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT')],
       },
       // ── Customer Meetings: cases not (yet) flagged as real customers ──────

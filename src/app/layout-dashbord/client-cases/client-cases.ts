@@ -92,6 +92,9 @@ export class ClientCases implements OnInit {
   // "isLawyer" historically means "an assignee role" (lawyer OR consultant) — kept for
   // shared gating (add button, delete, reports). Slot-specific logic uses mySlotStatus().
   get isLawyer(): boolean { return this.role === 'LAWYER' || this.role === 'CONSULTANT'; }
+
+  /** True on the Closed Cases page (same component, route data `closedView`). */
+  get isClosedView(): boolean { return !!this.route.snapshot.data['closedView']; }
   get isConsultantRole(): boolean { return this.role === 'CONSULTANT'; }
   get isReceptionist(): boolean { return this.role === 'RECEPTIONIST'; }
 
@@ -165,10 +168,6 @@ export class ClientCases implements OnInit {
       if (caseDegree) {
         filter['caseDegree'] = caseDegree;
         this.filterDegreeLabel.set(this.degreeLabelFor(caseDegree));
-      }
-      // Optional closed-only scope, e.g. when the Users page "closed cases" badge was clicked.
-      if (this.route.snapshot.queryParamMap.get('onlyClosed') === 'true') {
-        filter['onlyClosed'] = 'true';
       }
       this.casesFilter.set(filter);
       this.filterAssigneeName.set(this.route.snapshot.queryParamMap.get('assigneeName') ?? '');
@@ -260,22 +259,25 @@ export class ClientCases implements OnInit {
     return this.casesFilter()['caseDegree'] === value;
   }
 
-  /** Toggle filter to show only closed (completed) cases. */
+  /**
+   * The closed-cases card switches between the Client Cases page (open cases only)
+   * and the dedicated Closed Cases page. A user filter handed over from the Users
+   * page (lawyerId/assigneeName) is carried across; a degree filter is not, since
+   * closed cases aren't counted per degree.
+   */
   toggleClosedFilter() {
-    const next = { ...this.casesFilter() };
-    if (next['onlyClosed']) {
-      delete next['onlyClosed'];
-    } else {
-      next['onlyClosed'] = 'true';
-      // Clear degree filter when switching to closed view.
-      delete next['caseDegree'];
-      this.filterDegreeLabel.set('');
+    const queryParams: { [key: string]: any } = {};
+    const lawyerId = this.casesFilter()['lawyerId'];
+    if (lawyerId) {
+      queryParams['lawyerId'] = lawyerId;
+      if (this.filterAssigneeName()) queryParams['assigneeName'] = this.filterAssigneeName();
     }
-    this.casesFilter.set(next);
+    const target = this.isClosedView ? 'client-cases' : 'closed-cases';
+    this.router.navigate(['/dashboard/content', target], { queryParams });
   }
 
   get isClosedFilterActive(): boolean {
-    return !!this.casesFilter()['onlyClosed'];
+    return this.isClosedView;
   }
 
   /** Return to the Users page we were filtered from (the banner only shows when

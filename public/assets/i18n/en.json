@@ -901,6 +901,8 @@
   "memo_type_label": "Memo type",
   "case_degree_other_placeholder": "Describe the degree",
   "closed_cases": "Closed Cases",
+  "back_to_client_cases": "Back to client cases",
+  "show_closed_cases": "Show closed cases",
   "case_state": "Case State",
   "case_state_closed": "Closed",
   "case_state_open": "Active",

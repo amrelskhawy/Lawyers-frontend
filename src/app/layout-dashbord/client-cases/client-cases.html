@@ -170,6 +170,7 @@
 <!-- Per-degree summary cards (الدرجات) — click to filter the table by that degree,
      click the active card again to clear it. Counts refresh on every table load. -->
 <div class="degree-summary-cards">
+  <ng-container *ngIf="!isClosedView">
   <div class="degree-stat-card" *ngFor="let d of degreeCounts()"
     role="button" tabindex="0"
     [class.active]="isDegreeActive(d.value)"
@@ -194,6 +195,7 @@
     </div>
     <div class="stat-bg-icon"><i class="fa-solid fa-scale-balanced"></i></div>
   </div>
+  </ng-container>
 
   <!-- Closed cases card -->
   <div class="degree-stat-card"
@@ -201,7 +203,7 @@
     [class.active]="isClosedFilterActive"
     [class.dimmed]="casesFilter()['caseDegree'] && !isClosedFilterActive"
     style="background: linear-gradient(135deg, #0f766e, #2dd4bf);"
-    [pTooltip]="(isClosedFilterActive ? 'clear_filter' : 'filter_by_this_degree') | translate"
+    [pTooltip]="(isClosedFilterActive ? 'back_to_client_cases' : 'show_closed_cases') | translate"
     tooltipPosition="top"
     (click)="toggleClosedFilter()"
     (keydown.enter)="toggleClosedFilter()" (keydown.space)="toggleClosedFilter()">
@@ -222,7 +224,7 @@
 </div>
 
 <app-dashboard-crud-page endpoint="cases" deleteEndpoint="cases" [columns]="columns" [searchFields]="searchFields"
-  [actionsTemplate]="actions" [columnTemplates]="columnTemplates" [dataMapper]="dataMapper" [showAddButton]="!isLawyer"
+  [actionsTemplate]="actions" [columnTemplates]="columnTemplates" [dataMapper]="dataMapper" [showAddButton]="!isLawyer && !isClosedView"
   [extraParams]="casesFilter()"
   (addNew)="visibelform.set(true)" (metaLoaded)="onCasesMeta($event)">
 
