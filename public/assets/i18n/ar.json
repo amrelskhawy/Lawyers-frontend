@@ -901,8 +901,6 @@
   "memo_type_label": "نوع المذكرة",
   "case_degree_other_placeholder": "اكتب نوع الدرجة",
   "closed_cases": "القضايا المنتهية",
-  "back_to_client_cases": "العودة إلى قضايا العملاء",
-  "show_closed_cases": "عرض القضايا المنتهية",
   "case_state": "حالة القضية",
   "case_state_closed": "منتهية",
   "case_state_open": "قائمه",

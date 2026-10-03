@@ -142,11 +142,6 @@ export class Menue implements OnInit, OnDestroy {
         icon: 'fa-solid fa-folder-open',
         route: '/dashboard/content/client-cases',
       },
-      {
-        name: 'closed_cases',
-        icon: 'fa-solid fa-circle-check',
-        route: '/dashboard/content/closed-cases',
-      },
 
       // ── Reports — admin, moderator, lawyer (not receptionist) ─
       ...(isAdmin || isModerator ? [{
