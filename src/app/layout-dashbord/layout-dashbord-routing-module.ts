@@ -202,6 +202,12 @@ const routes: Routes = [
         component: Articles,
         canActivate: [roleGuard('ADMIN', 'MODERATOR')],
       },
+      {
+        path: 'news',
+        component: Articles,
+        data: { category: 'NEWS' },
+        canActivate: [roleGuard('ADMIN', 'MODERATOR')],
+      },
 
       // ── Admin + Moderator: customer feedback moderation ──────────────────
       {

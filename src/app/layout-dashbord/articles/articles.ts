@@ -1,12 +1,13 @@
-import { Component, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { IColumn } from '../types/shared';
 import { Data } from '../../core/Servies/data';
-import { ArticleStatus, IArticle } from '../../core/Models/article.model';
+import { ArticleCategory, ArticleStatus, IArticle } from '../../core/Models/article.model';
 
 /**
- * Articles list. The endpoint is already gated to ADMIN/MODERATOR server-side,
+ * Articles list — also serves the News page, scoped by the route's `category`. The endpoint is already gated to ADMIN/MODERATOR server-side,
  * so every row here is editable by whoever can reach the page.
  */
 @Component({
@@ -24,8 +25,11 @@ export class Articles implements OnInit {
   visibelShow = signal<boolean>(false);
   selectedArticle = signal<IArticle | null>(null);
 
-  /** Server-side status filter handed to the crud page. */
-  extraParams = signal<{ [key: string]: any }>({});
+  /** Set per route: `articles` manages ARTICLE, `news` manages NEWS. */
+  readonly category: ArticleCategory = inject(ActivatedRoute).snapshot.data['category'] ?? 'ARTICLE';
+
+  /** Server-side category + status filter handed to the crud page. */
+  extraParams = signal<{ [key: string]: any }>({ category: this.category });
   activeScope = signal<'all' | ArticleStatus>('all');
 
   constructor(
@@ -61,7 +65,9 @@ export class Articles implements OnInit {
 
   setScope(scope: 'all' | ArticleStatus) {
     this.activeScope.set(scope);
-    this.extraParams.set(scope === 'all' ? {} : { status: scope });
+    this.extraParams.set(
+      scope === 'all' ? { category: this.category } : { category: this.category, status: scope },
+    );
   }
 
   onAdd() {

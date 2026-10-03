@@ -1,8 +1,9 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Data } from '../../../core/Servies/data';
 import { Seo } from '../../../core/Servies/seo';
-import { IArticleCard } from '../../../core/Models/article.model';
+import { ARTICLE_SECTIONS, ArticleCategory, IArticleCard } from '../../../core/Models/article.model';
 
 /** Blog-index keywords — narrower than the general practice-area list on `Seo.siteKeywords`. */
 const ARTICLES_LIST_KEYWORDS: Record<'ar' | 'en', string[]> = {
@@ -10,7 +11,7 @@ const ARTICLES_LIST_KEYWORDS: Record<'ar' | 'en', string[]> = {
   en: ['legal services', 'Legal', 'legal office'],
 };
 
-/** Public blog index — published articles only, newest first. */
+/** Public blog / news index — published items of the route's category only, newest first. */
 @Component({
   selector: 'app-articles-list',
   standalone: false,
@@ -28,6 +29,10 @@ export class ArticlesList implements OnInit {
 
   private readonly PAGE_SIZE = 9;
 
+  /** Set per route: `/articles` lists ARTICLE, `/news` lists NEWS. */
+  readonly category: ArticleCategory = inject(ActivatedRoute).snapshot.data['category'] ?? 'ARTICLE';
+  readonly section = ARTICLE_SECTIONS[this.category];
+
   constructor(
     private data: Data,
     private seo: Seo,
@@ -36,9 +41,9 @@ export class ArticlesList implements OnInit {
 
   ngOnInit(): void {
     this.translate
-      .get(['articles_page_title', 'articles_page_description'])
-      .subscribe((labels: Record<string, string>) => {
-        this.pageTitle = labels['articles_page_title'];
+      .get(this.section.title)
+      .subscribe((title: string) => {
+        this.pageTitle = title;
         this.applyMetadata();
       });
     this.fetch();
@@ -51,37 +56,62 @@ export class ArticlesList implements OnInit {
    * newest posts as sitelinks under the blog result instead of one bare row.
    */
   private applyMetadata() {
-    this.translate.get('articles_page_description').subscribe((description: string) => {
+    this.translate.get(this.section.description).subscribe((description: string) => {
       this.seo.apply({
         title: this.pageTitle,
         description,
-        canonical: this.seo.url('articles'),
+        canonical: this.seo.url(this.section.path),
         type: 'website',
-        keywords: ARTICLES_LIST_KEYWORDS[this.seo.uiLanguage],
+        keywords:
+          this.category === 'ARTICLE' ? ARTICLES_LIST_KEYWORDS[this.seo.uiLanguage] : this.seo.siteKeywords,
         language: this.seo.uiLanguage,
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@type': 'Blog',
-          '@id': this.seo.url('articles'),
-          name: this.pageTitle,
-          description,
-          inLanguage: this.seo.uiLanguage,
-          publisher: { '@type': 'Organization', name: this.seo.siteName },
-          blogPost: this.articles().map((article) => ({
-            '@type': 'BlogPosting',
-            headline: article.title,
-            url: article.seo.canonical,
-            datePublished: article.seo.publishedTime ?? undefined,
-            image: article.seo.image ?? undefined,
-          })),
-        },
+        jsonLd: this.category === 'NEWS' ? this.newsJsonLd(description) : this.blogJsonLd(description),
       });
     });
   }
 
+  private blogJsonLd(description: string) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      '@id': this.seo.url(this.section.path),
+      name: this.pageTitle,
+      description,
+      inLanguage: this.seo.uiLanguage,
+      publisher: { '@type': 'Organization', name: this.seo.siteName },
+      blogPost: this.articles().map((article) => ({
+        '@type': 'BlogPosting',
+        headline: article.title,
+        url: article.seo.canonical,
+        datePublished: article.seo.publishedTime ?? undefined,
+        image: article.seo.image ?? undefined,
+      })),
+    };
+  }
+
+  /** News isn't a blog — list the items as `NewsArticle`s on a collection page. */
+  private newsJsonLd(description: string) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': this.seo.url(this.section.path),
+      name: this.pageTitle,
+      description,
+      inLanguage: this.seo.uiLanguage,
+      publisher: { '@type': 'Organization', name: this.seo.siteName },
+      hasPart: this.articles().map((item) => ({
+        '@type': 'NewsArticle',
+        headline: item.title,
+        url: item.seo.canonical,
+        datePublished: item.seo.publishedTime ?? undefined,
+        image: item.seo.image ?? undefined,
+      })),
+    };
+  }
+
   private fetch() {
     this.data
-      .get<any>('public/articles', { page: this.page(), limit: this.PAGE_SIZE })
+      .get<any>('public/articles', { page: this.page(), limit: this.PAGE_SIZE, category: this.category })
       .subscribe({
         next: (res) => {
           const rows: IArticleCard[] = res?.data ?? [];

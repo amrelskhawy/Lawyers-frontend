@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
-import { IArticle } from '../../../core/Models/article.model';
+import { IArticle, ARTICLE_SECTIONS } from '../../../core/Models/article.model';
 
 /** Read-only preview — the article exactly as a visitor would read it. */
 @Component({
@@ -20,8 +20,10 @@ export class ShowArticleData {
 
   /** Where this article lives on the public site once it is published. */
   get publicUrl(): string {
-    const slug = this.article()?.slug;
-    return slug ? `${window.location.origin}/articles/${encodeURIComponent(slug)}` : '';
+    const article = this.article();
+    if (!article?.slug) return '';
+    const path = ARTICLE_SECTIONS[article.category ?? 'ARTICLE'].path;
+    return `${window.location.origin}/${path}/${encodeURIComponent(article.slug)}`;
   }
 
   closeDialog() {

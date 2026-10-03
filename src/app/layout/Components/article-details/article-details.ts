@@ -1,9 +1,9 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { Data } from '../../../core/Servies/data';
 import { Seo } from '../../../core/Servies/seo';
-import { IArticleDetails } from '../../../core/Models/article.model';
+import { ARTICLE_SECTIONS, ArticleCategory, IArticleDetails } from '../../../core/Models/article.model';
 
 /**
  * Public reader page for one article. The body is the writer's own HTML — it is
@@ -18,6 +18,11 @@ import { IArticleDetails } from '../../../core/Models/article.model';
 })
 export class ArticleDetails implements OnInit {
   article = signal<IArticleDetails | null>(null);
+  /** Follows the item itself, so a news slug always links back to /news. */
+  section = computed(() => {
+    const fromRoute: ArticleCategory = this.route.snapshot.data['category'] ?? 'ARTICLE';
+    return ARTICLE_SECTIONS[this.article()?.category ?? fromRoute];
+  });
   loading = signal<boolean>(true);
   notFound = signal<boolean>(false);
 
@@ -104,7 +109,7 @@ export class ArticleDetails implements OnInit {
     return [
       {
         '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
+        '@type': article.category === 'NEWS' ? 'NewsArticle' : 'BlogPosting',
         mainEntityOfPage: { '@type': 'WebPage', '@id': article.seo.canonical },
         headline: article.title,
         description: article.seo.description,
@@ -127,7 +132,12 @@ export class ArticleDetails implements OnInit {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: this.seo.siteName, item: this.seo.url('') },
-          { '@type': 'ListItem', position: 2, name: 'Articles', item: this.seo.url('articles') },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: article.category === 'NEWS' ? 'News' : 'Articles',
+            item: this.seo.url(this.section().path),
+          },
           { '@type': 'ListItem', position: 3, name: article.title, item: article.seo.canonical },
         ],
       },

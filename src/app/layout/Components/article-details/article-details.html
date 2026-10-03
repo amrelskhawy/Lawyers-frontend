@@ -15,12 +15,12 @@
     <div class="container not-found">
       <i class="fa-regular fa-face-frown"></i>
       <p>{{ 'article_not_found' | translate }}</p>
-      <a class="back-link" [routerLink]="['/articles']">{{ 'article_back_to_list' | translate }}</a>
+      <a class="back-link" [routerLink]="['/', section().path]">{{ section().backToList | translate }}</a>
     </div>
   } @else if (article(); as item) {
     <article class="container">
-      <a class="back-link" [routerLink]="['/articles']">
-        <i class="fa-solid fa-arrow-right"></i> {{ 'article_back_to_list' | translate }}
+      <a class="back-link" [routerLink]="['/', section().path]">
+        <i class="fa-solid fa-arrow-right"></i> {{ section().backToList | translate }}
       </a>
 
       <h1 class="article-title">{{ item.title }}</h1>
@@ -52,7 +52,7 @@
         <h2>{{ 'article_related' | translate }}</h2>
         <div class="related-grid">
           @for (related of item.related; track related.id) {
-            <a class="related-card" [routerLink]="['/articles', related.slug]">
+            <a class="related-card" [routerLink]="['/', section().path, related.slug]">
               <div class="related-cover">
                 @if (related.coverImage && !relatedCoverFailed(related.id)) {
                   <img [src]="related.coverImage" [alt]="related.title" loading="lazy"

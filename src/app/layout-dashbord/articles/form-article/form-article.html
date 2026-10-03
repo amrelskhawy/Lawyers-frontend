@@ -10,8 +10,8 @@
   <ng-template pTemplate="headless">
     <div class="Header-Popup-Task">
       <div>
-        <h3>{{ 'articles' | translate }}</h3>
-        <p>{{ (editing() ? 'edit_article' : 'add_article') | translate }}</p>
+        <h3>{{ section.manageTitle | translate }}</h3>
+        <p>{{ (editing() ? section.edit : section.add) | translate }}</p>
       </div>
 
       <img height="100" width="100" src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="header-logo" />

@@ -2,7 +2,13 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, signal, View
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { map, Observable } from 'rxjs';
 import { Data } from '../../../core/Servies/data';
-import { ArticleStatus, IArticle, IArticlePayload } from '../../../core/Models/article.model';
+import {
+  ARTICLE_SECTIONS,
+  ArticleCategory,
+  ArticleStatus,
+  IArticle,
+  IArticlePayload,
+} from '../../../core/Models/article.model';
 import { MediaPlacementController, registerVideoBlot } from './media-placement';
 
 /** 5 MB — matches the limit multer enforces on the upload endpoint. */
@@ -35,6 +41,12 @@ export class FormArticle implements OnInit, OnDestroy {
   @Input() visible: boolean = false;
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() success = new EventEmitter<boolean>();
+
+  /** Which section this form writes to — new items are created in it. */
+  @Input() category: ArticleCategory = 'ARTICLE';
+  get section() {
+    return ARTICLE_SECTIONS[this.category];
+  }
 
   @Input() set objdata(value: IArticle | null) {
     this.editing.set(value ?? null);
@@ -334,6 +346,8 @@ export class FormArticle implements OnInit, OnDestroy {
       keywords: this.parseKeywords(raw.keywords),
       noIndex: !!raw.noIndex,
     };
+    // Set on create only; an edited item stays in the section it was written in.
+    if (!this.editing()?.id) body.category = this.category;
     // An untouched slug is left to the server, which derives it from the title.
     if (raw.slug?.trim()) body.slug = raw.slug.trim();
 

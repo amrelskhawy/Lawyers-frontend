@@ -2,10 +2,10 @@
   <section class="latest-articles container">
     <div class="section-title">
       <h2 pAnimateOnScroll [threshold]="0" enterClass="my-enter-top" leaveClass="my-leave-animation">
-        {{ 'LATEST_ARTICLES_TITLE' | translate }}
+        {{ section().latestTitle | translate }}
       </h2>
     </div>
-    <p class="section-subtitle">{{ 'articles_page_subtitle' | translate }}</p>
+    <p class="section-subtitle">{{ section().subtitle | translate }}</p>
 
     <div class="cards-grid">
       @for (article of articles(); track article.id) {
@@ -13,8 +13,8 @@
       }
     </div>
 
-    <a class="view-all" routerLink="/articles">
-      {{ 'LATEST_ARTICLES_VIEW_ALL' | translate }}
+    <a class="view-all" [routerLink]="['/', section().path]">
+      {{ section().viewAll | translate }}
       <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
     </a>
   </section>

@@ -13,6 +13,8 @@ const routes: Routes = [
   {path:"booking",component:Reservations},
   {path:"articles",component:ArticlesList},
   {path:"articles/:slug",component:ArticleDetails},
+  {path:"news",component:ArticlesList,data:{category:"NEWS"}},
+  {path:"news/:slug",component:ArticleDetails,data:{category:"NEWS"}},
   {path:"services",component:ServicesIndex},
   {path:"services/:slug",component:ServiceCategoryPage},
   {path:"feedback",component:FeedbackPage},

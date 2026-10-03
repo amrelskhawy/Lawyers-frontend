@@ -1,5 +1,53 @@
 export type ArticleStatus = 'DRAFT' | 'PUBLISHED';
 
+/** ARTICLE is a blog post; NEWS is a company announcement. Same editor and workflow. */
+export type ArticleCategory = 'ARTICLE' | 'NEWS';
+
+/** Public URL section and translation keys for each category's pages. */
+export interface IArticleSection {
+  path: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  empty: string;
+  backToList: string;
+  latestTitle: string;
+  viewAll: string;
+  /** Dashboard labels. */
+  manageTitle: string;
+  add: string;
+  edit: string;
+}
+
+export const ARTICLE_SECTIONS: Record<ArticleCategory, IArticleSection> = {
+  ARTICLE: {
+    path: 'articles',
+    title: 'articles_page_title',
+    subtitle: 'articles_page_subtitle',
+    description: 'articles_page_description',
+    empty: 'articles_empty',
+    backToList: 'article_back_to_list',
+    latestTitle: 'LATEST_ARTICLES_TITLE',
+    viewAll: 'LATEST_ARTICLES_VIEW_ALL',
+    manageTitle: 'articles',
+    add: 'add_article',
+    edit: 'edit_article',
+  },
+  NEWS: {
+    path: 'news',
+    title: 'news_page_title',
+    subtitle: 'news_page_subtitle',
+    description: 'news_page_description',
+    empty: 'news_empty',
+    backToList: 'news_back_to_list',
+    latestTitle: 'LATEST_NEWS_TITLE',
+    viewAll: 'LATEST_NEWS_VIEW_ALL',
+    manageTitle: 'news',
+    add: 'add_news',
+    edit: 'edit_news',
+  },
+};
+
 /**
  * Crawler-facing values for one article, resolved by the API — the fallbacks
  * (meta title → title, meta description → excerpt → body) and the canonical URL
@@ -30,6 +78,7 @@ export interface IArticle {
   content: string;
   coverImage: string | null;
   status: ArticleStatus;
+  category: ArticleCategory;
   metaTitle: string | null;
   metaDescription: string | null;
   keywords: string[];
@@ -51,6 +100,7 @@ export interface IArticleCard {
   coverImage: string | null;
   publishedAt: string | null;
   updatedAt: string | null;
+  category: ArticleCategory;
   seo: IArticleSeo;
   createdBy?: { name: string; picture?: string | null } | null;
 }
@@ -69,6 +119,7 @@ export interface IArticlePayload {
   content: string;
   coverImage?: string | null;
   status?: ArticleStatus;
+  category?: ArticleCategory;
   metaTitle?: string | null;
   metaDescription?: string | null;
   keywords?: string[];

@@ -4,8 +4,8 @@
 
 <main class="articles-page">
   <section class="articles-hero">
-    <h1>{{ 'articles_page_title' | translate }}</h1>
-    <p>{{ 'articles_page_subtitle' | translate }}</p>
+    <h1>{{ section.title | translate }}</h1>
+    <p>{{ section.subtitle | translate }}</p>
   </section>
 
   <div class="container">
@@ -24,7 +24,7 @@
         @for (article of articles(); track article.id) {
           <app-article-card [article]="article" />
         } @empty {
-          <p class="empty-state">{{ 'articles_empty' | translate }}</p>
+          <p class="empty-state">{{ section.empty | translate }}</p>
         }
       </div>
 

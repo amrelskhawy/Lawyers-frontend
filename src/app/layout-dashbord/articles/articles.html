@@ -61,6 +61,7 @@
   (addNew)="onAdd()">
 
   <app-form-article
+    [category]="category"
     [visible]="visibelform()"
     [objdata]="selectedArticle()"
     (visibleChange)="visibelform.set($event)"

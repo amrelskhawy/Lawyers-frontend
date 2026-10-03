@@ -200,6 +200,13 @@ export class Menue implements OnInit, OnDestroy {
         route: '/dashboard/content/articles',
       }] : []),
 
+      // ── Admin + Moderator: company news ──────────────────────
+      ...(isAdmin || isModerator ? [{
+        name: 'news',
+        icon: 'fa-solid fa-bullhorn',
+        route: '/dashboard/content/news',
+      }] : []),
+
       // ── Admin + Moderator: customer feedback moderation ──────
       ...(isAdmin || isModerator ? [{
         name: 'feedback',

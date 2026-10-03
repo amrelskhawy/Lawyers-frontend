@@ -1,4 +1,4 @@
-<a class="card" [routerLink]="['/articles', article().slug]">
+<a class="card" [routerLink]="link()">
   <div class="card-cover">
     @if (article().coverImage && !coverFailed()) {
       <img [src]="article().coverImage" [alt]="article().title" loading="lazy"
