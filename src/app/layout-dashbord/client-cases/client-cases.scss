@@ -125,6 +125,16 @@
     font-size: 0.9rem;
   }
 
+  // Assignment date on its own line under the holder.
+  .assigned-at {
+    flex-basis: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    color: #6b7280;
+  }
+
   // The stand-in sits on its own line under the holder — secondary by weight
   // and size, so "who owns this" still reads first.
   .stand-in-name {

@@ -993,6 +993,7 @@
   "task_share_with_managers": "Visible to other admins/moderators",
   "task_share_with_managers_hint": "Lets other admins and moderators see this task to track it, even if they are not assigned.",
   "case_stand_in": "Stand-in",
+  "assigned_at": "Assigned at",
   "case_stand_in_lawyer": "Stand-in lawyer",
   "case_stand_in_consultant": "Stand-in consultant",
   "case_stand_in_hint": "Whoever covers this slot while its holder is away. They see the case and act with the holder's rights.",

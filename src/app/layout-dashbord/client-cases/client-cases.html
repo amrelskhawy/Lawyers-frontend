@@ -22,6 +22,12 @@
       tooltipPosition="top">
       <i class="fa-solid fa-circle"></i>
     </span>
+    <!-- When the slot was assigned. -->
+    <span *ngIf="item.assignedConsultantName && item.consultantAssignedAt" class="assigned-at"
+      [pTooltip]="'assigned_at' | translate" tooltipPosition="top">
+      <i class="fa-regular fa-calendar"></i>
+      {{ item.consultantAssignedAt | date: 'yyyy/MM/dd h:mm a' }}
+    </span>
     <!-- Who is covering the slot, when someone is. -->
     <span *ngIf="item.standInConsultantName" class="stand-in-name"
       [pTooltip]="'case_stand_in' | translate" tooltipPosition="top">
@@ -43,6 +49,12 @@
       [pTooltip]="('assignment_status_' + (item.assignmentStatus ?? 'unassigned').toLowerCase()) | translate"
       tooltipPosition="top">
       <i class="fa-solid fa-circle"></i>
+    </span>
+    <!-- When the slot was assigned. -->
+    <span *ngIf="item.assignedLawyerName && item.lawyerAssignedAt" class="assigned-at"
+      [pTooltip]="'assigned_at' | translate" tooltipPosition="top">
+      <i class="fa-regular fa-calendar"></i>
+      {{ item.lawyerAssignedAt | date: 'yyyy/MM/dd h:mm a' }}
     </span>
     <!-- Who is covering the slot, when someone is. -->
     <span *ngIf="item.standInLawyerName" class="stand-in-name"
