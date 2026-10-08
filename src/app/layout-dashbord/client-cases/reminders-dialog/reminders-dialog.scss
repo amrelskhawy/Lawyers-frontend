@@ -646,6 +646,7 @@ $wa-green: #25D366;
   cursor: pointer;
   font-size: 12px;
   transition: background 0.15s, border-color 0.15s;
+  text-decoration: none;
 
   &.rd-btn-edit {
     color: $navy;

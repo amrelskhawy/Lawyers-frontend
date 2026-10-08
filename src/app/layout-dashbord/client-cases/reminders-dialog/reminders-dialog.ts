@@ -18,6 +18,7 @@ import {
   pickerToCanonicalHijri,
 } from '../../../core/utils/hijri-format';
 import { format12h } from '../../../core/utils/time-format';
+import { shareLink } from '../../../core/utils/share-link';
 
 @Component({
   selector: 'app-reminders-dialog',
@@ -394,6 +395,13 @@ export class RemindersDialog {
   cancelSend() {
     this.sendingId.set(null);
     this.sendMessage.set('');
+  }
+
+  /** Share the attachment's public download link (share sheet, or copy). */
+  async shareAttachment(a: IAttachment) {
+    if ((await shareLink(a.url, a.fileName)) === 'copied') {
+      this.core._Sussess.next(this.translate.instant('link_copied'));
+    }
   }
 
   /** Send an uploaded attachment to the client via WhatsApp with a message. */
