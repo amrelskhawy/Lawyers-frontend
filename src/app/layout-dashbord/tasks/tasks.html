@@ -83,6 +83,20 @@
     {{ 'task_scope_completed' | translate }}
     <span class="scope-count">{{ taskCount.scopeCounts().completed }}</span>
   </button>
+
+  <p-select
+    class="user-filter"
+    [ngModel]="selectedUserId()"
+    [options]="users()"
+    optionLabel="label"
+    optionValue="value"
+    [filter]="true"
+    filterBy="label"
+    [showClear]="true"
+    appendTo="body"
+    [placeholder]="'task_filter_user' | translate"
+    [ariaLabel]="'task_filter_user' | translate"
+    (onChange)="onUserChange($event.value)" />
 </div>
 
 <app-dashboard-crud-page

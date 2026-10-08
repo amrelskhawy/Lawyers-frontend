@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { IColumn } from '../types/shared';
@@ -27,7 +27,7 @@ function initialsOf(name: string): string {
   templateUrl: './tasks.html',
   styleUrl: './tasks.scss',
 })
-export class Tasks implements OnInit {
+export class Tasks implements OnInit, OnDestroy {
   @ViewChild(DashboardCrudPage) crudPage!: DashboardCrudPage;
 
   columns: IColumn[] = [];
@@ -39,6 +39,10 @@ export class Tasks implements OnInit {
   /** Server-side filters handed to the crud page. */
   extraParams = signal<{ [key: string]: any }>({ excludeStatus: 'DONE' });
   activeScope = signal<'all' | 'created' | 'assigned' | 'completed'>('all');
+
+  /** Staff for the user filter; picking one keeps the tasks they created or are assigned to. */
+  users = signal<{ label: string; value: string }[]>([]);
+  selectedUserId = signal<string | null>(null);
 
   statusOptions: { label: string; value: string }[] = [];
 
@@ -68,6 +72,15 @@ export class Tasks implements OnInit {
       label: `task_status_${value}`,
       value,
     }));
+
+    this.Data.get<any>('tasks/assignable-users').subscribe((res) => {
+      this.users.set((res?.data ?? []).map((u: any) => ({ label: u.name, value: u.id })));
+    });
+  }
+
+  /** The filter lives on a root service, so leaving the page must clear it. */
+  ngOnDestroy() {
+    this.taskCount.userFilter.set(null);
   }
 
   private get myId(): string {
@@ -123,13 +136,27 @@ export class Tasks implements OnInit {
 
   setScope(scope: 'all' | 'created' | 'assigned' | 'completed') {
     this.activeScope.set(scope);
-    if (scope === 'completed') {
-      this.extraParams.set({ status: 'DONE' });
-    } else if (scope === 'all') {
-      this.extraParams.set({ excludeStatus: 'DONE' });
-    } else {
-      this.extraParams.set({ mine: scope, excludeStatus: 'DONE' });
-    }
+    this.applyFilters();
+  }
+
+  /** The tab counts follow the user filter too, so they refresh with the list. */
+  onUserChange(userId: string | null) {
+    this.selectedUserId.set(userId ?? null);
+    this.taskCount.userFilter.set(userId ?? null);
+    this.applyFilters();
+  }
+
+  private applyFilters() {
+    const scope = this.activeScope();
+    const params: { [key: string]: any } =
+      scope === 'completed'
+        ? { status: 'DONE' }
+        : scope === 'all'
+          ? { excludeStatus: 'DONE' }
+          : { mine: scope, excludeStatus: 'DONE' };
+    const userId = this.selectedUserId();
+    if (userId) params['userId'] = userId;
+    this.extraParams.set(params);
   }
 
   onAdd() {

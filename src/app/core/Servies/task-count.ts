@@ -19,6 +19,9 @@ export class TaskCount {
   /** Per-tab totals for the tasks page, from the same request as the badge. */
   readonly scopeCounts = signal<TaskScopeCounts>({ all: 0, assigned: 0, created: 0, completed: 0 });
 
+  /** The tasks page's user filter; narrows `scopeCounts` only, never the badge. */
+  readonly userFilter = signal<string | null>(null);
+
   private timer: any = null;
 
   /** Poll cadence — slow on purpose: this is a badge, not a live feed. */
@@ -26,7 +29,8 @@ export class TaskCount {
 
   refresh() {
     if (!sessionStorage.getItem('token')) return;
-    this.data.get<any>('tasks/open-count').subscribe({
+    const userId = this.userFilter();
+    this.data.get<any>('tasks/open-count', userId ? { userId } : undefined).subscribe({
       next: (res) => {
         this.openCount.set(res?.data?.count ?? 0);
         if (res?.data?.scopes) this.scopeCounts.set(res.data.scopes);
