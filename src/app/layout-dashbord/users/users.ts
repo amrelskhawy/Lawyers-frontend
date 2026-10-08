@@ -16,6 +16,9 @@ export interface IUser {
   picture: string | null;
   role: string;
   isVerified: boolean;
+  /** Whether the user currently has an active (unexpired, not logged-out) session. */
+  isLoggedIn?: boolean;
+  lastLoginAt?: string | null;
   createdAt: string;
   acceptedCasesCount?: number;
   /** Accepted cases broken down by litigation degree (UNASSIGNED = no degree set). */
@@ -101,6 +104,7 @@ export class Users implements OnInit {
       { key: this.translate.instant('email'), value: 'email' },
       { key: this.translate.instant('phone'), value: 'phone' },
       { key: this.translate.instant('role'), value: 'roleLabel' },
+      { key: this.translate.instant('login_status'), value: 'isLoggedIn' },
     ];
   }
 

@@ -11,6 +11,18 @@
   </span>
 </ng-template>
 
+<!-- Login status: online/offline dot + last login time -->
+<ng-template #loginStatusCell let-row>
+  <span class="login-status" [class.online]="row.isLoggedIn">
+    <span class="status-dot" aria-hidden="true"></span>
+    <span>{{ (row.isLoggedIn ? 'logged_in' : 'logged_out') | translate }}</span>
+    <small class="last-login">
+      {{ 'last_login' | translate }}:
+      <span dir="ltr">{{ row.lastLoginAt ? (row.lastLoginAt | date: 'yyyy-MM-dd HH:mm') : ('never_logged_in' | translate) }}</span>
+    </small>
+  </span>
+</ng-template>
+
 <ng-template #actions let-item let-onDelete="delete">
   <div class="action-btn">
     <button [pTooltip]="'edit' | translate" tooltipPosition="top"
@@ -80,7 +92,7 @@
   bulkDeleteEndpoint="admin/users/many"
   [selectable]="true"
   [columns]="columns"
-  [columnTemplates]="{ roleLabel: roleCell, phone: phoneCell }"
+  [columnTemplates]="{ roleLabel: roleCell, phone: phoneCell, isLoggedIn: loginStatusCell }"
   [searchFields]="searchFields"
   [dataMapper]="dataMapper"
   [extraParams]="userQueryParams()"

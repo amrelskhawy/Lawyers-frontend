@@ -157,3 +157,36 @@
     }
   }
 }
+
+/* Login status cell — gray dot when logged out, green when logged in */
+:host ::ng-deep td[data-col="isLoggedIn"] {
+  max-width: none !important;
+  white-space: nowrap !important;
+}
+
+.login-status {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+  font-size: .8rem;
+  font-weight: 500;
+  color: #6b7280;
+
+  .status-dot {
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: #9ca3af;
+  }
+
+  &.online {
+    color: #166534;
+    .status-dot { background: #22c55e; }
+  }
+
+  .last-login {
+    color: #6b7280;
+    font-weight: 400;
+  }
+}
