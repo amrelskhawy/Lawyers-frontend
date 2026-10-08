@@ -63,6 +63,7 @@ export class Tasks implements OnInit, OnDestroy {
       { key: this.translate.instant('task_assignees'), value: 'assigneeNames' },
       { key: this.translate.instant('task_due_date'), value: 'dueDateLabel' },
       { key: this.translate.instant('task_created_by'), value: 'createdByName' },
+      { key: this.translate.instant('created_at'), value: 'createdAt' },
     ];
 
     // Labels stay as i18n keys and are translated by the pipe in the template:

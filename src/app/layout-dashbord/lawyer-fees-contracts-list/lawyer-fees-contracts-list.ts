@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import { Component, OnInit, signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -43,7 +44,7 @@ export class LawyerFeesContractsList implements OnInit {
       : item.sentToClientAt
         ? this.translate.instant('sent')
         : this.translate.instant('draft'),
-    createdAtFormatted: item.createdAt ? this.formatDate(item.createdAt) : '',
+    createdAtFormatted: item.createdAt ? formatDate(item.createdAt, 'yyyy/MM/dd h:mm a', 'en-US') : '',
   });
 
   private formatDate(value: string | Date): string {

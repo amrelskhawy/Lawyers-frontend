@@ -2,19 +2,19 @@ import { DatePipe } from '@angular/common';
 import { Component, ContentChild, EventEmitter, Input, Output, signal, TemplateRef } from '@angular/core';
 
 @Component({
-  selector: 'app-tabel',
+  selector: 'app-table',
   standalone: false,
-  templateUrl: './tabel.html',
-  styleUrl: './tabel.scss',
+  templateUrl: './table.html',
+  styleUrl: './table.scss',
 })
-export class Tabel<T extends object> {
+export class Table<T extends object> {
   constructor(private datePipe: DatePipe) {}
   tableData: T[] = [];
   exsistData = signal<string>('');
   loadingData = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
   selectedItems: T[] = [];
 
-  @Input() bodytabel: any[] = [];
+  @Input() bodyTable: any[] = [];
   @Input() selectable = false;
   // Optional per-column custom cell renderers, keyed by column `value`.
   // Columns without an entry fall back to plain-text `formatCell`.
@@ -41,7 +41,8 @@ export class Tabel<T extends object> {
     let ArraDate = ['createdAt', 'updatedAt'];
     let timeFields = ['startTime', 'endTime'];
     if (ArraDate.includes(key)) {
-      return this.datePipe.transform(value, 'shortDate') || '';
+      // Date + time so every record shows exactly when it was added/changed.
+      return this.datePipe.transform(value, 'yyyy/MM/dd h:mm a') || '';
     }
     if (timeFields.includes(key)) {
     }
@@ -49,14 +50,6 @@ export class Tabel<T extends object> {
   }
 
   @ContentChild(TemplateRef) actionsTpl!: TemplateRef<any>;
-
-
-
-
-
-
-
-
 
   getCellClass(col: any, row: any): string {
   const value = row[col.value];

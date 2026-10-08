@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import { Component, OnInit, signal, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -34,7 +35,7 @@ export class SessionReportsList implements OnInit {
       ? new Date(item.sessionDate).toLocaleDateString()
       : '—',
     createdAtFormatted: item.createdAt
-      ? new Date(item.createdAt).toLocaleDateString()
+      ? formatDate(item.createdAt, 'yyyy/MM/dd h:mm a', 'en-US')
       : '',
     statusLabel: item.sentToClientAt
       ? this.translate.instant('sent')

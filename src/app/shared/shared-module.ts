@@ -10,7 +10,7 @@ import { DrawerLeft } from './drawer-left/drawer-left';
 import { DrawerModule } from 'primeng/drawer';
 import { ChangeLangauage } from './change-langauage/change-langauage';
 import { Success } from './success/success';
-import { Tabel } from './tabel/tabel';
+import { Table } from './table/table';
 import { Footer } from './footer/footer';
 import { Translation } from './translation/translation';
 import { TranslateModule } from '@ngx-translate/core';
@@ -39,7 +39,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     DrawerLeft,
     ChangeLangauage,
     Success,
-    Tabel,
+    Table,
     Footer,
     Translation,
     ConfirmationDelete,
@@ -70,7 +70,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     ChatBoot,
     DrawerLeft,
     Success,
-    Tabel,
+    Table,
     Translation,
     ConfirmationDelete,
     Error,
