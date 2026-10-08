@@ -14,6 +14,8 @@
 }
 
 .content-header {
+  /* The nav needs more room than the 75% content container allows */
+  width: min(94%, 1440px);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -238,17 +240,45 @@
   }
 }
 
-@media (max-width: 991px) {
+@media (max-width: 1199px) {
   .section-header {
     display: none;
   }
 }
 
-@media (min-width: 992px) and (max-width: 1280px) {
+@media (min-width: 1200px) and (max-width: 1600px) {
+  .content-header {
+    gap: var(--space-4);
+  }
+
+  .header-links {
+    ul {
+      gap: 2px;
+      padding: var(--space-2);
+    }
+
+    .nav-link {
+      padding: var(--space-2) var(--space-3);
+      font-size: 14px;
+    }
+  }
+
+  .btn-header-div {
+    gap: var(--space-2);
+  }
+
   .btn-header {
-    min-width: 110px;
+    min-width: 0;
     padding: var(--space-2) var(--space-4);
-    font-size: var(--fs-sm);
+  }
+
+  /* icon-only install button; aria-label keeps it accessible */
+  .btn-header-install {
+    padding: var(--space-2) var(--space-3);
+
+    span {
+      display: none;
+    }
   }
 
   .logo-header {
