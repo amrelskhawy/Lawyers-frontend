@@ -25,6 +25,7 @@ export class ServiceCategoryPage implements OnInit {
 
   selectedService = signal<any>(null);
   showDetails = signal<boolean>(false);
+  introExpanded = signal<boolean>(false);
 
   constructor(
     private route: ActivatedRoute,

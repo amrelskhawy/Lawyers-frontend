@@ -29,7 +29,11 @@
     <section class="category-hero container" [style.--cat-color]="cat.color">
       <span class="hero-icon"><i class="fa-solid" [ngClass]="cat.icon" aria-hidden="true"></i></span>
       <h1>{{ categoryName(cat) }}</h1>
-      <p class="hero-intro">{{ categoryIntro(cat) }}</p>
+      <p id="category-intro" class="hero-intro" [class.collapsed]="!introExpanded()">{{ categoryIntro(cat) }}</p>
+      <button type="button" class="read-more-btn" aria-controls="category-intro"
+              [attr.aria-expanded]="introExpanded()" (click)="introExpanded.set(!introExpanded())">
+        {{ (introExpanded() ? 'SHOW_LESS' : 'READ_MORE') | translate }}
+      </button>
     </section>
 
     <!-- Services -->
