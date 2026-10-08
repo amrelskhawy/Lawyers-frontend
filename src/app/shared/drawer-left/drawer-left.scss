@@ -222,6 +222,13 @@
   background: transparent; // Clean
 }
 
+.header-drawer .logo-header {
+  height: 64px;
+  width: auto;
+  max-width: 60vw;
+  object-fit: contain;
+}
+
 .menue-toggel {
   color: var(--primary-navy);
   // If the page background is white, this is visible.
