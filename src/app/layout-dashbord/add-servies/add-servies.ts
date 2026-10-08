@@ -5,6 +5,9 @@ import { IServiceCategory } from '../../core/Models/service-category.model';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { IColumn } from '../types/shared';
 import { Data } from '../../core/Servies/data';
+import { Core } from '../../core/Servies/core';
+import { Seo } from '../../core/Servies/seo';
+import { shareLink } from '../../core/utils/share-link';
 
 @Component({
   selector: 'app-add-servies',
@@ -18,6 +21,8 @@ export class AddServies implements OnInit {
   constructor(
     private translate: TranslateService,
     private data: Data,
+    private core: Core,
+    private seo: Seo,
   ) { }
 
   columns: IColumn[] = [];
@@ -75,6 +80,14 @@ export class AddServies implements OnInit {
   onViewData(item: IDataServies) {
     this.objdata.set(item);
     this.visibelAllData.set(true);
+  }
+
+  /** Same booking link the landing "Book now" card opens, with this service preselected. */
+  async onShare(item: IDataServies) {
+    const url = this.seo.url(`booking?serviceId=${encodeURIComponent(item.id)}`);
+    if ((await shareLink(url, item.name_ar)) === 'copied') {
+      this.core._Sussess.next(this.translate.instant('link_copied'));
+    }
   }
 
   onHandelRespnseProccing() {

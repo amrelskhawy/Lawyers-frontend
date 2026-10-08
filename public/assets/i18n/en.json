@@ -782,6 +782,8 @@
   "generate_signing_link": "Generate signing link",
   "signing_link_ready": "Signing link generated",
   "expires_at": "Expires at",
+  "share": "Share",
+  "link_copied": "Link copied",
   "copy": "Copy",
   "send_via_whatsapp": "Send via WhatsApp",
   "resend_via_whatsapp": "Resend via WhatsApp",

@@ -5,6 +5,7 @@
     </button>
     <button [attr.aria-label]="'delete'|translate" (click)="onDelete(item)" class="delete-btn"><i class="fa-solid fa-trash"></i></button>
     <button [attr.aria-label]="'view'|translate" (click)="onViewData(item)" class="show_data"><i class="fa-solid fa-eye"></i></button>
+    <button [attr.aria-label]="'share'|translate" [pTooltip]="'share'|translate" tooltipPosition="top" (click)="onShare(item)" class="share-btn"><i class="fa-solid fa-share-nodes"></i></button>
   </div>
 </ng-template>
 

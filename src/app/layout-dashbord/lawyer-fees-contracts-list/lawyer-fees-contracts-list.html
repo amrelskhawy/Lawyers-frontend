@@ -25,6 +25,15 @@
         <i class="fa-solid fa-money-bill-wave"></i>
       </button>
       <button
+        *ngIf="item.reportUrl"
+        [attr.aria-label]="'share' | translate"
+        [pTooltip]="'share' | translate"
+        tooltipPosition="top"
+        (click)="onShare(item)"
+        class="share-btn">
+        <i class="fa-solid fa-share-nodes"></i>
+      </button>
+      <button
         *ngIf="item.customer?.caseReportsFolderId"
         [attr.aria-label]="'open_drive_folder' | translate"
         (click)="onOpenDriveFolder(item)"

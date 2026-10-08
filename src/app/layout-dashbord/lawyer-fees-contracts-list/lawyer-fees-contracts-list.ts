@@ -5,6 +5,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { ILawyerFeesContract } from '../../core/Models/lawyer-fees-contract.model';
 import { IColumn } from '../types/shared';
+import { Core } from '../../core/Servies/core';
+import { shareLink } from '../../core/utils/share-link';
 
 @Component({
   selector: 'app-lawyer-fees-contracts-list',
@@ -15,7 +17,7 @@ import { IColumn } from '../types/shared';
 export class LawyerFeesContractsList implements OnInit {
   @ViewChild(DashboardCrudPage) crudPage!: DashboardCrudPage;
 
-  constructor(private router: Router, private translate: TranslateService) { }
+  constructor(private router: Router, private translate: TranslateService, private core: Core) { }
 
   endpoint = signal<string>('lawyer-fees-contracts');
   columns: IColumn[] = [];
@@ -84,6 +86,15 @@ export class LawyerFeesContractsList implements OnInit {
   /** Totals shown in the table move with the collections, so reload the page. */
   onPaymentsChanged() {
     this.crudPage?.refresh();
+  }
+
+  /** Shares the generated contract PDF. */
+  async onShare(item: ILawyerFeesContract) {
+    if (!item.reportUrl) return;
+    const title = `${this.translate.instant('lawyer_fees_contracts')} ${item.contractNumber ?? ''}`.trim();
+    if ((await shareLink(item.reportUrl, title)) === 'copied') {
+      this.core._Sussess.next(this.translate.instant('link_copied'));
+    }
   }
 
   onOpenDriveFolder(item: ILawyerFeesContract) {
