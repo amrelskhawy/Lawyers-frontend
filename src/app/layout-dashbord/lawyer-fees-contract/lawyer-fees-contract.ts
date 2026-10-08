@@ -494,6 +494,31 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
       });
   }
 
+  sendingEmail = signal<boolean>(false);
+  emailSentAt = signal<string>('');
+  /** The signing-link email goes to the linked customer's email. */
+  customerEmail = computed<string | null>(() => this.loaded()?.customer?.email || null);
+
+  sendSigningLinkEmail() {
+    if (!this.contractId() || this.sendingEmail() || !this.customerEmail()) return;
+    this.sendingEmail.set(true);
+    this.data
+      .post<{ data: { url: string; expiresAt: string; sentTo: string } }>(
+        `lawyer-fees-contracts/${this.contractId()}/signing-link/send-email`,
+        {},
+      )
+      .subscribe({
+        next: (res) => {
+          // The endpoint may have refreshed an expired token, so sync the URL
+          this.signingUrl.set(res.data.url);
+          this.signingExpiresAt.set(res.data.expiresAt);
+          this.emailSentAt.set(new Date().toISOString());
+          this.sendingEmail.set(false);
+        },
+        error: () => this.sendingEmail.set(false),
+      });
+  }
+
   generatePdf() {
     if (!this.contractId()) return;
     this.generating.set(true);

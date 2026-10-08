@@ -190,6 +190,30 @@ $gold: #c9a84c;
     }
   }
 
+  .btn-email {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    background: $navy;
+    color: #fff;
+    transition: 0.2s ease;
+
+    &:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
   .whatsapp-sent-pill {
     display: inline-flex;
     align-items: center;

@@ -79,6 +79,16 @@
       <i class="fa-solid fa-check"></i>
       {{ 'sent' | translate }} {{ whatsappSentAt() | date:'short' }}
     </span>
+    <button type="button" class="btn-email" (click)="sendSigningLinkEmail()"
+      [disabled]="sendingEmail() || !customerEmail()"
+      [pTooltip]="customerEmail() ? '' : ('API_MESSAGES.CUSTOMER_EMAIL_MISSING' | translate)" tooltipPosition="bottom">
+      <i class="fa-solid fa-envelope"></i>
+      {{ (sendingEmail() ? 'sending' : (emailSentAt() ? 'resend_via_email' : 'send_via_email')) | translate }}
+    </button>
+    <span *ngIf="emailSentAt()" class="whatsapp-sent-pill">
+      <i class="fa-solid fa-check"></i>
+      {{ 'sent' | translate }} {{ emailSentAt() | date:'short' }}
+    </span>
   </div>
 
   <div class="grid" *ngIf="!loading(); else loadingTpl">
