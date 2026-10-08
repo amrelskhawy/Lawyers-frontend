@@ -40,7 +40,7 @@
       </div>
 
       @if (item.coverImage && !coverFailed()) {
-        <img class="article-cover" [src]="item.coverImage" [alt]="item.title" (error)="coverFailed.set(true)" />
+        <img class="article-cover" [src]="item.coverImage" [alt]="item.title" referrerpolicy="no-referrer" (error)="coverFailed.set(true)" />
       }
 
       <!-- Server-sanitised HTML — see ArticleHtmlPipe. -->
@@ -55,7 +55,7 @@
             <a class="related-card" [routerLink]="['/', section().path, related.slug]">
               <div class="related-cover">
                 @if (related.coverImage && !relatedCoverFailed(related.id)) {
-                  <img [src]="related.coverImage" [alt]="related.title" loading="lazy"
+                  <img [src]="related.coverImage" [alt]="related.title" loading="lazy" referrerpolicy="no-referrer"
                     (error)="onRelatedCoverError(related.id)" />
                 } @else {
                   <span class="cover-fallback"><i class="fa-regular fa-newspaper"></i></span>

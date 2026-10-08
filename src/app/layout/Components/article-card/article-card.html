@@ -1,7 +1,8 @@
 <a class="card" [routerLink]="link()">
   <div class="card-cover">
     @if (article().coverImage && !coverFailed()) {
-      <img [src]="article().coverImage" [alt]="article().title" loading="lazy"
+      <!-- Drive answers 429 to hotlinked requests that carry a Referer. -->
+      <img [src]="article().coverImage" [alt]="article().title" loading="lazy" referrerpolicy="no-referrer"
         (error)="coverFailed.set(true)" />
     } @else {
       <span class="cover-fallback"><i class="fa-regular fa-newspaper"></i></span>
