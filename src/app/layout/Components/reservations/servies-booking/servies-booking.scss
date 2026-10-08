@@ -205,7 +205,7 @@
   padding: var(--space-3) var(--space-8);
   font-weight: var(--fw-bold);
   font-size: var(--fs-body);
-  margin-top: var(--space-6);
+  margin-top: var(--space-3);
   display: block;
   margin-inline-start: auto;
   transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
@@ -215,5 +215,100 @@
     box-shadow: var(--glow-gold), var(--shadow-gold);
     transform: translateY(-2px);
     opacity: 1;
+  }
+}
+
+/* Compact row cards so the list and its Next button fit on one screen */
+.header-booking {
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+
+  i {
+    height: 40px;
+    width: 40px;
+  }
+}
+
+.booking-services-tabs {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+
+  .tab-btn {
+    flex: 1;
+    padding-inline: var(--space-3);
+  }
+}
+
+/* Height budget for the list; the component trims it to whole cards */
+.services-viewport {
+  max-height: 236px;
+  overflow: hidden;
+}
+
+.content-servies-booking {
+  position: relative; /* cards' offsetTop is measured against the list */
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  max-height: none;
+}
+
+.card {
+  flex-direction: row;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+
+  img {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  p {
+    flex: 1;
+    font-size: var(--fs-sm);
+  }
+
+  .service-price {
+    flex-shrink: 0;
+  }
+
+  /* Selected state is shown by the border; the corner badge would overlap the image */
+  .check-badge {
+    display: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+/* Side by side with the details form: the list takes the remaining height so
+   the Next button lines up with the form's last field */
+@media (min-width: 768px) {
+  .wrapper-servies-booking {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .services-viewport {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    margin-inline: calc(-1 * var(--space-1));
+  }
+
+  .next-btn {
+    margin-top: var(--space-3);
+  }
+}
+
+@media (max-width: 767px) {
+  .next-btn {
+    width: 100%;
+    margin-top: var(--space-3);
   }
 }

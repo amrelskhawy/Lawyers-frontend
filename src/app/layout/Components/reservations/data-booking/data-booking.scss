@@ -41,7 +41,7 @@ form {
   padding: var(--space-2) 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 
   .Group {
     display: flex;
@@ -138,5 +138,61 @@ form {
     box-shadow: var(--glow-gold), var(--shadow-gold);
     transform: translateY(-2px);
     opacity: 1;
+  }
+}
+
+/* Compact so the whole form fits on one screen */
+.header-information {
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+
+  i {
+    height: 40px;
+    width: 40px;
+  }
+}
+
+form {
+  gap: var(--space-3);
+
+  .Group {
+    margin: 0;
+    gap: var(--space-1);
+
+    input,
+    .phone-group .country-code-select {
+      padding-block: var(--space-2);
+    }
+
+    .wrapper-error {
+      min-height: 0;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .next-btn {
+    width: 100%;
+    margin-top: var(--space-2);
+  }
+}
+
+/* Desktop: the column is stretched to the summary's height; spread the fields so
+   the last one sits on the same bottom line as the services' Next button */
+@media (min-width: 993px) {
+  .wrapper-information-booging {
+    display: flex;
+    flex-direction: column;
+  }
+
+  form {
+    flex: 1;
+    justify-content: space-between;
+    padding-bottom: 0;
+
+    /* No reserved row while there's no error, so the last field meets the bottom line */
+    .Group .wrapper-error:not(:has(*)) {
+      display: none;
+    }
   }
 }

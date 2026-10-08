@@ -25,7 +25,8 @@
     </button>
   </div>
 
-  <div class="content-servies-booking">
+  <div class="services-viewport" #viewport>
+  <div class="content-servies-booking" #list>
     @for (item of filteredServices(); track item.id) {
     <button [attr.aria-label]="item.name_en | translate"  [ngClass]="{ 'active-servies': item.id == selectServies().id }" class="card" (click)="onSelctServies(item)">
       <div class="check-badge" *ngIf="item.id == selectServies().id">
@@ -37,6 +38,7 @@
       <span class="service-price">{{ item.price }} ﷼</span>
     </button>
     }
+  </div>
   </div>
   <button [attr.aria-label]=" 'NEXT_BTN' | translate" (click)="onNextStep()" class="next-btn">{{ 'NEXT_BTN' | translate }}</button>
 </div>

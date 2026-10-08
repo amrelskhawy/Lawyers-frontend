@@ -112,7 +112,7 @@
         <p-step-panels>
           <p-step-panel [value]="1">
             <ng-template #content let-activateCallback="activateCallback">
-              <div class="booking-grid">
+              <div class="booking-grid" [class.show-second]="mobileSection() === 1">
                 <app-data-booking
                   [initialData]="bookingService.bookingForm().value"
                   (dataClient)="EventDataClient($event)"
@@ -123,12 +123,17 @@
                   (serviesid)="onselectServies($event)"
                 ></app-servies-booking>
               </div>
+              @if (mobileSection() === 1) {
+              <button type="button" class="mobile-back" (click)="goToMobileSection(0)">
+                <i class="fa-solid fa-arrow-right"></i> {{ 'prev' | translate }}
+              </button>
+              }
             </ng-template>
           </p-step-panel>
 
           <p-step-panel [value]="2">
             <ng-template #content let-activateCallback="activateCallback">
-              <div class="booking-grid">
+              <div class="booking-grid" [class.show-second]="mobileSection() === 1">
                 @if (!bookingService.isInstallment()) {
                 <app-meeting-booking
                   [initialData]="bookingService.bookingForm().value"
@@ -138,6 +143,11 @@
                 }
                 <app-payment (payment)="onPayment($event)"></app-payment>
               </div>
+              @if (mobileSection() === 1) {
+              <button type="button" class="mobile-back" (click)="goToMobileSection(0)">
+                <i class="fa-solid fa-arrow-right"></i> {{ 'prev' | translate }}
+              </button>
+              }
             </ng-template>
           </p-step-panel>
 

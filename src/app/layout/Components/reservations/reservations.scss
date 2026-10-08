@@ -10,8 +10,8 @@
 .header-steap-booking {
   text-align: center;
   margin: auto;
-  padding-top: var(--space-10);
-  padding-bottom: var(--space-7);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-5);
   max-width: 800px;
 
   h2 {
@@ -19,7 +19,7 @@
     font-size: var(--fs-h1);
     font-weight: var(--fw-extrabold);
     color: var(--ink-900);
-    margin: var(--space-4) 0;
+    margin: var(--space-3) 0 var(--space-2);
     line-height: var(--lh-heading);
   }
 }
@@ -29,7 +29,7 @@
   margin: auto;
   background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(12px);
-  padding: var(--space-7);
+  padding: var(--space-5);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--color-border-light);
@@ -259,7 +259,7 @@
     padding: var(--space-3) !important;
     background: rgba(255, 255, 255, 0.7) !important;
     border: 1px solid var(--color-border-light) !important;
-    margin-bottom: var(--space-6) !important;
+    margin-bottom: var(--space-4) !important;
   }
 
   .p-step {
@@ -392,6 +392,61 @@
   }
 }
 
+/* Desktop: the step content stretches to the summary's height so both columns
+   share one bottom line */
+@media (min-width: 993px) {
+  .booking-layout {
+    align-items: stretch;
+  }
+
+  .summary-sidebar {
+    align-self: start;
+    padding: var(--space-5);
+  }
+
+  .summary-progress {
+    margin-bottom: var(--space-4);
+  }
+
+  .summary-block {
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .booking-main {
+    display: flex;
+    flex-direction: column;
+
+    ::ng-deep {
+      .p-stepper,
+      .p-steppanels,
+      .p-steppanel:has(.p-steppanel-content > *),
+      .p-steppanel-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .p-steppanel:not(:has(.p-steppanel-content > *)) {
+        display: none;
+      }
+
+      /* Vertical-layout connector; would take flex space in a column */
+      .p-steppanel > .p-stepper-separator {
+        display: none;
+      }
+
+      .p-steppanels {
+        padding-bottom: 0;
+      }
+
+      .booking-grid {
+        flex: 1;
+      }
+    }
+  }
+}
+
 @media (max-width: 992px) {
   .booking-layout {
     grid-template-columns: 1fr;
@@ -415,7 +470,95 @@
     padding: var(--space-4);
   }
 
-  .header-steap-booking h2 {
-    font-size: var(--fs-h2);
+  .header-steap-booking {
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-3);
+
+    h2 {
+      font-size: var(--fs-h2);
+      margin: var(--space-2) 0 0;
+    }
+
+    /* The stepper below already conveys this */
+    .confirm-booking {
+      display: none;
+    }
+  }
+
+  /* Compact summary: progress + total only, so the active step fits on screen */
+  .summary-sidebar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .summary-title {
+    margin: 0;
+    font-size: var(--fs-body);
+  }
+
+  .summary-progress {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+  }
+
+  .summary-block {
+    display: none;
+  }
+
+  .summary-total {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0;
+    gap: var(--space-3);
+  }
+
+  /* Only the active step's title — the others don't fit */
+  ::ng-deep .p-step {
+    padding: 0 var(--space-1) !important;
+  }
+
+  ::ng-deep .p-step:not(.p-step-active) .p-step-title {
+    display: none !important;
+  }
+
+  /* One section per screen; the children's own "Next" buttons advance it */
+  .booking-grid {
+    padding: 0;
+
+    &:not(.show-second) > :nth-child(2),
+    &.show-second > :first-child:not(:only-child) {
+      display: none;
+    }
+
+    ::ng-deep > app-data-booking .next-btn,
+    ::ng-deep > app-meeting-booking .next-btn {
+      display: block !important;
+    }
+  }
+
+  .mobile-back {
+    display: inline-flex;
+  }
+}
+
+.mobile-back {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-pill);
+  color: var(--ink-600);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+
+  i:dir(ltr) {
+    transform: scaleX(-1);
   }
 }

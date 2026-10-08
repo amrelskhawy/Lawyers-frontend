@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Data } from '../../../core/Servies/data';
@@ -31,6 +31,9 @@ const BOOKING_KEYWORDS: Record<'ar' | 'en', string[]> = {
   styleUrl: './reservations.scss',
 })
 export class Reservations implements OnInit {
+  /** On mobile each step panel shows one section at a time: 0 = first, 1 = second. */
+  mobileSection = signal<0 | 1>(0);
+
   constructor(
     private data: Data,
     public bookingService: BookingService,
@@ -134,6 +137,7 @@ export class Reservations implements OnInit {
     if (!infoValid) return;
 
     this.bookingService.currentStep.set(2);
+    this.mobileSection.set(0);
     setTimeout(() => this.scrollToSection(), 0);
   }
 
@@ -152,6 +156,7 @@ export class Reservations implements OnInit {
     }
 
     this.bookingService.currentStep.set(3);
+    this.mobileSection.set(0);
     setTimeout(() => this.scrollToSection(), 0);
   }
 
@@ -159,11 +164,19 @@ export class Reservations implements OnInit {
     this.bookingService.getControl('phone_number')?.patchValue(event.phone_number);
     this.bookingService.getControl('name')?.patchValue(event.name);
     this.bookingService.getControl('clientEmail')?.patchValue(event.clientEmail);
+    this.goToMobileSection(1);
   }
 
   EventDateClient(event: any) {
     this.bookingService.getControl('date')?.patchValue(event.date);
     this.bookingService.getControl('startTime')?.patchValue(event.startTime);
+    this.goToMobileSection(1);
+  }
+
+  /** Children's own "Next" buttons are only visible on mobile, so this only fires there. */
+  goToMobileSection(section: 0 | 1) {
+    this.mobileSection.set(section);
+    setTimeout(() => this.scrollToSection(), 0);
   }
   @ViewChild('bookingSection') bookingSection!: ElementRef;
 
@@ -171,7 +184,7 @@ export class Reservations implements OnInit {
     if (this.bookingSection) {
       this.bookingSection.nativeElement.scrollIntoView({
         behavior: 'smooth',
-        block: 'center',
+        block: 'start',
       });
     }
   }

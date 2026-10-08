@@ -1,4 +1,15 @@
-import { Component, computed, EventEmitter, Input, Output, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  EventEmitter,
+  Input,
+  Output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { BookingService } from '../booking.service';
 
 @Component({
@@ -8,7 +19,39 @@ import { BookingService } from '../booking.service';
   styleUrl: './servies-booking.scss',
 })
 export class ServiesBooking {
-  constructor(private bookingService: BookingService) {}
+  constructor(private bookingService: BookingService, destroyRef: DestroyRef) {
+    const observer = new ResizeObserver(() => this.fitWholeCards());
+    destroyRef.onDestroy(() => observer.disconnect());
+    afterRenderEffect(() => {
+      this.filteredServices();
+      const viewport = this.viewport()?.nativeElement;
+      if (!viewport) return;
+      observer.observe(viewport);
+      this.fitWholeCards();
+    });
+  }
+
+  private viewport = viewChild<ElementRef<HTMLElement>>('viewport');
+  private list = viewChild<ElementRef<HTMLElement>>('list');
+
+  /** Caps the list at the last card that fits the viewport whole, so none shows cut off. */
+  private fitWholeCards() {
+    const viewport = this.viewport()?.nativeElement;
+    const list = this.list()?.nativeElement;
+    if (!viewport || !list) return;
+    list.style.maxHeight = '';
+    const available = viewport.clientHeight;
+    // Hidden (e.g. the other mobile section is showing): nothing to measure yet.
+    if (!available) return;
+    const padEnd = parseFloat(getComputedStyle(list).paddingBottom);
+    let fitted = 0;
+    for (const card of Array.from(list.children) as HTMLElement[]) {
+      const bottom = card.offsetTop + card.offsetHeight + padEnd;
+      if (bottom > available) break;
+      fitted = bottom;
+    }
+    list.style.maxHeight = `${fitted || available}px`;
+  }
   servise = signal<any[]>([]);
   selectServies = signal<any>({});
   /** Active filter tab: normal services vs. installment plans. */
