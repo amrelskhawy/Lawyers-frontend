@@ -1,6 +1,7 @@
 .lang {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   flex-shrink: 0;
   white-space: nowrap;
@@ -11,6 +12,8 @@
   border-radius: 30px;
   position: relative;
   overflow: hidden;
+  width: 100%;
+
   &::before {
     content: '';
     position: absolute;

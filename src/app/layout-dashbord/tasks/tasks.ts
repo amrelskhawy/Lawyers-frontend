@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import { Component, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
@@ -105,7 +106,9 @@ export class Tasks implements OnInit, OnDestroy {
       // Rings rendered in the cell; the joined names above stay for search.
       assigneeAvatars: this.toAvatars(item),
       createdByName: item.createdBy?.name ?? '',
-      dueDateLabel: due ? due.toLocaleDateString() : '—',
+      // Same layout as the created-at column. Due dates are calendar days stored at
+      // UTC midnight (no time picked), so format in UTC to keep the picked day.
+      dueDateLabel: due ? formatDate(due, 'yyyy/MM/dd', 'en-US', 'UTC') : '—',
       // Overdue only matters while there is still work left on the task.
       isOverdue: !!due && due.getTime() < Date.now() && item.status !== 'DONE',
       isMine: item.createdById === this.myId,

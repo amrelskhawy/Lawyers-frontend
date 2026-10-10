@@ -1,6 +1,7 @@
 <div class="wrapper-drawer">
 
-  <p-drawer #drawerRef [(visible)]="visible">
+  <!-- Above the floating contact buttons (99998) and chat avatar (99999) so they don't cover the menu -->
+  <p-drawer #drawerRef [(visible)]="visible" [baseZIndex]="100000">
     <ng-template #headless>
       <div class="drawer-container">
         <button
@@ -46,16 +47,6 @@
 
 
 
-            <li class="nav-item">
-              <a class="drawer-link" role="button" tabindex="0"
-                (click)="closeThenNavigate('/auth/login')"
-                (keydown.enter)="closeThenNavigate('/auth/login')"
-                (keydown.space)="closeThenNavigate('/auth/login')">
-                <i class="fa-solid fa-right-to-bracket"></i>
-                <span>{{ 'LOGIN' | translate }}</span>
-              </a>
-            </li>
-
             <li class="nav-item" [routerLink]="['/articles']" (click)="visible = false">
               <i class="fa-solid fa-newspaper"></i>
               <span>{{ 'NAV_ARTICLES' | translate }}</span>
@@ -85,6 +76,10 @@
 
         <!-- Footer -->
         <div class="drawer-footer">
+          <button type="button" class="drawer-login-btn" (click)="closeThenNavigate('/auth/login')">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>{{ 'LOGIN' | translate }}</span>
+          </button>
           <!-- <div class="user-profile">
             <div class="user-avatar">
               <i class="fa-regular fa-user"></i>

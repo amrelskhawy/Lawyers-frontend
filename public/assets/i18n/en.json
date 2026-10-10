@@ -249,6 +249,7 @@
   "CONFIRM_BOOKING": "Review and Confirm Booking",
   "CONFIRMATION_NOTICE": "⚠️ A confirmation message will be sent to your email and phone once the booking is completed. Please arrive 10 minutes before the scheduled time.",
   "SELECT_SERVICE_DESC": "Select the type of service you need",
+  "CLEAR_SERVICE_SELECTION": "Clear selection",
   "PERSONAL_DATA": "Your Personal Information",
   "PERSONAL_DATA_DESC": "Enter your contact information",
   "DATE_TIME": "Date & Time",
