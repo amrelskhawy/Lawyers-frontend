@@ -17,6 +17,8 @@ export interface IArticleSection {
   manageTitle: string;
   add: string;
   edit: string;
+  /** Show slug, excerpt and SEO fields in the editor; left out, the server derives them. */
+  advancedFields: boolean;
 }
 
 export const ARTICLE_SECTIONS: Record<ArticleCategory, IArticleSection> = {
@@ -32,6 +34,7 @@ export const ARTICLE_SECTIONS: Record<ArticleCategory, IArticleSection> = {
     manageTitle: 'articles',
     add: 'add_article',
     edit: 'edit_article',
+    advancedFields: true,
   },
   NEWS: {
     path: 'news',
@@ -45,6 +48,7 @@ export const ARTICLE_SECTIONS: Record<ArticleCategory, IArticleSection> = {
     manageTitle: 'news',
     add: 'add_news',
     edit: 'edit_news',
+    advancedFields: false,
   },
 };
 
