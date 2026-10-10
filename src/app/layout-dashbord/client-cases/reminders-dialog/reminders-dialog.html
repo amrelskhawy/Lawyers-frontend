@@ -430,6 +430,10 @@
                         <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                         {{ 'sent' | translate }}
                       </span>
+                      <button class="rd-action-btn rd-btn-edit" (click)="openPreview(a)"
+                        [attr.aria-label]="'preview' | translate">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                      </button>
                       <a class="rd-action-btn rd-btn-edit" [href]="a.url" [attr.download]="a.fileName"
                         target="_blank" rel="noopener" [attr.aria-label]="'download' | translate">
                         <i class="fa-solid fa-download" aria-hidden="true"></i>
@@ -475,4 +479,19 @@
       </div>
     </div>
   </ng-template>
+</p-dialog>
+
+<!-- Attachment preview (Drive viewer handles pdf, images, office docs, csv, txt) -->
+<p-dialog [visible]="!!previewAttachment()" (visibleChange)="!$event && closePreview()" [modal]="true"
+  [baseZIndex]="10010" [header]="previewAttachment()?.fileName ?? ''" [dismissableMask]="true"
+  [style]="{ width: '96vw', maxWidth: '1000px' }">
+  <div class="rd-preview" *ngIf="previewAttachment() as a">
+    <iframe [src]="previewUrl()" [title]="a.fileName" allow="autoplay"></iframe>
+    <div class="rd-form-actions">
+      <a class="rd-btn rd-btn-ghost" [href]="a.url" [attr.download]="a.fileName" target="_blank" rel="noopener">
+        <i class="fa-solid fa-download" aria-hidden="true"></i>
+        {{ 'download' | translate }}
+      </a>
+    </div>
+  </div>
 </p-dialog>

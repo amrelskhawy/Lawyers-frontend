@@ -56,6 +56,7 @@ export interface IAttachment {
   fileName: string;
   mimeType: string;
   sizeBytes: number;
+  driveFileId: string;
   url: string;
   sentAt?: string | null;
   createdAt: string;

@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, computed, signal } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
@@ -53,6 +54,16 @@ export class RemindersDialog {
   sendingId = signal<string | null>(null);
   sendMessage = signal<string>('');
   sendInFlight = signal<boolean>(false);
+  // Attachment shown in the preview dialog (Drive's embeddable viewer).
+  previewAttachment = signal<IAttachment | null>(null);
+  previewUrl = computed<SafeResourceUrl | null>(() => {
+    const a = this.previewAttachment();
+    return a
+      ? this.sanitizer.bypassSecurityTrustResourceUrl(
+          `https://drive.google.com/file/d/${encodeURIComponent(a.driveFileId)}/preview`,
+        )
+      : null;
+  });
   // Litigation degree (الدرجة) — fixed color per degree, shown in the cases table.
   degreeOptions = CASE_DEGREE_OPTIONS;
   selectedDegree = signal<CaseDegree | ''>('');
@@ -105,6 +116,7 @@ export class RemindersDialog {
     private data: Data,
     private core: Core,
     private translate: TranslateService,
+    private sanitizer: DomSanitizer,
   ) {
     this.form = this.fb.group({
       type: ['SESSION_DETAILS_REVIEW', Validators.required],
@@ -395,6 +407,14 @@ export class RemindersDialog {
   cancelSend() {
     this.sendingId.set(null);
     this.sendMessage.set('');
+  }
+
+  openPreview(a: IAttachment) {
+    this.previewAttachment.set(a);
+  }
+
+  closePreview() {
+    this.previewAttachment.set(null);
   }
 
   /** Share the attachment's public download link (share sheet, or copy). */
