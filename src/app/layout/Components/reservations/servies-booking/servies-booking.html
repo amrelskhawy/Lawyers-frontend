@@ -8,11 +8,18 @@
     </div>
   </div>
 
+  @if (locked()) {
+  <button type="button" class="clear-selection-btn" (click)="onClearSelection()">
+    <i class="fa-solid fa-xmark"></i> {{ 'CLEAR_SERVICE_SELECTION' | translate }}
+  </button>
+  }
+
   <div class="booking-services-tabs">
     <button
       type="button"
       class="tab-btn"
       [class.active]="activeTab() === 'normal'"
+      [disabled]="locked() && activeTab() !== 'normal'"
       (click)="activeTab.set('normal')">
       {{ 'tab_normal_services' | translate }}
     </button>
@@ -20,6 +27,7 @@
       type="button"
       class="tab-btn"
       [class.active]="activeTab() === 'installment'"
+      [disabled]="locked() && activeTab() !== 'installment'"
       (click)="activeTab.set('installment')">
       {{ 'tab_installment_plans' | translate }}
     </button>
@@ -28,7 +36,7 @@
   <div class="services-viewport" #viewport>
   <div class="content-servies-booking" #list>
     @for (item of filteredServices(); track item.id) {
-    <button [attr.aria-label]="item.name_en | translate"  [ngClass]="{ 'active-servies': item.id == selectServies().id }" class="card" (click)="onSelctServies(item)">
+    <button [attr.aria-label]="item.name_en | translate"  [ngClass]="{ 'active-servies': item.id == selectServies().id }" class="card" [disabled]="locked() && item.id != selectServies().id" (click)="onSelctServies(item)">
       <div class="check-badge" *ngIf="item.id == selectServies().id">
         <i *ngIf="item.id == selectServies().id" class="fa-solid fa-circle-check"></i>
       </div>

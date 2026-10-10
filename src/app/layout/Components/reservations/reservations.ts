@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnInit, ViewChild, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Data } from '../../../core/Servies/data';
 import { Seo } from '../../../core/Servies/seo';
@@ -33,11 +33,14 @@ const BOOKING_KEYWORDS: Record<'ar' | 'en', string[]> = {
 export class Reservations implements OnInit {
   /** On mobile each step panel shows one section at a time: 0 = first, 1 = second. */
   mobileSection = signal<0 | 1>(0);
+  /** True when the page was opened for one specific service (?serviceId=…). */
+  serviceLocked = signal(false);
 
   constructor(
     private data: Data,
     public bookingService: BookingService,
     private route: ActivatedRoute,
+    private router: Router,
     private seo: Seo,
     private translate: TranslateService,
   ) { }
@@ -76,11 +79,10 @@ export class Reservations implements OnInit {
       // Auto-select service if serviceId is passed via query param
       this.route.queryParams.subscribe(params => {
         const serviceId = params['serviceId'];
-        if (serviceId) {
-          const service = res.data.services.find((s: any) => s.id === serviceId);
-          if (service) {
-            this.onselectServies(service);
-          }
+        const service = serviceId && res.data.services.find((s: any) => s.id === serviceId);
+        this.serviceLocked.set(!!service);
+        if (service) {
+          this.onselectServies(service);
         }
       });
     });
@@ -139,6 +141,21 @@ export class Reservations implements OnInit {
     this.bookingService.currentStep.set(2);
     this.mobileSection.set(0);
     setTimeout(() => this.scrollToSection(), 0);
+  }
+
+  /** Unlocks the service list and drops ?serviceId so a refresh doesn't lock it again. */
+  onClearService() {
+    this.bookingService.detailsservies.set({});
+    this.bookingService.getControl('serviceId')?.reset('');
+    this.bookingService.applyDateTimeRequirement(false);
+    this.serviceLocked.set(false);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { serviceId: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+      // Every NavigationEnd resets tags to site defaults; this page isn't re-created, so re-claim them.
+    }).then(() => this.applyMetadata());
   }
 
   onPayment(valuepayment: string) {

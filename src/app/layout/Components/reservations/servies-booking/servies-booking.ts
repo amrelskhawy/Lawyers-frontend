@@ -29,6 +29,12 @@ export class ServiesBooking {
       observer.observe(viewport);
       this.fitWholeCards();
     });
+    // The selected card moves to the top of the list, so bring the list back up to it.
+    afterRenderEffect(() => {
+      this.selectServies();
+      const list = this.list()?.nativeElement;
+      if (list) list.scrollTop = 0;
+    });
   }
 
   private viewport = viewChild<ElementRef<HTMLElement>>('viewport');
@@ -57,9 +63,20 @@ export class ServiesBooking {
   /** Active filter tab: normal services vs. installment plans. */
   activeTab = signal<'normal' | 'installment'>('normal');
 
+  /** Arrived with a specific service (admin share link / "Book now"): other choices are disabled. */
+  locked = signal(false);
+  @Input('locked')
+  set lockedInput(value: boolean) {
+    this.locked.set(value);
+  }
+
   filteredServices = computed(() => {
     const installment = this.activeTab() === 'installment';
-    return this.servise().filter((s: any) => !!s.isInstallmentPlans === installment);
+    const list = this.servise().filter((s: any) => !!s.isInstallmentPlans === installment);
+    // The selected service leads the list so it's the first card seen, not buried below the fold.
+    const selectedId = this.selectServies().id;
+    if (!selectedId) return list;
+    return [...list.filter((s: any) => s.id === selectedId), ...list.filter((s: any) => s.id !== selectedId)];
   });
   @Input()
   set dataservies(value: any) {
@@ -68,7 +85,7 @@ export class ServiesBooking {
 
   @Input()
   set selectedService(value: any) {
-    if (value) {
+    if (value?.id) {
       this.selectServies.set(value);
       // Show the tab that contains the pre-selected service (e.g. deep-linked
       // from the home page's Installment Plans tab).
@@ -77,11 +94,20 @@ export class ServiesBooking {
   }
 
   @Output() serviesid = new EventEmitter<any>();
+  /** User dropped the deep-linked service to pick another one. */
+  @Output() cleared = new EventEmitter<void>();
+
+  onClearSelection() {
+    this.locked.set(false);
+    this.selectServies.set({});
+    this.cleared.emit();
+  }
 
   getCurrentLanguage() {
     return this.bookingService.getCurrentLanguage();
   }
   onSelctServies(item: any) {
+    if (this.locked()) return;
     this.selectServies.set(item);
     // Reflect the selection in the shared booking state immediately so the
     // summary sidebar (service name + total) updates live, before Next.

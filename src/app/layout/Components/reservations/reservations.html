@@ -120,7 +120,9 @@
                 <app-servies-booking
                   [dataservies]="bookingService.dataservies()"
                   [selectedService]="bookingService.detailsservies()"
+                  [locked]="serviceLocked()"
                   (serviesid)="onselectServies($event)"
+                  (cleared)="onClearService()"
                 ></app-servies-booking>
               </div>
               @if (mobileSection() === 1) {
