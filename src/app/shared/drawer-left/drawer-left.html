@@ -4,10 +4,12 @@
   <p-drawer #drawerRef [(visible)]="visible" [baseZIndex]="100000">
     <ng-template #headless>
       <div class="drawer-container">
+        <!-- drawerRef.close() runs PrimeNG's own close path (mask cleanup + visibleChange) -->
         <button
-         class="close-btn"
-         [attr.aria-label]="'Toggle_MENU' | translate"
-          (click)="visible = false">
+          type="button"
+          class="close-btn"
+          [attr.aria-label]="'Toggle_MENU' | translate"
+          (click)="drawerRef.close($event)">
           <i class="fa-solid fa-xmark"></i>
         </button>
 
