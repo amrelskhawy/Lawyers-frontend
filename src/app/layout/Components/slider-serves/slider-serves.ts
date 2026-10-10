@@ -1,6 +1,10 @@
 import { Data } from './../../../core/Servies/data';
 import { Router } from '@angular/router';
 import { Component, input, signal, computed, effect, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { Core } from '../../../core/Servies/core';
+import { Seo } from '../../../core/Servies/seo';
+import { shareLink } from '../../../core/utils/share-link';
 
 @Component({
   selector: 'app-slider-serves',
@@ -12,7 +16,13 @@ import { Component, input, signal, computed, effect, ChangeDetectionStrategy, On
 export class SliderServes implements OnInit {
   serviceType = input<'all' | 'normal' | 'installment'>('all');
 
-  constructor(private Data: Data, private router: Router) {
+  constructor(
+    private Data: Data,
+    private router: Router,
+    private seo: Seo,
+    private core: Core,
+    private translate: TranslateService,
+  ) {
     effect(() => {
       const publicData = this.Data.publicData();
       if (publicData && publicData.services) {
@@ -79,6 +89,16 @@ export class SliderServes implements OnInit {
   showData(item: any) {
     this.visibelData.set(true);
     this.objData.set(item);
+  }
+
+  /** Share the booking link with this service preselected — same link as the admin share. */
+  async shareService(event: Event, service: any) {
+    event.stopPropagation();
+    const url = this.seo.url(`booking?serviceId=${encodeURIComponent(service.id)}`);
+    const title = this.getcuurentLangauage() == 'ar' ? service.name_ar : service.name_en;
+    if ((await shareLink(url, title)) === 'copied') {
+      this.core._Sussess.next(this.translate.instant('link_copied'));
+    }
   }
 
   bookService(event: Event, service: any) {
