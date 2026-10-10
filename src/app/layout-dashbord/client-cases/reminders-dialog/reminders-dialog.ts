@@ -12,6 +12,7 @@ import {
   IDataCase,
 } from '../../../core/Models/case.model';
 import { IAttachment, IReminder, IReminderTypeOption } from '../../../core/Models/reminder.model';
+import { SendChannel } from '../../../core/Models/send-channel.model';
 import {
   canonicalToPickerHijri,
   gregorianToPickerHijri,
@@ -50,8 +51,10 @@ export class RemindersDialog {
   attachments = signal<IAttachment[]>([]);
   selectedFiles = signal<File[]>([]);
   uploading = signal<boolean>(false);
-  // Id of the attachment whose WhatsApp message input is open, plus its text.
+  // Id of the attachment whose send-message input is open, the channel it
+  // will go out on, plus its text.
   sendingId = signal<string | null>(null);
+  sendChannel = signal<SendChannel>('whatsapp');
   sendMessage = signal<string>('');
   sendInFlight = signal<boolean>(false);
   // Attachment shown in the preview dialog (Drive's embeddable viewer).
@@ -380,7 +383,7 @@ export class RemindersDialog {
     });
   }
 
-  /** Default WhatsApp message prefilled when sending an attachment.
+  /** Default message prefilled when sending an attachment.
    *  The textarea stays editable so the user can adjust it before sending. */
   private defaultSendMessage(): string {
     const name = this.caseItem()?.customer?.fullName ?? '';
@@ -397,9 +400,10 @@ export class RemindersDialog {
 مع خالص التحية والتقدير.`;
   }
 
-  /** Open the inline WhatsApp message input for an attachment. */
-  openSend(a: IAttachment) {
+  /** Open the inline message input for sending an attachment on `channel`. */
+  openSend(a: IAttachment, channel: SendChannel) {
     this.sendingId.set(a.id);
+    this.sendChannel.set(channel);
     this.sendMessage.set(this.defaultSendMessage());
   }
 
@@ -424,12 +428,12 @@ export class RemindersDialog {
     }
   }
 
-  /** Send an uploaded attachment to the client via WhatsApp with a message. */
+  /** Send an uploaded attachment to the client (WhatsApp or email) with a message. */
   sendAttachment(a: IAttachment) {
     const caseId = this.caseItem()?.id;
     this.sendInFlight.set(true);
     this.data
-      .post(`attachments/${a.id}/send`, { message: this.sendMessage().trim() })
+      .post(`attachments/${a.id}/send`, { message: this.sendMessage().trim(), channel: this.sendChannel() })
       .subscribe({
         next: () => {
           this.sendInFlight.set(false);

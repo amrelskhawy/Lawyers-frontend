@@ -7,6 +7,7 @@ import { IDataCase } from '../../core/Models/case.model';
 import { IDataSessionReport } from '../../core/Models/session-report.model';
 import { SessionReportPreviewData } from './session-report-template/session-report-template';
 import { toIsoCalendarDate } from '../../core/utils/date-format';
+import { SendChannel } from '../../core/Models/send-channel.model';
 
 type SaveStatus = 'idle' | 'unsaved' | 'saving' | 'saved' | 'error';
 
@@ -29,7 +30,8 @@ export class SessionReport implements OnInit, OnDestroy {
   loading = signal<boolean>(true);
   saveStatus = signal<SaveStatus>('idle');
   generating = signal<boolean>(false);
-  sending = signal<boolean>(false);
+  /** Channel of the send in flight, or null when idle. */
+  sending = signal<SendChannel | null>(null);
   loadedCase = signal<IDataCase | null>(null);
   loadedReport = signal<IDataSessionReport | null>(null);
 
@@ -265,20 +267,20 @@ export class SessionReport implements OnInit, OnDestroy {
       });
   }
 
-  sendToClient() {
+  sendToClient(channel: SendChannel) {
     if (!this.reportId()) return;
-    this.sending.set(true);
+    this.sending.set(channel);
     this.data
       .post<{ data: IDataSessionReport }>(
         `session-reports/${this.reportId()}/send-to-client`,
-        {},
+        { channel },
       )
       .subscribe({
         next: (res) => {
           this.loadedReport.set(res.data);
-          this.sending.set(false);
+          this.sending.set(null);
         },
-        error: () => this.sending.set(false),
+        error: () => this.sending.set(null),
       });
   }
 

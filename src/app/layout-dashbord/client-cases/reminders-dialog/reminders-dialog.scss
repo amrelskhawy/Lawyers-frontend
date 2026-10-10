@@ -484,6 +484,14 @@ $wa-green: #25D366;
   &:not(:disabled):hover { opacity: 0.9; }
 }
 
+.rd-btn-email {
+  background: $gold;
+  color: $white;
+  width: 100%;
+
+  &:not(:disabled):hover { opacity: 0.9; }
+}
+
 .rd-btn-sm {
   height: 34px;
   padding: 0 14px;
@@ -664,6 +672,12 @@ $wa-green: #25D366;
     color: $wa-green;
     border-color: #bbf7d0;
     &:hover { background: #f0fdf4; }
+  }
+
+  &.rd-btn-mail {
+    color: $gold;
+    border-color: #ecdcb8;
+    &:hover { background: $gold-bg; }
   }
 }
 

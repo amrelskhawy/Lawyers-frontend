@@ -38,11 +38,17 @@
         <i class="fa-solid fa-file-pdf"></i>
         {{ (generating() ? 'generating' : 'generate_pdf') | translate }}
       </button>
-      <button class="btn-primary" (click)="sendToClient()"
-        [disabled]="sending() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
+      <button class="btn-whatsapp" (click)="sendToClient('whatsapp')"
+        [disabled]="!!sending() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
         [pTooltip]="saveStatus() === 'unsaved' ? ('save_first' | translate) : ''" tooltipPosition="bottom">
-        <i class="fa-solid fa-paper-plane"></i>
-        {{ (sending() ? 'sending' : 'send_to_client') | translate }}
+        <i class="fa-brands fa-whatsapp"></i>
+        {{ (sending() === 'whatsapp' ? 'sending' : 'send_via_whatsapp') | translate }}
+      </button>
+      <button class="btn-email" (click)="sendToClient('email')"
+        [disabled]="!!sending() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
+        [pTooltip]="saveStatus() === 'unsaved' ? ('save_first' | translate) : ''" tooltipPosition="bottom">
+        <i class="fa-solid fa-envelope"></i>
+        {{ (sending() === 'email' ? 'sending' : 'send_via_email') | translate }}
       </button>
     </div>
   </div>

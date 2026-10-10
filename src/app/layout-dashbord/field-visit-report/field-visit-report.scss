@@ -61,7 +61,7 @@ $gold: #c9a84c;
     flex-wrap: wrap;
   }
 
-  .btn-save, .btn-secondary, .btn-primary {
+  .btn-save, .btn-secondary, .btn-whatsapp, .btn-email {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -88,10 +88,16 @@ $gold: #c9a84c;
     &:hover:not(:disabled) { background: $gold; color: #fff; }
   }
 
-  .btn-primary {
-    background: #10b981;
+  .btn-whatsapp {
+    background: #25d366;
     color: #fff;
-    &:hover:not(:disabled) { background: darken(#10b981, 8%); }
+    &:hover:not(:disabled) { background: darken(#25d366, 6%); }
+  }
+
+  .btn-email {
+    background: $gold;
+    color: #fff;
+    &:hover:not(:disabled) { background: darken($gold, 8%); }
   }
 }
 

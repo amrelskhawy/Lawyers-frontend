@@ -65,7 +65,8 @@ $gold: #c9a84c;
     gap: 10px;
     .btn-save,
     .btn-secondary,
-    .btn-primary {
+    .btn-whatsapp,
+    .btn-email {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -89,11 +90,15 @@ $gold: #c9a84c;
       border: 1px solid $navy;
       &:hover { background: $navy; color: #fff; }
     }
-    .btn-primary {
+    .btn-whatsapp {
+      background: #25d366;
+      color: #fff;
+      &:hover:not(:disabled) { filter: brightness(0.94); }
+    }
+    .btn-email {
       background: $gold;
       color: #fff;
-      &:hover { filter: brightness(1.05); }
-      &:disabled { opacity: 0.6; cursor: not-allowed; }
+      &:hover:not(:disabled) { filter: brightness(1.05); }
     }
   }
 }

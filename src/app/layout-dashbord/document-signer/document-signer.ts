@@ -6,6 +6,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { PDFDocument, degrees } from 'pdf-lib';
 import { Data } from '../../core/Servies/data';
 import { Core } from '../../core/Servies/core';
+import { SendChannel } from '../../core/Models/send-channel.model';
 
 // Run pdf.js in a real worker. The worker file is copied verbatim into
 // `assets/` by an angular.json asset rule (see the "pdfjs-dist" glob).
@@ -95,11 +96,12 @@ export class DocumentSigner implements OnInit, OnDestroy {
   errorMsg = signal<string>('');
   exporting = signal<boolean>(false);
 
-  // ── WhatsApp send state ────────────────────────────────────────────────
-  /** Saved customers as select options; `phone` kept for the no-number check. */
-  customerOptions = signal<{ label: string; value: string; phone: string }[]>([]);
+  // ── Send-to-client state ───────────────────────────────────────────────
+  /** Saved customers as select options; `phone`/`email` kept for the no-recipient check. */
+  customerOptions = signal<{ label: string; value: string; phone: string; email: string }[]>([]);
   selectedCustomerId = signal<string | null>(null);
-  sending = signal<boolean>(false);
+  /** Channel of the send in flight, or null when idle. */
+  sending = signal<SendChannel | null>(null);
 
   /** Pristine PDF bytes, kept for vector stamping on export (pdf.js detaches
    *  its own copy, so this is a separate slice). */
@@ -146,6 +148,7 @@ export class DocumentSigner implements OnInit, OnDestroy {
           label: c.phone ? `${c.fullName} — ${c.phone}` : c.fullName,
           value: c.id,
           phone: c.phone ?? '',
+          email: c.email ?? '',
         })),
       );
     });
@@ -416,28 +419,33 @@ export class DocumentSigner implements OnInit, OnDestroy {
   }
 
   /**
-   * Send the signed document to the selected saved client over WhatsApp.
-   * No number on the client → toast error and stop (no request). The backend
-   * hosts the file only ephemerally, so nothing is persisted to a bucket.
-   * Success/HTTP errors surface as toasts automatically via the interceptors.
+   * Send the signed document to the selected saved client over WhatsApp or
+   * email. No number/email on the client → toast error and stop (no request).
+   * The backend hosts the file only ephemerally, so nothing is persisted to a
+   * bucket. Success/HTTP errors surface as toasts via the interceptors.
    */
-  async sendWhatsApp(): Promise<void> {
+  async send(channel: SendChannel): Promise<void> {
     if (!this.pages().length || this.sending()) return;
     const customer = this.customerOptions().find((c) => c.value === this.selectedCustomerId());
     if (!customer) return;
 
-    if (!customer.phone.trim()) {
+    if (channel === 'whatsapp' && !customer.phone.trim()) {
       this.core._Error.next(this.translate.instant('ds_no_client_phone'));
       return;
     }
+    if (channel === 'email' && !customer.email.trim()) {
+      this.core._Error.next(this.translate.instant('API_MESSAGES.CUSTOMER_EMAIL_MISSING'));
+      return;
+    }
 
-    this.sending.set(true);
+    this.sending.set(channel);
     this.errorMsg.set('');
     try {
       const { blob, ext } = await this.buildSignedBlob();
       const base = this.fileName().replace(/\.[^.]+$/, '') || 'document';
       const form = new FormData();
       form.append('file', blob, `${base}-signed${ext}`);
+      form.append('channel', channel);
       await firstValueFrom(this.data.post(`customers/${customer.value}/send-document`, form));
     } catch (err) {
       // HTTP failures are already toasted by the error interceptor; only build
@@ -447,7 +455,7 @@ export class DocumentSigner implements OnInit, OnDestroy {
         this.core._Error.next(this.translate.instant('export_failed'));
       }
     } finally {
-      this.sending.set(false);
+      this.sending.set(null);
     }
   }
 

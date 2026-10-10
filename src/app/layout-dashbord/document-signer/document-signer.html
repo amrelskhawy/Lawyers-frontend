@@ -30,10 +30,17 @@
         [placeholder]="'ds_select_client' | translate"></p-select>
 
       <button class="ds-btn ds-btn-whatsapp" type="button"
-        [disabled]="!pages().length || !selectedCustomerId() || sending()" (click)="sendWhatsApp()">
-        <i class="fa-solid fa-spinner fa-spin" *ngIf="sending()"></i>
-        <i class="fa-brands fa-whatsapp" *ngIf="!sending()"></i>
+        [disabled]="!pages().length || !selectedCustomerId() || !!sending()" (click)="send('whatsapp')">
+        <i class="fa-solid fa-spinner fa-spin" *ngIf="sending() === 'whatsapp'"></i>
+        <i class="fa-brands fa-whatsapp" *ngIf="sending() !== 'whatsapp'"></i>
         <span>{{ 'ds_send_whatsapp' | translate }}</span>
+      </button>
+
+      <button class="ds-btn ds-btn-email" type="button"
+        [disabled]="!pages().length || !selectedCustomerId() || !!sending()" (click)="send('email')">
+        <i class="fa-solid fa-spinner fa-spin" *ngIf="sending() === 'email'"></i>
+        <i class="fa-solid fa-envelope" *ngIf="sending() !== 'email'"></i>
+        <span>{{ 'send_via_email' | translate }}</span>
       </button>
 
       <button class="ds-btn ds-btn-download" type="button"

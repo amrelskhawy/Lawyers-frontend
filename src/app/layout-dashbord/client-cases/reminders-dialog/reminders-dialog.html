@@ -442,9 +442,13 @@
                         [attr.aria-label]="'share' | translate">
                         <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
                       </button>
-                      <button class="rd-action-btn rd-btn-wa" (click)="openSend(a)"
-                        [attr.aria-label]="'send' | translate">
+                      <button class="rd-action-btn rd-btn-wa" (click)="openSend(a, 'whatsapp')"
+                        [attr.aria-label]="'send_via_whatsapp' | translate">
                         <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                      </button>
+                      <button class="rd-action-btn rd-btn-mail" (click)="openSend(a, 'email')"
+                        [attr.aria-label]="'send_via_email' | translate">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
                       </button>
                       <button class="rd-action-btn rd-btn-delete" (click)="deleteAttachment(a)"
                         [attr.aria-label]="'delete' | translate">
@@ -453,7 +457,7 @@
                     </div>
                   </div>
 
-                  <!-- Inline WhatsApp message panel -->
+                  <!-- Inline send-message panel (WhatsApp or email) -->
                   <div class="rd-send-panel" *ngIf="sendingId() === a.id">
                     <textarea rows="7" [ngModel]="sendMessage()" (ngModelChange)="sendMessage.set($event)"
                       [ngModelOptions]="{ standalone: true }"
@@ -462,11 +466,19 @@
                       <button type="button" class="rd-btn rd-btn-ghost" (click)="cancelSend()">
                         {{ 'close' | translate }}
                       </button>
-                      <button type="button" class="rd-btn rd-btn-whatsapp" (click)="sendAttachment(a)"
-                        [disabled]="sendInFlight()">
-                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                        {{ 'send' | translate }}
-                      </button>
+                      @if (sendChannel() === 'email') {
+                        <button type="button" class="rd-btn rd-btn-email" (click)="sendAttachment(a)"
+                          [disabled]="sendInFlight()">
+                          <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                          {{ 'send_via_email' | translate }}
+                        </button>
+                      } @else {
+                        <button type="button" class="rd-btn rd-btn-whatsapp" (click)="sendAttachment(a)"
+                          [disabled]="sendInFlight()">
+                          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                          {{ 'send_via_whatsapp' | translate }}
+                        </button>
+                      }
                     </div>
                   </div>
                 </div>
