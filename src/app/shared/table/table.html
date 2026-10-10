@@ -9,7 +9,7 @@
         <p-tableHeaderCheckbox />
       </th>
       <ng-container *ngFor="let col of bodyTable">
-        <th [pSortableColumn]="col.value" [class.col-frozen]="col.frozen">
+        <th [pSortableColumn]="col.value" [class.col-frozen]="col.frozen" [style.min-width]="col.minWidth">
           <div class="table-header-content">
             {{ col.key | translate }}
             <p-sortIcon [field]="col.value" />
@@ -53,7 +53,7 @@
   <ng-template pTemplate="header">
     <tr>
       <ng-container *ngFor="let col of bodyTable">
-        <th>{{ col.key | translate }}</th>
+        <th [style.min-width]="col.minWidth">{{ col.key | translate }}</th>
       </ng-container>
     </tr>
   </ng-template>

@@ -7,6 +7,7 @@ import { format12h } from '../../core/utils/time-format';
 import { DashboardCrudPage, PageMeta } from '../dashboard-crud-page/dashboard-crud-page';
 import { Data } from '../../core/Servies/data';
 import { SoundService } from '../../core/Servies/sound';
+import { IColumn } from '../types/shared';
 
 @Component({
   selector: 'app-client-cases',
@@ -64,7 +65,7 @@ export class ClientCases implements OnInit {
   /** Count of cases marked fully completed (completedAt IS NOT NULL). */
   closedCount = signal<number>(0);
 
-  columns: { key: string; value: string; frozen?: boolean }[] = [];
+  columns: IColumn[] = [];
   searchFields = [
     'customerName',
     'assignedConsultantName',
@@ -178,7 +179,7 @@ export class ClientCases implements OnInit {
 
     this.columns = [
       { key: '#', value: 'index' },
-      { key: this.translate.instant('case_customer'), value: 'customerName', frozen: true },
+      { key: this.translate.instant('case_customer'), value: 'customerName', frozen: true, minWidth: '20rem' },
       { key: this.translate.instant('case_type'), value: 'caseTypeLabel' },
       { key: this.translate.instant('other_case_type'), value: 'otherCaseType' },
       { key: this.translate.instant('case_degree'), value: 'caseDegreeLabel' },

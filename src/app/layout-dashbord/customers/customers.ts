@@ -33,7 +33,7 @@ export class Customers implements OnInit {
   ngOnInit() {
     this.columns = [
       { key: '#', value: 'index' },
-      { key: this.translate.instant('full_name'), value: 'fullName', frozen: true },
+      { key: this.translate.instant('full_name'), value: 'fullName', frozen: true, minWidth: '20rem' },
       { key: this.translate.instant('email'), value: 'email' },
       { key: this.translate.instant('phone'), value: 'phone' },
       { key: this.translate.instant('location'), value: 'location' },

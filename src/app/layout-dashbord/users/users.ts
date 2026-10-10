@@ -99,7 +99,7 @@ export class Users implements OnInit {
   ngOnInit() {
     this.columns = [
       { key: '#', value: 'index' },
-      { key: this.translate.instant('user_name_ar'), value: 'displayName', frozen: true },
+      { key: this.translate.instant('user_name_ar'), value: 'displayName', frozen: true, minWidth: '20rem' },
       { key: this.translate.instant('user_name_en'), value: 'nameEn' },
       { key: this.translate.instant('email'), value: 'email' },
       { key: this.translate.instant('phone'), value: 'phone' },
