@@ -38,6 +38,18 @@
         {{ 'client_upload_prompt' | translate }}
       </p>
 
+      <div class="uf-checklist" role="note">
+        <strong>
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+          {{ 'client_upload_checklist_title' | translate }}
+        </strong>
+        <ul>
+          <li>{{ 'client_upload_doc_id' | translate }}</li>
+          <li>{{ 'client_upload_doc_address' | translate }}</li>
+          <li>{{ 'client_upload_doc_supporting' | translate }}</li>
+        </ul>
+      </div>
+
       <label class="uf-dropzone">
         <input type="file" hidden multiple (change)="onFileSelected($event)" [disabled]="loading()"
           accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.csv,.txt" />

@@ -50,3 +50,17 @@
   h3 { margin: 8px 0; font-size: 15px; color: #15803d; }
   .fa-circle-check { color: #15803d; }
 }
+
+.uf-checklist {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(201, 162, 74, 0.1);
+  border: 1px solid rgba(201, 162, 74, 0.4);
+  color: #0a1f44;
+  font-size: 14px;
+
+  strong { display: flex; align-items: center; gap: 6px; }
+  i { color: #c9a24a; }
+  ul { margin: 8px 0 0; padding-inline-start: 22px; }
+  li { margin: 2px 0; }
+}
