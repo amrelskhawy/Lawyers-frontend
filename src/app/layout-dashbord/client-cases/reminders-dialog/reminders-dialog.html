@@ -86,8 +86,17 @@
                   <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                   {{ 'session_date_saved' | translate }}
                 </small>
+                <small class="rd-hint success" *ngIf="noSessionDateReported() && !hasSessionDate">
+                  <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                  {{ 'no_session_date_reported' | translate }}
+                </small>
               </div>
               <div class="rd-card-actions">
+                <button *ngIf="!hasSessionDate" type="button" class="rd-btn rd-btn-ghost rd-btn-sm"
+                  [disabled]="noSessionDateReported()" (click)="reportNoSessionDate()">
+                  <i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>
+                  {{ 'no_session_date' | translate }}
+                </button>
                 <button *ngIf="hasSessionDate" type="button"
                   class="rd-btn rd-btn-ghost rd-btn-sm" (click)="clearSessionDate()">
                   <i class="fa-solid fa-eraser" aria-hidden="true"></i>
@@ -418,6 +427,12 @@
                 <span *ngIf="selectedFiles().length > 1">({{ selectedFiles().length }})</span>
               </button>
 
+              <button type="button" class="rd-btn rd-btn-ghost rd-btn-sm rd-upload-btn"
+                (click)="shareClientUploadLink()" [disabled]="uploadLinkLoading()">
+                <i class="fa-solid fa-link" aria-hidden="true"></i>
+                {{ 'client_upload_link' | translate }}
+              </button>
+
               <div class="rd-att-list" *ngIf="attachments().length">
                 <div class="rd-att-item" *ngFor="let a of attachments()">
                   <div class="rd-att-row">
@@ -426,6 +441,10 @@
                       {{ a.fileName }}
                     </a>
                     <div class="rd-att-actions">
+                      <span class="rd-sent-pill" *ngIf="!a.uploadedById">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                        {{ 'uploaded_by_client' | translate }}
+                      </span>
                       <span class="rd-sent-pill" *ngIf="a.sentAt">
                         <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                         {{ 'sent' | translate }}

@@ -1,0 +1,83 @@
+<div class="sc-page" dir="rtl">
+  <header class="sc-header">
+    <img src="/assets/Img/LOGO-GOLD.svg" alt="Saad Albogami Law Firm" class="sc-logo" />
+    <img src="/assets/Img/NAME-GOLD.svg" alt="Saad Albogami" class="sc-name" />
+  </header>
+
+  <div class="sc-card">
+    <div class="brand">
+      <span class="brand-eyebrow">{{ 'sign_contract_subtitle' | translate }}</span>
+      <h1>{{ 'client_upload_title' | translate }}</h1>
+      <span class="brand-divider"></span>
+    </div>
+
+    <!-- ============ Phase: VERIFY ============ -->
+    <form *ngIf="phase() === 'verify'" [formGroup]="verifyForm" (ngSubmit)="verify()" class="form">
+      <p class="prompt">{{ 'client_upload_verify_prompt' | translate }}</p>
+
+      <div class="input-group">
+        <label for="idNumber">{{ 'client_id_number' | translate }}</label>
+        <input id="idNumber" type="text" inputmode="numeric" formControlName="idNumber"
+               [placeholder]="'enter_id_number' | translate" autofocus />
+      </div>
+
+      <div class="error" *ngIf="error()" role="alert">
+        {{ ('API_MESSAGES.' + error()) | translate }}
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="verifyForm.invalid || loading()">
+        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+        {{ (loading() ? 'verifying' : 'verify_identity') | translate }}
+      </button>
+    </form>
+
+    <!-- ============ Phase: UPLOAD ============ -->
+    <div *ngIf="phase() === 'upload'" class="form">
+      <p class="prompt">
+        <ng-container *ngIf="clientName()">{{ clientName() }} — </ng-container>
+        {{ 'client_upload_prompt' | translate }}
+      </p>
+
+      <label class="uf-dropzone">
+        <input type="file" hidden multiple (change)="onFileSelected($event)" [disabled]="loading()"
+          accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.csv,.txt" />
+        <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+        <span>{{ 'attach_file' | translate }}</span>
+        <small>jpg، png، pdf، docx، xlsx، csv، txt</small>
+      </label>
+
+      <ul class="uf-list" *ngIf="selectedFiles().length">
+        <li *ngFor="let f of selectedFiles(); let i = index">
+          <span><i class="fa-regular fa-file" aria-hidden="true"></i> {{ f.name }}</span>
+          <button type="button" class="uf-remove" (click)="removeSelectedFile(i)" [disabled]="loading()"
+            [attr.aria-label]="'delete' | translate">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </li>
+      </ul>
+
+      <div class="error" *ngIf="error()" role="alert">
+        {{ ('API_MESSAGES.' + error()) | translate }}
+      </div>
+
+      <button type="button" class="btn-primary" (click)="upload()"
+              [disabled]="!selectedFiles().length || loading()">
+        <i class="fa-solid fa-upload" aria-hidden="true"></i>
+        {{ (loading() ? 'uploading' : 'upload') | translate }}
+      </button>
+
+      <div *ngIf="uploaded().length" class="uf-done">
+        <h3>{{ 'client_upload_done' | translate }}</h3>
+        <ul class="uf-list">
+          <li *ngFor="let f of uploaded()">
+            <span><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ f.fileName }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer class="sc-footer">
+    © {{ 'sign_contract_subtitle' | translate }}
+  </footer>
+</div>

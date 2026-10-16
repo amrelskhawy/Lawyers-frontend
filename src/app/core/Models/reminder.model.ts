@@ -58,6 +58,8 @@ export interface IAttachment {
   sizeBytes: number;
   driveFileId: string;
   url: string;
+  /** Null when the client uploaded it through their upload link. */
+  uploadedById?: string | null;
   sentAt?: string | null;
   createdAt: string;
 }

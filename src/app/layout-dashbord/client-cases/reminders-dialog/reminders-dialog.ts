@@ -48,9 +48,11 @@ export class RemindersDialog {
   types = signal<IReminderTypeOption[]>([]);
   editingId = signal<string | null>(null);
   sessionSaved = signal<boolean>(false);
+  noSessionDateReported = signal<boolean>(false);
   attachments = signal<IAttachment[]>([]);
   selectedFiles = signal<File[]>([]);
   uploading = signal<boolean>(false);
+  uploadLinkLoading = signal<boolean>(false);
   // Id of the attachment whose send-message input is open, the channel it
   // will go out on, plus its text.
   sendingId = signal<string | null>(null);
@@ -158,6 +160,7 @@ export class RemindersDialog {
   @Input() set objCase(value: IDataCase | null) {
     this.caseItem.set(value ?? null);
     this.sessionSaved.set(false);
+    this.noSessionDateReported.set(false);
     this.selectedDegree.set(value?.caseDegree ?? '');
     this.otherDegreeText.set(value?.otherDegreeText ?? '');
     this.degreeSaved.set(false);
@@ -233,6 +236,17 @@ export class RemindersDialog {
         this.sessionSaved.set(true);
         this.loadReminders(caseId);
       });
+  }
+
+  /** Lawyer reports the court has not assigned a next-session date yet —
+   *  the backend only records it in the activity log. */
+  reportNoSessionDate() {
+    const caseId = this.caseItem()?.id;
+    if (!caseId || this.hasSessionDate) return;
+
+    this.data
+      .post<{ data: IDataCase }>(`cases/${caseId}/session/none`, {})
+      .subscribe(() => this.noSessionDateReported.set(true));
   }
 
   /** Remove the next-session date/time (e.g. entered by mistake). Clears both
@@ -380,6 +394,24 @@ export class RemindersDialog {
         this.loadAttachments(caseId);
       },
       error: () => this.uploading.set(false),
+    });
+  }
+
+  /** Get the client's national-ID-protected upload link and hand it to the
+   *  share sheet (or copy it). The backend reuses a still-valid link. */
+  shareClientUploadLink() {
+    const caseId = this.caseItem()?.id;
+    if (!caseId) return;
+
+    this.uploadLinkLoading.set(true);
+    this.data.post<{ data: { url: string } }>(`attachments/case/${caseId}/upload-link`, {}).subscribe({
+      next: async (res) => {
+        this.uploadLinkLoading.set(false);
+        if ((await shareLink(res.data.url, this.translate.instant('client_upload_link'))) === 'copied') {
+          this.core._Sussess.next(this.translate.instant('link_copied'));
+        }
+      },
+      error: () => this.uploadLinkLoading.set(false),
     });
   }
 

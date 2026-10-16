@@ -212,6 +212,7 @@ export class ActivityLogs implements OnInit {
       SEND_TO_CLIENT: 'إرسال للعميل',
       UNASSIGN: 'إلغاء التعيين',
       SET_SESSION_DATE: 'تحديد موعد الجلسة',
+      NO_SESSION_DATE: 'لا يوجد موعد للجلسة',
       SET_COMPLETION: 'إنهاء القضية',
       SET_CASE_DEGREE: 'تحديد درجة القضية',
       DELETE_MANY: 'حذف متعدد',
@@ -219,6 +220,7 @@ export class ActivityLogs implements OnInit {
       SEND: 'إرسال',
       CREATE_SIGNING_LINK: 'إنشاء رابط التوقيع',
       SEND_SIGNING_LINK: 'إرسال رابط التوقيع',
+      CREATE_UPLOAD_LINK: 'إنشاء رابط رفع للعميل',
     };
     return map[action] ?? action;
   }

@@ -10,6 +10,12 @@ const routes: Routes = [
   },
 
   {
+    path: 'upload-files/:token',
+    loadChildren: () =>
+      import('./upload-files/upload-files-module').then((m) => m.UploadFilesModule),
+  },
+
+  {
     path: 'sign-contract/:token',
     loadChildren: () =>
       import('./sign-contract/sign-contract-module').then((m) => m.SignContractModule),
