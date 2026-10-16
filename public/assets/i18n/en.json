@@ -911,7 +911,7 @@
   "session_date": "Next session date",
   "session_date_saved": "Session date saved",
   "session_date_clear": "Remove date",
-  "no_session_date": "No Date assigned yet",
+  "no_session_date": "Not scheduled yet",
   "no_session_date_reported": "Recorded: no session date assigned yet",
   "case_info_title": "Case details",
   "court_label": "Court",

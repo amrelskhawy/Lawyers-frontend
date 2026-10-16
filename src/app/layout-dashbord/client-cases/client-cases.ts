@@ -64,6 +64,8 @@ export class ClientCases implements OnInit {
 
   /** Count of cases marked fully completed (completedAt IS NOT NULL). */
   closedCount = signal<number>(0);
+  /** Count of open cases that do not have a next session date. */
+  unscheduledCount = signal<number>(0);
 
   columns: IColumn[] = [];
   searchFields = [
@@ -145,7 +147,7 @@ export class ClientCases implements OnInit {
       : item.sessionDate
         ? gregorianToPickerHijri(item.sessionDate)
         : '';
-    if (!date) return '';
+    if (!date) return this.translate.instant('no_session_date');
     return item.sessionTime ? `${date} - ${format12h(item.sessionTime)}` : date;
   }
 
@@ -222,6 +224,7 @@ export class ClientCases implements OnInit {
       { ...ClientCases.UNASSIGNED_DEGREE, count: dc['UNASSIGNED'] ?? 0 },
     ]);
     this.closedCount.set(meta['closedCount'] ?? 0);
+    this.unscheduledCount.set(meta['unscheduledCount'] ?? 0);
 
     const pending: number = meta['pendingCount'] ?? 0;
     this.pendingCount.set(pending);
@@ -271,12 +274,29 @@ export class ClientCases implements OnInit {
       // Clear degree filter when switching to closed view.
       delete next['caseDegree'];
       this.filterDegreeLabel.set('');
+      delete next['onlyUnscheduled'];
     }
     this.casesFilter.set(next);
   }
 
   get isClosedFilterActive(): boolean {
     return !!this.casesFilter()['onlyClosed'];
+  }
+
+  /** Toggle the open cases that have no next session date assigned yet. */
+  toggleUnscheduledFilter() {
+    const next = { ...this.casesFilter() };
+    if (next['onlyUnscheduled']) {
+      delete next['onlyUnscheduled'];
+    } else {
+      next['onlyUnscheduled'] = 'true';
+      delete next['onlyClosed'];
+    }
+    this.casesFilter.set(next);
+  }
+
+  get isUnscheduledFilterActive(): boolean {
+    return !!this.casesFilter()['onlyUnscheduled'];
   }
 
   /** Return to the Users page we were filtered from (the banner only shows when

@@ -195,6 +195,31 @@
     <div class="stat-bg-icon"><i class="fa-solid fa-scale-balanced"></i></div>
   </div>
 
+  <!-- Cases awaiting their first next-session date -->
+  <div class="degree-stat-card"
+    role="button" tabindex="0"
+    [class.active]="isUnscheduledFilterActive"
+    [class.dimmed]="casesFilter()['onlyClosed']"
+    style="background: linear-gradient(135deg, #d97706, #fbbf24);"
+    [pTooltip]="(isUnscheduledFilterActive ? 'clear_filter' : 'no_session_date') | translate"
+    tooltipPosition="top"
+    (click)="toggleUnscheduledFilter()"
+    (keydown.enter)="toggleUnscheduledFilter()" (keydown.space)="toggleUnscheduledFilter()">
+    <button *ngIf="isUnscheduledFilterActive" type="button" class="card-clear-btn"
+      [pTooltip]="'clear_filter' | translate" tooltipPosition="top"
+      (click)="$event.stopPropagation(); toggleUnscheduledFilter()">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="stat-icon-wrap">
+      <i class="fa-regular fa-calendar-xmark"></i>
+    </div>
+    <div class="stat-body">
+      <span class="stat-value">{{ unscheduledCount() }}</span>
+      <span class="stat-label">{{ 'no_session_date' | translate }}</span>
+    </div>
+    <div class="stat-bg-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
+  </div>
+
   <!-- Closed cases card -->
   <div class="degree-stat-card"
     role="button" tabindex="0"
