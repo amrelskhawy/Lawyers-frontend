@@ -14,6 +14,10 @@
     <!-- ============ Phase: VERIFY ============ -->
     <form *ngIf="phase() === 'verify'" [formGroup]="verifyForm" (ngSubmit)="verify()" class="form">
       <p class="prompt">{{ 'client_upload_verify_prompt' | translate }}</p>
+      <p class="link-expiry" role="note">
+        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+        {{ 'link_valid_hours' | translate: { hours: linkTtlHours } }}
+      </p>
 
       <div class="input-group">
         <label for="idNumber">{{ 'client_id_number' | translate }}</label>
@@ -36,6 +40,11 @@
       <p class="prompt">
         <ng-container *ngIf="clientName()">{{ clientName() }} — </ng-container>
         {{ 'client_upload_prompt' | translate }}
+      </p>
+
+      <p class="link-expiry" role="note" *ngIf="expiresAt()">
+        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+        {{ 'link_expires_on' | translate: { date: (expiresAt() | date: 'd/M/yyyy h:mm a') } }}
       </p>
 
       <div class="uf-checklist" role="note">

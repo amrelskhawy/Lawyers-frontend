@@ -15,6 +15,10 @@
     <ng-container *ngIf="phase() === 'verify'">
       <form [formGroup]="verifyForm" (ngSubmit)="verify()" class="form">
         <p class="prompt">{{ 'sign_verify_prompt' | translate }}</p>
+        <p class="link-expiry" role="note">
+          <i class="fa-regular fa-clock" aria-hidden="true"></i>
+          {{ 'link_valid_hours' | translate: { hours: linkTtlHours } }}
+        </p>
 
         <div class="input-group">
           <label>{{ 'client_id_number' | translate }}</label>
@@ -37,6 +41,10 @@
     <!-- ============ Phase: SIGN ============ -->
     <ng-container *ngIf="phase() === 'sign' && preview() as p">
       <p class="hint">{{ 'sign_review_then_sign' | translate }}</p>
+      <p class="link-expiry" role="note" *ngIf="p.expiresAt">
+        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+        {{ 'link_expires_on' | translate: { date: (p.expiresAt | date: 'd/M/yyyy h:mm a') } }}
+      </p>
 
       <div class="sign-grid">
         <div class="preview-col">

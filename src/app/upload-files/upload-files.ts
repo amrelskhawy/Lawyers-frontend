@@ -5,6 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { from } from 'rxjs';
 import { concatMap } from 'rxjs/operators';
 import { Data } from '../core/Servies/data';
+import { PUBLIC_LINK_TTL_HOURS } from '../core/utils/public-links';
 
 type Phase = 'verify' | 'upload';
 
@@ -38,6 +39,8 @@ export class UploadFiles implements OnInit {
   loading = signal<boolean>(false);
   error = signal<string>('');
   clientName = signal<string>('');
+  expiresAt = signal<string | null>(null);
+  readonly linkTtlHours = PUBLIC_LINK_TTL_HOURS;
   selectedFiles = signal<File[]>([]);
   uploaded = signal<UploadedFile[]>([]);
 
@@ -67,12 +70,13 @@ export class UploadFiles implements OnInit {
     this.loading.set(true);
     this.error.set('');
     this.data
-      .post<{ data: { clientName: string | null } }>(`public/case-upload/${this.token()}/verify`, {
+      .post<{ data: { clientName: string | null; expiresAt: string } }>(`public/case-upload/${this.token()}/verify`, {
         idNumber: this.idNumber,
       })
       .subscribe({
         next: (res) => {
           this.clientName.set(res.data?.clientName ?? '');
+          this.expiresAt.set(res.data?.expiresAt ?? null);
           this.phase.set('upload');
           this.loading.set(false);
         },

@@ -11,6 +11,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Data } from '../core/Servies/data';
+import { PUBLIC_LINK_TTL_HOURS } from '../core/utils/public-links';
 import { LawyerFeesContractPreviewData } from '../shared/lawyer-fees-contract-preview/lawyer-fees-contract-preview';
 
 type Phase = 'verify' | 'sign' | 'success' | 'error';
@@ -61,6 +62,7 @@ export class SignContract implements OnInit, OnDestroy {
   ) {}
 
   token = signal<string>('');
+  readonly linkTtlHours = PUBLIC_LINK_TTL_HOURS;
   phase = signal<Phase>('verify');
   loading = signal<boolean>(false);
   error = signal<string>('');

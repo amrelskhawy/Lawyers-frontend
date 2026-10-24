@@ -433,3 +433,17 @@ $gold: #c9a84c;
   letter-spacing: 0.6px;
   text-align: center;
 }
+// Shared with the upload page: tells the client when their link stops working.
+.link-expiry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fff7e6;
+  border: 1px solid #f3d9a4;
+  color: #8a5a00;
+  font-size: 13px;
+  line-height: 1.6;
+}

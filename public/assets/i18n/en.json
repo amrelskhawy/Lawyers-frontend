@@ -883,6 +883,8 @@
   "uploaded_by_client": "From client",
   "client_upload_title": "Upload documents",
   "client_upload_verify_prompt": "To continue, please enter your national ID to verify your identity.",
+  "link_valid_hours": "This link is valid for {{hours}} hours from when it was created; after that it expires and can no longer be used.",
+  "link_expires_on": "This link expires on {{date}}",
   "client_upload_prompt": "Choose the files you want to send to the law firm.",
   "client_upload_checklist_title": "Please attach the following documents:",
   "client_upload_doc_id": "A copy of your national ID or residence permit (Iqama)",
