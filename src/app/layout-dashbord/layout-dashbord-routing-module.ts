@@ -12,6 +12,7 @@ import { EditCase } from './client-cases/edit-case/edit-case';
 import { SessionReport } from './session-report/session-report';
 import { SessionReportsList } from './session-reports-list/session-reports-list';
 import { FieldVisitReport } from './field-visit-report/field-visit-report';
+import { FieldVisitReportsList } from './field-visit-reports-list/field-visit-reports-list';
 import { LawyerFeesContractsList } from './lawyer-fees-contracts-list/lawyer-fees-contracts-list';
 import { LawyerFeesContract } from './lawyer-fees-contract/lawyer-fees-contract';
 import { ActivityLogs } from './activity-logs/activity-logs';
@@ -144,6 +145,11 @@ const routes: Routes = [
       {
         path: 'session-report/:caseId/:reportId',
         component: SessionReport,
+        canActivate: [roleGuard('ADMIN', 'MODERATOR', 'LAWYER', 'CONSULTANT')],
+      },
+      {
+        path: 'field-visit-reports/:caseId',
+        component: FieldVisitReportsList,
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'LAWYER', 'CONSULTANT')],
       },
       {

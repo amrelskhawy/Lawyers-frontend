@@ -326,7 +326,7 @@ export class ClientCases implements OnInit {
   }
 
   onCreateFieldVisitReport(item: IDataCase) {
-    this.router.navigate(['/dashboard/content/field-visit-report', item.id]);
+    this.router.navigate(['/dashboard/content/field-visit-reports', item.id]);
   }
 
   onCreateLawyerFeesContract(item: IDataCase) {

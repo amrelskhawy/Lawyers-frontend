@@ -88,20 +88,20 @@ export class FieldVisitReport implements OnInit, OnDestroy {
         if (reportId) {
           this.loadExisting(reportId);
         } else {
-          this.openCaseReport(caseId);
+          this.createDraft(caseId);
         }
       },
       error: () => this.loading.set(false),
     });
   }
 
-  /** A case has one field visit report: the backend returns it if it exists, else creates it. */
-  private openCaseReport(caseId: string) {
+  private createDraft(caseId: string) {
     this.data
       .post<{ data: IFieldVisitReport }>('field-visit-reports', { caseId })
       .subscribe({
         next: (res) => {
           this.patchReport(res.data);
+          // Replace the URL so refresh/back doesn't keep creating drafts.
           this.router.navigate(
             ['/dashboard/content/field-visit-report', caseId, res.data.id],
             { replaceUrl: true },
@@ -215,7 +215,7 @@ export class FieldVisitReport implements OnInit, OnDestroy {
   back() {
     const caseId = this.caseId();
     if (caseId) {
-      this.router.navigate(['/dashboard/content/client-cases', caseId, 'edit']);
+      this.router.navigate(['/dashboard/content/field-visit-reports', caseId]);
     } else {
       this.router.navigate(['/dashboard/content/client-cases']);
     }

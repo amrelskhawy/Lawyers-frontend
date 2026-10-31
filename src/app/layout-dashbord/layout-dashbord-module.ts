@@ -42,6 +42,7 @@ import { SessionReport } from './session-report/session-report';
 import { SessionReportTemplate } from './session-report/session-report-template/session-report-template';
 import { SessionReportsList } from './session-reports-list/session-reports-list';
 import { FieldVisitReport } from './field-visit-report/field-visit-report';
+import { FieldVisitReportsList } from './field-visit-reports-list/field-visit-reports-list';
 import { FieldVisitReportTemplate } from './field-visit-report/field-visit-report-template/field-visit-report-template';
 import { LawyerFeesContractsList } from './lawyer-fees-contracts-list/lawyer-fees-contracts-list';
 import { LawyerFeesContract } from './lawyer-fees-contract/lawyer-fees-contract';
@@ -105,6 +106,7 @@ import { BroadcastHistory } from './broadcast-history/broadcast-history';
     SessionReportTemplate,
     SessionReportsList,
     FieldVisitReport,
+    FieldVisitReportsList,
     FieldVisitReportTemplate,
     LawyerFeesContractsList,
     LawyerFeesContract,
