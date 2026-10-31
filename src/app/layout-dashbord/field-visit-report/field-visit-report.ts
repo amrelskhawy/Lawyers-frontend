@@ -88,30 +88,26 @@ export class FieldVisitReport implements OnInit, OnDestroy {
         if (reportId) {
           this.loadExisting(reportId);
         } else {
-          this.findOrCreateDraft(caseId);
+          this.openCaseReport(caseId);
         }
       },
       error: () => this.loading.set(false),
     });
   }
 
-  private findOrCreateDraft(caseId: string) {
+  /** A case has one field visit report: the backend returns it if it exists, else creates it. */
+  private openCaseReport(caseId: string) {
     this.data
-      .get<{ data: IFieldVisitReport[] }>(`field-visit-reports/by-case/${caseId}`)
+      .post<{ data: IFieldVisitReport }>('field-visit-reports', { caseId })
       .subscribe({
         next: (res) => {
-          const existing = (res.data ?? [])[0];
-          if (existing) {
-            this.patchReport(existing);
-            this.router.navigate(
-              ['/dashboard/content/field-visit-report', caseId, existing.id],
-              { replaceUrl: true },
-            );
-          } else {
-            this.createDraft(caseId);
-          }
+          this.patchReport(res.data);
+          this.router.navigate(
+            ['/dashboard/content/field-visit-report', caseId, res.data.id],
+            { replaceUrl: true },
+          );
         },
-        error: () => this.createDraft(caseId),
+        error: () => this.loading.set(false),
       });
   }
 
@@ -122,7 +118,7 @@ export class FieldVisitReport implements OnInit, OnDestroy {
     this.Form.patchValue({
       reviewLawyer:  r.reviewLawyer  ?? '',
       reviewPlace:   r.reviewPlace   ?? '',
-      agencyNumber:  r.agencyNumber  ?? '',
+      agencyNumber:  r.agencyNumber  ?? this.loadedCase()?.agencyNumber ?? '',
       clientName:    this.loadedCase()?.customer?.fullName ?? r.clientName ?? '',
       caseNumber:    r.caseNumber    ?? '',
       reviewDate:    r.reviewDate ? new Date(r.reviewDate) : null,
@@ -130,34 +126,6 @@ export class FieldVisitReport implements OnInit, OnDestroy {
     }, { emitEvent: true });
     this.loading.set(false);
     this.saveStatus.set('saved');
-  }
-
-  private createDraft(caseId: string) {
-    this.data
-      .post<{ data: IFieldVisitReport }>('field-visit-reports', { caseId })
-      .subscribe({
-        next: (res) => {
-          const report = res.data;
-          this.loadedReport.set(report);
-          this.reportId.set(report.id);
-
-          // Pre-fill client name and agency number from the linked case
-          const c = this.loadedCase();
-          this.skipNextDirty = true;
-          this.Form.patchValue({
-            clientName:   c?.customer?.fullName ?? '',
-            agencyNumber: c?.agencyNumber ?? '',
-          });
-
-          this.loading.set(false);
-          this.saveStatus.set('idle');
-          this.router.navigate(
-            ['/dashboard/content/field-visit-report', caseId, report.id],
-            { replaceUrl: true },
-          );
-        },
-        error: () => this.loading.set(false),
-      });
   }
 
   private loadExisting(reportId: string) {
