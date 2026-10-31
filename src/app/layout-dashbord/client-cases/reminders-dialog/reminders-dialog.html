@@ -401,10 +401,10 @@
 
               <label class="rd-dropzone">
                 <input type="file" hidden multiple (change)="onFileSelected($event)"
-                  accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.csv,.txt" />
+                  accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.csv,.txt,.mp3,.ogg,.opus,.m4a,.aac,.amr,.wav,.mp4,.3gp,.mov,.zip,.rar" />
                 <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
                 <span class="rd-drop-name">{{ 'attach_file' | translate }}</span>
-                <span class="rd-drop-types">jpg، pdf، docx، xlsx، csv</span>
+                <span class="rd-drop-types">jpg، pdf، docx، xlsx، mp3، mp4، zip، rar</span>
               </label>
 
               <div class="rd-picked-list" *ngIf="selectedFiles().length">
