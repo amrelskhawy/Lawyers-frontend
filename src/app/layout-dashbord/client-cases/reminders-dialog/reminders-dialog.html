@@ -461,6 +461,10 @@
                         [attr.aria-label]="'share' | translate">
                         <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
                       </button>
+                      <button class="rd-action-btn rd-btn-edit" (click)="openQr(a)"
+                        [attr.aria-label]="'qr_code' | translate">
+                        <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
+                      </button>
                       <button class="rd-action-btn rd-btn-wa" (click)="openSend(a, 'whatsapp')"
                         [attr.aria-label]="'send_via_whatsapp' | translate">
                         <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
@@ -522,6 +526,26 @@
       <a class="rd-btn rd-btn-ghost" [href]="a.url" [attr.download]="a.fileName" target="_blank" rel="noopener">
         <i class="fa-solid fa-download" aria-hidden="true"></i>
         {{ 'download' | translate }}
+      </a>
+    </div>
+  </div>
+</p-dialog>
+
+<!-- Share link as a QR code; the downloaded PNG includes the link text -->
+<p-dialog [visible]="!!qrAttachment()" (visibleChange)="!$event && closeQr()" [modal]="true"
+  [baseZIndex]="10010" [header]="qrAttachment()?.fileName ?? ''" [dismissableMask]="true"
+  [style]="{ width: '96vw', maxWidth: '420px' }">
+  <div class="rd-qr" *ngIf="qrAttachment() as a">
+    <img *ngIf="qrImage() as src" [src]="src" [alt]="'qr_code' | translate" />
+    <div class="rd-form-actions">
+      <button type="button" class="rd-btn rd-btn-ghost" (click)="shareAttachment(a)">
+        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+        {{ 'share' | translate }}
+      </button>
+      <a class="rd-btn rd-btn-primary" *ngIf="qrImage() as src" [href]="src"
+        [attr.download]="a.fileName + '-qr.png'">
+        <i class="fa-solid fa-download" aria-hidden="true"></i>
+        {{ 'download_qr' | translate }}
       </a>
     </div>
   </div>

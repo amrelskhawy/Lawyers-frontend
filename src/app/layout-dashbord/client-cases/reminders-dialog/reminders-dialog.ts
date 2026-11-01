@@ -21,6 +21,7 @@ import {
 } from '../../../core/utils/hijri-format';
 import { format12h } from '../../../core/utils/time-format';
 import { shareLink } from '../../../core/utils/share-link';
+import QRCode from 'qrcode';
 
 @Component({
   selector: 'app-reminders-dialog',
@@ -69,6 +70,10 @@ export class RemindersDialog {
         )
       : null;
   });
+  // Attachment whose share link is shown as a QR code, and the rendered PNG
+  // (QR + the link printed under it) — the same image the user downloads.
+  qrAttachment = signal<IAttachment | null>(null);
+  qrImage = signal<string | null>(null);
   // Litigation degree (الدرجة) — fixed color per degree, shown in the cases table.
   degreeOptions = CASE_DEGREE_OPTIONS;
   selectedDegree = signal<CaseDegree | ''>('');
@@ -458,6 +463,57 @@ export class RemindersDialog {
     if ((await shareLink(a.url, a.fileName)) === 'copied') {
       this.core._Sussess.next(this.translate.instant('link_copied'));
     }
+  }
+
+  /** Show the attachment's share link as a QR code ready to download. */
+  async openQr(a: IAttachment) {
+    this.qrImage.set(null);
+    this.qrAttachment.set(a);
+    this.qrImage.set(await this.renderQrWithLink(a.url));
+  }
+
+  closeQr() {
+    this.qrAttachment.set(null);
+    this.qrImage.set(null);
+  }
+
+  /** Draw the QR code with the link wrapped underneath it, so the saved
+   *  image still carries the link for anyone who can't scan it. */
+  private async renderQrWithLink(url: string): Promise<string> {
+    const size = 320;
+    const pad = 24;
+    const lineHeight = 18;
+    const qr = document.createElement('canvas');
+    await QRCode.toCanvas(qr, url, { width: size, margin: 1 });
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d')!;
+    const font = '13px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.font = font;
+    // URLs have no spaces to break on, so wrap character by character.
+    const lines: string[] = [];
+    let line = '';
+    for (const ch of url) {
+      if (line && ctx.measureText(line + ch).width > size) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line += ch;
+      }
+    }
+    if (line) lines.push(line);
+
+    canvas.width = size + pad * 2;
+    canvas.height = pad + size + 12 + lines.length * lineHeight + pad;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(qr, pad, pad);
+    ctx.font = font;
+    ctx.fillStyle = '#1e293b';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    lines.forEach((l, i) => ctx.fillText(l, canvas.width / 2, pad + size + 12 + i * lineHeight));
+    return canvas.toDataURL('image/png');
   }
 
   /** Send an uploaded attachment to the client (WhatsApp or email) with a message. */

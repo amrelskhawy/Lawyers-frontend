@@ -799,6 +799,8 @@
   "preview": "Preview",
   "share": "Share",
   "link_copied": "Link copied",
+  "qr_code": "QR code",
+  "download_qr": "Download QR",
   "copy": "Copy",
   "send_via_whatsapp": "Send via WhatsApp",
   "resend_via_whatsapp": "Resend via WhatsApp",
