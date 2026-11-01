@@ -458,9 +458,16 @@ export class RemindersDialog {
     this.previewAttachment.set(null);
   }
 
-  /** Share the attachment's public download link (share sheet, or copy). */
+  /** Drive's page for viewing the file. `a.url` is the forced-download link
+   *  (kept for WhatsApp sends and the download button), so anything meant to
+   *  open the file — the name link, share, QR — uses this instead. */
+  viewUrl(a: IAttachment): string {
+    return `https://drive.google.com/file/d/${encodeURIComponent(a.driveFileId)}/view`;
+  }
+
+  /** Share the attachment's public view link (share sheet, or copy). */
   async shareAttachment(a: IAttachment) {
-    if ((await shareLink(a.url, a.fileName)) === 'copied') {
+    if ((await shareLink(this.viewUrl(a), a.fileName)) === 'copied') {
       this.core._Sussess.next(this.translate.instant('link_copied'));
     }
   }
@@ -469,7 +476,7 @@ export class RemindersDialog {
   async openQr(a: IAttachment) {
     this.qrImage.set(null);
     this.qrAttachment.set(a);
-    this.qrImage.set(await this.renderQrWithLink(a.url));
+    this.qrImage.set(await this.renderQrWithLink(this.viewUrl(a)));
   }
 
   closeQr() {

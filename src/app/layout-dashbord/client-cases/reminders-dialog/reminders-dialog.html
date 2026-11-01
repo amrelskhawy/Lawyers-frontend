@@ -436,7 +436,7 @@
               <div class="rd-att-list" *ngIf="attachments().length">
                 <div class="rd-att-item" *ngFor="let a of attachments()">
                   <div class="rd-att-row">
-                    <a [href]="a.url" target="_blank" rel="noopener" class="rd-att-name">
+                    <a [href]="viewUrl(a)" target="_blank" rel="noopener" class="rd-att-name">
                       <i class="fa-regular fa-file" aria-hidden="true"></i>
                       {{ a.fileName }}
                     </a>
