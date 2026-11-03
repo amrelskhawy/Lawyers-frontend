@@ -24,6 +24,28 @@ function isEffectivelyEmptyHtml(html: string | null | undefined): boolean {
   return stripped.length === 0;
 }
 
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/**
+ * Same rules as the backend PDF renderer (lawyer-fees-pdf.service.ts → ensureHtml),
+ * so the preview, the signing page and the generated PDF all show identical terms.
+ */
+function toContractHtml(value: string | null | undefined, fallback: string): string {
+  if (!value) return fallback;
+  if (/<[a-z][\s\S]*>/i.test(value)) {
+    return isEffectivelyEmptyHtml(value) ? fallback : normalizeSpaces(value);
+  }
+  const paragraphs = value
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => `<p>${escapeHtml(line)}</p>`)
+    .join('');
+  return paragraphs.length > 0 ? paragraphs : fallback;
+}
+
 export interface LawyerFeesContractPreviewData {
   contractNumber?: string | null;
   contractDay?: string | null;
@@ -65,17 +87,28 @@ export class LawyerFeesContractPreview {
     this.data.set(v ?? {});
   }
 
-  page2Html = computed<SafeHtml>(() => {
-    const v = this.data().page2Content;
-    const html = isEffectivelyEmptyHtml(v) ? PAGE2_DEFAULT : normalizeSpaces(v as string);
-    return this.sanitizer.bypassSecurityTrustHtml(html);
-  });
+  page2Html = computed<SafeHtml>(() =>
+    this.sanitizer.bypassSecurityTrustHtml(toContractHtml(this.data().page2Content, PAGE2_DEFAULT)),
+  );
 
-  page3Html = computed<SafeHtml>(() => {
-    const v = this.data().page3Content;
-    const html = isEffectivelyEmptyHtml(v) ? PAGE3_DEFAULT : normalizeSpaces(v as string);
-    return this.sanitizer.bypassSecurityTrustHtml(html);
-  });
+  page3Html = computed<SafeHtml>(() =>
+    this.sanitizer.bypassSecurityTrustHtml(toContractHtml(this.data().page3Content, PAGE3_DEFAULT)),
+  );
+
+  /**
+   * Contract date is a calendar day. In the editor it is a local-midnight Date from the
+   * datepicker; from the API it is an ISO string at UTC midnight (see toIsoCalendarDate).
+   * Read each in its own frame so every viewer — and the PDF — shows the same day.
+   */
+  calendarDate(value: string | Date | null | undefined): string {
+    if (!value) return '';
+    if (value instanceof Date) return this.formattedDate(value);
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+    return `${d.getUTCFullYear()}/${month}/${day}`;
+  }
 
   formattedDate(value: string | Date | null | undefined): string {
     if (!value) return '';

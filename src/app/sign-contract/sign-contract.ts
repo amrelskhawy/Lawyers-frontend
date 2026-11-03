@@ -35,6 +35,8 @@ interface SigningPreview {
   secondInstallment:     string | number | null;
   otherFees:         string | null;
   currency:          string | null;
+  page2Content:      string | null;
+  page3Content:      string | null;
 
   firstPartySignature:  string | null;
   secondPartySignature: string | null;
@@ -95,6 +97,10 @@ export class SignContract implements OnInit, OnDestroy {
       secondInstallment:     p.secondInstallment,
       otherFees:         p.otherFees,
       currency:          p.currency,
+      // The edited terms — without them the preview shows the default wording,
+      // not what the client is actually signing.
+      page2Content:      p.page2Content,
+      page3Content:      p.page3Content,
       firstPartySignature:  p.firstPartySignature,
       secondPartySignature: this.liveSignature() || p.secondPartySignature,
       secondPartySignedAt:  this.liveSignature() ? new Date().toISOString() : p.secondPartySignedAt,
