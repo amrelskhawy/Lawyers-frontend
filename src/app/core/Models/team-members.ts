@@ -56,22 +56,7 @@ export const TEAM_MEMBERS: ITeamMember[] = [
     role_en: 'Legal Consultant',
     isLawyer: true,
   },
-  {
-    name_ar: 'عفاف الخشرمي',
-    name_en: 'Afaf Al-Khashrami',
-    image: '/assets/Img/afaf-alkhashrami.avif',
-    role_ar: 'محامية',
-    role_en: 'Lawyer',
-    isLawyer: true,
-  },
-  {
-    name_ar: 'نور عز الدين',
-    name_en: 'Nour Ezz El-Din',
-    image: '/assets/Img/nour-ezzeldine.avif',
-    role_ar: 'مستشارة قانونية',
-    role_en: 'Legal Consultant',
-    isLawyer: true,
-  },
+
   {
     name_ar: 'انار اجهوري',
     name_en: 'Anar Ajhouri',
@@ -151,13 +136,5 @@ export const TEAM_MEMBERS: ITeamMember[] = [
     role_ar: 'محامي',
     role_en: 'Lawyer',
     isLawyer: true,
-  },
-  {
-    name_ar: 'جشيم ادين محمد',
-    name_en: 'Jashim Uddin Mohammed',
-    image: '/assets/Img/jashim.avif',
-    role_ar: 'Tea Boy',
-    role_en: 'Tea Boy',
-    isLawyer: false,
   },
 ];
