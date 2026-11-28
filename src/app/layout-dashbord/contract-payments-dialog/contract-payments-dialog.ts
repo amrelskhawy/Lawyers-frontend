@@ -151,9 +151,16 @@ export class ContractPaymentsDialog implements OnChanges {
       this.form.get('paidAt')?.markAsTouched();
       return;
     }
+    const paidAt = toIsoCalendarDate(v.paidAt);
+    if (!paidAt) {
+      this.form.get('paidAt')?.setErrors({ invalidDate: true });
+      this.form.get('paidAt')?.markAsTouched();
+      return;
+    }
+
     const body = new FormData();
     body.append('amount', String(v.amount));
-    body.append('paidAt', toIsoCalendarDate(v.paidAt));
+    body.append('paidAt', paidAt);
     if (v.note?.trim()) body.append('note', v.note.trim());
     this.attachments.forEach((file) => body.append('attachments', file, file.name));
 
