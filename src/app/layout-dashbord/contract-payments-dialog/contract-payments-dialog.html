@@ -94,6 +94,14 @@
                 [placeholder]="'payment_note_placeholder' | translate" />
             </div>
 
+            <div class="input-group">
+              <label>{{ 'payment_attachments' | translate }}</label>
+              <input type="file" multiple (change)="onAttachmentsSelected($event)" />
+              <small class="file-hint" *ngIf="attachments.length">
+                {{ attachments.length }} {{ 'payment_attachments_selected' | translate }}
+              </small>
+            </div>
+
             <p class="preview" *ngIf="form.get('amount')!.value">
               {{ 'remaining_after_payment' | translate }}:
               <strong [class.negative]="remainingAfterInput() < 0">
@@ -126,6 +134,11 @@
               <div class="payment-sub">
                 <span *ngIf="p.note" class="payment-note">{{ p.note }}</span>
                 <span class="payment-by" *ngIf="p.recordedBy">{{ p.recordedBy.name }}</span>
+              </div>
+              <div class="payment-attachments" *ngIf="p.attachments.length">
+                <a *ngFor="let attachment of p.attachments" [href]="attachment.url" target="_blank" rel="noopener">
+                  <i class="fa-solid fa-paperclip"></i> {{ attachment.fileName }}
+                </a>
               </div>
               <button type="button" class="delete-payment" *ngIf="isAdmin" [disabled]="saving()"
                 [pTooltip]="'delete' | translate" tooltipPosition="top" (click)="deletePayment(p.id)">

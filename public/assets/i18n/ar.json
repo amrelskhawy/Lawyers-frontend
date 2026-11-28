@@ -1016,6 +1016,8 @@
   "payment_date": "تاريخ الدفع",
   "payment_note": "ملاحظة",
   "payment_note_placeholder": "طريقة الدفع أو أي تفاصيل",
+  "payment_attachments": "المرفقات (اختياري)",
+  "payment_attachments_selected": "ملف/ملفات محددة",
   "remaining_after_payment": "المتبقي بعد هذه الدفعة",
   "record_payment": "تسجيل الدفعة",
   "payments_history": "سجل الدفعات",

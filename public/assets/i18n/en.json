@@ -1015,6 +1015,8 @@
   "payment_date": "Payment date",
   "payment_note": "Note",
   "payment_note_placeholder": "Payment method or any details",
+  "payment_attachments": "Attachments (optional)",
+  "payment_attachments_selected": "file(s) selected",
   "remaining_after_payment": "Remaining after this payment",
   "record_payment": "Record payment",
   "payments_history": "Payment history",

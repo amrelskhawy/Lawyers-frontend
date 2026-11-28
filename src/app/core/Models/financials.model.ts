@@ -11,8 +11,17 @@ export interface IContractPayment {
   amount: number;
   paidAt: string;
   note: string | null;
+  attachments: IContractPaymentAttachment[];
   recordedBy?: { id: string; name: string } | null;
   createdAt: string;
+}
+
+export interface IContractPaymentAttachment {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  url: string;
 }
 
 /** A contract's money state plus its payment history — returned by every payments call. */

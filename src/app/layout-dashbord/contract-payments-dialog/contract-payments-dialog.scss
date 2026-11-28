@@ -216,6 +216,8 @@ $white: #ffffff;
         font-size: 0.76rem;
         color: $error-red;
       }
+
+      .file-hint { color: $gray-text; font-size: 0.76rem; }
     }
 
     .preview {
@@ -309,6 +311,22 @@ $white: #ffffff;
 
         &:hover { opacity: 1; }
         &:disabled { opacity: 0.3; cursor: not-allowed; }
+      }
+
+      .payment-attachments {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-top: 0.2rem;
+
+        a {
+          color: $primary-navy;
+          font-size: 0.78rem;
+          text-decoration: none;
+          overflow-wrap: anywhere;
+
+          &:hover { color: $accent-gold; text-decoration: underline; }
+        }
       }
     }
   }

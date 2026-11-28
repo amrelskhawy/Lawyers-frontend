@@ -52,6 +52,7 @@ export class ContractPaymentsDialog implements OnChanges {
   summary = signal<IContractPaymentsSummary | null>(null);
 
   form: FormGroup;
+  attachments: File[] = [];
 
   get isAdmin(): boolean {
     const raw = sessionStorage.getItem('user');
@@ -144,19 +145,25 @@ export class ContractPaymentsDialog implements OnChanges {
     }
 
     const v = this.form.value;
+    const body = new FormData();
+    body.append('amount', String(v.amount));
+    body.append('paidAt', toIsoCalendarDate(v.paidAt));
+    if (v.note?.trim()) body.append('note', v.note.trim());
+    this.attachments.forEach((file) => body.append('attachments', file, file.name));
 
     this.saving.set(true);
     this.error.set('');
     this.data
       .post<{ data: IContractPaymentsSummary }>(
         `lawyer-fees-contracts/${contractId}/payments`,
-        { amount: Number(v.amount), paidAt: toIsoCalendarDate(v.paidAt), note: v.note || null },
+        body,
       )
       .subscribe({
         next: (res) => {
           this.summary.set(res.data);
           this.saving.set(false);
           this.form.reset({ amount: null, paidAt: new Date(), note: '' });
+          this.attachments = [];
           this.paymentsChanged.emit();
         },
         error: (err) => {
@@ -202,6 +209,12 @@ export class ContractPaymentsDialog implements OnChanges {
     this.activeContractId.set(null);
     this.error.set('');
     this.form.reset({ amount: null, paidAt: new Date(), note: '' });
+    this.attachments = [];
+  }
+
+  onAttachmentsSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.attachments = Array.from(input.files ?? []);
   }
 
   close() {
