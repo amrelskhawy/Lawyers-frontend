@@ -145,6 +145,12 @@ export class ContractPaymentsDialog implements OnChanges {
     }
 
     const v = this.form.value;
+    // Angular's untyped FormGroup still exposes control values as nullable,
+    // even after the required validator has passed.
+    if (!v.paidAt) {
+      this.form.get('paidAt')?.markAsTouched();
+      return;
+    }
     const body = new FormData();
     body.append('amount', String(v.amount));
     body.append('paidAt', toIsoCalendarDate(v.paidAt));
