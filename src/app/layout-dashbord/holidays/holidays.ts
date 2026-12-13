@@ -1,4 +1,5 @@
-import { Component, OnInit, signal, ViewChild } from '@angular/core';
+import { Content } from '../content/content';
+import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { IColumn } from '../types/shared';
@@ -10,6 +11,8 @@ import { IColumn } from '../types/shared';
   styleUrl: './holidays.scss',
 })
 export class Holidays implements OnInit {
+  readonly preview = inject(Content).preview;
+  readonly summary = signal<{ total: number; fullDay: number; partialDay: number } | null>(null);
   @ViewChild(DashboardCrudPage) crudPage!: DashboardCrudPage;
 
   constructor(private translate: TranslateService) { }

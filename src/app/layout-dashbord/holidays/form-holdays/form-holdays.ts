@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output, signal, OnDestroy } fro
 import { Subscription } from 'rxjs';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Data } from '../../../core/Servies/data';
+import { toIsoCalendarDate } from '../../../core/utils/date-format';
 
 @Component({
   selector: 'app-form-holdays',
@@ -44,6 +45,7 @@ export class FormHoldays implements OnInit, OnDestroy {
         date: ['', Validators.required],
         name: ['', Validators.required],
         isFullDay: [false],
+        blocksBookings: [true],
         startTime: ['', Validators.required],
         endTime: ['', Validators.required],
       }),
@@ -91,6 +93,7 @@ export class FormHoldays implements OnInit, OnDestroy {
 
     const dataToSend = {
       ...rawData,
+      date: toIsoCalendarDate(rawData.date),
       startTime: rawData.isFullDay ? null : formatTime(rawData.startTime),
       endTime: rawData.isFullDay ? null : formatTime(rawData.endTime),
     };

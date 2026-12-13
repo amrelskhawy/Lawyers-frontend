@@ -1,5 +1,6 @@
+import { Content } from '../content/content';
 import { formatDate } from '@angular/common';
-import { Component, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { IColumn } from '../types/shared';
@@ -29,6 +30,7 @@ function initialsOf(name: string): string {
   styleUrl: './tasks.scss',
 })
 export class Tasks implements OnInit, OnDestroy {
+  readonly preview = inject(Content).preview;
   @ViewChild(DashboardCrudPage) crudPage!: DashboardCrudPage;
 
   columns: IColumn[] = [];
@@ -44,6 +46,11 @@ export class Tasks implements OnInit, OnDestroy {
   /** Staff for the user filter; picking one keeps the tasks they created or are assigned to. */
   users = signal<{ label: string; value: string }[]>([]);
   selectedUserId = signal<string | null>(null);
+  readonly selectedStatus = signal('');
+  readonly selectedPriority = signal('');
+  readonly priorities = ['LOW', 'MEDIUM', 'HIGH'];
+  setStatusFilter(value: string) { this.selectedStatus.set(value); this.applyFilters(); }
+  setPriorityFilter(value: string) { this.selectedPriority.set(value); this.applyFilters(); }
 
   statusOptions: { label: string; value: string }[] = [];
 
@@ -61,9 +68,9 @@ export class Tasks implements OnInit, OnDestroy {
       { key: this.translate.instant('task_title'), value: 'title', frozen: true },
       { key: this.translate.instant('task_status'), value: 'statusLabel' },
       { key: this.translate.instant('task_priority'), value: 'priorityLabel' },
-      { key: this.translate.instant('task_assignees'), value: 'assigneeNames' },
+      { key: this.translate.instant('task_assignees'), value: 'assigneeNames', sortable: false },
       { key: this.translate.instant('task_due_date'), value: 'dueDateLabel' },
-      { key: this.translate.instant('task_created_by'), value: 'createdByName' },
+      { key: this.translate.instant('task_created_by'), value: 'createdByName', sortable: false },
       { key: this.translate.instant('created_at'), value: 'createdAt' },
     ];
 
@@ -140,6 +147,7 @@ export class Tasks implements OnInit, OnDestroy {
 
   setScope(scope: 'all' | 'created' | 'assigned' | 'completed') {
     this.activeScope.set(scope);
+    this.selectedStatus.set('');
     this.applyFilters();
   }
 
@@ -160,6 +168,11 @@ export class Tasks implements OnInit, OnDestroy {
           : { mine: scope, excludeStatus: 'DONE' };
     const userId = this.selectedUserId();
     if (userId) params['userId'] = userId;
+    if (this.selectedStatus() && scope !== 'completed') {
+      params['status'] = this.selectedStatus();
+      delete params['excludeStatus'];
+    }
+    if (this.selectedPriority()) params['priority'] = this.selectedPriority();
     this.extraParams.set(params);
   }
 

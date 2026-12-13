@@ -544,3 +544,10 @@
     display: none;
   }
 }
+
+.booking-v2-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 20px; margin-bottom: 20px; background: #fff; border-radius: 12px; }
+.booking-v2-search { display: flex; align-items: center; gap: 8px; border: 1px solid #9ba0ae; border-radius: 10px; height: 44px; padding: 0 12px; color: #6b7280; }
+.booking-v2-search input { border: 0; outline: 0; min-width: 0; background: transparent; font: inherit; font-size: 13px; }
+.booking-v2-filters select { width: 138px; flex: 0 0 138px; border: 1px solid #9ba0ae; border-radius: 10px; height: 44px; padding: 0 12px; background: #fff; color: #6b7280; font: inherit; font-size: 13px; }
+.booking-v2-add { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; min-height: 44px; border: 0; border-radius: 10px; background: linear-gradient(110deg,#1f1f2d,#69410d); padding: 0 18px; color: #fff; cursor: pointer; font: inherit; font-size: 13px; }
+@media(max-width:767px) { .booking-v2-filters { padding: 14px; }.booking-v2-search { width: 100%; }.booking-v2-search input { flex: 1; }.booking-v2-add { margin-inline-start: 0; } }

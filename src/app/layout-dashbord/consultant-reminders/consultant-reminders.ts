@@ -1,3 +1,4 @@
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import moment from 'moment-hijri';
@@ -252,6 +253,6 @@ export class ConsultantReminders implements OnInit {
     const sel = this.selectedMemo();
     if (!sel) return;
     this.showDialog.set(false);
-    this.router.navigate(['/dashboard/content/client-cases', sel.reminder.caseId, 'edit']);
+    navigateDashboard(this.router, ['/dashboard/content/client-cases', sel.reminder.caseId, 'edit']);
   }
 }

@@ -57,9 +57,13 @@
                 <span>{{ 'full_day_desc' | translate }}</span>
               </div>
             </div>
-            <p-toggleswitch formControlName="isFullDay"></p-toggleswitch>
+            <p-toggleswitch formControlName="isFullDay" [ariaLabel]="'dashboard_v2_holidays_full' | translate"></p-toggleswitch>
           </div>
 
+          <div class="input-group full-day-toggle-card">
+            <div class="toggle-text"><label>{{ 'dashboard_v2_block_bookings' | translate }}</label><span>{{ 'dashboard_v2_holiday_conflict_hint' | translate }}</span></div>
+            <p-toggleswitch formControlName="blocksBookings" [ariaLabel]="'dashboard_v2_block_bookings' | translate" />
+          </div>
           <!-- Time pickers -->
           <ng-container *ngIf="!Form().get('isFullDay')?.value">
             <div class="form-grid slide-down">

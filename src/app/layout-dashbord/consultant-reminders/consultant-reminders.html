@@ -1,4 +1,4 @@
-<div class="consultant-reminders" dir="rtl">
+<div class="consultant-reminders">
   <!-- ── Toolbar ─────────────────────────────────────────────────────── -->
   <div class="cal-toolbar">
     <div class="cal-nav">
@@ -173,10 +173,10 @@
   styleClass="case-dialog"
 >
   <ng-template pTemplate="header">
-    <span class="pop-title" dir="rtl">{{ selectedMemo()?.caseNumber }}</span>
+    <span class="pop-title">{{ selectedMemo()?.caseNumber }}</span>
   </ng-template>
 
-  <div class="case-popover" dir="rtl" *ngIf="selectedMemo() as sel">
+  <div class="case-popover" *ngIf="selectedMemo() as sel">
     <ul class="pop-meta">
       <li>
         <span class="pop-status-dot" [style.background]="sel.color"></span>

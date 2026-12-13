@@ -12,7 +12,17 @@
   [searchFields]="searchFields"
   [selectable]="true"
   [actionsTemplate]="actions"
-  (addNew)="visibelform.set(true)">
+  (addNew)="visibelform.set(true)"
+  (metaLoaded)="summary.set($event?.['summary'] ?? null)">
+  <div crudSummary>
+    @if (preview) {
+      <app-dashboard-metrics asset="holiday" [loading]="summary() === null" [cards]="[
+        { label: 'dashboard_v2_holidays_total', value: summary()?.total ?? null },
+        { label: 'dashboard_v2_holidays_full', value: summary()?.fullDay ?? null },
+        { label: 'dashboard_v2_holidays_partial', value: summary()?.partialDay ?? null }
+      ]" />
+    }
+  </div>
 
   <app-form-holdays (ResponseSuccess)="onHandelResponseSuccess()" [(visible)]="visibelform"></app-form-holdays>
 </app-dashboard-crud-page>

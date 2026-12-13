@@ -1,4 +1,8 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Content } from '../content/content';
+import { CalendarBooking } from '../../shared/booking-calendar/booking-calendar';
 import { Data } from '../../core/Servies/data';
 
 @Component({
@@ -8,9 +12,21 @@ import { Data } from '../../core/Servies/data';
   styleUrl: './reservations.scss',
 })
 export class Reservations implements OnInit {
+  readonly preview = inject(Content).preview;
+  private readonly destroyRef = inject(DestroyRef);
+  private request?: Subscription;
+  private range: { from: string; to: string } | null = null;
+  readonly loading = signal(false);
+  readonly failed = signal(false);
+  readonly search = signal('');
+  readonly calendarBookings = computed<CalendarBooking[]>(() => {
+    const query = this.search().trim().toLowerCase();
+    return this.filteredBookings().filter(booking => !query || [booking.customer?.fullName, booking.customer?.phone, booking.service?.name_ar, booking.service?.name_en]
+      .some(value => value?.toLowerCase().includes(query)));
+  });
   ngOnInit() {
     this.generateCalendar();
-    this.getAllBooking();
+    if (!this.preview) this.getAllBooking();
   }
 
   constructor(private Data: Data) { }
@@ -53,11 +69,21 @@ export class Reservations implements OnInit {
   }
 
   getAllBooking() {
-    this.Data.get('bookings').subscribe((res: any) => {
-      this.bookings.set(res.data);
-      this.filteredBookings.set(res.data);
+    this.request?.unsubscribe();
+    this.loading.set(true);
+    this.failed.set(false);
+    this.request = this.Data.get('bookings', this.preview && this.range ? this.range : undefined).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (res: any) => {
+        this.bookings.set(res.data);
+        this.GetAllBookingByStatus(this.selectedStatus());
+        this.loading.set(false);
+      },
+      error: () => { this.failed.set(true); this.loading.set(false); },
     });
   }
+
+  loadRange(range: { from: string; to: string }) { this.range = range; this.getAllBooking(); }
+  createOnDate(date: string) { this.selectedBookingDate.set(date); this.visibleManualBooking = true; }
 
   GetAllBookingByStatus(status: string) {
     this.selectedStatus.set(status);

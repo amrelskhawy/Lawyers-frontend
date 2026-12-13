@@ -1,3 +1,14 @@
+@if (preview) {
+  <div class="booking-v2-filters">
+    <label class="booking-v2-search"><app-dash-icon name="search-01" [size]="20" /><input type="search" [value]="search()" (input)="search.set($any($event.target).value)" [placeholder]="'dashboard_v2_search_bookings' | translate" [attr.aria-label]="'dashboard_v2_search_bookings' | translate" /></label>
+    <select [value]="selectedStatus()" (change)="GetAllBookingByStatus($any($event.target).value)" [attr.aria-label]="'dashboard_v2_booking_status' | translate">
+      <option value="All">{{ 'all' | translate }}</option>
+      @for (status of ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED']; track status) {<option [value]="status">{{ status | translate }}</option>}
+    </select>
+    <button class="booking-v2-add" (click)="onOpenManualBooking()"><app-dash-icon name="add-01" [size]="20" />{{ 'new_manual_booking' | translate }}</button>
+  </div>
+  <app-booking-calendar [bookings]="calendarBookings()" [loading]="loading()" [failed]="failed()" (rangeChange)="loadRange($event)" (bookingSelected)="onShowDilogBooking($event)" (addBooking)="createOnDate($event)" (retry)="getAllBooking()" />
+} @else {
 <div class="calendar-wrapper">
   <div class="calendar-nav">
     <p-select [options]="months" [(ngModel)]="selectedMonth" appendTo="body" (onChange)="onMonthChange($event)"
@@ -58,6 +69,7 @@
   </div>
 </div>
 
+}
 <p-dialog [(visible)]="visibleBooksPopup" [modal]="true" styleClass="modern-day-popup" [showHeader]="false"
   [style]="{ width: '550px', maxWidth: '95vw' }" [draggable]="false" [resizable]="false">
   <div class="day-popup-wrapper">

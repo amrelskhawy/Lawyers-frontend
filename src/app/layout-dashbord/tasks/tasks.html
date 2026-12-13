@@ -35,7 +35,7 @@
 
     @if (item.canChangeStatus) {
       <p-select
-        [ngModel]="item.status"
+        [ngModel]="item.status" [ariaLabel]="'task_status' | translate"
         [options]="statusOptions"
         optionValue="value"
         appendTo="body"
@@ -66,6 +66,7 @@
   </div>
 </ng-template>
 
+<ng-template #taskScopes>
 <div class="scope-tabs">
   <button [class.active]="activeScope() === 'all'" (click)="setScope('all')">
     {{ 'task_scope_all' | translate }}
@@ -98,6 +99,8 @@
     [ariaLabel]="'task_filter_user' | translate"
     (onChange)="onUserChange($event.value)" />
 </div>
+</ng-template>
+@if (!preview) {<ng-container *ngTemplateOutlet="taskScopes" />}
 
 <app-dashboard-crud-page
   endpoint="tasks"
@@ -117,6 +120,26 @@
   }"
   (addNew)="onAdd()"
   (loaded)="taskCount.refresh()">
+  <div crudFilters>
+    <select class="task-filter" [disabled]="activeScope() === 'completed'" [value]="selectedStatus()" (change)="setStatusFilter($any($event.target).value)" [attr.aria-label]="'task_status' | translate">
+      <option value="">{{ 'dashboard_v2_all_statuses' | translate }}</option>
+      @for (status of statusOptions; track status.value) {<option [value]="status.value">{{ status.label | translate }}</option>}
+    </select>
+    <select class="task-filter" [value]="selectedPriority()" (change)="setPriorityFilter($any($event.target).value)" [attr.aria-label]="'task_priority' | translate">
+      <option value="">{{ 'task_priority' | translate }}</option>
+      @for (priority of priorities; track priority) {<option [value]="priority">{{ 'task_priority_' + priority | translate }}</option>}
+    </select>
+  </div>
+  <div crudSummary>
+    @if (preview) {
+      <app-dashboard-metrics [cards]="[
+        { label: 'dashboard_v2_tasks_total', value: taskCount.scopeCounts().all + taskCount.scopeCounts().completed },
+        { label: 'dashboard_v2_tasks_pending', value: taskCount.scopeCounts().all },
+        { label: 'dashboard_v2_tasks_completed', value: taskCount.scopeCounts().completed }
+      ]" />
+      <ng-container *ngTemplateOutlet="taskScopes" />
+    }
+  </div>
 
   <app-form-task
     [visible]="visibelform()"
