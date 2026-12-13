@@ -1,0 +1,582 @@
+<div class="edit-case-page" dir="rtl">
+  <!-- ============ ACTION BAR ============ -->
+  <div class="action-bar">
+    <div class="left">
+      <button class="back-btn" (click)="back()" [attr.aria-label]="'back' | translate">
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+      <h2>{{ 'edit_case' | translate }}</h2>
+
+      <span
+        *ngIf="canEdit"
+        class="save-pill"
+        [class.unsaved]="saveStatus() === 'unsaved'"
+        [class.saving]="saveStatus() === 'saving'"
+        [class.saved]="saveStatus() === 'saved'"
+        [class.error]="saveStatus() === 'error'"
+      >
+        <ng-container [ngSwitch]="saveStatus()">
+          <ng-container *ngSwitchCase="'unsaved'">
+            <i class="fa-solid fa-circle-dot"></i> {{ 'unsaved_changes' | translate }}
+          </ng-container>
+          <ng-container *ngSwitchCase="'saving'">
+            <i class="fa-solid fa-cloud-arrow-up"></i> {{ 'saving' | translate }}
+          </ng-container>
+          <ng-container *ngSwitchCase="'saved'">
+            <i class="fa-solid fa-check"></i> {{ 'saved' | translate }}
+          </ng-container>
+          <ng-container *ngSwitchCase="'error'">
+            <i class="fa-solid fa-triangle-exclamation"></i> {{ 'save_error' | translate }}
+          </ng-container>
+        </ng-container>
+      </span>
+    </div>
+
+    <div class="right" *ngIf="canEdit">
+      <button
+        class="btn-save"
+        (click)="save()"
+        [disabled]="saveStatus() === 'saving' || saveStatus() === 'idle' || saveStatus() === 'saved'"
+      >
+        <i class="fa-solid fa-floppy-disk"></i>
+        {{ 'save' | translate }}
+      </button>
+      <button
+        class="btn-secondary"
+        (click)="generatePdf()"
+        [disabled]="generating() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
+        [pTooltip]="saveStatus() === 'unsaved' ? ('save_first' | translate) : ''"
+        tooltipPosition="bottom"
+      >
+        <i class="fa-solid fa-file-pdf"></i>
+        {{ (generating() ? 'generating' : 'generate_pdf') | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ ASSIGNMENT BANNER (LAWYER / CONSULTANT) ============ -->
+  <div
+    *ngIf="isLawyer && !loading()"
+    class="assignment-banner"
+    [class.pending]="myAssignmentStatus === 'PENDING'"
+    [class.accepted]="myAssignmentStatus === 'ACCEPTED'"
+    [class.rejected]="myAssignmentStatus === 'REJECTED'"
+  >
+    <ng-container [ngSwitch]="myAssignmentStatus">
+      <ng-container *ngSwitchCase="'PENDING'">
+        <div class="banner-content">
+          <i class="fa-solid fa-user-clock"></i>
+          <span>{{ 'case_assignment_pending' | translate }}</span>
+        </div>
+        <div class="banner-actions">
+          <button
+            class="btn-accept"
+            (click)="acceptAssignment()"
+            [disabled]="assignmentActioning()"
+          >
+            <i class="fa-solid fa-check"></i> {{ 'accept_assignment' | translate }}
+          </button>
+          <button
+            class="btn-reject"
+            (click)="rejectAssignment()"
+            [disabled]="assignmentActioning()"
+          >
+            <i class="fa-solid fa-xmark"></i> {{ 'reject_assignment' | translate }}
+          </button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'ACCEPTED'">
+        <div class="banner-content">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>{{ 'case_assignment_accepted' | translate }}</span>
+        </div>
+      </ng-container>
+
+      <ng-container *ngSwitchDefault>
+        <div class="banner-content">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>{{ 'case_not_assigned_to_you' | translate }}</span>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <!-- ============ 2-COLUMN GRID ============ -->
+  <div class="grid" *ngIf="!loading(); else loadingTpl">
+    <!-- LEFT: form -->
+    <section class="card form-card">
+      <!-- ASSIGN SECTIONS (staff only) -->
+      <div *ngIf="canAssign" class="assign-section" [formGroup]="assignForm">
+        <!-- ===== LAWYER SLOT ===== -->
+        <h3 class="section-title">{{ 'assign_lawyer' | translate }}</h3>
+
+        <!-- Active lawyer: locked card -->
+        <div
+          *ngIf="hasActiveLawyer"
+          class="assigned-lawyer-card"
+          [class.is-pending]="lawyerStatus === 'PENDING'"
+          [class.is-accepted]="lawyerStatus === 'ACCEPTED'"
+        >
+          <div class="assigned-lawyer-main">
+            <div class="lawyer-avatar" aria-hidden="true">
+              <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <div class="lawyer-details">
+              <span class="lawyer-label">{{ 'assigned_lawyer' | translate }}</span>
+              <span class="lawyer-name">{{ assignedLawyerName }}</span>
+              <span
+                class="status-badge"
+                [class.status-pending]="lawyerStatus === 'PENDING'"
+                [class.status-accepted]="lawyerStatus === 'ACCEPTED'"
+              >
+                <i class="fa-solid fa-circle"></i>
+                {{ ('assignment_status_' + lawyerStatus.toLowerCase()) | translate }}
+              </span>
+            </div>
+          </div>
+          <p class="assignment-locked-hint">
+            <i class="fa-solid fa-lock"></i>
+            {{ 'assignment_locked_hint' | translate }}
+          </p>
+          <button
+            type="button"
+            class="btn-unassign"
+            (click)="unassign('LAWYER')"
+            [disabled]="unassigning()"
+          >
+            <i class="fa-solid fa-user-minus"></i>
+            {{ (unassigning() ? 'unassigning' : 'unassign_lawyer') | translate }}
+          </button>
+
+        <!-- Stand-in for this slot: only meaningful once someone holds it. -->
+        <div class="stand-in-row">
+          <div class="input-group assign-select">
+            <label>{{ 'case_stand_in_lawyer' | translate }}</label>
+            <p-select
+              formControlName="tempLawyerId"
+              [options]="standInLawyerOptions()"
+              optionLabel="name"
+              optionValue="id"
+              [filter]="true"
+              filterBy="name,email"
+              [showClear]="true"
+              [placeholder]="'case_select_stand_in' | translate"
+              styleClass="w-full"
+            >
+            </p-select>
+            <small class="hint">{{ 'case_stand_in_hint' | translate }}</small>
+          </div>
+          <div class="stand-in-actions">
+            <button
+              type="button"
+              class="btn-assign"
+              (click)="setStandIn('LAWYER')"
+              [disabled]="savingStandIn() || !assignForm.value.tempLawyerId"
+            >
+              <i class="fa-solid fa-user-clock"></i>
+              {{ 'case_save_stand_in' | translate }}
+            </button>
+            <button
+              type="button"
+              class="btn-unassign"
+              *ngIf="standInLawyerName"
+              (click)="setStandIn('LAWYER', true)"
+              [disabled]="savingStandIn()"
+            >
+              <i class="fa-solid fa-user-xmark"></i>
+              {{ 'case_clear_stand_in' | translate }}
+            </button>
+          </div>
+        </div>
+        </div>
+
+        <!-- No active lawyer: pick + assign -->
+        <ng-container *ngIf="!hasActiveLawyer">
+          <div *ngIf="lawyerStatus === 'REJECTED'" class="assignment-rejected-note">
+            <i class="fa-solid fa-circle-xmark"></i>
+            {{ 'assignment_rejected_note' | translate }}
+            <div *ngIf="loadedCase()?.assignmentRejectionReason" class="assignment-rejected-reason">
+              <strong>{{ 'rejection_reason' | translate }}:</strong>
+              {{ loadedCase()?.assignmentRejectionReason }}
+            </div>
+          </div>
+
+          <div class="assign-form-row">
+            <div class="input-group assign-select">
+              <label>{{ 'select_lawyer' | translate }}</label>
+              <p-select
+                formControlName="lawyerId"
+                [options]="lawyerOptions()"
+                optionLabel="name"
+                optionValue="id"
+                [filter]="true"
+                filterBy="name,email"
+                [placeholder]="'select_lawyer' | translate"
+                styleClass="w-full"
+              >
+              </p-select>
+            </div>
+            <button
+              type="button"
+              class="btn-assign"
+              (click)="assign('LAWYER')"
+              [disabled]="assigning() || !assignForm.value.lawyerId"
+            >
+              <i class="fa-solid fa-user-plus"></i>
+              {{ (assigning() ? 'assigning' : 'assign') | translate }}
+            </button>
+          </div>
+        </ng-container>
+
+        <!-- ===== CONSULTANT SLOT ===== -->
+        <h3 class="section-title">{{ 'assign_consultant' | translate }}</h3>
+
+        <!-- Active consultant: locked card -->
+        <div
+          *ngIf="hasActiveConsultant"
+          class="assigned-lawyer-card"
+          [class.is-pending]="consultantStatus === 'PENDING'"
+          [class.is-accepted]="consultantStatus === 'ACCEPTED'"
+        >
+          <div class="assigned-lawyer-main">
+            <div class="lawyer-avatar" aria-hidden="true">
+              <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div class="lawyer-details">
+              <span class="lawyer-label">{{ 'assigned_consultant' | translate }}</span>
+              <span class="lawyer-name">{{ assignedConsultantName }}</span>
+              <span
+                class="status-badge"
+                [class.status-pending]="consultantStatus === 'PENDING'"
+                [class.status-accepted]="consultantStatus === 'ACCEPTED'"
+              >
+                <i class="fa-solid fa-circle"></i>
+                {{ ('assignment_status_' + consultantStatus.toLowerCase()) | translate }}
+              </span>
+            </div>
+          </div>
+          <p class="assignment-locked-hint">
+            <i class="fa-solid fa-lock"></i>
+            {{ 'assignment_locked_hint' | translate }}
+          </p>
+          <button
+            type="button"
+            class="btn-unassign"
+            (click)="unassign('CONSULTANT')"
+            [disabled]="unassigning()"
+          >
+            <i class="fa-solid fa-user-minus"></i>
+            {{ (unassigning() ? 'unassigning' : 'unassign_consultant') | translate }}
+          </button>
+
+        <!-- Stand-in for this slot: only meaningful once someone holds it. -->
+        <div class="stand-in-row">
+          <div class="input-group assign-select">
+            <label>{{ 'case_stand_in_consultant' | translate }}</label>
+            <p-select
+              formControlName="tempConsultantId"
+              [options]="standInConsultantOptions()"
+              optionLabel="name"
+              optionValue="id"
+              [filter]="true"
+              filterBy="name,email"
+              [showClear]="true"
+              [placeholder]="'case_select_stand_in' | translate"
+              styleClass="w-full"
+            >
+            </p-select>
+            <small class="hint">{{ 'case_stand_in_hint' | translate }}</small>
+          </div>
+          <div class="stand-in-actions">
+            <button
+              type="button"
+              class="btn-assign"
+              (click)="setStandIn('CONSULTANT')"
+              [disabled]="savingStandIn() || !assignForm.value.tempConsultantId"
+            >
+              <i class="fa-solid fa-user-clock"></i>
+              {{ 'case_save_stand_in' | translate }}
+            </button>
+            <button
+              type="button"
+              class="btn-unassign"
+              *ngIf="standInConsultantName"
+              (click)="setStandIn('CONSULTANT', true)"
+              [disabled]="savingStandIn()"
+            >
+              <i class="fa-solid fa-user-xmark"></i>
+              {{ 'case_clear_stand_in' | translate }}
+            </button>
+          </div>
+        </div>
+        </div>
+
+        <!-- No active consultant: pick + assign -->
+        <ng-container *ngIf="!hasActiveConsultant">
+          <div *ngIf="consultantStatus === 'REJECTED'" class="assignment-rejected-note">
+            <i class="fa-solid fa-circle-xmark"></i>
+            {{ 'assignment_rejected_note' | translate }}
+            <div
+              *ngIf="loadedCase()?.consultantAssignmentRejectionReason"
+              class="assignment-rejected-reason"
+            >
+              <strong>{{ 'rejection_reason' | translate }}:</strong>
+              {{ loadedCase()?.consultantAssignmentRejectionReason }}
+            </div>
+          </div>
+
+          <div class="assign-form-row">
+            <div class="input-group assign-select">
+              <label>{{ 'select_consultant' | translate }}</label>
+              <p-select
+                formControlName="consultantId"
+                [options]="consultantOptions()"
+                optionLabel="name"
+                optionValue="id"
+                [filter]="true"
+                filterBy="name,email"
+                [placeholder]="'select_consultant' | translate"
+                styleClass="w-full"
+              >
+              </p-select>
+            </div>
+            <button
+              type="button"
+              class="btn-assign"
+              (click)="assign('CONSULTANT')"
+              [disabled]="assigning() || !assignForm.value.consultantId"
+            >
+              <i class="fa-solid fa-user-plus"></i>
+              {{ (assigning() ? 'assigning' : 'assign') | translate }}
+            </button>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- MAIN FORM (editable if canEdit, read-only otherwise) -->
+      <form [formGroup]="Form" class="form-body" [class.readonly]="!canEdit">
+        <h3 class="section-title">{{ 'client_intake' | translate }}</h3>
+
+        <div class="row">
+          <div class="input-group">
+            <label>{{ 'case_customer' | translate }}</label>
+            <p-select
+              formControlName="customerId"
+              [options]="customers()"
+              optionLabel="fullName"
+              optionValue="id"
+              [filter]="true"
+              filterBy="fullName,phone,email"
+              [placeholder]="'select_customer' | translate"
+              styleClass="w-full"
+              [disabled]="!canEdit"
+            >
+            </p-select>
+          </div>
+
+          <div class="input-group">
+            <label>{{ 'case_type' | translate }}</label>
+            <p-select
+              formControlName="caseType"
+              [options]="caseTypes"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full"
+              [disabled]="!canEdit"
+            >
+            </p-select>
+          </div>
+        </div>
+
+        <div class="row" *ngIf="Form.value.caseType === 'OTHER'">
+          <div class="input-group">
+            <label>{{ 'other_case_type' | translate }}</label>
+            <input
+              type="text"
+              pInputText
+              formControlName="otherCaseType"
+              [placeholder]="'other_case_type_placeholder' | translate"
+              [readonly]="!canEdit"
+            />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="input-group">
+            <label>{{ 'case_date' | translate }}</label>
+            <p-datepicker
+              formControlName="caseDate"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              appendTo="body"
+              styleClass="w-full"
+              [disabled]="!canEdit"
+            >
+            </p-datepicker>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="input-group">
+            <label>{{ 'agency_number' | translate }}</label>
+            <input
+              type="text"
+              pInputText
+              formControlName="agencyNumber"
+              [placeholder]="'agency_number_placeholder' | translate"
+              [readonly]="!canEdit"
+            />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="input-group">
+            <label>{{ 'is_real_customer_label' | translate }}</label>
+            <div class="input-wrapper" style="align-items: center; gap: 0.75rem;">
+              <p-toggleswitch formControlName="isRealCustomer" [disabled]="!canEdit"></p-toggleswitch>
+              <span style="font-size: 0.85rem; color: var(--text-muted, #6b7280);">
+                {{ 'is_real_customer_hint' | translate }}
+              </span>
+            </div>
+          </div>
+          <!-- Same attribution concept as the source lawyer below: hiding one without
+               the other would leave an assignee able to clear a link they can't see. -->
+          <div class="input-group" *ngIf="canViewSourceLawyer">
+            <label>{{ 'is_company_label' | translate }}</label>
+            <div class="input-wrapper" style="align-items: center; gap: 0.75rem;">
+              <p-toggleswitch formControlName="isCompany" [disabled]="!canEdit"></p-toggleswitch>
+              <span style="font-size: 0.85rem; color: var(--text-muted, #6b7280);">
+                {{ 'is_company_hint' | translate }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lawyer-sourced clients must name the lawyer who brought them in. -->
+        <div class="row" *ngIf="!Form.get('isCompany')?.value && canViewSourceLawyer">
+          <div class="input-group">
+            <label>{{ 'source_lawyer' | translate }}</label>
+            <p-select
+              formControlName="sourceLawyerId"
+              [options]="staffOptions()"
+              optionLabel="name"
+              optionValue="id"
+              [filter]="true"
+              filterBy="name,email"
+              [placeholder]="'select_source_lawyer' | translate"
+              [showClear]="true"
+              styleClass="w-full"
+              [disabled]="!canEdit"
+            >
+            </p-select>
+            <small
+              class="error-msg"
+              *ngIf="Form.get('sourceLawyerId')?.invalid && Form.get('sourceLawyerId')?.touched"
+            >
+              {{ 'source_lawyer_required' | translate }}
+            </small>
+          </div>
+        </div>
+
+        <ng-container *ngIf="role !== 'RECEPTIONIST'">
+          <h3 class="section-title">{{ 'session_notes' | translate }}</h3>
+
+          <div class="row">
+            <div class="input-group">
+              <label>{{ 'session_receiver' | translate }}</label>
+              <p-select
+                formControlName="sessionReceiverId"
+                [options]="lawyers()"
+                optionLabel="name"
+                optionValue="id"
+                [filter]="true"
+                filterBy="name,email"
+                [placeholder]="'select_lawyer' | translate"
+                [showClear]="true"
+                styleClass="w-full"
+                [disabled]="!canEdit"
+              >
+              </p-select>
+            </div>
+          </div>
+
+          <h3 class="section-title">{{ 'next_session_date' | translate }}</h3>
+          <div class="input-group">
+            <label>{{ 'meeting_hijri_date' | translate }}</label>
+            <app-hijri-datepicker
+              formControlName="sessionHijriDate"
+              [showClear]="true"
+              [placeholder]="'meeting_hijri_date' | translate"
+            ></app-hijri-datepicker>
+          </div>
+
+          <div class="input-group">
+            <label>{{ 'free_notes' | translate }}</label>
+            <textarea
+              formControlName="freeNotes"
+              rows="12"
+              [placeholder]="'free_notes_placeholder' | translate"
+              [readonly]="!canEdit"
+            ></textarea>
+          </div>
+        </ng-container>
+
+        <!-- Notes sections (weaknesses, strengths, gaps) — only for accepted lawyers + staff -->
+        <ng-container *ngIf="canEdit">
+          <h3 class="section-title">{{ 'case_weaknesses' | translate }}</h3>
+          <div *ngFor="let ctrl of weaknesses.controls; let i = index" class="line-row">
+            <input pInputText [formControl]="$any(ctrl)" class="line-input" />
+            <button type="button" class="remove-btn" (click)="removeLine('weaknesses', i)">
+              <i class="fa-solid fa-minus"></i>
+            </button>
+          </div>
+          <button type="button" class="add-line-btn" (click)="addLine('weaknesses')">
+            <i class="fa-solid fa-plus"></i> {{ 'add_line' | translate }}
+          </button>
+
+          <h3 class="section-title">{{ 'case_strengths' | translate }}</h3>
+          <div *ngFor="let ctrl of strengths.controls; let i = index" class="line-row">
+            <input pInputText [formControl]="$any(ctrl)" class="line-input" />
+            <button type="button" class="remove-btn" (click)="removeLine('strengths', i)">
+              <i class="fa-solid fa-minus"></i>
+            </button>
+          </div>
+          <button type="button" class="add-line-btn" (click)="addLine('strengths')">
+            <i class="fa-solid fa-plus"></i> {{ 'add_line' | translate }}
+          </button>
+
+          <h3 class="section-title">{{ 'case_gaps' | translate }}</h3>
+          <div *ngFor="let ctrl of gaps.controls; let i = index" class="line-row">
+            <input pInputText [formControl]="$any(ctrl)" class="line-input" />
+            <button type="button" class="remove-btn" (click)="removeLine('gaps', i)">
+              <i class="fa-solid fa-minus"></i>
+            </button>
+          </div>
+          <button type="button" class="add-line-btn" (click)="addLine('gaps')">
+            <i class="fa-solid fa-plus"></i> {{ 'add_line' | translate }}
+          </button>
+        </ng-container>
+      </form>
+    </section>
+
+    <!-- RIGHT: sticky preview -->
+    <aside class="preview-card">
+      <div class="preview-sticky">
+        <h3 class="preview-title">{{ 'live_preview' | translate }}</h3>
+        <app-case-report-template
+          [value]="previewData()"
+          [showPage1]="previewShowPage1"
+          [showPage2]="previewShowPage2"
+        ></app-case-report-template>
+      </div>
+    </aside>
+  </div>
+
+  <ng-template #loadingTpl>
+    <div class="loading-state">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      {{ 'loading' | translate }}
+    </div>
+  </ng-template>
+</div>

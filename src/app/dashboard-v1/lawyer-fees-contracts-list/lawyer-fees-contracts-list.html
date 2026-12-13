@@ -1,0 +1,69 @@
+<div class="lawyer-fees-contracts-list-page" dir="rtl">
+  <div class="page-header">
+    <h2>{{ 'lawyer_fees_contracts' | translate }}</h2>
+  </div>
+
+  <ng-template #actions let-item let-onDelete="delete">
+    <div class="action-btn">
+      <button
+        [attr.aria-label]="(item.secondPartySignedAt ? 'view' : 'edit') | translate"
+        (click)="onEdit(item)"
+        class="edit-btn">
+        <i
+          class="fa-solid"
+          [class.fa-eye]="item.secondPartySignedAt"
+          [class.fa-pen-to-square]="!item.secondPartySignedAt"></i>
+      </button>
+      <!-- Collections against this contract, without leaving the list. -->
+      <button
+        *ngIf="canManagePayments"
+        [attr.aria-label]="'contract_payments' | translate"
+        [pTooltip]="'contract_payments' | translate"
+        tooltipPosition="top"
+        (click)="onManagePayments(item)"
+        class="payments-btn">
+        <i class="fa-solid fa-money-bill-wave"></i>
+      </button>
+      <button
+        *ngIf="item.reportUrl"
+        [attr.aria-label]="'share' | translate"
+        [pTooltip]="'share' | translate"
+        tooltipPosition="top"
+        (click)="onShare(item)"
+        class="share-btn">
+        <i class="fa-solid fa-share-nodes"></i>
+      </button>
+      <button
+        *ngIf="item.customer?.caseReportsFolderId"
+        [attr.aria-label]="'open_drive_folder' | translate"
+        (click)="onOpenDriveFolder(item)"
+        class="edit-btn">
+        <i class="fa-brands fa-google-drive"></i>
+      </button>
+      <button
+        *ngIf="!item.secondPartySignedAt"
+        [attr.aria-label]="'delete' | translate"
+        (click)="onDelete(item)"
+        class="delete-btn">
+        <i class="fa-solid fa-trash"></i>
+      </button>
+    </div>
+  </ng-template>
+
+  <app-dashboard-crud-page
+    [endpoint]="endpoint()"
+    deleteEndpoint="lawyer-fees-contracts"
+    [columns]="columns"
+    [searchFields]="searchFields"
+    [actionsTemplate]="actions"
+    [dataMapper]="dataMapper"
+    (addNew)="onAddNew()">
+  </app-dashboard-crud-page>
+
+  <app-contract-payments-dialog
+    [visible]="paymentsVisible()"
+    (visibleChange)="paymentsVisible.set($event)"
+    [contractId]="activeContractId()"
+    (paymentsChanged)="onPaymentsChanged()">
+  </app-contract-payments-dialog>
+</div>

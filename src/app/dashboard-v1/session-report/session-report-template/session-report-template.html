@@ -1,0 +1,36 @@
+<div class="sr-shell" dir="rtl">
+  <div class="sr-page">
+
+    <!-- Title strip -->
+    <div class="ov f-report-number">{{ reportNumber() || '' }}</div>
+    <div class="ov f-gregorian-date" dir="ltr">{{ formattedSessionDate() || '' }}</div>
+
+    <!-- Row 1: إسم العميل | إسم الخصم | الدائرة -->
+    <div class="ov f-client-name">{{ data().customerName || '' }}</div>
+    <div class="ov f-agent-name">{{ data().opponentName || '' }}</div>
+    <div class="ov f-circle">{{ data().courtCircuit || '' }}</div>
+
+    <!-- Row 2: جهة الاختصاص | بيانات القضية | رقم القضية -->
+    <div class="ov f-specialist-place">{{ data().courtName || '' }}</div>
+    <div class="ov f-case-info">{{ data().caseData || '' }}</div>
+    <div class="ov f-case-num" dir="ltr">{{ data().caseNumber || '' }}</div>
+
+    <!-- Body: السيد/ة -->
+    <div class="ov f-customer-name">{{ data().customerName || '' }}</div>
+
+    <!-- Body: date + time -->
+    <div class="ov f-higri-date" dir="ltr">{{ data().hijriDate || '' }}</div>
+    <div class="ov f-time" dir="ltr">{{ data().sessionTime || '' }}</div>
+
+    <!-- Body: لدى الدائرة + بمحكمة -->
+    <div class="ov f-circle-info">{{ data().caseCharge || '' }}</div>
+    <div class="ov f-circle-place">{{ data().sessionOrdinal || '' }}</div>
+
+    <!-- Session details -->
+    <div class="ov f-details">{{ data().sessionSummary || '' }}</div>
+
+    <!-- Requirements -->
+    <div class="ov f-requirements">{{ data().closingNote || '' }}</div>
+
+  </div>
+</div>

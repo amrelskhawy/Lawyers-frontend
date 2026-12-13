@@ -1,0 +1,991 @@
+$navy: #1a2b4b;
+$navy-light: #243d69;
+$gold: #c5a059;
+$gold-bg: rgba(197, 160, 89, 0.10);
+$white: #ffffff;
+$bg: #f1f5f9;
+$card-bg: #ffffff;
+$border: #e2e8f0;
+$muted: #64748b;
+$text: #1e293b;
+$success: #16a34a;
+$success-bg: #f0fdf4;
+$success-border: #bbf7d0;
+$warn-color: #b45309;
+$warn-bg: #fffbeb;
+$warn-border: #fde68a;
+$error: #dc2626;
+$error-bg: #fef2f2;
+$error-border: #fecaca;
+$wa-green: #25D366;
+
+// ── Dialog host (expanded state) ──────────────────────────────────────────────
+::ng-deep {
+  .rd-dialog-expanded {
+    border-radius: 0 !important;
+    max-height: 100vh !important;
+  }
+  .rd-dialog-expanded .p-dialog-content {
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+}
+
+// ── Container ─────────────────────────────────────────────────────────────────
+.rd-container {
+  display: flex;
+  flex-direction: column;
+  background: $card-bg;
+  font-family: inherit;
+  max-height: 92vh;
+  overflow: hidden;
+  border-radius: 14px;
+
+  &.rd-expanded {
+    max-height: 100vh;
+    height: 100vh;
+    border-radius: 0;
+  }
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+.rd-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: $navy;
+  padding: 14px 18px;
+  flex-shrink: 0;
+}
+
+.rd-logo {
+  height: 36px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.rd-header-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rd-title {
+  margin: 0 0 3px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: $gold;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  i { font-size: 0.95rem; }
+}
+
+.rd-subtitle {
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.72);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  i { color: $gold; font-size: 0.75rem; }
+}
+
+.rd-header-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.rd-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.08);
+  color: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.18s, transform 0.18s;
+
+  &:hover {
+    background: rgba(255,255,255,0.18);
+  }
+
+  &:last-child:hover {
+    transform: rotate(90deg);
+  }
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+.rd-tabs {
+  display: flex;
+  background: $navy;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  flex-shrink: 0;
+}
+
+.rd-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: rgba(255,255,255,0.45);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s;
+  white-space: nowrap;
+
+  i { font-size: 13px; }
+
+  &.active {
+    color: $gold;
+    border-bottom-color: $gold;
+  }
+
+  &:hover:not(.active) {
+    color: rgba(255,255,255,0.72);
+  }
+}
+
+.rd-badge {
+  background: $gold;
+  color: $navy;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+// ── Body ──────────────────────────────────────────────────────────────────────
+.rd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  background: $bg;
+
+  .rd-expanded & {
+    flex-direction: row;
+    align-items: flex-start;
+    overflow: hidden;
+    gap: 14px;
+    padding: 16px;
+  }
+}
+
+// ── Session column ────────────────────────────────────────────────────────────
+.rd-session-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .rd-expanded & {
+    width: 300px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    height: 100%;
+    padding-bottom: 8px;
+  }
+}
+
+// ── Content column (reminders + docs) ─────────────────────────────────────────
+.rd-content-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+
+  .rd-expanded & {
+    overflow-y: auto;
+    height: 100%;
+    padding-bottom: 8px;
+  }
+}
+
+// ── Card ──────────────────────────────────────────────────────────────────────
+.rd-card {
+  background: $card-bg;
+  border: 0.5px solid $border;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rd-card-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $muted;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding-bottom: 8px;
+  border-bottom: 0.5px solid $border;
+
+  i { color: $gold; font-size: 14px; }
+}
+
+// ── Fields ────────────────────────────────────────────────────────────────────
+.rd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+
+  label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: $muted;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 0.5px solid $border;
+    border-radius: 9px;
+    font-size: 13px;
+    font-family: inherit;
+    color: $text;
+    background: $bg;
+    resize: vertical;
+    transition: border-color 0.18s, box-shadow 0.18s;
+
+    &:focus {
+      outline: none;
+      border-color: $gold;
+      box-shadow: 0 0 0 3px rgba($gold, 0.12);
+      background: $white;
+    }
+  }
+}
+
+.rd-field-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.rd-field-sm {
+  flex: 0 0 110px;
+}
+
+.rd-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  > i {
+    position: absolute;
+    right: 11px;
+    color: $muted;
+    font-size: 13px;
+    pointer-events: none;
+    z-index: 1;
+
+    :host-context([dir='ltr']) & {
+      right: auto;
+      left: 11px;
+    }
+  }
+
+  input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 36px;
+    border: 0.5px solid $border;
+    border-radius: 9px;
+    font-size: 13px;
+    font-family: inherit;
+    color: $text;
+    background: $bg;
+    transition: border-color 0.18s, box-shadow 0.18s;
+
+    :host-context([dir='rtl']) & {
+      padding: 0 36px 0 12px;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $gold;
+      box-shadow: 0 0 0 3px rgba($gold, 0.12);
+      background: $white;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ── Select wrapper ─────────────────────────────────────────────────────────────
+.rd-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  > i:first-child {
+    position: absolute;
+    right: 10px;
+    color: $muted;
+    font-size: 12px;
+    pointer-events: none;
+
+    :host-context([dir='ltr']) & {
+      right: auto;
+      left: 10px;
+    }
+  }
+
+  .fa-chevron-down {
+    position: absolute;
+    left: 10px;
+    color: $muted;
+    font-size: 10px;
+    pointer-events: none;
+
+    :host-context([dir='ltr']) & {
+      left: auto;
+      right: 10px;
+    }
+  }
+
+  select {
+    width: 100%;
+    height: 36px;
+    padding: 0 32px;
+    border: 0.5px solid $border;
+    border-radius: 9px;
+    font-size: 13px;
+    font-family: inherit;
+    color: $text;
+    background: $bg;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.18s, box-shadow 0.18s;
+
+    &:focus {
+      outline: none;
+      border-color: $gold;
+      box-shadow: 0 0 0 3px rgba($gold, 0.12);
+      background: $white;
+    }
+  }
+
+  &.rd-select-grow { flex: 1; }
+}
+
+// ── Card footer ───────────────────────────────────────────────────────────────
+.rd-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.rd-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.rd-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+// ── Hints ─────────────────────────────────────────────────────────────────────
+.rd-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  border-radius: 7px;
+  padding: 5px 9px;
+
+  &.success { color: $success; background: $success-bg; border: 0.5px solid $success-border; }
+  &.warn    { color: $warn-color; background: $warn-bg; border: 0.5px solid $warn-border; }
+  &.error   { color: $error; background: $error-bg; border: 0.5px solid $error-border; }
+  &.info    { color: #0369a1; background: #f0f9ff; border: 0.5px solid #bae6fd; }
+
+  i { font-size: 11px; }
+}
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+.rd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9px;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 0.18s, transform 0.12s;
+  white-space: nowrap;
+
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &:not(:disabled):active { transform: scale(0.97); }
+}
+
+.rd-btn-primary {
+  background: $navy;
+  color: $white;
+
+  &:not(:disabled):hover { background: $navy-light; }
+}
+
+.rd-btn-ghost {
+  background: transparent;
+  color: $muted;
+  border: 0.5px solid $border;
+
+  &:not(:disabled):hover { background: $bg; }
+}
+
+.rd-btn-whatsapp {
+  background: $wa-green;
+  color: $white;
+  width: 100%;
+
+  &:not(:disabled):hover { opacity: 0.9; }
+}
+
+.rd-btn-email {
+  background: $gold;
+  color: $white;
+  width: 100%;
+
+  &:not(:disabled):hover { opacity: 0.9; }
+}
+
+.rd-btn-sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.rd-upload-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+// ── Degree row ────────────────────────────────────────────────────────────────
+.rd-degree-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rd-degree-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(0,0,0,0.12);
+}
+
+// ── Completion bar ────────────────────────────────────────────────────────────
+.rd-completion-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: $card-bg;
+  border: 0.5px solid $border;
+  border-radius: 12px;
+  padding: 13px 16px;
+  transition: background 0.25s, border-color 0.25s;
+
+  &.completed {
+    background: $success-bg;
+    border-color: $success-border;
+
+    .rd-toggle-label i { color: $success; }
+  }
+}
+
+.rd-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: $text;
+
+  i { color: $muted; font-size: 15px; transition: color 0.2s; }
+}
+
+// ── Reminder list ──────────────────────────────────────────────────────────────
+.rd-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  color: #94a3b8;
+
+  i { font-size: 26px; color: #cbd5e1; }
+  span { font-size: 13px; }
+}
+
+.rd-reminder-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid $border;
+
+  &:last-child { border-bottom: none; }
+
+  &:first-child { padding-top: 0; }
+}
+
+.rd-ri-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.rd-ri-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.rd-ri-type {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text;
+}
+
+.rd-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+
+  i { font-size: 7px; }
+
+  &[data-status='SENT']      { background: $success-bg; color: $success; }
+  &[data-status='PENDING']   { background: #fefce8; color: #a16207; }
+  &[data-status='FAILED']    { background: $error-bg; color: $error; }
+  &[data-status='CANCELLED'] { background: #f1f5f9; color: $muted; }
+}
+
+.rd-ri-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: $muted;
+
+  i { font-size: 11px; }
+}
+
+.rd-repeat-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f0f4ff;
+  color: #3b5bdb;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 20px;
+
+  i { font-size: 10px; }
+}
+
+.rd-ri-actions {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+// ── Action buttons ─────────────────────────────────────────────────────────────
+.rd-action-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 0.5px solid $border;
+  background: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s, border-color 0.15s;
+  text-decoration: none;
+
+  &.rd-btn-edit {
+    color: $navy;
+    border-color: #bfdbfe;
+    &:hover { background: #eff6ff; }
+  }
+
+  &.rd-btn-delete {
+    color: $error;
+    border-color: #fecaca;
+    &:hover { background: $error-bg; }
+  }
+
+  &.rd-btn-wa {
+    color: $wa-green;
+    border-color: #bbf7d0;
+    &:hover { background: #f0fdf4; }
+  }
+
+  &.rd-btn-mail {
+    color: $gold;
+    border-color: #ecdcb8;
+    &:hover { background: $gold-bg; }
+  }
+}
+
+// ── Add form toggle ────────────────────────────────────────────────────────────
+.rd-add-card {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+
+  &.rd-disabled { opacity: 0.5; pointer-events: none; }
+}
+
+.rd-add-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 13px 16px;
+  background: $gold-bg;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.18s;
+
+  &:hover { background: rgba(197,160,89,0.16); }
+  &:disabled { cursor: not-allowed; }
+}
+
+.rd-add-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: $navy;
+}
+
+.rd-add-icon-wrap {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: $gold;
+  color: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.rd-chevron {
+  color: $gold;
+  font-size: 12px;
+  transition: transform 0.22s;
+
+  &.rotated { transform: rotate(180deg); }
+}
+
+.rd-add-form {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 0.5px solid $border;
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Toggle row ────────────────────────────────────────────────────────────────
+.rd-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 0.5px solid $border;
+}
+
+// ── Form actions ──────────────────────────────────────────────────────────────
+.rd-form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+// ── Yes/No switch ─────────────────────────────────────────────────────────────
+.rd-yn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rd-yn-state {
+  font-size: 14px;
+  font-weight: 600;
+  color: $text;
+}
+
+.rd-yn-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rd-yn-label {
+  font-size: 12px;
+  color: $muted;
+  transition: color 0.18s, font-weight 0.18s;
+
+  &.active {
+    color: $navy;
+    font-weight: 600;
+  }
+}
+
+.rd-memo-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+  animation: slideDown 0.2s ease;
+}
+
+// ── Dropzone ──────────────────────────────────────────────────────────────────
+.rd-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 18px 12px;
+  border: 1.5px dashed $border;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.18s, background 0.18s;
+
+  &:hover {
+    border-color: $gold;
+    background: $gold-bg;
+  }
+
+  i { font-size: 22px; color: #cbd5e1; }
+}
+
+.rd-drop-name {
+  font-size: 12.5px;
+  color: $muted;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rd-drop-types {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+// ── Picked (not-yet-uploaded) files ─────────────────────────────────────────────
+.rd-picked-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rd-picked-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 0.5px solid $border;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.rd-picked-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: $muted;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ── Attachment list ────────────────────────────────────────────────────────────
+.rd-att-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 0.5px solid $border;
+  padding-top: 4px;
+}
+
+.rd-att-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 0.5px solid $border;
+
+  &:last-child { border-bottom: none; }
+}
+
+.rd-att-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rd-att-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: $navy;
+  text-decoration: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  i { font-size: 14px; flex-shrink: 0; }
+
+  &:hover { text-decoration: underline; }
+}
+
+.rd-att-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.rd-sent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: $success;
+  background: $success-bg;
+  border: 0.5px solid $success-border;
+  padding: 2px 8px;
+  border-radius: 20px;
+
+  i { font-size: 10px; }
+}
+
+.rd-send-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: $bg;
+  border-radius: 8px;
+  animation: slideDown 0.2s ease;
+
+  textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 0.5px solid $border;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: inherit;
+    color: $text;
+    resize: vertical;
+    background: $white;
+
+    &:focus {
+      outline: none;
+      border-color: $gold;
+      box-shadow: 0 0 0 3px rgba($gold, 0.12);
+    }
+  }
+}
+
+.rd-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  iframe {
+    width: 100%;
+    height: 75vh;
+    border: 0;
+    border-radius: 8px;
+    background: #f8fafc;
+  }
+}
+
+.rd-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  img {
+    width: 100%;
+    max-width: 368px;
+    height: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+}

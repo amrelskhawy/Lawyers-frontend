@@ -1,0 +1,271 @@
+.btn-submit {
+  background-color: var(--accent-gold);
+  width: 100%;
+  color: var(--white-color);
+  margin: 10px 0;
+}
+
+
+.btn-close-dilog {
+  border: 1px solid var(--primary-navy);
+  width: 20%;
+  margin: 0 10px;
+  margin-bottom: 10px;
+  transition: 0.3s linear;
+  &:hover {
+    background-color: var(--primary-navy);
+    color: var(--white-color);
+  }
+}
+
+.header-form {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+  background-color: var(--dark-navy-deep);
+  color: var(--white-color);
+}
+
+form {
+  padding: 10px;
+  overflow-y: auto;
+}
+
+
+
+
+
+
+
+
+.bulk-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  margin-bottom: 10px;
+  background-color: var(--color-danger-main, #ef4444);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #dc2626;
+  }
+
+  i {
+    font-size: 0.85rem;
+  }
+}
+
+.table-wrapper {
+  margin-top: 1rem;
+  // Fill the page; the table body scrolls internally and the (external)
+  // paginator stays pinned to the bottom edge.
+  height: calc(100vh - 200px);
+  display: flex;
+  flex-direction: column;
+  app-table {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  ::ng-deep .p-datatable {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+
+    // The rows area takes the remaining height and scrolls; the table fills the
+    // card even with few rows, so the paginator sits flush at the bottom.
+    .p-datatable-wrapper {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .p-datatable-tbody>tr>td {
+      padding: 0.5rem 1rem; // Compact padding
+      border-bottom: 1px solid #eee;
+      font-size: 0.9rem;
+      vertical-align: middle;
+      // background-color: transparent !important; // Ensure no white background blocks if using dark mode
+
+      // Text truncation for potentially long content
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      &:last-child {
+        // Actions column
+        width: 100px;
+        text-align: center;
+        overflow: visible;
+        max-width: none;
+      }
+    }
+
+    .p-paginator {
+      margin-top: auto;
+      border-top: 1px solid #ddd;
+    }
+ }
+
+  // External paginator (rendered by the crud page below the table) — pinned at
+  // the bottom of the full-height wrapper.
+  ::ng-deep .crud-paginator {
+    flex-shrink: 0;
+
+    .p-paginator {
+      border-top: 1px solid #ddd;
+    }
+  }
+
+  .action-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+
+    button {
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      transition: all 0.25s ease;
+      position: relative;
+
+      i {
+        font-size: 0.85rem;
+      }
+
+      &:active {
+        transform: scale(0.92);
+      }
+
+      &.edit-btn {
+        background-color: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+
+        &:hover {
+          background-color: #10b981;
+          color: #fff;
+          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+        }
+      }
+
+      &.delete-btn {
+        background-color: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+
+        &:hover {
+          background-color: #ef4444;
+          color: #fff;
+          box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+        }
+      }
+
+      &.field-visit-btn {
+        background-color: rgba(16, 185, 129, 0.08);
+        color: #059669;
+
+        &:hover {
+          background-color: #059669;
+          color: #fff;
+          box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+        }
+      }
+
+      &.drive-btn {
+        background-color: rgba(66, 133, 244, 0.1);
+        color: #4285f4;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+
+        &:hover {
+          background-color: #4285f4;
+          color: #fff;
+          box-shadow: 0 4px 12px rgba(66, 133, 244, 0.35);
+        }
+      }
+
+      &.session-report-btn {
+        background-color: rgba(201, 168, 76, 0.12);
+        color: #c9a84c;
+
+        &:hover {
+          background-color: #c9a84c;
+          color: #fff;
+          box-shadow: 0 4px 12px rgba(201, 168, 76, 0.35);
+        }
+      }
+
+      &.fees-contract-btn {
+        background-color: rgba(139, 92, 246, 0.12);
+        color: #7c3aed;
+
+        &:hover {
+          background-color: #7c3aed;
+          color: #fff;
+          box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+        }
+      }
+
+      &.share-btn {
+        background-color: rgba(14, 165, 233, 0.1);
+        color: #0ea5e9;
+
+        &:hover {
+          background-color: #0ea5e9;
+          color: #fff;
+          box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+        }
+      }
+
+      &.show_data {
+        background-color: rgba(99, 102, 241, 0.1);
+        color: #6366f1;
+
+        &:hover {
+          background-color: #6366f1;
+          color: #fff;
+          box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        }
+      }
+    }
+  }
+}
+
+
+/* Status / priority pills. Shared by the tasks table and the task form so the
+   same value reads the same colour in the list and in the dropdown. */
+.tag {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+
+  &.status-TODO { background: #e5e7eb; color: #374151; }
+  &.status-IN_PROGRESS { background: #dbeafe; color: #1d4ed8; }
+  &.status-DONE { background: #dcfce7; color: #15803d; }
+
+  &.priority-LOW { background: #f1f5f9; color: #475569; }
+  &.priority-MEDIUM { background: #fef3c7; color: #b45309; }
+  &.priority-HIGH { background: #fee2e2; color: #b91c1c; }
+}

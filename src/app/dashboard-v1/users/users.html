@@ -1,0 +1,119 @@
+<!-- Phone cell: the number plus a WhatsApp shortcut when it can be dialled -->
+<ng-template #phoneCell let-row>
+  <span class="phone-cell">
+    <span dir="ltr">{{ row.phone || '—' }}</span>
+    @if (row.phone | whatsappUrl; as wa) {
+      <a class="whatsapp-link" [href]="wa" target="_blank" rel="noopener noreferrer"
+        [attr.aria-label]="'WHATSAPP' | translate" [pTooltip]="'WHATSAPP' | translate" tooltipPosition="top">
+        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+      </a>
+    }
+  </span>
+</ng-template>
+
+<!-- Login status: online/offline dot + last login time -->
+<ng-template #loginStatusCell let-row>
+  <span class="login-status" [class.online]="row.isLoggedIn">
+    <span class="status-dot" aria-hidden="true"></span>
+    <span>{{ (row.isLoggedIn ? 'logged_in' : 'logged_out') | translate }}</span>
+    <small class="last-login">
+      {{ 'last_login' | translate }}:
+      <span dir="ltr">{{ row.lastLoginAt ? (row.lastLoginAt | date: 'yyyy-MM-dd HH:mm') : ('never_logged_in' | translate) }}</span>
+    </small>
+  </span>
+</ng-template>
+
+<ng-template #actions let-item let-onDelete="delete">
+  <div class="action-btn">
+    <button [pTooltip]="'edit' | translate" tooltipPosition="top"
+      (click)="openEdit(item)" class="edit-btn">
+      <i class="fa-solid fa-pen-to-square"></i>
+    </button>
+    <button [attr.aria-label]="'delete' | translate" (click)="onDelete(item)" class="delete-btn">
+      <i class="fa-solid fa-trash"></i>
+    </button>
+  </div>
+</ng-template>
+
+<!-- Role cell: role name + accepted-cases badge (lawyers / consultants only) -->
+<ng-template #roleCell let-row>
+  <div class="role-cell" dir="rtl">
+    <span class="role-name">{{ row.roleLabel }}</span>
+    @if (row.role === 'LAWYER' || row.role === 'CONSULTANT') {
+      <span class="cases-badge clickable" role="button" tabindex="0"
+        [pTooltip]="'view_user_cases' | translate" tooltipPosition="top"
+        (click)="goToUserCases(row)"
+        (keydown.enter)="goToUserCases(row)" (keydown.space)="goToUserCases(row)">
+        <i class="fa-solid fa-folder-open"></i>
+        <span class="cases-count">{{ row.acceptedCasesCount ?? 0 }}</span>
+      </span>
+      <!-- Closed (completed) cases — teal badge matching the cases page "closed" card -->
+      @if (row.closedCasesCount > 0) {
+        <span class="closed-cases-badge clickable" role="button" tabindex="0"
+          [pTooltip]="'closed_cases' | translate" tooltipPosition="top"
+          (click)="goToUserClosedCases(row)"
+          (keydown.enter)="goToUserClosedCases(row)" (keydown.space)="goToUserClosedCases(row)">
+          <i class="fa-solid fa-circle-check"></i>
+          <span class="cases-count">{{ row.closedCasesCount }}</span>
+        </span>
+      }
+      <!-- Per-degree breakdown (الدرجات) — only non-zero degrees are shown; each filters
+           the cases page to this user + that degree -->
+      @for (b of row.degreeBadges; track b.key) {
+        <span class="degree-count-badge clickable"
+          role="button" tabindex="0"
+          [style.color]="b.color"
+          [style.border-color]="b.color"
+          [style.background]="b.color + '1f'"
+          [pTooltip]="b.label" tooltipPosition="top"
+          (click)="goToUserCases(row, b.key)"
+          (keydown.enter)="goToUserCases(row, b.key)" (keydown.space)="goToUserCases(row, b.key)">
+          {{ b.count }}
+        </span>
+      }
+    }
+  </div>
+</ng-template>
+
+<!-- Role filter tabs -->
+<div class="role-tabs" dir="rtl">
+  <button *ngFor="let r of roleOptions"
+    class="role-tab"
+    [class.active]="activeRoleFilter() === r.value"
+    (click)="setRoleFilter(r.value)">
+    {{ r.label }}
+  </button>
+  <a class="history-link" routerLink="/dashboard/content/broadcasts" [queryParams]="{ audience: 'USER' }">سجل الرسائل</a>
+</div>
+
+<app-dashboard-crud-page
+  [endpoint]="endpoint"
+  deleteEndpoint="admin/users"
+  bulkDeleteEndpoint="admin/users/many"
+  [selectable]="true"
+  [columns]="columns"
+  [columnTemplates]="{ roleLabel: roleCell, phone: phoneCell, isLoggedIn: loginStatusCell }"
+  [searchFields]="searchFields"
+  [dataMapper]="dataMapper"
+  [extraParams]="userQueryParams()"
+  [actionsTemplate]="actions"
+  [showAddButton]="true"
+  [showBroadcastButton]="true"
+  broadcastLabel="إرسال رسالة"
+  (broadcast)="openBroadcast()"
+  (addNew)="openCreate()">
+
+  <app-form-user
+    [visible]="visibleForm"
+    (visibleChange)="visibleForm = $event"
+    [user]="editingUser()"
+    (saved)="onSaved()">
+  </app-form-user>
+
+  <app-broadcast-dialog
+    audience="users"
+    [filters]="broadcastFilters"
+    [(visible)]="broadcastVisible">
+  </app-broadcast-dialog>
+
+</app-dashboard-crud-page>

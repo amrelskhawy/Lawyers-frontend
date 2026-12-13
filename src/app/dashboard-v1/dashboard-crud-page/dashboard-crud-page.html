@@ -1,0 +1,35 @@
+<app-top-grid (search)="onSearch($event)" [page]="page" [showAddButton]="showAddButton" [showBroadcastButton]="showBroadcastButton" [broadcastLabel]="broadcastLabel" (visibelformadd)="addNew.emit()" (broadcast)="broadcast.emit()"></app-top-grid>
+
+<ng-content></ng-content>
+
+<app-confirmation-delete [visibelConfirme]="visibelConfirme()" (handelstatusConfirmation)="onHandelStatusConfirmation($event)"></app-confirmation-delete>
+
+@if (bulkDeleteEndpoint) {
+  <app-confirmation-delete [visibelConfirme]="visibelConfirmeBulk()" (handelstatusConfirmation)="onHandelBulkDeleteConfirmation($event)"></app-confirmation-delete>
+}
+
+<div class="table-wrapper">
+  @if (selectable && selectedItems().length > 0) {
+    <button class="bulk-delete-btn" (click)="onBulkDelete()">
+      <i class="fa-solid fa-trash"></i> {{ 'delete_selected' | translate }} ({{ selectedItems().length }})
+    </button>
+  }
+  <app-table [data]="data()" [bodyTable]="columns" [no_data]="dataStatus()" [selectable]="selectable" [columnTemplates]="columnTemplates" (selectionChange)="onSelectionChange($event)">
+    <ng-template let-item>
+      <ng-container *ngTemplateOutlet="actionsTemplate; context: {$implicit: item, delete: deleteHandler}"></ng-container>
+    </ng-template>
+  </app-table>
+
+  @if (total() > 0) {
+    <p-paginator
+      class="crud-paginator"
+      [first]="(pageIndex() - 1) * rows()"
+      [rows]="rows()"
+      [totalRecords]="total()"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} / {totalRecords}"
+      (onPageChange)="onPageChange($event)"
+    ></p-paginator>
+  }
+</div>

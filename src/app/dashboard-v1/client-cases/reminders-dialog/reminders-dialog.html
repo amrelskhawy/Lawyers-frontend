@@ -1,0 +1,552 @@
+<p-dialog maskStyleClass="backdrop-blur-sm" [(visible)]="visible" (onHide)="close()" [modal]="true"
+  [baseZIndex]="10000"
+  [styleClass]="isExpanded() ? 'modern-modal rd-dialog-expanded' : 'modern-modal'"
+  [style]="isExpanded() ? { width: '100vw', maxWidth: '100vw', height: '100vh', maxHeight: '100vh', margin: '0', top: '0', left: '0' } : { width: '96vw', maxWidth: '820px' }">
+  <ng-template pTemplate="headless">
+    <div class="rd-container" [class.rd-expanded]="isExpanded()">
+
+      <!-- ── Header ── -->
+      <div class="rd-header">
+        <img src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="rd-logo" />
+        <div class="rd-header-info">
+          <h3 class="rd-title">
+            <i class="fa-solid fa-bell" aria-hidden="true"></i>
+            {{ 'reminders_title' | translate }}
+          </h3>
+          <p class="rd-subtitle" *ngIf="sessionDate">
+            <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+            {{ 'next_session' | translate }}: {{ sessionDate }}
+          </p>
+        </div>
+        <div class="rd-header-actions">
+          <button class="rd-icon-btn" (click)="toggleExpand()"
+            [attr.aria-label]="(isExpanded() ? 'collapse' : 'expand') | translate">
+            <i class="fa-solid" [ngClass]="isExpanded() ? 'fa-compress' : 'fa-expand'" aria-hidden="true"></i>
+          </button>
+          <button class="rd-icon-btn" (click)="close()" [attr.aria-label]="'close' | translate">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Tab bar ── -->
+      <div class="rd-tabs">
+        <button class="rd-tab" [class.active]="activeTab() === 'session'"
+          (click)="setActiveTab('session')" *ngIf="!isExpanded()">
+          <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+          {{ 'session_date' | translate }}
+        </button>
+        <button class="rd-tab" [class.active]="activeTab() === 'reminders'"
+          (click)="setActiveTab('reminders')">
+          <i class="fa-solid fa-bell" aria-hidden="true"></i>
+          {{ 'reminders_title' | translate }}
+          <span class="rd-badge" *ngIf="reminders().length > 0">{{ reminders().length }}</span>
+        </button>
+        <button class="rd-tab" [class.active]="activeTab() === 'docs'"
+          (click)="setActiveTab('docs')">
+          <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+          {{ 'attachments' | translate }}
+          <span class="rd-badge" *ngIf="attachments().length > 0">{{ attachments().length }}</span>
+        </button>
+      </div>
+
+      <!-- ── Body ── -->
+      <div class="rd-body">
+
+        <!-- ══ Session column (always visible in expanded; tab panel in normal) ══ -->
+        <div class="rd-session-col" *ngIf="isExpanded() || activeTab() === 'session'">
+
+          <!-- Session date card -->
+          <form [formGroup]="sessionForm" (ngSubmit)="saveSessionDate()" class="rd-card">
+            <div class="rd-card-title">
+              <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+              {{ 'session_date' | translate }}
+            </div>
+            <div class="rd-field-row">
+              <div class="rd-field">
+                <label>{{ 'session_hijri_date' | translate }}</label>
+                <app-hijri-datepicker formControlName="date" [disablePast]="true"
+                  [placeholder]="'session_hijri_date' | translate"></app-hijri-datepicker>
+              </div>
+              <div class="rd-field rd-field-sm">
+                <label>{{ 'time' | translate }}</label>
+                <div class="rd-input-wrap">
+                  <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                  <input type="time" formControlName="time" />
+                </div>
+              </div>
+            </div>
+            <div class="rd-card-footer">
+              <div class="rd-hints">
+                <small class="rd-hint warn" *ngIf="!hasSessionDate">
+                  <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                  {{ 'session_date_required_hint' | translate }}
+                </small>
+                <small class="rd-hint success" *ngIf="sessionSaved()">
+                  <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                  {{ 'session_date_saved' | translate }}
+                </small>
+                <small class="rd-hint success" *ngIf="noSessionDateReported() && !hasSessionDate">
+                  <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                  {{ 'no_session_date_reported' | translate }}
+                </small>
+              </div>
+              <div class="rd-card-actions">
+                <button *ngIf="!hasSessionDate" type="button" class="rd-btn rd-btn-ghost rd-btn-sm"
+                  [disabled]="noSessionDateReported()" (click)="reportNoSessionDate()">
+                  <i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>
+                  {{ 'no_session_date' | translate }}
+                </button>
+                <button *ngIf="hasSessionDate" type="button"
+                  class="rd-btn rd-btn-ghost rd-btn-sm" (click)="clearSessionDate()">
+                  <i class="fa-solid fa-eraser" aria-hidden="true"></i>
+                  {{ 'session_date_clear' | translate }}
+                </button>
+                <button type="submit" class="rd-btn rd-btn-primary rd-btn-sm">
+                  <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                  {{ 'save' | translate }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Case details card (court + case number) -->
+          <form (ngSubmit)="saveCourtInfo()" class="rd-card">
+            <div class="rd-card-title">
+              <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
+              {{ 'case_info_title' | translate }}
+            </div>
+            <div class="rd-field-row">
+              <div class="rd-field">
+                <label>{{ 'court_label' | translate }}</label>
+                <div class="rd-input-wrap">
+                  <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
+                  <input type="text" [ngModel]="courtName()"
+                    (ngModelChange)="courtName.set($event); courtInfoSaved.set(false)"
+                    [ngModelOptions]="{ standalone: true }"
+                    [placeholder]="'court_label' | translate" />
+                </div>
+              </div>
+              <div class="rd-field">
+                <label>{{ 'case_number_label' | translate }}</label>
+                <div class="rd-input-wrap">
+                  <i class="fa-solid fa-hashtag" aria-hidden="true"></i>
+                  <input type="text" [ngModel]="caseNumber()"
+                    (ngModelChange)="caseNumber.set($event); courtInfoSaved.set(false)"
+                    [ngModelOptions]="{ standalone: true }"
+                    [placeholder]="'case_number_label' | translate" />
+                </div>
+              </div>
+            </div>
+            <div class="rd-card-footer">
+              <div class="rd-hints">
+                <small class="rd-hint warn" *ngIf="!hasCaseInfo">
+                  <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                  {{ 'case_info_required_hint' | translate }}
+                </small>
+                <small class="rd-hint success" *ngIf="courtInfoSaved()">
+                  <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                  {{ 'case_info_saved' | translate }}
+                </small>
+              </div>
+              <button [disabled]="courtInfoSaving()" type="submit"
+                class="rd-btn rd-btn-primary rd-btn-sm">
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                {{ 'save' | translate }}
+              </button>
+            </div>
+          </form>
+
+          <!-- Case degree card -->
+          <div class="rd-card">
+            <div class="rd-card-title">
+              <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+              {{ 'case_degree' | translate }}
+            </div>
+            <div class="rd-degree-row">
+              <span class="rd-degree-dot" [style.background]="selectedDegreeColor"></span>
+              <div class="rd-select-wrap rd-select-grow">
+                <select [ngModel]="selectedDegree()" (ngModelChange)="onDegreeChange($event)"
+                  [ngModelOptions]="{ standalone: true }">
+                  <option value="" disabled>{{ 'case_degree_placeholder' | translate }}</option>
+                  <option *ngFor="let d of degreeOptions" [value]="d.value">{{ d.label }}</option>
+                </select>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </div>
+              <div class="rd-input-wrap rd-select-grow" *ngIf="selectedDegree() === 'OTHER'">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                <input type="text" [ngModel]="otherDegreeText()" (ngModelChange)="otherDegreeText.set($event)"
+                  [ngModelOptions]="{ standalone: true }"
+                  [placeholder]="'case_degree_other_placeholder' | translate" />
+              </div>
+              <button type="button" class="rd-btn rd-btn-primary rd-btn-sm" (click)="saveDegree()"
+                [disabled]="!selectedDegree() || (selectedDegree() === 'OTHER' && !otherDegreeText().trim()) || degreeSaving()">
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                {{ 'save' | translate }}
+              </button>
+            </div>
+            <small class="rd-hint success" *ngIf="degreeSaved()">
+              <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+              {{ 'case_degree_saved' | translate }}
+            </small>
+          </div>
+
+          <!-- Case completion -->
+          <div class="rd-completion-bar" [class.completed]="isCompleted">
+            <div class="rd-toggle-label">
+              <i class="fa-solid"
+                [ngClass]="isCompleted ? 'fa-circle-check' : 'fa-circle-dot'"
+                aria-hidden="true"></i>
+              <span>{{ 'case_completed_label' | translate }}</span>
+            </div>
+            <p-toggleswitch [ngModel]="isCompleted" (ngModelChange)="toggleCompletion($event)"
+              [ngModelOptions]="{ standalone: true }"></p-toggleswitch>
+          </div>
+
+        </div>
+
+        <!-- ══ Right content column (reminders + docs) ══ -->
+        <div class="rd-content-col" *ngIf="isExpanded() || activeTab() !== 'session'">
+
+          <!-- ── Reminders panel ── -->
+          <ng-container *ngIf="activeTab() === 'reminders'">
+
+            <!-- Reminders list -->
+            <div class="rd-card">
+              <div class="rd-card-title">
+                <i class="fa-solid fa-list-ul" aria-hidden="true"></i>
+                {{ 'reminders_title' | translate }}
+              </div>
+
+              <div class="rd-empty" *ngIf="reminders().length === 0">
+                <i class="fa-regular fa-bell-slash" aria-hidden="true"></i>
+                <span>{{ 'no_reminders' | translate }}</span>
+              </div>
+
+              <div class="rd-reminder-item" *ngFor="let r of reminders()">
+                <div class="rd-ri-body">
+                  <div class="rd-ri-top">
+                    <span class="rd-ri-type">{{ ('reminder_type_' + r.type.toLowerCase()) | translate }}</span>
+                    <span class="rd-status-pill" [attr.data-status]="r.status">
+                      <i class="fa-solid fa-circle" aria-hidden="true"></i>
+                      {{ ('reminder_status_' + r.status.toLowerCase()) | translate }}
+                    </span>
+                  </div>
+                  <div class="rd-ri-meta">
+                    <span><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ r.scheduledAt | date:'short' }}</span>
+                    <span class="rd-repeat-tag" *ngIf="r.repeat">
+                      <i class="fa-solid fa-repeat" aria-hidden="true"></i>
+                      {{ 'repeat_every' | translate }} {{ r.repeatEveryHours }}h
+                    </span>
+                  </div>
+                </div>
+                <div class="rd-ri-actions" *ngIf="canManageReminder(r)">
+                  <button class="rd-action-btn rd-btn-edit" *ngIf="r.status === 'PENDING'" (click)="editAndOpen(r)"
+                    [attr.aria-label]="'edit' | translate">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                  </button>
+                  <button class="rd-action-btn rd-btn-delete" (click)="onDelete(r)"
+                    [attr.aria-label]="'delete' | translate">
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add / edit form — collapsed by default -->
+            <div class="rd-card rd-add-card" [class.rd-disabled]="isCompleted">
+              <button type="button" class="rd-add-toggle" (click)="toggleAddForm()" [disabled]="isCompleted">
+                <div class="rd-add-toggle-label">
+                  <span class="rd-add-icon-wrap">
+                    <i class="fa-solid"
+                      [ngClass]="editingId() ? 'fa-pen' : showAddForm() ? 'fa-minus' : 'fa-plus'"
+                      aria-hidden="true"></i>
+                  </span>
+                  {{ (editingId() ? 'save' : 'add_reminder') | translate }}
+                </div>
+                <i class="fa-solid fa-chevron-down rd-chevron"
+                  [class.rotated]="showAddForm()" aria-hidden="true"></i>
+              </button>
+
+              <form [formGroup]="form" (ngSubmit)="onSubmit()" class="rd-add-form" *ngIf="showAddForm()">
+
+                <div class="rd-field">
+                  <label>{{ 'reminder_type' | translate }}</label>
+                  <div class="rd-select-wrap">
+                    <i class="fa-solid fa-tag" aria-hidden="true"></i>
+                    <select formControlName="type">
+                      <option *ngFor="let t of types()" [value]="t.value">
+                        {{ ('reminder_type_' + t.value.toLowerCase()) | translate }}
+                      </option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                  </div>
+                  <small class="rd-hint info" *ngIf="selectedTypeDescription">
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ selectedTypeDescription }}
+                  </small>
+                </div>
+
+                <div class="rd-field-row">
+                  <div class="rd-field">
+                    <label>{{ 'date' | translate }}</label>
+                    <app-hijri-datepicker formControlName="date" [disablePast]="true"
+                      [placeholder]="'date' | translate"></app-hijri-datepicker>
+                  </div>
+                  <div class="rd-field rd-field-sm">
+                    <label>{{ 'time' | translate }}</label>
+                    <div class="rd-input-wrap">
+                      <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                      <input type="time" formControlName="time" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rd-field">
+                  <label>{{ 'reminder_content' | translate }}</label>
+                  <textarea formControlName="content" rows="2"
+                    placeholder="{{ 'reminder_content' | translate }}"></textarea>
+                </div>
+
+                <div class="rd-toggle-row">
+                  <div class="rd-toggle-label">
+                    <i class="fa-solid fa-repeat" aria-hidden="true"></i>
+                    <span>{{ 'repeat_reminder' | translate }}</span>
+                  </div>
+                  <p-toggleswitch formControlName="repeat"></p-toggleswitch>
+                </div>
+
+                <div class="rd-field" *ngIf="form.get('repeat')!.value">
+                  <label>{{ 'repeat_every_hours' | translate }}</label>
+                  <div class="rd-input-wrap">
+                    <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+                    <input type="number" min="1" formControlName="repeatEveryHours" />
+                  </div>
+                </div>
+
+                <small class="rd-hint warn" *ngIf="!hasCaseInfo">
+                  <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                  {{ 'case_info_required_hint' | translate }}
+                </small>
+
+                <div class="rd-form-actions">
+                  <button type="button" class="rd-btn rd-btn-ghost" (click)="cancelAdd()">
+                    {{ 'close' | translate }}
+                  </button>
+                  <button type="submit" class="rd-btn rd-btn-primary" [disabled]="!hasCaseInfo">
+                    <i class="fa-solid" [ngClass]="editingId() ? 'fa-check' : 'fa-plus'" aria-hidden="true"></i>
+                    {{ (editingId() ? 'save' : 'add_reminder') | translate }}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+          </ng-container>
+
+          <!-- ── Documents panel ── -->
+          <ng-container *ngIf="activeTab() === 'docs'">
+
+            <!-- Memo-request card (LAWYER / ADMIN / MODERATOR only) -->
+            <div class="rd-card" *ngIf="canSendMemoRequest">
+              <div class="rd-card-title">
+                <i class="fa-solid fa-file-pen" aria-hidden="true"></i>
+                {{ 'memo_needs_memo_question' | translate }}
+              </div>
+              <div class="rd-yn-row">
+                <span class="rd-yn-state">{{ (needsMemo() ? 'yes' : 'no') | translate }}</span>
+                <div class="rd-yn-switch">
+                  <span class="rd-yn-label" [class.active]="!needsMemo()">{{ 'no' | translate }}</span>
+                  <p-toggleswitch [ngModel]="needsMemo()" (ngModelChange)="onNeedsMemoChange($event)"
+                    [ngModelOptions]="{ standalone: true }"></p-toggleswitch>
+                  <span class="rd-yn-label" [class.active]="needsMemo()">{{ 'yes' | translate }}</span>
+                </div>
+              </div>
+              <div class="rd-memo-fields" *ngIf="needsMemo()">
+                <div class="rd-field">
+                  <label>{{ 'memo_type_label' | translate }}</label>
+                  <div class="rd-input-wrap">
+                    <i class="fa-solid fa-tag" aria-hidden="true"></i>
+                    <input type="text" [ngModel]="memoType()" (ngModelChange)="memoType.set($event)"
+                      [ngModelOptions]="{ standalone: true }"
+                      [placeholder]="'memo_type_label' | translate" />
+                  </div>
+                </div>
+                <div class="rd-field">
+                  <label>{{ 'memo_deadline_label' | translate }}</label>
+                  <app-hijri-datepicker [ngModel]="memoDeadline()" (ngModelChange)="memoDeadline.set($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                    [placeholder]="'memo_deadline_label' | translate"></app-hijri-datepicker>
+                </div>
+                <button type="button" class="rd-btn rd-btn-whatsapp" (click)="sendMemoReminder()"
+                  [disabled]="!memoDeadline() || memoSending()">
+                  <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                  {{ 'memo_send_to_consultant' | translate }}
+                </button>
+                <small class="rd-hint success" *ngIf="memoSent()">
+                  <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                  {{ 'memo_sent_success' | translate }}
+                </small>
+                <small class="rd-hint error" *ngIf="memoError()">
+                  <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                  {{ ('API_MESSAGES.' + memoError()) | translate }}
+                </small>
+              </div>
+            </div>
+
+            <!-- Attachments card -->
+            <div class="rd-card">
+              <div class="rd-card-title">
+                <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+                {{ 'attachments' | translate }}
+              </div>
+
+              <label class="rd-dropzone">
+                <input type="file" hidden multiple (change)="onFileSelected($event)"
+                  accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.csv,.txt,.mp3,.ogg,.opus,.m4a,.aac,.amr,.wav,.mp4,.3gp,.mov,.zip,.rar" />
+                <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                <span class="rd-drop-name">{{ 'attach_file' | translate }}</span>
+                <span class="rd-drop-types">jpg، pdf، docx، xlsx، mp3، mp4، zip، rar</span>
+              </label>
+
+              <div class="rd-picked-list" *ngIf="selectedFiles().length">
+                <div class="rd-picked-item" *ngFor="let f of selectedFiles(); let i = index">
+                  <span class="rd-picked-name">
+                    <i class="fa-regular fa-file" aria-hidden="true"></i>
+                    {{ f.name }}
+                  </span>
+                  <button type="button" class="rd-action-btn rd-btn-delete" (click)="removeSelectedFile(i)"
+                    [disabled]="uploading()" [attr.aria-label]="'delete' | translate">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="button" class="rd-btn rd-btn-primary rd-btn-sm rd-upload-btn"
+                (click)="uploadAttachment()" [disabled]="!selectedFiles().length || uploading()">
+                <i class="fa-solid fa-upload" aria-hidden="true"></i>
+                {{ 'upload' | translate }}
+                <span *ngIf="selectedFiles().length > 1">({{ selectedFiles().length }})</span>
+              </button>
+
+              <button type="button" class="rd-btn rd-btn-ghost rd-btn-sm rd-upload-btn"
+                (click)="shareClientUploadLink()" [disabled]="uploadLinkLoading()">
+                <i class="fa-solid fa-link" aria-hidden="true"></i>
+                {{ 'client_upload_link' | translate }}
+              </button>
+
+              <div class="rd-att-list" *ngIf="attachments().length">
+                <div class="rd-att-item" *ngFor="let a of attachments()">
+                  <div class="rd-att-row">
+                    <a [href]="viewUrl(a)" target="_blank" rel="noopener" class="rd-att-name">
+                      <i class="fa-regular fa-file" aria-hidden="true"></i>
+                      {{ a.fileName }}
+                    </a>
+                    <div class="rd-att-actions">
+                      <span class="rd-sent-pill" *ngIf="!a.uploadedById">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                        {{ 'uploaded_by_client' | translate }}
+                      </span>
+                      <span class="rd-sent-pill" *ngIf="a.sentAt">
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                        {{ 'sent' | translate }}
+                      </span>
+                      <button class="rd-action-btn rd-btn-edit" (click)="openPreview(a)"
+                        [attr.aria-label]="'preview' | translate">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                      </button>
+                      <a class="rd-action-btn rd-btn-edit" [href]="a.url" [attr.download]="a.fileName"
+                        target="_blank" rel="noopener" [attr.aria-label]="'download' | translate">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i>
+                      </a>
+                      <button class="rd-action-btn rd-btn-edit" (click)="shareAttachment(a)"
+                        [attr.aria-label]="'share' | translate">
+                        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+                      </button>
+                      <button class="rd-action-btn rd-btn-edit" (click)="openQr(a)"
+                        [attr.aria-label]="'qr_code' | translate">
+                        <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
+                      </button>
+                      <button class="rd-action-btn rd-btn-wa" (click)="openSend(a, 'whatsapp')"
+                        [attr.aria-label]="'send_via_whatsapp' | translate">
+                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                      </button>
+                      <button class="rd-action-btn rd-btn-mail" (click)="openSend(a, 'email')"
+                        [attr.aria-label]="'send_via_email' | translate">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                      </button>
+                      <button class="rd-action-btn rd-btn-delete" (click)="deleteAttachment(a)"
+                        [attr.aria-label]="'delete' | translate">
+                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Inline send-message panel (WhatsApp or email) -->
+                  <div class="rd-send-panel" *ngIf="sendingId() === a.id">
+                    <textarea rows="7" [ngModel]="sendMessage()" (ngModelChange)="sendMessage.set($event)"
+                      [ngModelOptions]="{ standalone: true }"
+                      placeholder="{{ 'whatsapp_message_placeholder' | translate }}"></textarea>
+                    <div class="rd-form-actions">
+                      <button type="button" class="rd-btn rd-btn-ghost" (click)="cancelSend()">
+                        {{ 'close' | translate }}
+                      </button>
+                      @if (sendChannel() === 'email') {
+                        <button type="button" class="rd-btn rd-btn-email" (click)="sendAttachment(a)"
+                          [disabled]="sendInFlight()">
+                          <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                          {{ 'send_via_email' | translate }}
+                        </button>
+                      } @else {
+                        <button type="button" class="rd-btn rd-btn-whatsapp" (click)="sendAttachment(a)"
+                          [disabled]="sendInFlight()">
+                          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                          {{ 'send_via_whatsapp' | translate }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </ng-container>
+        </div>
+
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Attachment preview (Drive viewer handles pdf, images, office docs, csv, txt) -->
+<p-dialog [visible]="!!previewAttachment()" (visibleChange)="!$event && closePreview()" [modal]="true"
+  [baseZIndex]="10010" [header]="previewAttachment()?.fileName ?? ''" [dismissableMask]="true"
+  [style]="{ width: '96vw', maxWidth: '1000px' }">
+  <div class="rd-preview" *ngIf="previewAttachment() as a">
+    <iframe [src]="previewUrl()" [title]="a.fileName" allow="autoplay"></iframe>
+    <div class="rd-form-actions">
+      <a class="rd-btn rd-btn-ghost" [href]="a.url" [attr.download]="a.fileName" target="_blank" rel="noopener">
+        <i class="fa-solid fa-download" aria-hidden="true"></i>
+        {{ 'download' | translate }}
+      </a>
+    </div>
+  </div>
+</p-dialog>
+
+<!-- Share link as a QR code; the downloaded PNG includes the link text -->
+<p-dialog [visible]="!!qrAttachment()" (visibleChange)="!$event && closeQr()" [modal]="true"
+  [baseZIndex]="10010" [header]="qrAttachment()?.fileName ?? ''" [dismissableMask]="true"
+  [style]="{ width: '96vw', maxWidth: '420px' }">
+  <div class="rd-qr" *ngIf="qrAttachment() as a">
+    <img *ngIf="qrImage() as src" [src]="src" [alt]="'qr_code' | translate" />
+    <div class="rd-form-actions">
+      <button type="button" class="rd-btn rd-btn-ghost" (click)="shareAttachment(a)">
+        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+        {{ 'share' | translate }}
+      </button>
+      <a class="rd-btn rd-btn-primary" *ngIf="qrImage() as src" [href]="src"
+        [attr.download]="a.fileName + '-qr.png'">
+        <i class="fa-solid fa-download" aria-hidden="true"></i>
+        {{ 'download_qr' | translate }}
+      </a>
+    </div>
+  </div>
+</p-dialog>

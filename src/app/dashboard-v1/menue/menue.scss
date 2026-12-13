@@ -1,0 +1,332 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.sidebar-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--white-color, #ffffff);
+  border-inline-end: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.top-menue {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  .toggle-btn,
+  .close-btn {
+    background: transparent;
+    color: var(--accent-gold);
+    border: none;
+    border-radius: 8px;
+    height: 40px;
+    width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s ease;
+
+    i {
+      font-size: 1.25rem;
+    }
+
+    &:hover {
+      background-color: var(--bg-cream-light);
+      border: 1px solid var(--accent-gold);
+    }
+  }
+
+  /* hide close btn on desktop */
+  .fa-xmark {
+    font-size: 30px;
+    display: none;
+  }
+
+  .close-btn {
+    display: none;
+  }
+}
+
+.content-menue {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 1.25rem;
+  /* hide scrollbar for sleek look */
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+  }
+}
+
+.logo-container {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0 2rem;
+
+  .logo-header {
+    transition: all 0.3s ease;
+    object-fit: contain;
+  }
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  cursor: pointer;
+  color: var(--primary-navy, #1a2530);
+  font-weight: 600;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+
+  .nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    color: var(--accent-gold);
+    background-color: var(--bg-cream-light);
+    transition: all 0.2s ease;
+
+    i {
+      font-size: 1.1rem;
+    }
+  }
+
+  .nav-text {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Unfinished-task counter — reads as a notification pill next to the label.
+  .nav-badge {
+    flex: 0 0 auto;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #d13b3b;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 22px;
+    text-align: center;
+  }
+
+  // Collapsed rail: the same pill, pinned to the icon's corner.
+  .nav-icon {
+    position: relative;
+
+    .nav-badge-dot {
+      position: absolute;
+      top: -6px;
+      inset-inline-end: -6px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      font-size: 0.65rem;
+      line-height: 18px;
+      box-shadow: 0 0 0 2px var(--white-color, #fff);
+    }
+  }
+
+  &:hover {
+    background-color: var(--bg-cream-light);
+    color: var(--accent-gold);
+
+    .nav-icon {
+      background-color: transparent;
+      border: 1px solid var(--accent-gold);
+    }
+  }
+
+  &.active {
+    background-color: #8b733d !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(139, 115, 61, 0.2);
+    .nav-icon {
+      color: var(--accent-gold);
+      background-color: var(--white-color);
+    }
+  }
+}
+
+.menue-footer {
+  padding: 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  background-color: var(--white-color, #ffffff);
+
+  .action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+
+    i {
+      font-size: 1.1rem;
+    }
+  }
+
+  .work-btn {
+    background-color: #f9f7f2;
+    color: #745e2d !important;
+    border: 2px dashed #745e2d !important;
+    font-weight: bold !important;
+
+    &:hover {
+      background-color: var(--accent-gold);
+      color: var(--white-color) !important;
+      border-style: solid;
+    }
+  }
+
+  .logout-btn {
+    background-color: #19142e !important;
+    color: #ffffff !important;
+
+    &:hover {
+      background-color: #e63946;
+      color: var(--white-color);
+      box-shadow: 0 4px 12px rgba(230, 57, 70, 0.2);
+    }
+  }
+
+  .install-btn {
+    background-color: var(--accent-gold);
+    color: var(--white-color) !important;
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 4px 12px rgba(181, 168, 99, 0.3);
+    }
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+  }
+
+  .info-card {
+    margin-top: 0.5rem;
+    padding: 1.25rem;
+    border-radius: 12px;
+    background: linear-gradient(
+      135deg,
+      var(--Pale-Gold) 0%,
+      rgb(255, 255, 255) 50%,
+      var(--Pale-Gold) 100%
+    );
+    border: 1px solid rgba(196, 161, 99, 0.2);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--tertiary-color, #555);
+      line-height: 1.5;
+      font-weight: bold;
+      white-space: normal;
+    }
+  }
+}
+
+/* Collapsed State Styles */
+.collpasedMenue {
+  &.top-menue {
+    justify-content: center;
+    padding: 1rem 0;
+  }
+
+  img {
+    width: 50px;
+  }
+
+  &.nav-list {
+    align-items: center;
+  }
+
+  &.nav-item {
+    padding: 1px;
+    justify-content: center;
+
+    .nav-icon {
+      margin: 0;
+    }
+  }
+
+  &.menue-footer {
+    align-items: center;
+    padding: 1rem 0.5rem;
+
+    .action-btn {
+      justify-content: center;
+      padding: 0.75rem;
+
+      i {
+        margin: 0;
+      }
+    }
+  }
+}
+
+/* Responsive Overrides */
+@media (max-width: 767px) {
+  .toggle-btn {
+    display: none !important;
+  }
+  .top-menue .fa-xmark {
+    display: block !important;
+  }
+  .close-btn {
+    display: inline-block !important;
+    //   position: absolute;
+    //   inset-inline-start: 10px;
+    //   top: 10px;
+    //   z-index: 10;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1200px) {
+  .nav-item {
+    margin-top: 0;
+  }
+}
