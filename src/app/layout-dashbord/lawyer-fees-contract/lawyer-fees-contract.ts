@@ -1,7 +1,8 @@
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, forkJoin, takeUntil } from 'rxjs';
+import { Observable, Subject, forkJoin, of, switchMap, takeUntil } from 'rxjs';
 import { Data } from '../../core/Servies/data';
 import { IDataCustomer } from '../../core/Models/customers.model';
 import { CASE_TYPE_OPTIONS, IDataCase } from '../../core/Models/case.model';
@@ -116,7 +117,7 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
     this.loading.set(true);
 
     if (caseId) {
-      // Case-bound mode: load case + customers, then find-or-create the draft contract for this case
+      // Case-bound mode loads existing records; new contracts remain local until saved.
       forkJoin({
         caseRes: this.data.get<{ data: IDataCase }>(`cases/${caseId}`),
         customers: this.data.get<{ data: IDataCustomer[] }>('customers'),
@@ -127,7 +128,7 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
           if (id) {
             this.loadExisting(id);
           } else {
-            this.findOrCreateDraftForCase(caseId);
+            this.findExistingForCase(caseId);
           }
         },
         error: () => this.loading.set(false),
@@ -144,14 +145,15 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
         if (id) {
           this.loadExisting(id);
         } else {
-          this.createDraft({});
+          this.loading.set(false);
+          this.saveStatus.set('idle');
         }
       },
       error: () => this.loading.set(false),
     });
   }
 
-  private findOrCreateDraftForCase(caseId: string) {
+  private findExistingForCase(caseId: string) {
     this.data
       .get<{ data: ILawyerFeesContract[] }>(`lawyer-fees-contracts/by-case/${caseId}`)
       .subscribe({
@@ -159,23 +161,21 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
           const existing = (res.data ?? [])[0];
           if (existing) {
             this.patchContract(existing);
-            this.router.navigate(
+            navigateDashboard(this.router,
               ['/dashboard/content/lawyer-fees-contract/case', caseId, existing.id],
               { replaceUrl: true },
             );
           } else {
             const c = this.loadedCase();
-            this.createDraft({
-              caseId,
-              customerId: c?.customerId ?? null,
-              prefill: {
-                clientName: c?.customer?.fullName ?? '',
-                clientPhone: c?.customer?.phone ?? '',
-              },
-            });
+            const phone = this.detectCountry(c?.customer?.phone ?? '');
+            this.selectedCountry = phone.country;
+            this.Form.patchValue({ caseId, customerId: c?.customerId ?? null,
+              clientName: c?.customer?.fullName ?? '', clientPhone: phone.localNumber }, { emitEvent: false });
+            this.loading.set(false);
+            this.saveStatus.set('idle');
           }
         },
-        error: () => this.createDraft({ caseId }),
+        error: () => { this.loading.set(false); this.saveStatus.set('error'); },
       });
   }
 
@@ -216,48 +216,6 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
     } else {
       this.Form.enable({ emitEvent: false });
     }
-  }
-
-  private createDraft(opts: {
-    caseId?: string;
-    customerId?: string | null;
-    prefill?: { clientName?: string; clientPhone?: string };
-  }) {
-    const body: any = {};
-    if (opts.caseId) body.caseId = opts.caseId;
-    if (opts.customerId) body.customerId = opts.customerId;
-
-    this.data
-      .post<{ data: ILawyerFeesContract }>('lawyer-fees-contracts', body)
-      .subscribe({
-        next: (res) => {
-          const contract = res.data;
-          this.loaded.set(contract);
-          this.contractId.set(contract.id);
-
-          this.skipNextDirty = true;
-          this.Form.patchValue({
-            contractNumber: contract.contractNumber ?? '',
-            contractDay: contract.contractDay ?? '',
-            contractDate: contract.contractDate ? new Date(contract.contractDate) : null,
-            hijriDate: contract.hijriDate ?? '',
-            ...(opts.prefill ? {
-              clientName: opts.prefill.clientName ?? '',
-              clientPhone: opts.prefill.clientPhone ?? '',
-              customerId: opts.customerId ?? null,
-            } : {}),
-          });
-
-          this.loading.set(false);
-          this.saveStatus.set('idle');
-
-          const target = opts.caseId
-            ? ['/dashboard/content/lawyer-fees-contract/case', opts.caseId, contract.id]
-            : ['/dashboard/content/lawyer-fees-contract', contract.id];
-          this.router.navigate(target, { replaceUrl: true });
-        },
-        error: () => this.loading.set(false),
-      });
   }
 
   private loadExisting(id: string) {
@@ -366,17 +324,31 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
   });
 
   save() {
-    if (!this.contractId() || this.saveStatus() === 'saving') return;
+    if (this.loading() || this.loaded()?.secondPartySignedAt || this.saveStatus() === 'saving') return;
     this.saveStatus.set('saving');
-    this.data
-      .patch<{ data: ILawyerFeesContract }>(
-        `lawyer-fees-contracts/${this.contractId()}`,
-        this.toPayload(this.Form.getRawValue()),
-      )
-      .subscribe({
-        next: (res) => { this.loaded.set(res.data); this.saveStatus.set('saved'); },
-        error: () => this.saveStatus.set('error'),
-      });
+    const creating = !this.contractId();
+    const value = this.Form.getRawValue();
+    const contract: Observable<{ data: { id: string; contractNumber?: string | null } }> = creating
+      ? this.data.post<{ data: ILawyerFeesContract }>('lawyer-fees-contracts', { caseId: value.caseId || null, customerId: value.customerId || null })
+      : of({ data: { id: this.contractId(), contractNumber: null } });
+    contract.pipe(
+      switchMap(response => {
+        this.contractId.set(response.data.id);
+        if (!value.contractNumber && response.data.contractNumber) {
+          this.Form.patchValue({ contractNumber: response.data.contractNumber }, { emitEvent: false });
+        }
+        return this.data.patch<{ data: ILawyerFeesContract }>(
+          `lawyer-fees-contracts/${this.contractId()}`, this.toPayload(this.Form.getRawValue()));
+      }), takeUntil(this.destroy$),
+    ).subscribe({
+      next: response => {
+        this.loaded.set(response.data); this.saveStatus.set('saved');
+        if (creating) navigateDashboard(this.router, this.caseId()
+          ? ['/dashboard/content/lawyer-fees-contract/case', this.caseId(), response.data.id]
+          : ['/dashboard/content/lawyer-fees-contract', response.data.id], { replaceUrl: true });
+      },
+      error: () => this.saveStatus.set('error'),
+    });
   }
 
   /**
@@ -540,9 +512,9 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
   back() {
     const caseId = this.caseId();
     if (caseId) {
-      this.router.navigate(['/dashboard/content/client-cases']);
+      navigateDashboard(this.router, ['/dashboard/content/client-cases']);
     } else {
-      this.router.navigate(['/dashboard/content/lawyer-fees-contracts']);
+      navigateDashboard(this.router, ['/dashboard/content/lawyer-fees-contracts']);
     }
   }
 }

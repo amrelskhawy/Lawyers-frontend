@@ -1,0 +1,23 @@
+<section class="follow-up-page" [attr.aria-busy]="loading()">
+  <header class="report-heading"><div><h1>{{ 'dashboard_v2_follow_up_report' | translate }}</h1><p>{{ caseData()?.customer?.fullName }} · {{ caseData()?.caseNumber }}</p></div><div class="buttons"><button class="primary" (click)="save()" [disabled]="!editable() || saving() || uploading() || loading()">{{ (saving() ? 'saving' : 'save') | translate }}</button><button (click)="back()">{{ 'cancel' | translate }}</button></div></header>
+  @if (failed()) {<p class="state error" role="alert">{{ 'dashboard_v2_load_error' | translate }}</p>}
+  @if (saved()) {<p class="state success" role="status">{{ 'saved' | translate }}</p>}
+  @if (loading()) {<div class="state">{{ 'loading' | translate }}</div>} @else {
+    <div class="report-grid">
+      <form class="panel" [formGroup]="form" (ngSubmit)="save()">
+        <h2>{{ 'dashboard_v2_manual_follow_up_details' | translate }}</h2>
+        <label for="follow-up-content">{{ 'dashboard_v2_details' | translate }}</label>
+        <textarea id="follow-up-content" formControlName="content" rows="10" maxlength="20000"></textarea>
+        @if (form.controls.content.touched && form.controls.content.invalid) {<small class="error">{{ 'dashboard_v2_details_required' | translate }}</small>}
+        <label for="follow-up-file" class="upload"><app-dash-icon name="file-add" [size]="28" /><b>{{ 'dashboard_v2_attach_file' | translate }}</b><span>{{ 'dashboard_v2_image_upload_hint' | translate }}</span><input id="follow-up-file" type="file" accept="image/png,image/jpeg" [disabled]="!editable() || uploading()" (change)="upload($event)" /></label>
+        @if (uploading()) {<p role="status">{{ 'loading' | translate }}</p>}
+        @if (fileError()) {<p class="error" role="alert">{{ 'dashboard_v2_image_upload_hint' | translate }}</p>}
+        @if (attachment(); as file) {<div class="attachment"><a [href]="file.url" target="_blank" rel="noopener noreferrer">{{ file.fileName }}</a><button type="button" [disabled]="!editable()" (click)="removeAttachment()">{{ 'delete' | translate }}</button></div>}
+      </form>
+      <aside class="panel preview-panel">
+        <div class="preview-toolbar"><h2>{{ 'live_preview' | translate }}</h2><div class="buttons"><button (click)="print()">{{ 'print' | translate }}</button><button (click)="download()" [disabled]="!reportId() || form.dirty || exporting()">PDF</button><button (click)="send('whatsapp')" [disabled]="!reportId() || form.dirty || sending()">{{ 'send_via_whatsapp' | translate }}</button><button (click)="send('email')" [disabled]="!reportId() || form.dirty || sending()">{{ 'send_via_email' | translate }}</button></div></div>
+        <article class="document-preview"><img src="/assets/Img/LOGO-GOLD.svg" alt="" /><h2>{{ 'dashboard_v2_follow_up_report' | translate }}</h2><p>{{ caseData()?.customer?.fullName }} · {{ caseData()?.caseNumber }}</p><hr /><div class="document-content">{{ form.controls.content.value }}</div>@if (attachment(); as file) {<img class="evidence" [src]="file.url" [alt]="file.fileName" />}</article>
+      </aside>
+    </div>
+  }
+</section>

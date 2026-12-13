@@ -1,3 +1,4 @@
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { formatDate } from '@angular/common';
 import { Component, OnInit, signal, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -59,7 +60,7 @@ export class SessionReportsList implements OnInit {
   }
 
   onEdit(item: IDataSessionReport) {
-    this.router.navigate([
+    navigateDashboard(this.router, [
       '/dashboard/content/session-report',
       this.caseId(),
       item.id,
@@ -67,7 +68,7 @@ export class SessionReportsList implements OnInit {
   }
 
   onAddNew() {
-    this.router.navigate([
+    navigateDashboard(this.router, [
       '/dashboard/content/session-report',
       this.caseId(),
       'new',
@@ -75,7 +76,7 @@ export class SessionReportsList implements OnInit {
   }
 
   back() {
-    this.router.navigate(['/dashboard/content/client-cases']);
+    navigateDashboard(this.router, ['/dashboard/content/client-cases']);
   }
 
   onHandelResponseSuccess() {

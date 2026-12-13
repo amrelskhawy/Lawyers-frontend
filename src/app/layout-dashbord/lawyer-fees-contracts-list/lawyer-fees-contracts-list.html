@@ -1,4 +1,4 @@
-<div class="lawyer-fees-contracts-list-page" dir="rtl">
+<div class="lawyer-fees-contracts-list-page">
   <div class="page-header">
     <h2>{{ 'lawyer_fees_contracts' | translate }}</h2>
   </div>
@@ -57,7 +57,18 @@
     [searchFields]="searchFields"
     [actionsTemplate]="actions"
     [dataMapper]="dataMapper"
-    (addNew)="onAddNew()">
+    (addNew)="onAddNew()"
+    (metaLoaded)="summary.set($event?.['summary'] ?? null)">
+    <div crudSummary>
+      @if (preview) {
+        <app-dashboard-metrics asset="contract" [loading]="summary() === null" [cards]="[
+          { label: 'dashboard_v2_contracts_total', value: summary()?.total ?? null },
+          { label: 'dashboard_v2_contracts_signed', value: summary()?.signed ?? null },
+          { label: 'dashboard_v2_contracts_sent', value: summary()?.sent ?? null },
+          { label: 'dashboard_v2_contracts_draft', value: summary()?.drafts ?? null }
+        ]" />
+      }
+    </div>
   </app-dashboard-crud-page>
 
   <app-contract-payments-dialog

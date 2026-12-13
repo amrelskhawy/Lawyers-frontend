@@ -1,5 +1,7 @@
+import { Content } from '../content/content';
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { formatDate } from '@angular/common';
-import { Component, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
@@ -15,6 +17,8 @@ import { shareLink } from '../../core/utils/share-link';
   styleUrl: './lawyer-fees-contracts-list.scss',
 })
 export class LawyerFeesContractsList implements OnInit {
+  readonly preview = inject(Content).preview;
+  readonly summary = signal<{ total: number; signed: number; sent: number; drafts: number } | null>(null);
   @ViewChild(DashboardCrudPage) crudPage!: DashboardCrudPage;
 
   constructor(private router: Router, private translate: TranslateService, private core: Core) { }
@@ -64,17 +68,17 @@ export class LawyerFeesContractsList implements OnInit {
       { key: this.translate.instant('client_name'), value: 'clientNameDisplay', frozen: true },
       { key: this.translate.instant('contract_date'), value: 'contractDateFormatted' },
       { key: this.translate.instant('total_fees'), value: 'totalFeesFormatted' },
-      { key: this.translate.instant('status'), value: 'statusLabel' },
+      { key: this.translate.instant('status'), value: 'statusLabel', sortable: false },
       { key: this.translate.instant('created_at'), value: 'createdAtFormatted' },
     ];
   }
 
   onEdit(item: ILawyerFeesContract) {
-    this.router.navigate(['/dashboard/content/lawyer-fees-contract', item.id]);
+    navigateDashboard(this.router, ['/dashboard/content/lawyer-fees-contract', item.id]);
   }
 
   onAddNew() {
-    this.router.navigate(['/dashboard/content/lawyer-fees-contract', 'new']);
+    navigateDashboard(this.router, ['/dashboard/content/lawyer-fees-contract', 'new']);
   }
 
   onManagePayments(item: ILawyerFeesContract) {

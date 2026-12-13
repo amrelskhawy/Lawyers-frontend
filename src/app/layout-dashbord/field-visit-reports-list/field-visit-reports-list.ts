@@ -1,3 +1,4 @@
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { formatDate } from '@angular/common';
 import { Component, OnInit, signal, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -57,7 +58,7 @@ export class FieldVisitReportsList implements OnInit {
   }
 
   onEdit(item: IFieldVisitReport) {
-    this.router.navigate([
+    navigateDashboard(this.router, [
       '/dashboard/content/field-visit-report',
       this.caseId(),
       item.id,
@@ -65,7 +66,7 @@ export class FieldVisitReportsList implements OnInit {
   }
 
   onAddNew() {
-    this.router.navigate([
+    navigateDashboard(this.router, [
       '/dashboard/content/field-visit-report',
       this.caseId(),
       'new',
@@ -73,7 +74,7 @@ export class FieldVisitReportsList implements OnInit {
   }
 
   back() {
-    this.router.navigate(['/dashboard/content/client-cases']);
+    navigateDashboard(this.router, ['/dashboard/content/client-cases']);
   }
 
   onHandelResponseSuccess() {

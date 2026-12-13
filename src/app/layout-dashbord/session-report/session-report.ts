@@ -1,7 +1,8 @@
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, of, switchMap, takeUntil } from 'rxjs';
 import { Data } from '../../core/Servies/data';
 import { IDataCase } from '../../core/Models/case.model';
 import { IDataSessionReport } from '../../core/Models/session-report.model';
@@ -78,7 +79,7 @@ export class SessionReport implements OnInit, OnDestroy {
   /**
    * Loads the case for pre-fill, then either:
    * - fetches the existing session report by id (edit mode), or
-   * - creates a fresh draft (new mode) when no reportId is in the route.
+   * - leaves the form local until the user explicitly saves a new report.
    */
   private bootstrap(caseId: string, reportId: string) {
     this.loading.set(true);
@@ -88,32 +89,12 @@ export class SessionReport implements OnInit, OnDestroy {
         if (reportId) {
           this.loadExisting(reportId);
         } else {
-          this.createDraft(caseId);
+          this.loading.set(false);
+          this.saveStatus.set('idle');
         }
       },
       error: () => this.loading.set(false),
     });
-  }
-
-  private createDraft(caseId: string) {
-    this.data
-      .post<{ data: IDataSessionReport }>('session-reports', { caseId })
-      .subscribe({
-        next: (reportRes) => {
-          const report = reportRes.data;
-          this.loadedReport.set(report);
-          this.reportId.set(report.id);
-          this.skipNextDirty = true;
-          this.loading.set(false);
-          this.saveStatus.set('idle');
-          // Replace the URL so refresh/back doesn't keep creating drafts.
-          this.router.navigate(
-            ['/dashboard/content/session-report', caseId, report.id],
-            { replaceUrl: true },
-          );
-        },
-        error: () => this.loading.set(false),
-      });
   }
 
   private loadExisting(reportId: string) {
@@ -190,20 +171,29 @@ export class SessionReport implements OnInit, OnDestroy {
   });
 
   save() {
-    if (!this.reportId() || this.saveStatus() === 'saving') return;
+    if (this.loading() || this.saveStatus() === 'saving') return;
     this.saveStatus.set('saving');
-    this.data
-      .patch<{ data: IDataSessionReport }>(
-        `session-reports/${this.reportId()}`,
-        this.toPayload(this.Form.value),
-      )
-      .subscribe({
-        next: (res) => {
-          this.loadedReport.set(res.data);
-          this.saveStatus.set('saved');
-        },
-        error: () => this.saveStatus.set('error'),
-      });
+    const creating = !this.reportId();
+    const report = creating
+      ? this.data.post<{ data: IDataSessionReport }>('session-reports', { caseId: this.caseId() })
+      : of({ data: { id: this.reportId() } });
+    report.pipe(
+      switchMap(response => {
+        this.reportId.set(response.data.id);
+        return this.data.patch<{ data: IDataSessionReport }>(
+          `session-reports/${this.reportId()}`, this.toPayload(this.Form.value),
+        );
+      }),
+      takeUntil(this.destroy$),
+    ).subscribe({
+      next: response => {
+        this.loadedReport.set(response.data);
+        this.saveStatus.set('saved');
+        if (creating) navigateDashboard(this.router,
+          ['/dashboard/content/session-report', this.caseId(), response.data.id], { replaceUrl: true });
+      },
+      error: () => this.saveStatus.set('error'),
+    });
   }
 
   private toPayload(v: any) {
@@ -287,9 +277,9 @@ export class SessionReport implements OnInit, OnDestroy {
   back() {
     const caseId = this.caseId();
     if (caseId) {
-      this.router.navigate(['/dashboard/content/session-reports', caseId]);
+      navigateDashboard(this.router, ['/dashboard/content/session-reports', caseId]);
     } else {
-      this.router.navigate(['/dashboard/content/client-cases']);
+      navigateDashboard(this.router, ['/dashboard/content/client-cases']);
     }
   }
 }

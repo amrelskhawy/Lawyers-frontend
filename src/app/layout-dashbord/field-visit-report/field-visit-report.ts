@@ -1,7 +1,8 @@
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, forkJoin, takeUntil } from 'rxjs';
+import { Subject, forkJoin, of, switchMap, takeUntil } from 'rxjs';
 import { Data } from '../../core/Servies/data';
 import { IDataCase, ILawyerOption } from '../../core/Models/case.model';
 import { IDataCustomer } from '../../core/Models/customers.model';
@@ -88,27 +89,13 @@ export class FieldVisitReport implements OnInit, OnDestroy {
         if (reportId) {
           this.loadExisting(reportId);
         } else {
-          this.createDraft(caseId);
+          this.Form.patchValue({ clientName: caseRes.data.customer?.fullName ?? '', agencyNumber: caseRes.data.agencyNumber ?? '' }, { emitEvent: false });
+          this.loading.set(false);
+          this.saveStatus.set('idle');
         }
       },
       error: () => this.loading.set(false),
     });
-  }
-
-  private createDraft(caseId: string) {
-    this.data
-      .post<{ data: IFieldVisitReport }>('field-visit-reports', { caseId })
-      .subscribe({
-        next: (res) => {
-          this.patchReport(res.data);
-          // Replace the URL so refresh/back doesn't keep creating drafts.
-          this.router.navigate(
-            ['/dashboard/content/field-visit-report', caseId, res.data.id],
-            { replaceUrl: true },
-          );
-        },
-        error: () => this.loading.set(false),
-      });
   }
 
   private patchReport(r: IFieldVisitReport) {
@@ -161,17 +148,29 @@ export class FieldVisitReport implements OnInit, OnDestroy {
   });
 
   save() {
-    if (!this.reportId() || this.saveStatus() === 'saving') return;
+    if (this.loading() || this.saveStatus() === 'saving') return;
     this.saveStatus.set('saving');
-    this.data
-      .patch<{ data: IFieldVisitReport }>(
-        `field-visit-reports/${this.reportId()}`,
-        this.toPayload(this.Form.getRawValue()),
-      )
-      .subscribe({
-        next: (res) => { this.loadedReport.set(res.data); this.saveStatus.set('saved'); },
-        error: () => this.saveStatus.set('error'),
-      });
+    const creating = !this.reportId();
+    const report = creating
+      ? this.data.post<{ data: IFieldVisitReport }>('field-visit-reports', { caseId: this.caseId() })
+      : of({ data: { id: this.reportId() } });
+    report.pipe(
+      switchMap(response => {
+        this.reportId.set(response.data.id);
+        return this.data.patch<{ data: IFieldVisitReport }>(
+          `field-visit-reports/${this.reportId()}`, this.toPayload(this.Form.getRawValue()),
+        );
+      }),
+      takeUntil(this.destroy$),
+    ).subscribe({
+      next: response => {
+        this.loadedReport.set(response.data);
+        this.saveStatus.set('saved');
+        if (creating) navigateDashboard(this.router,
+          ['/dashboard/content/field-visit-report', this.caseId(), response.data.id], { replaceUrl: true });
+      },
+      error: () => this.saveStatus.set('error'),
+    });
   }
 
   private toPayload(v: any) {
@@ -215,9 +214,9 @@ export class FieldVisitReport implements OnInit, OnDestroy {
   back() {
     const caseId = this.caseId();
     if (caseId) {
-      this.router.navigate(['/dashboard/content/field-visit-reports', caseId]);
+      navigateDashboard(this.router, ['/dashboard/content/field-visit-reports', caseId]);
     } else {
-      this.router.navigate(['/dashboard/content/client-cases']);
+      navigateDashboard(this.router, ['/dashboard/content/client-cases']);
     }
   }
 }

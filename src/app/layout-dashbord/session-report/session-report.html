@@ -1,4 +1,4 @@
-<div class="session-report-page" dir="rtl">
+<div class="session-report-page">
 
   <div class="action-bar">
     <div class="left">
@@ -33,19 +33,19 @@
         {{ 'save' | translate }}
       </button>
       <button class="btn-secondary" (click)="generatePdf()"
-        [disabled]="generating() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
+        [disabled]="!reportId() || generating() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
         [pTooltip]="saveStatus() === 'unsaved' ? ('save_first' | translate) : ''" tooltipPosition="bottom">
         <i class="fa-solid fa-file-pdf"></i>
         {{ (generating() ? 'generating' : 'generate_pdf') | translate }}
       </button>
       <button class="btn-whatsapp" (click)="sendToClient('whatsapp')"
-        [disabled]="!!sending() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
+        [disabled]="!reportId() || !!sending() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
         [pTooltip]="saveStatus() === 'unsaved' ? ('save_first' | translate) : ''" tooltipPosition="bottom">
         <i class="fa-brands fa-whatsapp"></i>
         {{ (sending() === 'whatsapp' ? 'sending' : 'send_via_whatsapp') | translate }}
       </button>
       <button class="btn-email" (click)="sendToClient('email')"
-        [disabled]="!!sending() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
+        [disabled]="!reportId() || !!sending() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
         [pTooltip]="saveStatus() === 'unsaved' ? ('save_first' | translate) : ''" tooltipPosition="bottom">
         <i class="fa-solid fa-envelope"></i>
         {{ (sending() === 'email' ? 'sending' : 'send_via_email') | translate }}
