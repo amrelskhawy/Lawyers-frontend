@@ -1,175 +1,119 @@
-<div class="activity-logs-page" dir="rtl">
+<!-- Figma 234:5125 "سجل النشاط · Timeline" -->
+<div class="activity-page">
+  <header class="page-head">
+    <p class="date">{{ todayLabel }}</p>
+    <h1>{{ 'activity_logs' | translate }}</h1>
+    <p class="subtitle">{{ 'dashboard_v2_case_task_and_team_updates_in_one_place' | translate }}</p>
+  </header>
 
-  <!-- Stats -->
-  <div class="stats-grid">
-
-    <div class="stat-card stat-users">
-      <div class="stat-icon-wrap">
-        <i class="fa-solid fa-user-shield"></i>
-      </div>
-      <div class="stat-body">
-        <span class="stat-value">{{ stats().users }}</span>
-        <span class="stat-label">{{ 'total_users' | translate }}</span>
-      </div>
-      <div class="stat-bg-icon"><i class="fa-solid fa-user-shield"></i></div>
-    </div>
-
-    <div class="stat-card stat-customers">
-      <div class="stat-icon-wrap">
-        <i class="fa-solid fa-users"></i>
-      </div>
-      <div class="stat-body">
-        <span class="stat-value">{{ stats().customers }}</span>
-        <span class="stat-label">{{ 'total_customers' | translate }}</span>
-      </div>
-      <div class="stat-bg-icon"><i class="fa-solid fa-users"></i></div>
-    </div>
-
-    <div class="stat-card stat-cases">
-      <div class="stat-icon-wrap">
-        <i class="fa-solid fa-folder-open"></i>
-      </div>
-      <div class="stat-body">
-        <span class="stat-value">{{ stats().cases }}</span>
-        <span class="stat-label">{{ 'total_cases' | translate }}</span>
-        <!-- Per-degree breakdown (الدرجات) under the total -->
-        <div class="degree-mini-counts" *ngIf="caseDegreeCounts().length">
-          <span class="mini-chip" *ngFor="let d of caseDegreeCounts()"
-            [style.background]="d.color" [pTooltip]="d.label" tooltipPosition="top">
-            {{ d.count }}
-          </span>
-        </div>
-      </div>
-      <div class="stat-bg-icon"><i class="fa-solid fa-folder-open"></i></div>
-    </div>
-
-    <div class="stat-card stat-bookings">
-      <div class="stat-icon-wrap">
-        <i class="fa-solid fa-calendar-check"></i>
-      </div>
-      <div class="stat-body">
-        <span class="stat-value">{{ stats().bookings }}</span>
-        <span class="stat-label">{{ 'total_bookings' | translate }}</span>
-      </div>
-      <div class="stat-bg-icon"><i class="fa-solid fa-calendar-check"></i></div>
-    </div>
-
+  <div class="filters-card">
+    <label class="search-field">
+      <app-dash-icon name="search-01" [size]="20" />
+      <input #q type="search" placeholder="ابحث باسم شخص أو قضية أو مهمة" aria-label="ابحث باسم شخص أو قضية أو مهمة"
+        [value]="search()" (keyup.enter)="onSearch(q.value)" (search)="onSearch(q.value)" />
+    </label>
+    <label class="filter-pill">
+      <app-dash-icon class="lead" name="user-group" [size]="14" />
+      <select [value]="userId()" (change)="setFilter('userId', $any($event.target).value)"  [attr.aria-label]="'activity_user' | translate">
+        <option value="">{{ 'dashboard_v2_all_users' | translate }}</option>
+        @for (u of users(); track u.id) {<option [value]="u.id">{{ u.name }}</option>}
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="14" />
+    </label>
+    <label class="filter-pill">
+      <app-dash-icon class="lead" name="calendar-01" [size]="14" />
+      <select [value]="period()" (change)="setFilter('period', $any($event.target).value)"  [attr.aria-label]="'dashboard_v2_period' | translate">
+        @for (p of periods; track p.value) {<option [value]="p.value">{{ p.label }}</option>}
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="14" />
+    </label>
+    <label class="filter-pill">
+      <app-dash-icon class="lead" name="activity-02" [size]="20" />
+      <select [value]="action()" (change)="setFilter('action', $any($event.target).value)" aria-label="نوع الإجراء">
+        <option value="">{{ 'dashboard_v2_action_type' | translate }}</option>
+        @for (a of actionOptions; track a) {<option [value]="a">{{ actionLabel(a) }}</option>}
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="14" />
+    </label>
   </div>
 
-  <!-- Activity log -->
-  <div class="logs-card">
-
-    <!-- Header -->
-    <div class="logs-header">
-      <div class="logs-title">
-        <div class="logs-title-icon"><i class="fa-solid fa-timeline"></i></div>
-        <div>
-          <h3>{{ 'recent_activity' | translate }}</h3>
-          <span class="logs-subtitle">{{ total() }} {{ 'activity_logs' | translate }}</span>
-        </div>
+  <section class="timeline-card" aria-labelledby="timeline-title">
+    <div class="timeline-head">
+      <div class="heading">
+        <h2 id="timeline-title">آخر النشاطات</h2>
+        <span class="total">{{ totalLabel() }}</span>
       </div>
-
-      <!-- Filters inline -->
-      <div class="filters-row">
-        <div class="filter-wrap">
-          <i class="fa-solid fa-bolt filter-pre-icon"></i>
-          <select class="filter-select" [ngModel]="filterAction()" (ngModelChange)="filterAction.set($event)">
-            <option value="">{{ 'all_actions' | translate }}</option>
-            <option *ngFor="let a of actionOptions" [value]="a">{{ actionLabel(a) }}</option>
-          </select>
-        </div>
-        <div class="filter-wrap">
-          <i class="fa-solid fa-layer-group filter-pre-icon"></i>
-          <select class="filter-select" [ngModel]="filterResource()" (ngModelChange)="filterResource.set($event)">
-            <option value="">{{ 'all_resources' | translate }}</option>
-            <option *ngFor="let r of resourceOptions" [value]="r">{{ resourceTypeLabel(r) }}</option>
-          </select>
-        </div>
-        <button class="btn-filter" (click)="applyFilters()">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <span>{{ 'filter' | translate }}</span>
-        </button>
-        <button class="btn-clear" (click)="clearFilters()" *ngIf="filterAction() || filterResource()"
-          title="مسح الفلاتر">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+      <div class="type-tabs" role="tablist" aria-label="نوع النشاط">
+        @for (t of tabs; track t.value) {
+          <button type="button" role="tab" [class.active]="tab() === t.value" [attr.aria-selected]="tab() === t.value" (click)="setTab(t.value)">{{ t.label }}</button>
+        }
       </div>
     </div>
 
-    <!-- States -->
-    <div *ngIf="loading() && logs().length === 0" class="loading-state">
-      <i class="fa-solid fa-spinner fa-spin"></i>
-      <span>جارٍ التحميل...</span>
-    </div>
-    <div *ngIf="!loading() && logs().length === 0" class="empty-state">
-      <i class="fa-solid fa-inbox"></i>
-      <p>{{ 'no_activity' | translate }}</p>
-    </div>
+    @if (loading() && !logs().length) {
+      <p class="state">{{ 'dashboard_v2_loading' | translate }}</p>
+    } @else if (!logs().length) {
+      <p class="state">{{ 'dashboard_v2_no_matching_activity' | translate }}</p>
+    }
 
-    <!-- Log list -->
-    <div class="logs-list" *ngIf="logs().length > 0">
-      <div *ngFor="let log of logs()" class="log-entry" [class.is-open]="expandedId() === log.id">
-
-        <div class="log-row" (click)="toggleExpand(log.id)">
-
-          <!-- Action badge -->
-          <span class="action-badge" [class]="'badge-' + actionClass(log.action)">
-            <i [class]="actionIcon(log.action)"></i>
-            {{ actionLabel(log.action) }}
-          </span>
-
-          <!-- Main info -->
-          <div class="log-main">
-            <div class="log-resource-line">
-              <span class="resource-type">{{ resourceTypeLabel(log.resource) }}</span>
-              <span class="resource-name" *ngIf="resourceLabel(log)">{{ resourceLabel(log) }}</span>
-            </div>
-            <div class="log-meta">
-              <span class="meta-user">
-                <span class="user-avatar">{{ log.user.name.charAt(0) }}</span>
-                {{ log.user.name }}
-              </span>
-              <span class="meta-role" [class]="'role-' + log.user.role.toLowerCase()">{{ roleLabels[log.user.role] }}</span>
-              <span class="meta-ip" *ngIf="log.ipAddress">
-                <i class="fa-solid fa-location-dot"></i> {{ log.ipAddress }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Time + expand -->
-          <div class="log-end">
-            <span class="log-time">
-              <i class="fa-regular fa-clock"></i>
-              {{ formatDate(log.createdAt) }}
-            </span>
-            <span class="expand-btn" *ngIf="log.details">
-              <i class="fa-solid" [class.fa-chevron-down]="expandedId() !== log.id"
-                [class.fa-chevron-up]="expandedId() === log.id"></i>
-            </span>
-          </div>
-
+    @for (group of groups(); track group.key; let gi = $index) {
+      <div class="day-group">
+        <div class="day-head">
+          <h3>{{ group.label }}</h3>
+          <span>{{ count(group.logs.length) }} {{ group.logs.length > 10 || group.logs.length < 3 ? 'نشاط' : 'أنشطة' }}</span>
         </div>
-
-        <!-- Details -->
-        <div class="log-details" *ngIf="expandedId() === log.id && detailEntries(log.details).length > 0">
-          <div class="details-grid">
-            <div class="detail-pill" *ngFor="let e of detailEntries(log.details)">
-              <span class="pill-key">{{ e.key }}</span>
-              <span class="pill-sep">:</span>
-              <span class="pill-val">{{ e.value }}</span>
+        @for (log of group.logs; track log.id; let i = $index) {
+          <article class="event" [class.open]="isOpen(log.id)">
+            <time class="event-time" [attr.datetime]="log.createdAt">{{ time(log.createdAt) }}</time>
+            <div class="rail" aria-hidden="true"><span class="dot" [class.latest]="gi === 0 && i === 0"></span></div>
+            <div class="event-card">
+              <div class="event-head">
+                <div class="subject">
+                  <span class="action-badge" [class.danger]="isDanger(log.action)"><app-dash-icon [name]="actionIcon(log.action)" [size]="16" />{{ actionLabel(log.action) }}</span>
+                  <h4>{{ title(log) }}</h4>
+                </div>
+                @if (pills(log).length) {
+                  <button type="button" class="toggle" (click)="toggle(log.id)" [attr.aria-expanded]="isOpen(log.id)">
+                    {{ isOpen(log.id) ? 'إخفاء التفاصيل' : 'التفاصيل' }}<app-dash-icon name="arrow-down-01" [size]="16" />
+                  </button>
+                }
+              </div>
+              <p class="description">{{ description(log) }}</p>
+              <div class="actor-row">
+                <div class="actor">
+                  <span class="avatar" aria-hidden="true">{{ initials(log.user.name) }}</span>
+                  <b>{{ log.user.name }}</b>
+                  <small>{{ roleLabels[log.user.role] ?? log.user.role }}</small>
+                </div>
+                <span class="area">{{ area(log) }}</span>
+              </div>
+              @if (isOpen(log.id) && pills(log).length) {
+                <div class="details">
+                  @for (p of pills(log); track p.text) {<span class="pill" [class.green]="p.tone === 'green'">{{ p.text }}</span>}
+                  <span class="clock"><app-dash-icon name="clock-01" [size]="14" />{{ log.createdAt | date:'hh:mm' }}{{ (log.createdAt | date:'a') === 'PM' ? 'م' : 'ص' }}</span>
+                </div>
+              }
             </div>
-          </div>
-        </div>
-
+          </article>
+        }
       </div>
-    </div>
+    }
+  </section>
 
-    <div class="load-more-row" *ngIf="hasMore">
-      <button class="btn-load-more" (click)="loadMore()" [disabled]="loading()">
-        <i class="fa-solid fa-arrow-down"></i>
-        {{ 'load_more' | translate }}
-      </button>
-    </div>
-
-  </div>
+  @if (total() > 0) {
+    <nav class="pager"  [attr.aria-label]="'dashboard_v2_pagination' | translate">
+      <span class="range">عرض {{ rangeStart() }}–{{ rangeEnd() }} من {{ total() }}</span>
+      <div class="pages">
+        <button [disabled]="page() === 1" (click)="goTo(page() - 1)"  [attr.aria-label]="'dashboard_v2_previous_page' | translate">‹</button>
+        <span class="current" aria-current="page">{{ page() }}</span>
+        <button [disabled]="page() >= pageCount()" (click)="goTo(page() + 1)"  [attr.aria-label]="'dashboard_v2_next_page' | translate">›</button>
+      </div>
+      <label class="per-page">
+        <select [value]="limit()" (change)="changeLimit(+$any($event.target).value)"  [attr.aria-label]="'dashboard_v2_rows_per_page' | translate">
+          @for (n of [10, 25, 50]; track n) {<option [value]="n" [selected]="n === limit()">{{ n }} / صفحة</option>}
+        </select>
+        <app-dash-icon name="arrow-down-01" [size]="17" />
+      </label>
+    </nav>
+  }
 </div>

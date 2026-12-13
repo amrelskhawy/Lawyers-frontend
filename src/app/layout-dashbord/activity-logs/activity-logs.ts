@@ -1,6 +1,7 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Data } from '../../core/Servies/data';
-import { CASE_DEGREE_OPTIONS, CASE_TYPE_OPTIONS, IDataCase } from '../../core/Models/case.model';
+import { CASE_DEGREE_OPTIONS, CASE_TYPE_OPTIONS } from '../../core/Models/case.model';
+import { activityActionLabel, activityResourceLabel } from '../../core/utils/activity-labels';
 
 interface ActivityLog {
   id: string;
@@ -13,13 +14,66 @@ interface ActivityLog {
   user: { id: string; name: string; email: string; role: string };
 }
 
-interface Stats {
-  bookings: number;
-  cases: number;
-  customers: number;
-  users: number;
-}
+interface DayGroup { key: string; label: string; logs: ActivityLog[] }
+type TypeTab = 'all' | 'cases' | 'tasks' | 'team';
 
+/** Resources behind each timeline tab (sent to the API as a comma list). */
+const TAB_RESOURCES: Record<Exclude<TypeTab, 'all'>, string[]> = {
+  cases: ['Case', 'SessionReport', 'FieldVisitReport', 'CaseAttachment', 'LawyerFeesContract', 'ContractPayment', 'Reminder', 'MemoReminder', 'Signature'],
+  tasks: ['Task'],
+  team: ['User', 'Organizer'],
+};
+
+/** The plural "area" shown at the end of each card (Figma: القضايا، الجلسات، المرفقات…). */
+const RESOURCE_AREAS: Record<string, string> = {
+  Case: 'القضايا', SessionReport: 'الجلسات', FieldVisitReport: 'تقارير الزيارة', CaseAttachment: 'المرفقات',
+  LawyerFeesContract: 'عقود الأتعاب', ContractPayment: 'المالية', Reminder: 'التذكيرات', MemoReminder: 'التذكيرات',
+  Signature: 'التوقيعات', Task: 'المهام', User: 'المستخدمون', Organizer: 'المستخدمون', Customer: 'العملاء',
+  Booking: 'الحجوزات', Article: 'المقالات', Service: 'الخدمات', Holiday: 'الإجازات', WorkingDay: 'أيام العمل',
+  Feedback: 'آراء العملاء', ConsultingRecord: 'الاستشارات',
+};
+
+const ACTION_ICONS: Record<string, string> = {
+  CREATE: 'add-01', UPDATE: 'edit', DELETE: 'delete-02', DELETE_MANY: 'delete-02', ASSIGN: 'user-add-01',
+  ACCEPT_ASSIGNMENT: 'tick-01', REJECT_ASSIGNMENT: 'cancel-01', UNASSIGN: 'cancel-01', SET_SESSION_DATE: 'calendar-01',
+  SET_COMPLETION: 'tick-01', COMPLETE: 'tick-01', CONFIRM: 'tick-01', CANCEL: 'cancel-01', SEND_TO_CLIENT: 'message-multiple-01',
+  SEND: 'message-multiple-01', BROADCAST: 'megaphone-01', GENERATE_PDF: 'file-01',
+};
+const DANGER_ACTIONS = new Set(['DELETE', 'DELETE_MANY', 'CANCEL', 'REJECT_ASSIGNMENT', 'REJECT', 'UNASSIGN']);
+
+const PERIODS = [
+  { value: '', label: 'كل الفترات' },
+  { value: 'today', label: 'اليوم' },
+  { value: '7', label: 'آخر ٧ أيام' },
+  { value: '30', label: 'آخر ٣٠ يومًا' },
+  { value: 'month', label: 'هذا الشهر' },
+];
+
+const ROLE_LABELS: Record<string, string> = {
+  ADMIN: 'مدير', MODERATOR: 'مشرف', RECEPTIONIST: 'موظف استقبال', LAWYER: 'محامٍ', CONSULTANT: 'مستشار قانوني',
+};
+
+const DETAIL_KEYS: Record<string, string> = {
+  customer: 'العميل', caseType: 'نوع القضية', caseDegree: 'درجة القضية', assignmentStatus: 'حالة التعيين', lawyer: 'المحامي',
+  service: 'الخدمة', status: 'الحالة', amount: 'المبلغ', name: 'الاسم', phone: 'الجوال', email: 'البريد الإلكتروني',
+  role: 'الدور', case: 'القضية', notes: 'ملاحظات', count: 'العدد', title: 'العنوان',
+};
+const DETAIL_VALUES: Record<string, string> = {
+  UNASSIGNED: 'غير معين', PENDING: 'قيد الانتظار', ACCEPTED: 'مقبول', REJECTED: 'مرفوض', CONFIRMED: 'مؤكد',
+  COMPLETED: 'مكتمل', CANCELLED: 'ملغي', SENT: 'تم الإرسال', FAILED: 'فشل',
+  ...Object.fromEntries(CASE_TYPE_OPTIONS.map(o => [o.value, o.label])),
+  ...Object.fromEntries(CASE_DEGREE_OPTIONS.map(o => [o.value, o.label])),
+  ...ROLE_LABELS,
+};
+/** Detail keys whose value is an id or long text — not worth a pill. */
+const HIDDEN_DETAIL_KEYS = new Set(['case', 'notes', 'email', 'phone']);
+
+const arDate = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const arTime = new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: true });
+const arNumber = new Intl.NumberFormat('ar-EG');
+const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Activity log — Figma "سجل النشاط · Timeline" (234:5125). */
 @Component({
   selector: 'app-activity-logs',
   standalone: false,
@@ -27,254 +81,154 @@ interface Stats {
   styleUrl: './activity-logs.scss',
 })
 export class ActivityLogs implements OnInit {
-  constructor(private data: Data) {}
+  private readonly data = inject(Data);
 
-  logs = signal<ActivityLog[]>([]);
-  stats = signal<Stats>({ bookings: 0, cases: 0, customers: 0, users: 0 });
-  /** Per-degree case counts shown under the total inside the cases stat card. */
-  caseDegreeCounts = signal<{ label: string; color: string; count: number }[]>([]);
-  loading = signal<boolean>(true);
-  total = signal<number>(0);
-  page = signal<number>(1);
-  limit = 30;
+  readonly logs = signal<ActivityLog[]>([]);
+  readonly total = signal(0);
+  readonly loading = signal(true);
+  readonly page = signal(1);
+  readonly limit = signal(10);
 
-  filterAction = signal<string>('');
-  filterResource = signal<string>('');
-  expandedId = signal<string | null>(null);
+  readonly tab = signal<TypeTab>('all');
+  readonly search = signal('');
+  readonly action = signal('');
+  readonly period = signal('');
+  readonly userId = signal('');
+  readonly users = signal<{ id: string; name: string }[]>([]);
+  readonly expanded = signal<Set<string>>(new Set());
 
-  readonly actionOptions = [
-    'CREATE', 'UPDATE', 'DELETE', 'VIEW', 'LIST',
-    'ASSIGN', 'ACCEPT_ASSIGNMENT', 'REJECT_ASSIGNMENT',
-    'GENERATE_PDF', 'SEND_TO_CLIENT', 'CONFIRM', 'COMPLETE', 'CANCEL',
+  readonly periods = PERIODS;
+  readonly roleLabels: Record<string, string | undefined> = ROLE_LABELS;
+  readonly tabs: { value: TypeTab; label: string }[] = [
+    { value: 'all', label: 'الكل' }, { value: 'cases', label: 'القضايا' }, { value: 'tasks', label: 'المهام' }, { value: 'team', label: 'الفريق' },
   ];
-  readonly resourceOptions = ['Case', 'Booking', 'Customer', 'User', 'SessionReport', 'FieldVisitReport', 'LawyerFeesContract'];
+  readonly actionOptions = [
+    'CREATE', 'UPDATE', 'DELETE', 'ASSIGN', 'ACCEPT_ASSIGNMENT', 'REJECT_ASSIGNMENT', 'SET_SESSION_DATE', 'SET_COMPLETION',
+    'GENERATE_PDF', 'SEND_TO_CLIENT', 'SEND', 'CONFIRM', 'COMPLETE', 'CANCEL',
+  ];
+
+  readonly todayLabel = arDate.format(new Date()).replace('،', ' ·');
+  readonly totalLabel = computed(() => arNumber.format(this.total()));
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.limit())));
+  readonly rangeStart = computed(() => (this.total() ? (this.page() - 1) * this.limit() + 1 : 0));
+  readonly rangeEnd = computed(() => Math.min(this.total(), this.page() * this.limit()));
+
+  /** Logs of the current page grouped by calendar day (newest first, as returned). */
+  readonly groups = computed<DayGroup[]>(() => {
+    const today = dayKey(new Date());
+    const yesterday = dayKey(new Date(Date.now() - 86_400_000));
+    const groups: DayGroup[] = [];
+    for (const log of this.logs()) {
+      const date = new Date(log.createdAt);
+      const key = dayKey(date);
+      let group = groups[groups.length - 1];
+      if (!group || group.key !== key) {
+        const prefix = key === today ? 'اليوم · ' : key === yesterday ? 'أمس · ' : '';
+        group = { key, label: prefix + arDate.format(date), logs: [] };
+        groups.push(group);
+      }
+      group.logs.push(log);
+    }
+    return groups;
+  });
 
   ngOnInit() {
-    this.loadLogs();
-    this.loadStats();
+    this.load();
+    this.data.get<any>('admin/users').subscribe({
+      next: res => this.users.set((res?.data ?? []).map((u: any) => ({ id: u.id, name: u.name })).filter((u: any) => u.name)),
+      error: () => {},
+    });
   }
 
-  loadLogs(reset = false) {
+  load(reset = false) {
     if (reset) this.page.set(1);
     this.loading.set(true);
-    const params: any = { page: this.page(), limit: this.limit };
-    if (this.filterAction()) params.action = this.filterAction();
-    if (this.filterResource()) params.resource = this.filterResource();
+    const params: Record<string, any> = { page: this.page(), limit: this.limit() };
+    if (this.tab() !== 'all') params['resource'] = TAB_RESOURCES[this.tab() as Exclude<TypeTab, 'all'>].join(',');
+    if (this.action()) params['action'] = this.action();
+    if (this.userId()) params['userId'] = this.userId();
+    if (this.search().trim()) params['search'] = this.search().trim();
+    Object.assign(params, this.periodRange());
 
     this.data.get<any>('activity-logs', params).subscribe({
-      next: (res) => {
-        const incoming: ActivityLog[] = res.data?.logs ?? [];
-        if (this.page() === 1) {
-          this.logs.set(incoming);
-        } else {
-          this.logs.update((prev) => [...prev, ...incoming]);
-        }
-        this.total.set(res.data?.total ?? 0);
+      next: res => {
+        this.logs.set(res?.data?.logs ?? []);
+        this.total.set(res?.data?.total ?? 0);
+        this.expanded.set(new Set(this.logs().slice(0, 1).map(l => l.id)));
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: () => { this.logs.set([]); this.total.set(0); this.loading.set(false); },
     });
   }
 
-  loadStats() {
-    Promise.all([
-      this.data.get<any>('bookings').toPromise(),
-      this.data.get<any>('cases').toPromise(),
-      this.data.get<any>('customers').toPromise(),
-      this.data.get<any>('admin/users').toPromise(),
-    ]).then(([b, c, cu, u]) => {
-      this.stats.set({
-        bookings: b?.data?.length ?? 0,
-        cases: c?.data?.length ?? 0,
-        customers: cu?.data?.length ?? 0,
-        users: u?.data?.length ?? 0,
-      });
-
-      const cases: IDataCase[] = c?.data ?? [];
-      // Show every litigation degree (incl. zero-count ones) so the breakdown is complete.
-      this.caseDegreeCounts.set([
-        ...CASE_DEGREE_OPTIONS.map((o) => ({
-          label: o.label,
-          color: o.color,
-          count: cases.filter((x) => x.caseDegree === o.value).length,
-        })),
-        {
-          label: 'غير محدد',
-          color: '#64748b',
-          count: cases.filter((x) => !x.caseDegree).length,
-        },
-      ]);
-    });
+  private periodRange(): { from?: string; to?: string } {
+    const now = new Date();
+    switch (this.period()) {
+      case 'today': return { from: dayKey(now), to: dayKey(now) };
+      case '7': return { from: dayKey(new Date(now.getTime() - 6 * 86_400_000)), to: dayKey(now) };
+      case '30': return { from: dayKey(new Date(now.getTime() - 29 * 86_400_000)), to: dayKey(now) };
+      case 'month': return { from: dayKey(new Date(now.getFullYear(), now.getMonth(), 1)), to: dayKey(now) };
+      default: return {};
+    }
   }
 
-  applyFilters() {
-    this.loadLogs(true);
+  setTab(tab: TypeTab) { if (tab !== this.tab()) { this.tab.set(tab); this.load(true); } }
+  setFilter(which: 'action' | 'period' | 'userId', value: string) { this[which].set(value); this.load(true); }
+  onSearch(value: string) { this.search.set(value); this.load(true); }
+  goTo(page: number) { if (page >= 1 && page <= this.pageCount()) { this.page.set(page); this.load(); } }
+  changeLimit(limit: number) { this.limit.set(limit); this.load(true); }
+
+  isOpen(id: string) { return this.expanded().has(id); }
+  toggle(id: string) {
+    const next = new Set(this.expanded());
+    next.has(id) ? next.delete(id) : next.add(id);
+    this.expanded.set(next);
   }
 
-  clearFilters() {
-    this.filterAction.set('');
-    this.filterResource.set('');
-    this.loadLogs(true);
+  // ── Presentation ──────────────────────────────────────────────────────
+  count(n: number) { return arNumber.format(n); }
+  time(iso: string) { return arTime.format(new Date(iso)); }
+  actionLabel(action: string) { return activityActionLabel(action); }
+  actionIcon(action: string) { return ACTION_ICONS[action] ?? 'activity-02'; }
+  isDanger(action: string) { return DANGER_ACTIONS.has(action); }
+  area(log: ActivityLog) { return RESOURCE_AREAS[log.resource] ?? activityResourceLabel(log.resource); }
+  initials(name: string) { return name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join(' '); }
+
+  /** Card title: the subject of the action, e.g. "قضية عمرو الشخاوي · #4471". */
+  title(log: ActivityLog): string {
+    const d = log.details ?? {};
+    const ref = log.resourceId ? ` · #${log.resourceId.slice(0, 4).toUpperCase()}` : '';
+    const subject = d['customer'] ?? d['name'] ?? d['title'] ?? d['service'] ?? null;
+    if (log.resource === 'Case' && d['customer']) return `قضية ${d['customer']}${ref}`;
+    return subject ? `${activityResourceLabel(log.resource)} · ${subject}` : `${activityResourceLabel(log.resource)}${ref}`;
   }
 
-  loadMore() {
-    this.page.update((p) => p + 1);
-    this.loadLogs();
+  /** One-line sentence describing what happened. */
+  description(log: ActivityLog): string {
+    const d = log.details ?? {};
+    const what = activityResourceLabel(log.resource);
+    switch (log.action) {
+      case 'ASSIGN': return d['lawyer'] ? `تم تعيين المحامي ${d['lawyer']} لمتابعة القضية.` : 'تم تعيين محامٍ لمتابعة القضية.';
+      case 'ACCEPT_ASSIGNMENT': return 'وافق المحامي على التعيين وبدأت متابعة القضية.';
+      case 'REJECT_ASSIGNMENT': return 'رفض المحامي التعيين على القضية.';
+      case 'SET_SESSION_DATE': return 'تم تحديد موعد الجلسة القادمة.';
+      case 'SET_COMPLETION': return 'تم إنهاء القضية وإغلاق ملفها.';
+      case 'SEND_TO_CLIENT': return `تم إرسال ${what} إلى العميل.`;
+      case 'CREATE': return `تم إنشاء ${what} جديد.`;
+      case 'UPDATE': return `تم تعديل بيانات ${what}.`;
+      case 'DELETE': return `تم حذف ${what}.`;
+      case 'DELETE_MANY': return d['count'] ? `تم حذف ${arNumber.format(Number(d['count']))} عناصر.` : 'تم حذف عدة عناصر.';
+      default: return `${activityActionLabel(log.action)} · ${what}`;
+    }
   }
 
-  toggleExpand(id: string) {
-    this.expandedId.set(this.expandedId() === id ? null : id);
-  }
-
-  get hasMore(): boolean {
-    return this.logs().length < this.total();
-  }
-
-  /** Arabic labels for the detail-pill keys logged by the backend. */
-  private readonly detailKeyLabels: Record<string, string> = {
-    customer: 'العميل',
-    caseType: 'نوع القضية',
-    caseDegree: 'درجة القضية',
-    assignmentStatus: 'حالة التعيين',
-    lawyer: 'المحامي',
-    service: 'الخدمة',
-    status: 'الحالة',
-    amount: 'المبلغ',
-    name: 'الاسم',
-    phone: 'الجوال',
-    email: 'البريد الإلكتروني',
-    role: 'الدور',
-    case: 'القضية',
-    notes: 'ملاحظات',
-    count: 'العدد',
-  };
-
-  /** Arabic labels for the role badge + enum values appearing in detail pills. */
-  readonly roleLabels: Record<string, string> = {
-    ADMIN: 'مدير',
-    MODERATOR: 'مشرف',
-    RECEPTIONIST: 'موظف استقبال',
-    LAWYER: 'محامي',
-    CONSULTANT: 'مستشار قانوني',
-  };
-
-  private readonly detailValueLabels: Record<string, string> = {
-    // Assignment / booking / reminder statuses
-    UNASSIGNED: 'غير معين',
-    PENDING: 'قيد الانتظار',
-    ACCEPTED: 'مقبول',
-    REJECTED: 'مرفوض',
-    CONFIRMED: 'مؤكد',
-    COMPLETED: 'مكتمل',
-    CANCELLED: 'ملغي',
-    SENT: 'تم الإرسال',
-    FAILED: 'فشل',
-    // Case types + litigation degrees (from the shared option lists)
-    ...Object.fromEntries(CASE_TYPE_OPTIONS.map((o) => [o.value, o.label])),
-    ...Object.fromEntries(CASE_DEGREE_OPTIONS.map((o) => [o.value, o.label])),
-    // Roles
-    ...this.roleLabels,
-  };
-
-  detailEntries(details: Record<string, any> | null): { key: string; value: string }[] {
-    if (!details) return [];
-    return Object.entries(details)
-      .filter(([, v]) => v !== null && v !== undefined && v !== '')
+  /** Detail pills shown when a card is expanded ("نوع القضية : إدارية"). */
+  pills(log: ActivityLog): { text: string; tone: 'green' | 'neutral' }[] {
+    return Object.entries(log.details ?? {})
+      .filter(([k, v]) => v !== null && v !== undefined && v !== '' && !HIDDEN_DETAIL_KEYS.has(k) && typeof v !== 'object')
       .map(([k, v]) => ({
-        key: this.detailKeyLabels[k] ?? k,
-        value: this.detailValueLabels[String(v)] ?? String(v),
+        text: `${DETAIL_KEYS[k] ?? k} : ${DETAIL_VALUES[String(v)] ?? String(v)}`,
+        tone: k === 'caseType' || k === 'caseDegree' || k === 'service' ? 'green' as const : 'neutral' as const,
       }));
-  }
-
-  resourceLabel(log: ActivityLog): string {
-    const d = log.details;
-    if (!d) return log.resourceId ? `#${log.resourceId.slice(0, 8)}` : '';
-    const name = d['customer'] ?? d['name'] ?? d['case'] ?? null;
-    if (name) return name;
-    if (log.resourceId) return `#${log.resourceId.slice(0, 8)}`;
-    return '';
-  }
-
-  actionLabel(action: string): string {
-    const map: Record<string, string> = {
-      CREATE: 'إنشاء',
-      UPDATE: 'تعديل',
-      DELETE: 'حذف',
-      LIST: 'عرض القائمة',
-      VIEW: 'عرض',
-      ASSIGN: 'تعيين محامي',
-      ACCEPT_ASSIGNMENT: 'قبول التعيين',
-      REJECT_ASSIGNMENT: 'رفض التعيين',
-      CONFIRM: 'تأكيد',
-      COMPLETE: 'إتمام',
-      CANCEL: 'إلغاء',
-      GENERATE_PDF: 'توليد PDF',
-      SEND_TO_CLIENT: 'إرسال للعميل',
-      UNASSIGN: 'إلغاء التعيين',
-      SET_SESSION_DATE: 'تحديد موعد الجلسة',
-      NO_SESSION_DATE: 'لا يوجد موعد للجلسة',
-      SET_COMPLETION: 'إنهاء القضية',
-      SET_CASE_DEGREE: 'تحديد درجة القضية',
-      DELETE_MANY: 'حذف متعدد',
-      TOGGLE_STATUS: 'تغيير الحالة',
-      SEND: 'إرسال',
-      CREATE_SIGNING_LINK: 'إنشاء رابط التوقيع',
-      SEND_SIGNING_LINK: 'إرسال رابط التوقيع',
-      CREATE_UPLOAD_LINK: 'إنشاء رابط رفع للعميل',
-    };
-    return map[action] ?? action;
-  }
-
-  resourceTypeLabel(resource: string): string {
-    const map: Record<string, string> = {
-      Case: 'قضية',
-      Booking: 'حجز',
-      Customer: 'عميل',
-      User: 'مستخدم',
-      SessionReport: 'تقرير جلسة',
-      FieldVisitReport: 'تقرير زيارة',
-      LawyerFeesContract: 'عقد أتعاب',
-      CaseAttachment: 'مرفق قضية',
-      Reminder: 'تذكير',
-      Holiday: 'إجازة',
-      Organizer: 'منظم',
-      Service: 'خدمة',
-      WorkingDay: 'يوم عمل',
-    };
-    return map[resource] ?? resource;
-  }
-
-  actionIcon(action: string): string {
-    const map: Record<string, string> = {
-      CREATE: 'fa-solid fa-plus',
-      UPDATE: 'fa-solid fa-pen',
-      DELETE: 'fa-solid fa-trash',
-      LIST: 'fa-solid fa-list',
-      VIEW: 'fa-solid fa-eye',
-      ASSIGN: 'fa-solid fa-user-plus',
-      ACCEPT_ASSIGNMENT: 'fa-solid fa-check',
-      REJECT_ASSIGNMENT: 'fa-solid fa-xmark',
-      CONFIRM: 'fa-solid fa-circle-check',
-      COMPLETE: 'fa-solid fa-flag-checkered',
-      CANCEL: 'fa-solid fa-ban',
-      GENERATE_PDF: 'fa-solid fa-file-pdf',
-      SEND_TO_CLIENT: 'fa-solid fa-paper-plane',
-    };
-    return map[action] ?? 'fa-solid fa-circle-dot';
-  }
-
-  actionClass(action: string): string {
-    if (['CREATE', 'CONFIRM', 'ACCEPT_ASSIGNMENT'].includes(action)) return 'action-create';
-    if (['DELETE', 'CANCEL', 'REJECT_ASSIGNMENT'].includes(action)) return 'action-delete';
-    if (['UPDATE', 'ASSIGN'].includes(action)) return 'action-update';
-    if (['SEND_TO_CLIENT', 'GENERATE_PDF'].includes(action)) return 'action-send';
-    return 'action-default';
-  }
-
-  formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('ar-SA', {
-      year: 'numeric', month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit',
-    });
   }
 }

@@ -1,51 +1,84 @@
-<div class="broadcast-history" dir="rtl">
-  <header>
-    <div>
-      <h2>سجل رسائل الحملات</h2>
-      <p>حالة الإرسال ومعرّف رسالة واتساب لكل مستلم، دون حفظ نص الرسالة أو الصورة.</p>
+<!-- Figma 289:35092 "سجل رسائل الحملات" -->
+<div class="broadcast-history">
+  <header class="page-head">
+    <div class="page-title">
+      <p class="crumbs">{{ 'dashboard_v2_dashboard_customers_campaign_history' | translate }}</p>
+      <div class="title-row">
+        <h1>{{ 'dashboard_v2_campaign_message_history' | translate }}</h1>
+        @if (!loading()) {<span class="count">({{ total() }})</span>}
+      </div>
+      <p class="subtitle">{{ 'dashboard_v2_delivery_status_and_whatsapp_message_id_for_each_recipient_message_text_and_images_are_not_stored' | translate }}</p>
     </div>
-    <button type="button" (click)="load()" [disabled]="loading()">تحديث</button>
+    <button type="button" class="btn-primary" (click)="broadcastVisible.set(true)">{{ 'dashboard_v2_send_message' | translate }}<app-dash-icon name="message-multiple-01" [size]="24" /></button>
   </header>
 
-  <div class="filters">
-    <input [(ngModel)]="search" (keyup.enter)="load(true)" placeholder="ابحث باسم الحملة أو المستلم أو رقم الهاتف أو معرّف الرسالة" aria-label="بحث" />
-    <select [(ngModel)]="audience" (change)="load(true)" aria-label="نوع المستلم">
-      <option value="">كل المستلمين</option>
-      <option value="USER">المستخدمون</option>
-      <option value="CUSTOMER">العملاء</option>
-    </select>
-    <select [(ngModel)]="status" (change)="load(true)" aria-label="حالة الرسالة">
-      <option value="">كل الحالات</option>
-      <option value="PENDING">قيد الإرسال</option>
-      <option value="SUBMITTED">قُبلت من واتساب</option>
-      <option value="FAILED">فشل الإرسال</option>
-    </select>
-    <button type="button" (click)="load(true)">بحث</button>
+  <div class="filters-card">
+    <label class="search-field">
+      <app-dash-icon name="search-01" [size]="20" />
+      <input type="search" [(ngModel)]="search" (keyup.enter)="load(true)" (search)="load(true)" placeholder="ابحث …" aria-label="ابحث باسم الحملة أو المستلم أو رقم الهاتف أو معرّف الرسالة" title="ابحث باسم الحملة أو المستلم أو رقم الهاتف أو معرّف الرسالة" />
+    </label>
+    <label class="filter-pill">
+      <select [(ngModel)]="audience" (change)="load(true)" aria-label="نوع المستلم">
+        <option value="">{{ 'dashboard_v2_all_recipients' | translate }}</option>
+        <option value="CUSTOMER">{{ 'customers' | translate }}</option>
+        <option value="USER">{{ 'dashboard_v2_users' | translate }}</option>
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+    </label>
+    <label class="filter-pill">
+      <select [(ngModel)]="status" (change)="load(true)" aria-label="حالة الرسالة">
+        <option value="">{{ 'dashboard_v2_all_statuses' | translate }}</option>
+        <option value="PENDING">{{ 'dashboard_v2_sending' | translate }}</option>
+        <option value="SUBMITTED">{{ 'dashboard_v2_accepted_by_whatsapp' | translate }}</option>
+        <option value="FAILED">{{ 'dashboard_v2_delivery_failed' | translate }}</option>
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+    </label>
   </div>
 
-  @if (error()) { <p class="error">{{ error() }}</p> }
-  <div class="table-wrap">
+  @if (error()) {<p class="error" role="alert">{{ error() }}</p>}
+
+  <div class="table-card">
     <table>
-      <thead><tr><th>المستلم</th><th>النوع</th><th>الجوال</th><th>الحملة</th><th>الحالة</th><th>معرّف الرسالة</th><th>سبب الفشل</th><th>التاريخ</th></tr></thead>
+      <thead><tr>
+        <th class="c-recipient">{{ 'dashboard_v2_recipient' | translate }}</th><th class="c-type">{{ 'dashboard_v2_type' | translate }}</th><th class="c-phone">{{ 'dashboard_v2_mobile' | translate }}</th><th class="c-campaign">{{ 'dashboard_v2_campaign' | translate }}</th>
+        <th class="c-status">{{ 'feedback_status' | translate }}</th><th class="c-id">{{ 'dashboard_v2_message_id' | translate }}</th><th class="c-reason">{{ 'dashboard_v2_failure_reason' | translate }}</th><th class="c-date">{{ 'consulting_date' | translate }}</th>
+      </tr></thead>
       <tbody>
         @for (row of rows(); track row.id) {
           <tr>
-            <td>{{ row.recipientName }}</td>
-            <td>{{ row.broadcast.audience === 'USER' ? 'مستخدم' : 'عميل' }}</td>
+            <td class="strong start">{{ row.recipientName }}</td>
+            <td class="muted">{{ row.broadcast.audience === 'USER' ? 'مستخدم' : 'عميل' }}</td>
             <td dir="ltr">{{ row.phone }}</td>
-            <td><span>{{ row.broadcast.label }}</span><small class="broadcast-id" dir="ltr">{{ row.broadcast.id }}</small></td>
+            <td class="start"><span class="campaign">{{ row.broadcast.label }}</span><small class="broadcast-id" dir="ltr" [title]="row.broadcast.id">{{ shortId(row.broadcast.id) }}</small></td>
             <td><span class="status" [class.failed]="row.status === 'FAILED'" [class.pending]="row.status === 'PENDING'" [class.read]="row.status === 'SUBMITTED' && row.providerStatus === 'read'">{{ statusLabel(row) }}</span></td>
-            <td class="message-id" dir="ltr">{{ row.messageId || '—' }}</td>
-            <td>{{ row.failureReason || '—' }}</td>
-            <td>{{ row.createdAt | date:'short' }}</td>
+            <td class="muted message-id" dir="ltr" [title]="row.messageId ?? ''">{{ row.messageId || '—' }}</td>
+            <td class="reason" [class.muted]="!row.failureReason" [title]="row.failureReason ?? ''">{{ row.failureReason || '—' }}</td>
+            <td class="muted date">{{ row.createdAt | date:'dd/MM/yyyy' }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</td>
           </tr>
         } @empty {
-          <tr><td colspan="8" class="empty">{{ loading() ? 'جارٍ التحميل...' : 'لا توجد رسائل مسجلة' }}</td></tr>
+          <tr><td colspan="8" class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا توجد رسائل مسجلة' }}</td></tr>
         }
       </tbody>
     </table>
   </div>
+
   @if (total() > 0) {
-    <p-paginator [first]="(page - 1) * limit" [rows]="limit" [totalRecords]="total()" [rowsPerPageOptions]="[10, 25, 50]" (onPageChange)="changePage($event)"></p-paginator>
+    <nav class="pager"  [attr.aria-label]="'dashboard_v2_pagination' | translate">
+      <span class="range">عرض {{ (page - 1) * limit + 1 }}–{{ min(page * limit, total()) }} من {{ total() }}</span>
+      <div class="pages">
+        <button [disabled]="page === 1" (click)="goTo(page - 1)"  [attr.aria-label]="'dashboard_v2_previous_page' | translate">‹</button>
+        <span class="current" aria-current="page">{{ page }}</span>
+        <button [disabled]="page >= pageCount()" (click)="goTo(page + 1)"  [attr.aria-label]="'dashboard_v2_next_page' | translate">›</button>
+      </div>
+      <label class="per-page">
+        <select [ngModel]="limit" (ngModelChange)="changeLimit($event)"  [attr.aria-label]="'dashboard_v2_rows_per_page' | translate">
+          @for (n of [10, 25, 50]; track n) {<option [ngValue]="n">{{ n }} / صفحة</option>}
+        </select>
+        <app-dash-icon name="arrow-down-01" [size]="17" />
+      </label>
+    </nav>
   }
 </div>
+
+<app-broadcast-dialog [audience]="audience === 'USER' ? 'users' : 'customers'" [visible]="broadcastVisible()" (visibleChange)="broadcastVisible.set($event)" (sent)="load(true)"></app-broadcast-dialog>

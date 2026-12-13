@@ -30,7 +30,9 @@ export class BroadcastHistory implements OnInit {
   loading = signal(false);
   error = signal('');
   page = 1;
-  limit = 25;
+  limit = 10;
+  readonly broadcastVisible = signal(false);
+  readonly min = Math.min;
   search = '';
   status = '';
   audience = '';
@@ -102,10 +104,25 @@ export class BroadcastHistory implements OnInit {
       });
   }
 
-  changePage(event: { page?: number; rows?: number }) {
-    this.page = (event.page ?? 0) + 1;
-    this.limit = event.rows ?? this.limit;
+  pageCount() {
+    return Math.max(1, Math.ceil(this.total() / this.limit));
+  }
+
+  goTo(page: number) {
+    if (page < 1 || page > this.pageCount()) return;
+    this.page = page;
     this.load();
+  }
+
+  changeLimit(limit: number) {
+    this.limit = limit;
+    this.load(true);
+  }
+
+  /** Campaign ids are UUIDs — show the "4b9bf302…926a" form from the design. */
+  shortId(id: string) {
+    const compact = id.replace(/-/g, '');
+    return compact.length > 12 ? `${compact.slice(0, 8)}…${compact.slice(-4)}` : id;
   }
 
   private static readonly PROVIDER_STATUS_LABELS: Record<WaapiDeliveryStatus, string> = {

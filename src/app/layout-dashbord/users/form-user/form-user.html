@@ -9,7 +9,7 @@
   [dismissableMask]="true"
   styleClass="user-form-dialog"
   [style]="{ width: '600px' }"
-  dir="rtl">
+ >
 
   <!-- Custom Header -->
   <div class="dialog-header">
@@ -52,11 +52,8 @@
 
       <button type="button" class="avatar-remove"
               *ngIf="form.get('picture')?.value && !uploadingImage()" (click)="removeImage()">
-        <i class="fa-solid fa-trash"></i> حذف الصورة
-      </button>
-      <small class="avatar-hint" *ngIf="!form.get('picture')?.value && !uploadingImage()">
-        اضغط لرفع صورة — PNG أو JPG حتى 5 ميجابايت
-      </small>
+        <i class="fa-solid fa-trash"></i>{{ 'dashboard_v2_remove_image' | translate }}</button>
+      <small class="avatar-hint" *ngIf="!form.get('picture')?.value && !uploadingImage()">{{ 'dashboard_v2_upload_a_png_or_jpg_image_up_to_5_mb' | translate }}</small>
       <small class="err" *ngIf="imageError()">{{ imageError() }}</small>
     </div>
 
@@ -64,20 +61,18 @@
     <div class="form-section">
       <div class="section-title">
         <i class="fa-solid fa-id-badge"></i>
-        <span>المعلومات الأساسية</span>
+        <span>{{ 'dashboard_v2_basic_information' | translate }}</span>
       </div>
 
       <div class="form-row">
         <div class="field">
-          <label for="nameAr">الاسم بالعربية <span class="req">*</span></label>
+          <label for="nameAr">{{ 'user_name_ar' | translate }}<span class="req">*</span></label>
           <input pInputText id="nameAr" formControlName="nameAr" class="field-input" />
-          <small class="err" *ngIf="form.get('nameAr')?.invalid && form.get('nameAr')?.touched">
-            هذا الحقل مطلوب
-          </small>
+          <small class="err" *ngIf="form.get('nameAr')?.invalid && form.get('nameAr')?.touched">{{ 'filed_reqierd' | translate }}</small>
         </div>
 
         <div class="field">
-          <label for="nameEn">الاسم بالإنجليزية</label>
+          <label for="nameEn">{{ 'user_name_en' | translate }}</label>
           <input pInputText id="nameEn" formControlName="nameEn" dir="ltr" class="field-input" />
         </div>
       </div>
@@ -87,35 +82,29 @@
     <div class="form-section">
       <div class="section-title">
         <i class="fa-solid fa-lock"></i>
-        <span>بيانات الحساب</span>
+        <span>{{ 'dashboard_v2_account_details' | translate }}</span>
       </div>
 
       <div class="form-row">
         <div class="field">
-          <label for="email">البريد الإلكتروني <span class="req">*</span></label>
+          <label for="email">{{ 'email' | translate }}<span class="req">*</span></label>
           <input pInputText id="email" formControlName="email" type="email"
             [attr.disabled]="isEdit ? true : null" dir="ltr" class="field-input" />
-          <small class="err" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
-            بريد إلكتروني غير صحيح
-          </small>
+          <small class="err" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">{{ 'dashboard_v2_invalid_email' | translate }}</small>
         </div>
 
         <div class="field">
-          <label for="password">
-            كلمة المرور
-            <span class="hint" *ngIf="isEdit">(اتركها فارغة للإبقاء)</span>
+          <label for="password">{{ 'password' | translate }}<span class="hint" *ngIf="isEdit">{{ 'dashboard_v2_leave_blank_to_keep' | translate }}</span>
             <span class="req" *ngIf="!isEdit">*</span>
           </label>
           <p-password inputId="password" formControlName="password" [feedback]="false" [toggleMask]="true"
             styleClass="field-password" inputStyleClass="field-input" />
-          <small class="err" *ngIf="form.get('password')?.invalid && form.get('password')?.touched">
-            6 أحرف على الأقل
-          </small>
+          <small class="err" *ngIf="form.get('password')?.invalid && form.get('password')?.touched">{{ 'dashboard_v2_at_least_6_characters' | translate }}</small>
         </div>
       </div>
 
       <div class="field full">
-        <label>الدور الوظيفي <span class="req">*</span></label>
+        <label>{{ 'dashboard_v2_role' | translate }}<span class="req">*</span></label>
         <div class="role-chips">
           <button type="button" *ngFor="let r of roleOptions"
                   class="role-chip"
@@ -132,12 +121,12 @@
     <div class="form-section">
       <div class="section-title">
         <i class="fa-solid fa-phone"></i>
-        <span>التواصل والموقع</span>
+        <span>{{ 'dashboard_v2_contact_and_location' | translate }}</span>
       </div>
 
       <div class="form-row">
         <div class="field">
-          <label for="phone">رقم الجوال</label>
+          <label for="phone">{{ 'client_phone' | translate }}</label>
           <div class="phone-wrapper">
             <p-select
               [options]="countries"
@@ -168,7 +157,7 @@
         </div>
 
         <div class="field">
-          <label for="location">الموقع / المدينة</label>
+          <label for="location">{{ 'dashboard_v2_location_city' | translate }}</label>
           <input pInputText id="location" formControlName="location" class="field-input" />
         </div>
       </div>
