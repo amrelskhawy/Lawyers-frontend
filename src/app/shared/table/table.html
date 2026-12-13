@@ -1,23 +1,24 @@
 @if (exsistData() == 'has-data') {
-<p-table [value]="tableData" [paginator]="false" stripedRows [tableStyle]="{ 'min-width': '50rem' }" [sortOrder]="-1"
+<p-table class="desktop-data-table" [value]="tableData" [paginator]="false" stripedRows [tableStyle]="{ 'min-width': '50rem' }" [sortOrder]="-1"
+  [customSort]="externalSort" (sortFunction)="sort($event)"
   [selectionMode]="selectable ? 'multiple' : null" [(selection)]="selectedItems" (selectionChange)="onSelectionChange()"
   dataKey="id" scrollable>
   <!-- HEADER -->
   <ng-template pTemplate="header">
     <tr>
-      <th *ngIf="selectable" style="width: 3rem">
+      <th *ngIf="selectable" style="width: 40px">
         <p-tableHeaderCheckbox />
       </th>
       <ng-container *ngFor="let col of bodyTable">
-        <th [pSortableColumn]="col.value" [class.col-frozen]="col.frozen" [style.min-width]="col.minWidth">
+        <th [pSortableColumn]="col.value" [pSortableColumnDisabled]="col.sortable === false || col.value === 'index'" [class.col-frozen]="col.frozen" [style.min-width]="col.minWidth">
           <div class="table-header-content">
             {{ col.key | translate }}
-            <p-sortIcon [field]="col.value" />
+            @if (col.sortable !== false && col.value !== 'index') {<p-sortIcon [field]="col.value" />}
           </div>
         </th>
       </ng-container>
 
-      <th *ngIf="actionsTpl" style="text-align: center">{{ 'Procedures' | translate }}</th>
+      <th *ngIf="actionsTpl" style="text-align: center; min-width: 130px">{{ 'actions' | translate }}</th>
     </tr>
   </ng-template>
 
@@ -45,6 +46,33 @@
   </ng-template>
 </p-table>
 
+<div class="mobile-data-list">
+  @if (selectable) {
+    <label class="mobile-select-all"><input type="checkbox" [checked]="selectedItems.length === tableData.length" (change)="selectAllMobile($any($event.target).checked)" />{{ 'select_all' | translate }}</label>
+  }
+  @for (row of tableData; track $any(row).id) {
+    <div class="mobile-row" [class.selected]="mobileSelected(row)">
+    @if (selectable) {<label class="mobile-row-select"><input type="checkbox" [checked]="mobileSelected(row)" (change)="selectMobile(row, $any($event.target).checked)" [attr.aria-label]="'select' | translate" /></label>}
+    @if (mobileTemplate) {
+      <ng-container *ngTemplateOutlet="mobileTemplate; context: { $implicit: row }" />
+    } @else {
+      <article class="mobile-data-card">
+        @for (col of bodyTable; track col.value) {
+          @if (col.value !== 'index') {
+            <div class="mobile-data-pair">
+              <span class="mobile-data-label">{{ col.key | translate }}</span>
+              @if (columnTemplates[col.value]) {
+                <ng-container *ngTemplateOutlet="columnTemplates[col.value]; context: { $implicit: row, col: col }" />
+              } @else {<span>{{ formatCell(col.value, $any(row)[col.value]) ?? '—' }}</span>}
+            </div>
+          }
+        }
+        @if (actionsTpl) {<div class="mobile-data-actions"><ng-container *ngTemplateOutlet="actionsTpl; context: { $implicit: row }" /></div>}
+      </article>
+    }
+    </div>
+  }
+</div>
 <ng-content></ng-content>
 } @else if (exsistData() == 'no-data') {
 <app-no-data></app-no-data>

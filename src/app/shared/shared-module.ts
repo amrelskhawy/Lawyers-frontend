@@ -1,3 +1,4 @@
+import { DashboardLinkPipe } from './dashboard-link-pipe';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
@@ -54,6 +55,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     ContactFab,
   ],
   imports: [
+    DashboardLinkPipe,
     CommonModule,
     SharedRoutingModule,
     DrawerModule,
@@ -64,6 +66,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     FormsModule,
   ],
   exports: [
+    DashboardLinkPipe,
     Header,
     Loader,
     TopHeader,

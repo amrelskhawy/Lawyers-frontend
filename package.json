@@ -31,6 +31,7 @@
     "@angular/router": "^20.3.0",
     "@angular/service-worker": "^20.3.25",
     "@fortawesome/fontawesome-free": "^7.1.0",
+    "@hugeicons/core-free-icons": "1.2.1",
     "@ngx-translate/core": "^17.0.0",
     "@ngx-translate/http-loader": "^17.0.0",
     "@primeuix/themes": "^2.0.3",

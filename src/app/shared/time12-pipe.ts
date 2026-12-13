@@ -10,7 +10,7 @@ import { format12h } from '../core/utils/time-format';
   standalone: false,
 })
 export class Time12Pipe implements PipeTransform {
-  transform(value: string | null | undefined): string {
-    return format12h(value);
+  transform(value: string | null | undefined, locale: 'en' | 'ar' = 'en'): string {
+    return format12h(value, locale);
   }
 }

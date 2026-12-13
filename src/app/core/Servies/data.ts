@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { Observable, tap, of } from 'rxjs';
-import { environment } from '../../environments/environment.pord';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -11,6 +11,10 @@ export class Data {
   publicData = signal<any>(null);
 
   constructor(private http: HttpClient) { }
+
+  getFile(endpoint: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}${endpoint}`, { responseType: 'blob' });
+  }
 
   getPublicData(): Observable<any> {
     if (this.publicData()) {

@@ -16,6 +16,12 @@ export class Table<T extends object> {
 
   @Input() bodyTable: any[] = [];
   @Input() selectable = false;
+  @Input() mobileTemplate: TemplateRef<any> | null = null;
+  @Input() externalSort = false;
+  @Output() sortChange = new EventEmitter<{ field: string; order: number }>();
+  sort(event: { field?: string; order?: number }) {
+    if (event.field && event.order) this.sortChange.emit({ field: event.field, order: event.order });
+  }
   // Optional per-column custom cell renderers, keyed by column `value`.
   // Columns without an entry fall back to plain-text `formatCell`.
   @Input() columnTemplates: { [columnValue: string]: TemplateRef<any> } = {};
@@ -37,16 +43,21 @@ export class Table<T extends object> {
     this.selectionChange.emit(this.selectedItems);
   }
 
-  formatCell(key: string, value: any): string {
-    let ArraDate = ['createdAt', 'updatedAt'];
-    let timeFields = ['startTime', 'endTime'];
-    if (ArraDate.includes(key)) {
-      // Date + time so every record shows exactly when it was added/changed.
-      return this.datePipe.transform(value, 'yyyy/MM/dd h:mm a') || '';
+  mobileSelected(row: T) { return this.selectedItems.includes(row); }
+  selectMobile(row: T, selected: boolean) {
+    this.selectedItems = selected ? [...new Set([...this.selectedItems, row])] : this.selectedItems.filter(item => item !== row);
+    this.onSelectionChange();
+  }
+  selectAllMobile(selected: boolean) {
+    this.selectedItems = selected ? [...this.tableData] : [];
+    this.onSelectionChange();
+  }
+
+  formatCell(columnKey: string, cellValue: any): string | number | null | undefined {
+    if (columnKey === 'createdAt' || columnKey === 'updatedAt') {
+      return this.datePipe.transform(cellValue, 'yyyy/MM/dd h:mm a') || '';
     }
-    if (timeFields.includes(key)) {
-    }
-    return value;
+    return cellValue;
   }
 
   @ContentChild(TemplateRef) actionsTpl!: TemplateRef<any>;
