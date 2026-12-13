@@ -1,0 +1,157 @@
+// Client details — Figma 335:36052 / 907:145807 / 957:161174 (1101px content column, 20px rhythm).
+$font: 'IBM Plex Sans Arabic', sans-serif;
+:host { display: block; }
+.client-page { display: flex; flex-direction: column; gap: 20px; margin-top: -4px; color: #1f1f2d; font-family: $font; }
+
+.page-head { min-height: 62px; }
+.crumbs { margin: 0; font: 400 12px/22px $font; color: #737783; }
+.crumbs a { color: inherit; text-decoration: none; }
+.crumbs a:hover { color: #8a7033; }
+.page-head h1 { margin: 0; font: 700 26px/34px $font; }
+
+.card, .loading-card { background: #fff; border-radius: 12px; padding: 24px; color: #6b7280; }
+
+// ── Header card ──
+.client-card { background: #fff; border: 1px solid #e8e6e2; border-radius: 12px; padding: 23px; // Figma stroke is inside the 24px padding
+  display: flex; flex-direction: column; gap: 18px; }
+.client-top { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 17px; }
+.identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.avatar { width: 58px; height: 58px; flex-shrink: 0; border-radius: 16px; background: #f1eadb; color: #8f733c; display: grid; place-items: center; font: 700 20px/28px $font; }
+.identity h2 { margin: 0; font: 700 22px/32px $font; color: #22232b; }
+.identity p { margin: 6px 0 0; font: 400 12px/18px $font; color: #8b764a; white-space: pre; }
+.client-actions { display: flex; }
+.icon-btn { width: 42px; height: 44px; box-sizing: border-box; display: grid; place-items: center; border: 1px solid #dde0e5; border-radius: 12px; background: #fff; color: #1f1f2d; cursor: pointer; }
+.client-actions > .icon-btn:first-child { margin-inline-start: 0; }
+.client-info { margin: 0; min-height: 74px; box-sizing: border-box; padding: 14px 20px; display: flex; background: #f8f9fa; border-radius: 12px; }
+.info { min-width: 0; }
+.info.email { flex: 290 1 0; } .info.phone { flex: 270 1 0; } .info.created { flex: 257 1 0; } .info.city { flex: 196 1 0; }
+.info dt { font: 400 12px/18px $font; color: #777e88; }
+.info dd { margin: 0; font: 700 15px/28px $font; color: #292933; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+// Pop-over menus (header + case rows) — 137 wide, 28px items.
+.menu-anchor { position: relative; display: inline-flex; }
+.menu {
+  position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: 137px; box-sizing: border-box; padding: 5px;
+  display: flex; flex-direction: column; gap: 1px; background: #fff; border: 1px solid #dde0e5; border-radius: 8px; box-shadow: 0 8px 24px rgba(31, 31, 45, .1);
+  button, a { height: 28px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; border-radius: 5px; background: none; color: #6b7280; font: 400 11px/16px $font; text-decoration: none; cursor: pointer; text-align: right; }
+  button:hover, a:hover { background: #f4f4f7; }
+  .danger { color: #c0392b; }
+  hr { margin: 0; border: 0; border-top: 1px solid #dde0e5; }
+}
+
+// ── Tabs ──
+.tabs { height: 42px; box-sizing: border-box; padding: 4px; display: flex; justify-content: space-between; background: #fff; border-radius: 6px; box-shadow: 0 3px 12px rgba(51, 38, 20, .04); }
+.tabs button { width: 180px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: #6b7280; font: 600 12px/22px $font; cursor: pointer; }
+.tabs button:nth-child(2) { width: 205px; }
+.tabs button.active { background: #f8f7f5; color: #8a7033; }
+
+// ── Filters ──
+.filters-card { min-height: 84px; box-sizing: border-box; padding: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fff; border-radius: 12px; }
+.search-field { width: 330px; max-width: 100%; height: 44px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 10px; border: 1px solid #6b7280; border-radius: 12px; color: #6b7280; }
+.search-field input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; padding: 0; font: 400 14px/22px $font; color: #1f1f2d; }
+.search-field input.small { font-size: 12px; }
+.search-field input::placeholder { color: #6b7280; opacity: 1; }
+.filter-pill {
+  position: relative; width: 138px; height: 44px; box-sizing: border-box; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid #6b7280; border-radius: 12px; color: #6b7280; font: 400 14px/22px $font; background: #fff;
+  select { appearance: none; flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: inherit; font: inherit; padding: 0 0 0 22px; cursor: pointer; }
+  .chevron { position: absolute; left: 12px; opacity: .8; pointer-events: none; }
+}
+.filter-pill.wide { width: 162px; }
+.pill-label { white-space: nowrap; }
+.month-input { width: 0; flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #6b7280; font: 400 12px/22px $font; padding: 0; }
+.btn-primary, .btn-navy { margin-inline-start: auto; height: 44px; padding: 9px 20px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; color: #fff; font: 700 15px/23px $font; cursor: pointer; white-space: nowrap; }
+.btn-primary { background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%); }
+.btn-navy { background: #1f1f2d; }
+
+// ── Tables ──
+.table-card { background: #fff; border-radius: 16px; padding-bottom: 16px; overflow-x: auto; scrollbar-width: thin; box-shadow: 0 3px 12px rgba(51, 38, 20, .04); }
+.fees-card { border-radius: 14px; padding-bottom: 0; }
+.grid { width: 100%; min-width: 900px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font: 400 12px/22px $font; }
+.grid th { height: 44px; padding: 0 8px; background: #f4f4f7; color: #6b7280; font-weight: 600; text-align: center; white-space: nowrap; }
+.grid th:first-child { border-start-start-radius: 8px; border-end-start-radius: 8px; }
+.grid th:last-child { border-start-end-radius: 8px; border-end-end-radius: 8px; }
+.grid td { height: 50px; padding: 0 8px; color: #6b7280; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid tbody tr:nth-child(even) td { background: #f8f9fa; }
+.grid tbody tr:hover td { background: #fbf7ed; }
+.grid td.nowrap { overflow: visible; }
+.grid .empty td { height: 120px; color: #737783; white-space: normal; }
+.cases .c-type { width: 9.08%; } .cases .c-lawyer { width: 11.35%; } .cases .c-consultant { width: 15.44%; } .cases .c-degree { width: 13.35%; }
+.cases .c-source, .cases .c-status, .cases .c-session { width: 12.44%; } .cases .c-actions { width: 13.71%; }
+.fees th { height: 48px; font-weight: 700; } .fees td { color: #1f1f2d; }
+.fees .f-blank { width: 8.72%; } .fees .f-ref { width: 10.90%; } .fees .f-date { width: 11.81%; } .fees .f-total { width: 25.43%; }
+.fees .f-status { width: 9.08%; } .fees .f-created { width: 16.26%; } .fees .f-actions { width: 17.80%; }
+.fees tbody tr td { border-radius: 0 !important; }
+
+.pill { display: inline-block; padding: 5px 10px; border-radius: 20px; font: 400 10px/18px $font; background: #eaf1fb; color: #1d4e89; }
+.pill[data-status="CLOSED"] { background: #e6f4ec; color: #1f6b45; }
+.pill[data-status="UNSCHEDULED"] { background: #fbf7ed; color: #7f4c00; }
+.row-actions { display: inline-flex; align-items: center; gap: 3px; }
+.row-actions.wide { gap: 8px; }
+.act { width: 28px; height: 30px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #737783; cursor: pointer; }
+.act.big { width: 40px; height: 40px; border-radius: 10px; color: #6b7280; }
+.act:hover { background: #f4f4f7; }
+.act.danger { color: #c0392b; }
+
+// ── Pager (same as the list pages) ──
+.pager { height: 64px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 16px; box-shadow: 0 3px 12px rgba(51, 38, 20, .04); }
+.range { min-width: 110px; font: 400 12px/22px $font; color: #737783; }
+.pages { display: flex; align-items: center; gap: 4px; font: 600 15px/22px $font; color: #a8843e; }
+.pages button { min-width: 22px; height: 30px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pages button:disabled { cursor: default; opacity: .5; }
+.pages .current { min-width: 22px; padding: 4px 6px; border-radius: 6px; background: #fbf6eb; text-align: center; }
+.per-page { width: 110px; height: 42px; box-sizing: border-box; display: grid; place-items: center; border: 1px solid #e7e3db; border-radius: 9px; font: 600 12px/22px $font; }
+
+// ── Bookings calendar ──
+.calendar-card { margin-left: 8px; background: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 20px; }
+.calendar-tools { height: 52px; display: flex; align-items: center; justify-content: center; }
+.month-nav { display: flex; align-items: center; gap: 10px; }
+.month-nav h3 { margin: 0; font: 700 18px/27px $font; min-width: 93px; text-align: center; }
+.nav-btn { width: 32px; height: 40px; border: 1px solid #dde0e5; border-radius: 8px; background: #fff; color: #1f1f2d; font: 400 21px/1 $font; cursor: pointer; }
+.legend { height: 28px; display: flex; align-items: center; gap: 16px; font: 400 13px/20px $font; color: #6b7280; }
+.legend b { color: #1f1f2d; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.calendar-body { display: flex; gap: 16px; align-items: flex-start; }
+.month-grid { flex: 725 1 0; min-width: 0; border: 1px solid #dde0e5; border-radius: 12px; overflow: hidden; }
+.weekdays, .week { display: grid; grid-template-columns: repeat(7, 1fr); }
+.weekdays span { height: 42px; display: grid; place-items: center; background: #f8f9fa; font: 700 13px/20px $font; color: #1f1f2d; }
+.day {
+  height: 121px; box-sizing: border-box; padding: 6px; display: flex; flex-direction: column; gap: 3px; align-items: stretch; overflow: hidden;
+  background: #fff; border: 0; border-top: 1px solid #dde0e5; border-inline-start: 1px solid #dde0e5; font: inherit; text-align: right; cursor: pointer;
+}
+.week .day:first-child { border-inline-start: 0; }
+.day.out { background: #f8f9fa; }
+.day.out .day-num { color: #9ba0ae; }
+.day.selected { outline: 1.5px solid #7f4c00; outline-offset: -1.5px; }
+.day-num { height: 27px; display: flex; align-items: center; justify-content: flex-start; font: 400 14px/21px $font; color: #1f1f2d; }
+.day.selected .day-num { width: 27px; justify-content: center; border-radius: 14px; background: #7f4c00; color: #fff; font-weight: 700; }
+.chip { height: 28px; flex-shrink: 0; padding: 0 5px; display: flex; align-items: center; justify-content: center; border-radius: 5px; font: 700 10px/15px $font; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.more { font: 600 10px/14px $font; color: #8a7033; }
+
+.day-list { flex: 320 1 0; max-width: 320px; display: flex; flex-direction: column; gap: 12px; }
+.day-list h3 { margin: 0; font: 700 18px/27px $font; }
+.day-meta { height: 30px; display: flex; align-items: center; justify-content: space-between; font: 400 13px/20px $font; color: #6b7280; }
+.count-pill { padding: 4px 11px; border-radius: 12px; background: #f5edda; color: #8a7033; font-size: 11px; line-height: 16px; }
+.booking-card { position: relative; border: 1px solid #dde0e5; border-radius: 12px; padding: 10px 16px 10px 12px; display: flex; flex-direction: column; gap: 5px; overflow: hidden; }
+.booking-card::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 4px; background: var(--status); }
+.bc-head { min-height: 26px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bc-head h4 { margin: 0; font: 700 16px/24px $font; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status { flex-shrink: 0; padding: 3px 10px; border-radius: 100px; font: 600 10px/15px $font; }
+.bc-line { margin: 0; min-height: 24px; display: flex; align-items: center; gap: 8px; font: 400 12px/18px $font; color: #6b7280; }
+.bc-line.strong { font-weight: 700; color: #1f1f2d; }
+.tile { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 7px; background: #ece0bb; color: #7f4c00; }
+.booking-card hr { width: 100%; margin: 7px 0; border: 0; border-top: 1px solid #dde0e5; }
+.bc-foot { display: flex; align-items: center; justify-content: space-between; }
+.details { padding: 4px 12px; border: 0; border-radius: 100px; background: #ece0bb; color: #7f4c00; font: 600 10px/15px $font; cursor: pointer; white-space: pre; }
+.no-bookings { margin: 0; padding: 24px 0; text-align: center; font: 400 13px/20px $font; color: #737783; }
+
+@media (max-width: 1100px) {
+  .calendar-body { flex-direction: column-reverse; } .day-list { max-width: none; width: 100%; } .month-grid { width: 100%; }
+}
+@media (max-width: 767px) {
+  .client-top { flex-wrap: wrap; } .client-info { flex-wrap: wrap; gap: 12px; } .info { flex: 1 1 45% !important; }
+  .tabs { overflow-x: auto; } .tabs button { flex: 1 0 auto; width: auto !important; padding: 0 12px; }
+  .search-field { width: 100%; } .btn-primary, .btn-navy { margin-inline-start: 0; }
+  .day { height: 80px; } .chip { display: none; }
+}

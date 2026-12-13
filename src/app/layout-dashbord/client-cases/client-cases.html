@@ -1,3 +1,4 @@
+<ng-template #mobileCase let-item let-onDelete="delete"><app-mobile-case-card [item]="item"><ng-container *ngTemplateOutlet="actions; context: { $implicit: item, delete: onDelete }" /></app-mobile-case-card></ng-template>
 <!-- Case degree cell: colored litigation-degree badge (الدرجة) -->
 <ng-template #degreeCell let-item>
   <span *ngIf="item.caseDegreeLabel" class="degree-badge"
@@ -77,6 +78,7 @@
 
 <ng-template #actions let-item let-onDelete="delete">
   <div class="action-btn">
+    <a class="show-btn" [routerLink]="['/dashboard/content/client-cases', item.id] | dashboardLink" [attr.aria-label]="'dashboard_v2_view_case' | translate" [pTooltip]="'dashboard_v2_view_case' | translate"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
 
     <!-- Assignee (lawyer/consultant): accept / reject their OWN pending assignment -->
     <ng-container *ngIf="isLawyer && mySlotStatus(item) === 'PENDING'">
@@ -145,7 +147,7 @@
 </div>
 
 <!-- User filter (arrived from the Users page) — degree filtering is cleared from the card itself -->
-<div *ngIf="casesFilter()['lawyerId']" class="user-filter-banner" role="status" dir="rtl">
+<div *ngIf="casesFilter()['lawyerId']" class="user-filter-banner" role="status">
   <span class="lead-icon"><i class="fa-solid fa-filter"></i></span>
   <span class="filter-text">
     <ng-container *ngIf="filterAssigneeName()">
@@ -247,7 +249,7 @@
 </div>
 
 <app-dashboard-crud-page endpoint="cases" deleteEndpoint="cases" [columns]="columns" [searchFields]="searchFields"
-  [actionsTemplate]="actions" [columnTemplates]="columnTemplates" [dataMapper]="dataMapper" [showAddButton]="!isLawyer"
+  [mobileTemplate]="mobileCase" [actionsTemplate]="actions" [columnTemplates]="columnTemplates" [dataMapper]="dataMapper" [showAddButton]="!isLawyer"
   [extraParams]="casesFilter()"
   (addNew)="visibelform.set(true)" (metaLoaded)="onCasesMeta($event)">
 

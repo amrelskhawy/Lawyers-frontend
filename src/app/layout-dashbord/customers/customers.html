@@ -1,51 +1,95 @@
-<!-- Phone cell: the number plus a WhatsApp shortcut when it can be dialled -->
+<ng-template #mobileCustomer let-row>
+  <article class="customer-mobile-card">
+    <header><span class="customer-mobile-icon"><img src="/assets/dashboard-v2/customer.png" alt="" /></span><h2>{{ row.fullName }}</h2><span class="city-tag">{{ row.location || '—' }}</span></header>
+    <div class="customer-mobile-stats">
+      <button (click)="openCustomerTab(row, 'cases')"><b>{{ row._count?.cases ?? 0 }}</b><span>{{ 'dashboard_v2_cases' | translate }}</span></button>
+      <button (click)="openCustomerTab(row, 'bookings')"><b>{{ row._count?.bookings ?? 0 }}</b><span>{{ 'reservations' | translate }}</span></button>
+      @if (canReadContracts) {<button (click)="openCustomerTab(row, 'fees')"><b>{{ row._count?.lawyerFeesContracts ?? 0 }}</b><span>{{ 'lawyer_fees_contracts' | translate }}</span></button>}
+    </div>
+    <div class="customer-mobile-date"><small>{{ 'created_at' | translate }}: {{ row.createdAt | date:'yyyy-MM-dd' }}</small><button (click)="toggleDetails(row.id)" [attr.aria-expanded]="expandedCustomers().has(row.id)">{{ 'dashboard_v2_details' | translate }} <app-dash-icon name="arrow-down-01" [size]="14" /></button></div>
+    @if (expandedCustomers().has(row.id)) {
+      <div class="customer-mobile-details"><div><app-dash-icon name="mail-01" [size]="16" /><span>{{ 'email' | translate }}:</span><span dir="ltr">{{ row.email || '—' }}</span></div><div><app-dash-icon name="call-02" [size]="16" /><span>{{ 'phone' | translate }}:</span><span dir="ltr">{{ row.phone || '—' }}</span></div>
+        <div class="customer-mobile-actions"><button class="view" (click)="onViewData(row)">{{ 'show' | translate }} <app-dash-icon name="eye" [size]="16" /></button><ng-container *ngTemplateOutlet="actions; context: { $implicit: row, delete: crudPage.deleteHandler }" /></div>
+      </div>
+    }
+  </article>
+</ng-template>
+<!-- Figma 247:12720 cells -->
+<ng-template #nameCell let-row>
+  <span class="name-cell"><span class="initials" aria-hidden="true">{{ initials(row.fullName) }}</span><span class="name" [title]="row.fullName">{{ row.fullName }}</span></span>
+</ng-template>
+<ng-template #casesCell let-row>{{ row._count?.cases ?? 0 }}</ng-template>
 <ng-template #phoneCell let-row>
   <span class="phone-cell">
-    <span dir="ltr">{{ row.phone || '—' }}</span>
     @if (row.phone | whatsappUrl; as wa) {
-      <a class="whatsapp-link" [href]="wa" target="_blank" rel="noopener noreferrer"
-        [attr.aria-label]="'WHATSAPP' | translate" [pTooltip]="'WHATSAPP' | translate" tooltipPosition="top">
-        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-      </a>
+      <a class="whatsapp-link" [href]="wa" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'WHATSAPP' | translate"><app-dash-icon name="whatsapp" [size]="16" /></a>
     }
+    <span dir="ltr">{{ row.phone || '—' }}</span>
   </span>
+</ng-template>
+<ng-template #emailCell let-row><span class="muted">{{ row.email || '—' }}</span></ng-template>
+<ng-template #dateCell let-row>
+  <span class="date-cell">{{ row.createdAt | date:'dd/MM/yyyy' }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</span>
 </ng-template>
 
 <ng-template #actions let-item let-onDelete="delete">
-  <div class="action-btn">
-    <button [attr.aria-label]="'edit'|translate" (click)="onEditData(item)" class="edit-btn">
-      <i class="fa-solid fa-pen-to-square"></i>
-    </button>
-    <button [attr.aria-label]="'delete'|translate" (click)="onDelete(item)" class="delete-btn"><i class="fa-solid fa-trash"></i></button>
-    <button [attr.aria-label]="'view'|translate" (click)="onViewData(item)" class="show_data"><i class="fa-solid fa-eye"></i></button>
-    <button [attr.aria-label]="'add_consulting'|translate" [pTooltip]="'add_consulting' | translate" tooltipPosition="top"
-      (click)="onAddConsulting(item)" class="edit-btn"><i class="fa-solid fa-comments-dollar"></i></button>
+  <div class="row-actions">
+    <button class="act" (click)="onViewData(item)"  [attr.aria-label]="'view' | translate"  [attr.title]="'view' | translate"><app-dash-icon name="eye" /></button>
+    <button class="act" (click)="onEditData(item)"  [attr.aria-label]="'edit' | translate"  [attr.title]="'edit' | translate"><app-dash-icon name="edit" /></button>
+    <button class="act chat" (click)="onAddConsulting(item)"  [attr.aria-label]="'add_consulting' | translate"  [attr.title]="'add_consulting' | translate"><app-dash-icon name="message-multiple-01" /></button>
+    <button class="act danger" (click)="onDelete(item)"  [attr.aria-label]="'delete' | translate"  [attr.title]="'delete' | translate"><app-dash-icon name="delete-02" /></button>
   </div>
 </ng-template>
 
-@if (canBroadcast) {
-  <div class="broadcast-history-link" dir="rtl">
-    <a routerLink="/dashboard/content/broadcasts" [queryParams]="{ audience: 'CUSTOMER' }">سجل الرسائل</a>
-  </div>
-}
-
 <app-dashboard-crud-page
   endpoint="customers"
+  [mobileTemplate]="mobileCustomer"
   deleteEndpoint="customers"
   bulkDeleteEndpoint="customers/many"
   [columns]="columns"
-  [columnTemplates]="{ phone: phoneCell }"
+  [columnTemplates]="{ fullName: nameCell, casesCount: casesCell, phone: phoneCell, email: emailCell, createdAt: dateCell }"
+  [extraParams]="filterParams()"
+   [pageTitle]="'customers' | translate"
+   [pageSubtitle]="'dashboard_v2_manage_customer_details_and_communications' | translate"
+   [addLabel]="'add_customer' | translate"
+   [searchPlaceholder]="'dashboard_v2_search_by_name_phone_or_email' | translate"
   [searchFields]="searchFields"
   [selectable]="true"
   [actionsTemplate]="actions"
   [showBroadcastButton]="canBroadcast"
-  broadcastLabel="إرسال رسالة"
+   [broadcastLabel]="'dashboard_v2_send_message' | translate"
   (broadcast)="openBroadcast()"
   (addNew)="visibelform.set(true)">
 
+  <ng-container crudFilters>
+    <label class="filter-pill">
+      <select [value]="city()" (change)="setCity($any($event.target).value)"  [attr.aria-label]="'dashboard_v2_city' | translate">
+        <option value="">{{ 'dashboard_v2_all_cities' | translate }}</option>
+        @for (c of cities(); track c) {<option [value]="c" [selected]="c === city()">{{ c }}</option>}
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+    </label>
+    <div class="date-filter">
+      <button type="button" class="filter-pill" [class.active]="createdFrom() || createdTo()" (click)="dateOpen.set(!dateOpen())" [attr.aria-expanded]="dateOpen()">
+        <app-dash-icon name="calendar-01" [size]="14" />
+        <span>{{ 'created_at' | translate }}</span>
+        <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+      </button>
+      @if (dateOpen()) {
+        <div class="date-panel" role="dialog"  [attr.aria-label]="'created_at' | translate">
+          <label>{{ 'from' | translate }}<input type="date" [value]="createdFrom()" (change)="createdFrom.set($any($event.target).value)" /></label>
+          <label>{{ 'dashboard_v2_to' | translate }}<input type="date" [value]="createdTo()" (change)="createdTo.set($any($event.target).value)" /></label>
+          <div class="date-panel-actions">
+            <button type="button" class="clear" (click)="createdFrom.set(''); createdTo.set(''); dateOpen.set(false)">{{ 'clear' | translate }}</button>
+            <button type="button" class="apply" (click)="dateOpen.set(false)">{{ 'dashboard_v2_done' | translate }}</button>
+          </div>
+        </div>
+      }
+    </div>
+  </ng-container>
+
   <app-form-customer (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"
     [(visible)]="visibelform"></app-form-customer>
-  <app-show-customer-data (visibleChange)="ResetForm()" [(visible)]="visibelAllData" [objdata]="objdata()"></app-show-customer-data>
   <app-form-consulting (ResSuccess)="onConsultingSuccess()" [objdata]="consultingObjdata()"
     [(visible)]="visibelConsultingForm"></app-form-consulting>
   <app-broadcast-dialog

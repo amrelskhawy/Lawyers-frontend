@@ -44,6 +44,8 @@ export class FormCustomer {
       email: value.email,
       phone: detected.localNumber,
       location: value.location,
+      nationalId: value.nationalId ?? '',
+      nationality: value.nationality ?? '',
     });
   }
 
@@ -80,6 +82,8 @@ export class FormCustomer {
         email: ['', [Validators.email]],
         phone: ['', Validators.required],
         location: [''],
+        nationalId: [''],
+        nationality: [''],
       }),
     );
   }
@@ -91,8 +95,10 @@ export class FormCustomer {
     }
     const formValue = { ...this.Form().value };
     formValue.phone = this.selectedCountry.code + formValue.phone;
-    if (!formValue.email) {
-      delete formValue.email;
+    // Optional fields left blank: omit on create, clear (null) on edit.
+    const editing = !!this.objData()?.id;
+    for (const key of ['email', 'location', 'nationalId', 'nationality']) {
+      if (!formValue[key]) editing ? (formValue[key] = null) : delete formValue[key];
     }
     if (!this.objData()?.id) {
       this.Data.post('customers', formValue).subscribe((res) => {

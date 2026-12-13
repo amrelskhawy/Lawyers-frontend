@@ -18,6 +18,12 @@ export class FormCreateCase implements OnInit {
   @Input() visible: boolean = false;
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() created = new EventEmitter<IDataCase>();
+  /** Pre-selects the client (client details page); kept across form resets. */
+  @Input() set presetCustomerId(id: string | null | undefined) {
+    this.presetCustomer = id ?? null;
+    if (id) this.Form().get('customerId')?.setValue(id);
+  }
+  private presetCustomer: string | null = null;
 
   Form = signal<FormGroup>(new FormGroup({}));
   customers = signal<IDataCustomer[]>([]);
@@ -37,7 +43,7 @@ export class FormCreateCase implements OnInit {
   createForm() {
     this.Form.set(
       this.fb.group({
-        customerId: ['', Validators.required],
+        customerId: [this.presetCustomer ?? '', Validators.required],
         caseType: ['LABOR', Validators.required],
         otherCaseType: [''],
         caseDate: [new Date(), Validators.required],
@@ -91,7 +97,7 @@ export class FormCreateCase implements OnInit {
   closeDialog() {
     this.visible = false;
     this.visibleChange.emit(false);
-    this.Form().reset({ caseType: 'LABOR', otherCaseType: '', caseDate: new Date(), agencyNumber: '', isRealCustomer: false, isCompany: true, sourceLawyerId: null });
+    this.Form().reset({ customerId: this.presetCustomer ?? '', caseType: 'LABOR', otherCaseType: '', caseDate: new Date(), agencyNumber: '', isRealCustomer: false, isCompany: true, sourceLawyerId: null });
   }
 
   onSubmit() {

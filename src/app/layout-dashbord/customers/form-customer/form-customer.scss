@@ -1,319 +1,52 @@
-@use "../../glopalstyles.scss";
+// Figma 253:30368 — add-client modal.
+:host { display: contents; }
+:host ::ng-deep .client-modal-mask { background: rgba(31, 31, 45, .28); }
+:host ::ng-deep .client-modal.p-dialog { border: 0; border-radius: 20px; background: #fff; box-shadow: 0 24px 64px rgba(31, 31, 45, .16); overflow: hidden; }
 
-// Variables
-$primary-navy: #1a2b4b;
-$accent-gold: #c5a059;
-$error-red: #ef4444;
-$gray-border: #e2e8f0;
-$gray-text: #64748b;
-$white: #ffffff;
-
-.modern-form-container {
-  display: flex;
-  flex-direction: column;
-  background-color: $white;
-  overflow: hidden;
-  font-family: inherit;
-  max-height: 70vh;
-
-  .form-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: $primary-navy;
-    padding: 1.5rem;
-    color: $white;
-    position: relative;
-
-    .header-content {
-      h3 {
-        margin: 0;
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: $accent-gold;
-        margin-bottom: 0.25rem;
-      }
-
-      .subtitle {
-        margin: 0;
-        font-size: 0.85rem;
-        opacity: 0.8;
-      }
-    }
-
-    .header-logo {
-      height: 40px;
-      width: auto;
-    }
-
-    .close-icon-btn {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      background: rgba(255, 255, 255, 0.1);
-      border: none;
-      color: $white;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s;
-
-      :host-context([dir="rtl"]) & {
-        right: auto;
-        left: 1rem;
-      }
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.2);
-        transform: rotate(90deg);
-      }
-    }
-  }
-
-  .form-body {
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    overflow-y: auto;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .inputs-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding-bottom: 5rem;
-  }
-
-  .input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-
-    label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: $primary-navy;
-    }
-
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-
-      .input-icon {
-        position: absolute;
-        left: 1rem;
-        color: $accent-gold;
-        font-size: 1rem;
-        pointer-events: none;
-      }
-
-      :host-context([dir="rtl"]) & .input-icon {
-        left: auto;
-        right: 1rem;
-      }
-
-      input {
-        width: 100%;
-        padding: 0.75rem 1rem 0.75rem 2.8rem;
-        border: 1px solid $gray-border;
-        border-radius: 12px;
-        font-size: 0.95rem;
-        transition: all 0.3s ease;
-        background-color: #f8fafc;
-        font-family: inherit;
-
-        &:focus {
-          outline: none;
-          border-color: $accent-gold;
-          box-shadow: 0 0 0 3px rgba($accent-gold, 0.1);
-          background-color: $white;
-        }
-
-        &::placeholder {
-          color: #cbd5e1;
-        }
-      }
-
-      :host-context([dir="rtl"]) & input {
-        padding: 0.75rem 3rem 0.75rem 1rem;
-      }
-    }
-
-    .phone-wrapper {
-      gap: 0;
-      direction: ltr;
-      border: 1px solid $gray-border;
-      border-radius: 12px;
-      overflow: hidden;
-      background-color: #f8fafc;
-      transition: all 0.3s ease;
-
-      &:focus-within {
-        border-color: $accent-gold;
-        box-shadow: 0 0 0 3px rgba($accent-gold, 0.1);
-        background-color: $white;
-      }
-
-      .phone-input {
-        padding: 0.75rem 1rem !important;
-        border: none !important;
-        border-radius: 0 !important;
-        border-left: 1px solid $gray-border !important;
-        flex: 1;
-        background: transparent !important;
-        box-shadow: none !important;
-
-        &:focus {
-          outline: none;
-          box-shadow: none !important;
-          border-color: $gray-border !important;
-        }
-      }
-    }
-
-    .phone-hint {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.8rem;
-      color: #0369a1;
-      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
-      border: 1px solid #bae6fd;
-      border-radius: 8px;
-      padding: 0.45rem 0.75rem;
-      margin-top: 0.25rem;
-      direction: rtl;
-
-      i {
-        color: #0ea5e9;
-        font-size: 0.75rem;
-        flex-shrink: 0;
-      }
-    }
-
-    .error-msg {
-      color: $error-red;
-      font-size: 0.8rem;
-    }
-  }
-
-  .form-actions {
-    margin-top: auto;
-    display: flex;
-    justify-content: flex-end;
-    gap: 1rem;
-    padding: 1rem 1.5rem;
-    border-top: 1px solid $gray-border;
-    background: $white;
-    position: absolute;
-    bottom: 0;
-    z-index: 10;
-    width: 100%;
-    left: 0;
-
-    button {
-      padding: 0.75rem 2rem;
-      border-radius: 50px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: all 0.3s;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-
-      &.btn-secondary {
-        background: transparent;
-        border: 1px solid $primary-navy;
-        color: $primary-navy;
-
-        &:hover {
-          background: rgba($primary-navy, 0.05);
-        }
-      }
-
-      &.btn-primary {
-        background: linear-gradient(135deg, $accent-gold 0%, darken($accent-gold, 15%) 100%);
-        border: none;
-        color: $white;
-        box-shadow: 0 4px 15px rgba($accent-gold, 0.4);
-
-        &:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba($accent-gold, 0.6);
-        }
-      }
-    }
-  }
+.client-form {
+  display: flex; flex-direction: column; gap: 18px; padding: 28px 24px; box-sizing: border-box; max-height: calc(100vh - 48px); overflow-y: auto;
+  font-family: 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d;
 }
+.form-head { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.head-icon { width: 43px; height: 42px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; color: #fff; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%); }
+.head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.head-text h2 { margin: 0; font: 700 20px/22px 'IBM Plex Sans Arabic', sans-serif; }
+.head-text p { margin: 0; font: 400 14px/22px 'IBM Plex Sans Arabic', sans-serif; color: #737783; }
+.close { align-self: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: #1f1f2d; cursor: pointer; }
 
-::ng-deep .modern-modal .p-dialog-content {
-  padding: 0 !important;
-  border-radius: 16px;
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.label { font: 600 13px/22px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
+.label b { color: #c0392b; font-weight: 600; }
+.control {
+  width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #dde0e5; border-radius: 9px; background: #fff; outline: none;
+  font: 600 16px/22px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d;
 }
+.control::placeholder { color: #6b7280; opacity: 1; }
+.control:focus { border-color: #8a7033; box-shadow: 0 0 0 3px rgba(138, 112, 51, .12); }
+.control.ng-invalid.ng-touched { border-color: #c0392b; }
+.phone { font-size: 13px; font-weight: 400; text-align: left; }
+.error { font: 400 12px/18px 'IBM Plex Sans Arabic', sans-serif; color: #c0392b; }
 
-::ng-deep .modern-modal .p-dialog-header {
-  display: none;
+.phone-row { display: flex; gap: 8px; }
+.phone-row .phone { flex: 1; }
+:host ::ng-deep .country-select.p-select {
+  width: 118px; height: 44px; flex-shrink: 0; border: 1px solid #dde0e5; border-radius: 9px; box-shadow: none; align-items: center;
+  .p-select-label { padding: 0 0 0 0; display: flex; align-items: center; justify-content: flex-end; font: 600 13px/22px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
+  .p-select-dropdown { width: 36px; color: #6b7280; }
 }
+.country-selected { display: inline-flex; align-items: center; gap: 7px; }
+.flag { font-size: 14px; line-height: 1; }
 
-::ng-deep .country-select {
-  height: 100%;
-  border: none !important;
-  border-radius: 0 !important;
-  background-color: #f1f5f9 !important;
-  min-width: 115px;
-  box-shadow: none !important;
+.field-row { display: flex; gap: 18px; }
+.field-row .field { flex: 1; }
+.select-wrap { position: relative; display: block; }
+.select-wrap select { appearance: none; padding-inline-end: 12px; padding-inline-start: 38px; cursor: pointer; }
+.select-wrap select:invalid, .select-wrap select:has(option[value=""]:checked) { color: #6b7280; }
+.select-wrap app-dash-icon { position: absolute; left: 13px; top: 13px; color: #6b7280; pointer-events: none; }
 
-  .p-select-label {
-    padding: 0.6rem 0.25rem 0.6rem 0.75rem !important;
-    font-weight: 700;
-    font-size: 0.88rem;
-    color: #1a2b4b;
-  }
+.form-actions { display: flex; gap: 24px; }
+.form-actions button { flex: 1; height: 42px; padding: 9px 20px; border-radius: 12px; font: 700 15px/23px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+.btn-primary { border: 0; color: #fff; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%); }
+.btn-secondary { border: 1px solid #6b7280; background: #fff; color: #6b7280; }
 
-  .p-select-dropdown {
-    width: 1.75rem;
-    color: #64748b;
-  }
-
-  &:focus,
-  &.p-focus {
-    box-shadow: none !important;
-    outline: none !important;
-  }
-}
-
-.country-selected {
-  font-size: 0.88rem;
-  font-weight: 700;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  letter-spacing: 0.3px;
-  color: #1a2b4b;
-}
-
-.country-option {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  direction: ltr;
-  padding: 0.1rem 0;
-
-  .country-dial {
-    margin-left: auto;
-    color: #94a3b8;
-    font-size: 0.78rem;
-    font-weight: 600;
-  }
-}
+@media (max-width: 600px) { .field-row { flex-direction: column; } .client-form { padding: 20px 16px; } }

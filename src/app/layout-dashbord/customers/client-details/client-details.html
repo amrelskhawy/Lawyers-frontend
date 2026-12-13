@@ -1,0 +1,287 @@
+<div class="client-page" (click)="closeMenus()">
+  <header class="page-head">
+    <p class="crumbs">{{ 'dashboard_v2_dashboard' | translate }}<a [routerLink]="'/dashboard/content/customers' | dashboardLink">{{ 'customers' | translate }}</a>@if (customer()) { ‹ {{ customer()!.fullName }}}</p>
+    <h1>{{ 'details_customer' | translate }}</h1>
+  </header>
+
+  @if (loading()) {
+    <div class="card loading-card" aria-busy="true">{{ 'dashboard_v2_loading' | translate }}</div>
+  } @else if (!customer()) {
+    <div class="card loading-card">{{ 'dashboard_v2_customer_could_not_be_found' | translate }}<a [routerLink]="'/dashboard/content/customers' | dashboardLink">{{ 'dashboard_v2_back_to_customers' | translate }}</a></div>
+  } @else {
+    <!-- Header card -->
+    <section class="client-card">
+      <div class="client-top">
+        <div class="identity">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <div>
+            <h2>{{ customer()!.fullName }}</h2>
+            <p>{{ isConfirmed() ? 'عميل مؤكد' : 'عميل' }}  •  <span dir="ltr">{{ clientCode() }}</span></p>
+          </div>
+        </div>
+        <div class="client-actions">
+          @if (customer()!.phone | whatsappUrl; as wa) {
+            <a class="icon-btn" [href]="wa" target="_blank" rel="noopener noreferrer" aria-label="مراسلة العميل عبر واتساب" title="مراسلة العميل"><app-dash-icon name="message-multiple-01" [size]="24" /></a>
+          }
+          <div class="menu-anchor">
+            <button class="icon-btn" type="button" aria-label="إجراءات العميل" [attr.aria-expanded]="headerMenu()" (click)="$event.stopPropagation(); rowMenu.set(null); headerMenu.set(!headerMenu())"><app-dash-icon name="more-vertical" [size]="24" /></button>
+            @if (headerMenu()) {
+              <div class="menu" role="menu" (click)="$event.stopPropagation()">
+                <button role="menuitem" (click)="editCustomer()"><span>{{ 'edit' | translate }}</span><app-dash-icon name="edit" [size]="12" /></button>
+                <button role="menuitem" class="danger" (click)="askDelete('customer', customerId)"><span>{{ 'delete' | translate }}</span><app-dash-icon name="delete-02" [size]="12" /></button>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+      <dl class="client-info">
+        <div class="info email"><dt>{{ 'email' | translate }}</dt><dd dir="ltr">{{ customer()!.email || '—' }}</dd></div>
+        <div class="info phone"><dt>{{ 'dashboard_v2_phone_number' | translate }}</dt><dd dir="ltr">{{ customer()!.phone || '—' }}</dd></div>
+        <div class="info created"><dt>{{ 'dashboard_v2_date_added' | translate }}</dt><dd>{{ createdLabel() }}</dd></div>
+        <div class="info city"><dt>{{ 'dashboard_v2_city' | translate }}</dt><dd>{{ customer()!.location || '—' }}</dd></div>
+      </dl>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist"  [attr.aria-label]="'dashboard_v2_customer_file' | translate">
+      <button role="tab" [class.active]="tab() === 'cases'" [attr.aria-selected]="tab() === 'cases'" (click)="setTab('cases')">القضايا ({{ cases().length }})</button>
+      @if (canReadReports) {<button role="tab" [class.active]="tab() === 'fees'" [attr.aria-selected]="tab() === 'fees'" (click)="setTab('fees')">أتعاب المحاماة ({{ fees().length }})</button>}
+      <button role="tab" [class.active]="tab() === 'bookings'" [attr.aria-selected]="tab() === 'bookings'" (click)="setTab('bookings')">الحجوزات ({{ bookings().length }})</button>
+    </nav>
+
+    @switch (tab()) {
+      <!-- ── Cases ───────────────────────────────────────────── -->
+      @case ('cases') {
+        <div class="filters-card">
+          <label class="search-field">
+            <app-dash-icon name="search-01" [size]="20" />
+            <input type="search" placeholder="ابحث …" aria-label="بحث في القضايا" [value]="caseSearch()" (input)="caseSearch.set($any($event.target).value); casePage.set(1)" />
+          </label>
+          <label class="filter-pill">
+            <select [value]="caseType()" (change)="caseType.set($any($event.target).value); casePage.set(1)"  [attr.aria-label]="'case_type' | translate">
+              <option value="">{{ 'case_type' | translate }}</option>
+              @for (t of caseTypes; track t.value) {<option [value]="t.value">{{ t.label }}</option>}
+            </select>
+            <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+          </label>
+          <label class="filter-pill">
+            <select [value]="caseLawyer()" (change)="caseLawyer.set($any($event.target).value); casePage.set(1)"  [attr.aria-label]="'dashboard_v2_assignee' | translate">
+              <option value="">{{ 'dashboard_v2_assignee' | translate }}</option>
+              @for (l of lawyers(); track l) {<option [value]="l">{{ l }}</option>}
+            </select>
+            <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+          </label>
+          <label class="filter-pill">
+            <select [value]="caseStatus()" (change)="caseStatus.set($any($event.target).value); casePage.set(1)"  [attr.aria-label]="'case_state' | translate">
+              <option value="">{{ 'dashboard_v2_all_statuses' | translate }}</option>
+              @for (s of caseStatuses; track s.value) {<option [value]="s.value">{{ s.label }}</option>}
+            </select>
+            <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+          </label>
+          <button class="btn-primary" type="button" (click)="createCaseVisible.set(true)">{{ 'dashboard_v2_add_case' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
+        </div>
+
+        <div class="table-card">
+          <table class="grid cases">
+            <thead><tr>
+              <th class="c-type">{{ 'case_type' | translate }}</th><th class="c-lawyer">{{ 'dashboard_v2_assigned_lawyer' | translate }}</th><th class="c-consultant">{{ 'assigned_consultant' | translate }}</th>
+              <th class="c-degree">{{ 'case_degree' | translate }}</th><th class="c-source">{{ 'source_lawyer' | translate }}</th><th class="c-status">{{ 'case_state' | translate }}</th>
+              <th class="c-session">{{ 'dashboard_v2_session_time' | translate }}</th><th class="c-actions">{{ 'Procedures' | translate }}</th>
+            </tr></thead>
+            <tbody>
+              @for (c of pagedCases(); track c.id) {
+                <tr>
+                  <td>{{ caseTypeLabel(c) }}</td>
+                  <td>{{ lawyerName(c) }}</td>
+                  <td>{{ consultantName(c) }}</td>
+                  <td>{{ caseDegreeLabel(c) }}</td>
+                  <td>{{ sourceLabel(c) }}</td>
+                  <td><span class="pill" [attr.data-status]="caseStatusKey(c)">{{ caseStatusLabel(c) }}</span></td>
+                  <td class="nowrap">{{ sessionLabel(c) }}</td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="act" (click)="openCase(c)" aria-label="عرض القضية"  [attr.title]="'view' | translate"><app-dash-icon name="eye" /></button>
+                      <button class="act" (click)="openCase(c)"  [attr.aria-label]="'edit_case' | translate"  [attr.title]="'edit' | translate"><app-dash-icon name="edit" /></button>
+                      <div class="menu-anchor">
+                        <button class="act" (click)="toggleRowMenu(c.id, $event)" aria-label="المزيد" title="المزيد" [attr.aria-expanded]="rowMenu() === c.id"><app-dash-icon name="more-vertical" /></button>
+                        @if (rowMenu() === c.id) {
+                          <div class="menu" role="menu" (click)="$event.stopPropagation()">
+                            @if (canReadReports) {<button role="menuitem" (click)="sessionReports(c)"><span>{{ 'create_session_report' | translate }}</span><app-dash-icon name="court-law" [size]="13" /></button>
+                            <button role="menuitem" (click)="fieldVisits(c)"><span>{{ 'field_visit_report' | translate }}</span><app-dash-icon name="location-check-01" [size]="13" /></button>
+                            <button role="menuitem" (click)="caseFees(c)"><span>{{ 'lawyer_fees_contract' | translate }}</span><app-dash-icon name="agreement-03" [size]="13" /></button>}
+                            <hr />
+                            <button role="menuitem" (click)="casePayments(c)"><span>{{ 'contract_payments' | translate }}</span><app-dash-icon name="money-02" [size]="13" /></button>
+                            <button role="menuitem" (click)="caseReminders(c)"><span>{{ 'reminders_title' | translate }}</span><app-dash-icon name="notification-01" [size]="13" /></button>
+                            @if (driveFolder(); as folder) {
+                              <a role="menuitem" [href]="folder" target="_blank" rel="noopener noreferrer"><span>{{ 'drive_folder' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></a>
+                            }
+                            <button role="menuitem" class="danger" (click)="askDelete('case', c.id)"><span>{{ 'delete' | translate }}</span><app-dash-icon name="delete-02" [size]="13" /></button>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr class="empty"><td colspan="8">{{ 'dashboard_v2_no_cases_for_this_customer' | translate }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <ng-container *ngTemplateOutlet="pager; context: { total: filteredCases().length, page: casePage(), set: casePage }" />
+      }
+
+      <!-- ── Fees ────────────────────────────────────────────── -->
+      @case ('fees') {
+        <div class="filters-card">
+          <label class="search-field">
+            <app-dash-icon name="search-01" [size]="20" />
+            <input type="search" class="small" placeholder="ابحث برقم العقد أو اسم العميل…" aria-label="بحث في العقود" [value]="feeSearch()" (input)="feeSearch.set($any($event.target).value); feePage.set(1)" />
+          </label>
+          <label class="filter-pill wide">
+            <select [value]="feeStatus()" (change)="feeStatus.set($any($event.target).value); feePage.set(1)"  [attr.aria-label]="'feedback_status' | translate">
+              <option value="">{{ 'feedback_status' | translate }}</option>
+              @for (s of ['مسودة', 'مرسل', 'موقّع']; track s) {<option [value]="s">{{ s }}</option>}
+            </select>
+            <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+          </label>
+          <label class="filter-pill wide"  [attr.title]="'contract_date_filter' | translate">
+            <span class="pill-label">{{ 'contract_date_filter' | translate }}</span>
+            <input type="month" class="month-input" [value]="feeMonth()" (change)="feeMonth.set($any($event.target).value); feePage.set(1)"  [attr.aria-label]="'contract_date_filter' | translate" />
+          </label>
+          <button class="btn-navy" type="button" (click)="newFee()">{{ 'dashboard_v2_create_fee_contract' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
+        </div>
+
+        <div class="table-card fees-card">
+          <table class="grid fees">
+            <thead><tr>
+              <th class="f-blank"></th><th class="f-ref">{{ 'contract_number' | translate }}</th><th class="f-date">{{ 'contract_date' | translate }}</th><th class="f-total">{{ 'total_fees' | translate }}</th>
+              <th class="f-status">{{ 'feedback_status' | translate }}</th><th class="f-created">{{ 'created_at' | translate }}</th><th class="f-actions">{{ 'dashboard_v2_actions' | translate }}</th>
+            </tr></thead>
+            <tbody>
+              @for (f of pagedFees(); track f.id) {
+                <tr>
+                  <td></td>
+                  <td dir="ltr">{{ f.contractNumber ?? f.id.slice(0, 4).toUpperCase() }}</td>
+                  <td>{{ formatDate(f.contractDate) }}</td>
+                  <td>{{ feeTotal(f) }}</td>
+                  <td>{{ feeStatusLabel(f) }}</td>
+                  <td class="nowrap">{{ formatDateTime(f.createdAt) }}</td>
+                  <td>
+                    <div class="row-actions wide">
+                      <button class="act big" (click)="editFee(f)" aria-label="تعديل العقد" title="تعديل العقد"><app-dash-icon name="pencil-edit-02" [size]="18" /></button>
+                      <button class="act big" (click)="feePayments(f)"  [attr.aria-label]="'contract_payments' | translate"  [attr.title]="'contract_payments' | translate"><app-dash-icon name="money-01" [size]="20" /></button>
+                      <button class="act big danger" (click)="askDelete('fee', f.id)" aria-label="حذف العقد"  [attr.title]="'delete' | translate"><app-dash-icon name="delete-02" /></button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr class="empty"><td colspan="7">{{ 'dashboard_v2_no_fee_contracts_for_this_customer' | translate }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <ng-container *ngTemplateOutlet="pager; context: { total: filteredFees().length, page: feePage(), set: feePage }" />
+      }
+
+      <!-- ── Bookings ────────────────────────────────────────── -->
+      @case ('bookings') {
+        <div class="filters-card">
+          <label class="search-field">
+            <app-dash-icon name="search-01" [size]="20" />
+            <input type="search" class="small" placeholder="ابحث باسم الخدمة…" aria-label="بحث في الحجوزات" [value]="bookingSearch()" (input)="bookingSearch.set($any($event.target).value)" />
+          </label>
+          <label class="filter-pill wide">
+            <select [value]="bookingStatusFilter()" (change)="bookingStatusFilter.set($any($event.target).value)"  [attr.aria-label]="'feedback_status' | translate">
+              <option value="">{{ 'feedback_status' | translate }}</option>
+              @for (s of ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED']; track s) {<option [value]="s">{{ $any(bookingStatus)[s].label }}</option>}
+            </select>
+            <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+          </label>
+          <button class="btn-navy" type="button" (click)="openBookings()">{{ 'dashboard_v2_booking_management' | translate }}<app-dash-icon name="calendar-01" [size]="24" /></button>
+        </div>
+
+        <section class="calendar-card">
+          <div class="calendar-tools">
+            <div class="month-nav">
+              <button type="button" class="nav-btn" (click)="shiftMonth(-1)"  [attr.aria-label]="'prev_month' | translate">›</button>
+              <h3>{{ monthLabel() }}</h3>
+              <app-dash-icon name="calendar-01" [size]="20" />
+              <button type="button" class="nav-btn" (click)="shiftMonth(1)"  [attr.aria-label]="'next_month' | translate">‹</button>
+            </div>
+          </div>
+          <div class="legend">
+            <b>{{ 'dashboard_v2_booking_status' | translate }}</b>
+            <span><i style="background:#1f6b45"></i>مكتمل ( {{ monthCounts().COMPLETED }} )</span>
+            <span><i style="background:#7f4c00"></i>قيد الانتظار ( {{ monthCounts().PENDING + monthCounts().CONFIRMED }} )</span>
+            <span><i style="background:#a23b2c"></i>ملغي ( {{ monthCounts().CANCELLED }} )</span>
+          </div>
+          <div class="calendar-body">
+            <div class="month-grid" role="grid" [attr.aria-label]="monthLabel()">
+              <div class="weekdays" role="row">@for (d of weekdays; track d) {<span role="columnheader">{{ d }}</span>}</div>
+              @for (week of weeks(); track $index) {
+                <div class="week" role="row">
+                  @for (day of week; track day.key) {
+                    <button type="button" role="gridcell" class="day" [class.out]="!day.inMonth" [class.selected]="day.key === selectedDay()"
+                      [attr.aria-selected]="day.key === selectedDay()" (click)="selectDay(day)">
+                      <span class="day-num">{{ day.day }}</span>
+                      @for (b of day.bookings.slice(0, 2); track b.id) {
+                        <span class="chip" [style.background]="bookingStatus[b.status].soft" [style.color]="bookingStatus[b.status].color">{{ bookingTime(b) }} · {{ firstName() }}</span>
+                      }
+                      @if (day.bookings.length > 2) {<span class="more">+{{ day.bookings.length - 2 }}</span>}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            <aside class="day-list">
+              <h3>{{ 'dashboard_v2_selected_day_s_bookings' | translate }}</h3>
+              <div class="day-meta">
+                <span>{{ selectedDayLabel() }}</span>
+                <span class="count-pill">{{ dayBookings().length }} حجوزات</span>
+              </div>
+              @for (b of dayBookings(); track b.id) {
+                <article class="booking-card" [style.--status]="bookingStatus[b.status].color">
+                  <div class="bc-head">
+                    <h4>{{ bookingTitle(b) }}</h4>
+                    <span class="status" [style.background]="bookingStatus[b.status].soft" [style.color]="bookingStatus[b.status].color">{{ bookingStatus[b.status].label }}</span>
+                  </div>
+                  <p class="bc-line"><span class="tile"><app-dash-icon name="user-02" [size]="14" /></span>{{ customer()!.fullName }}</p>
+                  <p class="bc-line"><span class="tile"><app-dash-icon name="briefcase-01" [size]="14" /></span>{{ bookingDate(b) }}</p>
+                  <hr />
+                  <div class="bc-foot">
+                    <p class="bc-line strong"><span class="tile"><app-dash-icon name="clock-01" [size]="14" /></span>{{ bookingTime(b) }}</p>
+                    <button type="button" class="details" (click)="openBookings()">{{ 'dashboard_v2_view_details' | translate }}</button>
+                  </div>
+                </article>
+              } @empty {
+                <p class="no-bookings">{{ 'dashboard_v2_no_bookings_for_this_day' | translate }}</p>
+              }
+            </aside>
+          </div>
+        </section>
+      }
+    }
+  }
+</div>
+
+<ng-template #pager let-total="total" let-page="page" let-set="set">
+  @if (total > 0) {
+    <nav class="pager"  [attr.aria-label]="'dashboard_v2_pagination' | translate">
+      <span class="range">عرض {{ rangeStart(total, page) }}–{{ rangeEnd(total, page) }} من {{ total }}</span>
+      <div class="pages">
+        <button [disabled]="page === 1" (click)="set.set(page - 1)"  [attr.aria-label]="'dashboard_v2_previous_page' | translate">‹</button>
+        <span class="current">{{ page }}</span>
+        <button [disabled]="page === pageCount(total)" (click)="set.set(page + 1)"  [attr.aria-label]="'dashboard_v2_next_page' | translate">›</button>
+      </div>
+      <span class="per-page">10 / صفحة</span>
+    </nav>
+  }
+</ng-template>
+
+<app-form-customer (ResSuccess)="onCustomerSaved()" [objdata]="editData()" [visible]="editVisible()" (visibleChange)="editVisible.set($event)"></app-form-customer>
+<app-form-create-case [visible]="createCaseVisible()" (visibleChange)="createCaseVisible.set($event)" [presetCustomerId]="customerId" (created)="onCaseCreated($event)"></app-form-create-case>
+<app-reminders-dialog [visible]="remindersVisible()" (visibleChange)="remindersVisible.set($event)" [objCase]="remindersCase()" (caseUpdated)="reloadCases()"></app-reminders-dialog>
+<app-contract-payments-dialog [visible]="paymentsVisible()" (visibleChange)="paymentsVisible.set($event)" [caseId]="paymentsCaseId()" [contractId]="paymentsContractId()"></app-contract-payments-dialog>
+<app-confirmation-delete [visibelConfirme]="!!confirmDelete()" (handelstatusConfirmation)="onDeleteConfirmed($event)"></app-confirmation-delete>

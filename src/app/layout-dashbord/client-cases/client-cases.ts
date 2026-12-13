@@ -1,3 +1,4 @@
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { Component, OnInit, signal, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -302,7 +303,7 @@ export class ClientCases implements OnInit {
   /** Return to the Users page we were filtered from (the banner only shows when
    *  we arrived there via a user badge). */
   goBackToUsers() {
-    this.router.navigate(['/dashboard/content/users']);
+    navigateDashboard(this.router, ['/dashboard/content/users']);
   }
 
   /** Drop the user/degree filters and reload — but keep the route's fixed
@@ -314,23 +315,23 @@ export class ClientCases implements OnInit {
     this.filterDegreeLabel.set('');
     // (onlyClosed is inside casesFilter, cleared by the reset above)
     // Strip the query params from the URL so a refresh/back doesn't re-apply the filter.
-    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+    navigateDashboard(this.router, [], { relativeTo: this.route, queryParams: {} });
   }
 
   onEditCase(item: IDataCase) {
-    this.router.navigate(['/dashboard/content/client-cases', item.id, 'edit']);
+    navigateDashboard(this.router, ['/dashboard/content/client-cases', item.id, 'edit']);
   }
 
   onCreateSessionReport(item: IDataCase) {
-    this.router.navigate(['/dashboard/content/session-reports', item.id]);
+    navigateDashboard(this.router, ['/dashboard/content/session-reports', item.id]);
   }
 
   onCreateFieldVisitReport(item: IDataCase) {
-    this.router.navigate(['/dashboard/content/field-visit-reports', item.id]);
+    navigateDashboard(this.router, ['/dashboard/content/field-visit-reports', item.id]);
   }
 
   onCreateLawyerFeesContract(item: IDataCase) {
-    this.router.navigate(['/dashboard/content/lawyer-fees-contract/case', item.id]);
+    navigateDashboard(this.router, ['/dashboard/content/lawyer-fees-contract/case', item.id]);
   }
 
   onManageReminders(item: IDataCase) {
@@ -354,7 +355,7 @@ export class ClientCases implements OnInit {
 
   onCreated(newCase: IDataCase) {
     this.visibelform.set(false);
-    this.router.navigate(['/dashboard/content/client-cases', newCase.id, 'edit']);
+    navigateDashboard(this.router, ['/dashboard/content/client-cases', newCase.id, 'edit']);
   }
 
   acceptAssignment(item: IDataCase, event: Event) {

@@ -1,3 +1,4 @@
+import { navigateDashboard } from '../../../core/utils/dashboard-navigation';
 import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -509,7 +510,7 @@ export class EditCase implements OnInit, OnDestroy {
         next: (res) => {
           this.loadedCase.set(res.data);
           this.assignmentActioning.set(false);
-          this.router.navigate(['/dashboard/content/client-cases']);
+          navigateDashboard(this.router, ['/dashboard/content/client-cases']);
         },
         error: () => this.assignmentActioning.set(false),
       });
@@ -585,6 +586,6 @@ export class EditCase implements OnInit, OnDestroy {
   }
 
   back() {
-    this.router.navigate(['/dashboard/content/client-cases']);
+    navigateDashboard(this.router, ['/dashboard/content/client-cases']);
   }
 }

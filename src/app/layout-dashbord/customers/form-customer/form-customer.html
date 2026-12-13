@@ -1,105 +1,69 @@
-<p-dialog maskStyleClass="backdrop-blur-sm" [(visible)]="visible" (onHide)="onClose()" [modal]="true"
-  [baseZIndex]="10000" styleClass="modern-modal" [style]="{ width: '90vw', maxWidth: '500px' }">
-
+<!-- Figma 253:30368 "نموذج إضافة عميل" — 584 wide, padding 28/24, 18px between rows. -->
+<p-dialog [(visible)]="visible" (onHide)="onClose()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
+  styleClass="client-modal" maskStyleClass="client-modal-mask" [style]="{ width: '584px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
-    <div class="modern-form-container">
-
-      <!-- Header -->
-      <div class="form-header">
-        <div class="header-content">
-          <h3>{{ (objData() ? 'edit_customer' : 'add_customer') | translate }}</h3>
-          <p class="subtitle">{{ 'details_customer' | translate }}</p>
+    <form class="client-form" [formGroup]="Form()" (ngSubmit)="onSubmitData()" novalidate>
+      <header class="form-head">
+        <span class="head-icon" aria-hidden="true"><app-dash-icon name="user-add-01" [size]="24" /></span>
+        <div class="head-text">
+          <h2>{{ objData() ? 'تعديل بيانات العميل' : 'إضافة عميل' }}</h2>
+          <p>{{ objData() ? 'حدّث بيانات العميل ثم احفظ التغييرات.' : 'أدخل بيانات العميل لإضافته إلى قائمة العملاء.' }}</p>
         </div>
-        <img src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="header-logo" />
-        <button class="close-icon-btn" (click)="closeDialog()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <button type="button" class="close" (click)="closeDialog()" aria-label="إغلاق"><app-dash-icon name="cancel-01" [size]="24" /></button>
+      </header>
+
+      <label class="field">
+        <span class="label">{{ 'full_name' | translate }}<b aria-hidden="true">*</b></span>
+        <input class="control" formControlName="fullName" placeholder="أدخل الاسم الكامل" type="text" autocomplete="name" />
+        @if (getControlName('fullName')?.invalid && getControlName('fullName')?.touched) {<small class="error">{{ 'dashboard_v2_full_name_is_required' | translate }}</small>}
+      </label>
+
+      <div class="field">
+        <span class="label" id="phone-label">{{ 'dashboard_v2_phone_number' | translate }}<b aria-hidden="true">*</b></span>
+        <div class="phone-row">
+          <p-select [options]="countries" [(ngModel)]="selectedCountry" [ngModelOptions]="{ standalone: true }" optionLabel="name"
+            [filter]="true" filterBy="name,code" styleClass="country-select" appendTo="body" ariaLabel="كود الدولة">
+            <ng-template pTemplate="selectedItem"><span class="country-selected"><span class="flag">{{ selectedCountry.flag }}</span><span dir="ltr">+{{ selectedCountry.code }}</span></span></ng-template>
+            <ng-template pTemplate="item" let-country><span class="country-option">{{ country.flag }} {{ country.name }} <span dir="ltr">+{{ country.code }}</span></span></ng-template>
+            <ng-template pTemplate="dropdownicon"><app-dash-icon name="arrow-down-01" [size]="18" /></ng-template>
+          </p-select>
+          <input class="control phone" formControlName="phone" [placeholder]="selectedCountry.example" type="tel" dir="ltr" autocomplete="tel-national" aria-labelledby="phone-label" />
+        </div>
+        @if (getControlName('phone')?.invalid && getControlName('phone')?.touched) {<small class="error">{{ 'dashboard_v2_phone_number_is_required' | translate }}</small>}
       </div>
 
-      <!-- Form -->
-      <form [formGroup]="Form()" (ngSubmit)="onSubmitData()" class="form-body">
+      <label class="field">
+        <span class="label">{{ 'email' | translate }}</span>
+        <input class="control" formControlName="email" placeholder="name@example.com" type="email" dir="ltr" autocomplete="email" />
+        @if (getControlName('email')?.invalid && getControlName('email')?.touched) {<small class="error">{{ 'dashboard_v2_invalid_email_address' | translate }}</small>}
+      </label>
 
-        <div class="inputs-wrapper">
-          <!-- Full Name -->
-          <div class="input-group">
-            <label>{{ 'full_name' | translate }}</label>
-            <div class="input-wrapper">
-              <i class="fa-regular fa-user input-icon"></i>
-              <input formControlName="fullName" placeholder="{{ 'full_name' | translate }}" type="text" />
-            </div>
-            <small class="error-msg" *ngIf="getControlName('fullName')?.invalid && getControlName('fullName')?.touched">
-              {{ 'filed_reqierd' | translate }}
-            </small>
-          </div>
+      <div class="field-row">
+        <label class="field">
+          <span class="label">{{ 'dashboard_v2_nationality' | translate }}</span>
+          <span class="select-wrap">
+            <select class="control" formControlName="nationality">
+              <option value="">{{ 'dashboard_v2_enter_nationality' | translate }}</option>
+              @for (c of countries; track c.code) {<option [value]="c.name">{{ c.name }}</option>}
+            </select>
+            <app-dash-icon name="arrow-down-01" [size]="18" />
+          </span>
+        </label>
+        <label class="field">
+          <span class="label">{{ 'client_id_number' | translate }}</span>
+          <input class="control" formControlName="nationalId" placeholder="أضف رقم هويتك" type="text" inputmode="numeric" />
+        </label>
+      </div>
 
-          <!-- Email -->
-          <div class="input-group">
-            <label>{{ 'email' | translate }}</label>
-            <div class="input-wrapper">
-              <i class="fa-regular fa-envelope input-icon"></i>
-              <input formControlName="email" placeholder="{{ 'email' | translate }}" type="email" />
-            </div>
-            <small class="error-msg" *ngIf="getControlName('email')?.invalid && getControlName('email')?.touched">
-              {{ 'vaild_email' | translate }}
-            </small>
-          </div>
+      <label class="field">
+        <span class="label">{{ 'location' | translate }}</span>
+        <input class="control" formControlName="location" placeholder="أضف موقعك" type="text" />
+      </label>
 
-          <!-- Phone -->
-          <div class="input-group">
-            <label>{{ 'phone' | translate }}</label>
-            <div class="input-wrapper phone-wrapper">
-              <p-select
-                [options]="countries"
-                [(ngModel)]="selectedCountry"
-                [ngModelOptions]="{ standalone: true }"
-                optionLabel="name"
-                [filter]="true"
-                filterBy="name,code"
-                styleClass="country-select"
-                appendTo="body">
-                <ng-template pTemplate="selectedItem">
-                  <span class="country-selected">
-                    {{ selectedCountry.flag }} +{{ selectedCountry.code }}
-                  </span>
-                </ng-template>
-                <ng-template pTemplate="item" let-country>
-                  <span class="country-option">
-                    {{ country.flag }} {{ country.name }} <span class="country-dial">+{{ country.code }}</span>
-                  </span>
-                </ng-template>
-              </p-select>
-              <input formControlName="phone" [placeholder]="selectedCountry.example" type="tel" class="phone-input" />
-            </div>
-            <small class="phone-hint">
-              <i class="fa-solid fa-circle-info"></i>
-              مثال: +{{ selectedCountry.code }} {{ selectedCountry.example }}
-            </small>
-            <small class="error-msg" *ngIf="getControlName('phone')?.invalid && getControlName('phone')?.touched">
-              {{ 'filed_reqierd' | translate }}
-            </small>
-          </div>
-
-          <!-- Location -->
-          <div class="input-group">
-            <label>{{ 'location' | translate }}</label>
-            <div class="input-wrapper">
-              <i class="fa-solid fa-location-dot input-icon"></i>
-              <input formControlName="location" placeholder="{{ 'location' | translate }}" type="text" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Actions -->
-        <div class="form-actions">
-          <button type="button" class="btn-secondary" (click)="closeDialog()">
-            {{ 'close' | translate }}
-          </button>
-          <button type="submit" class="btn-primary">
-            {{ 'submit' | translate }} <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-
-      </form>
-    </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">{{ objData() ? 'حفظ التغييرات' : 'إضافة عميل' }}</button>
+        <button type="button" class="btn-secondary" (click)="closeDialog()">{{ 'cancel' | translate }}</button>
+      </div>
+    </form>
   </ng-template>
 </p-dialog>

@@ -1,3 +1,4 @@
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { Component, OnInit, signal, TemplateRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -112,7 +113,7 @@ export class UnscheduledCases implements OnInit {
 
   /** Edit takes the user to the case editor, where a session can be scheduled. */
   onEditCase(item: IDataCase) {
-    this.router.navigate(['/dashboard/content/client-cases', item.id, 'edit']);
+    navigateDashboard(this.router, ['/dashboard/content/client-cases', item.id, 'edit']);
   }
 
   /** Open the reminders dialog to schedule a session for this case. */

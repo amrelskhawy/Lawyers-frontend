@@ -1,5 +1,8 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   CaseType,
   CASE_DEGREE_OPTIONS,
@@ -50,6 +53,9 @@ const MAX_CHIPS_PER_DAY = 3;
   styleUrl: './cases-calendar.scss',
 })
 export class CasesCalendar implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  private casesRequest?: Subscription;
+  readonly failed = signal(false);
   readonly weekdays = WEEKDAY_NAMES_AR;
   readonly maxChips = MAX_CHIPS_PER_DAY;
   /** Degree colors shown in the legend. */
@@ -87,25 +93,35 @@ export class CasesCalendar implements OnInit {
     private data: Data,
     private router: Router,
     private hijri: HijriCalendar,
+    private route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
     this.anchor.set(this.hijri.todayParts());
+    const selectedDay = this.route.snapshot.queryParamMap.get('day');
+    if (selectedDay && /^1[3-6]\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|30)$/.test(selectedDay)) {
+      const [iYear, iMonth, iDay] = selectedDay.split('-').map(Number);
+      this.anchor.set({ iYear, iMonth, iDay });
+      this.view.set('day');
+    }
     this.loadCases();
     if (this.canFilterByLawyer) this.loadLawyers();
   }
 
   // ── Data loading ─────────────────────────────────────────────────────────
   /** Fetch the cases whose session falls in the current view's Hijri range. */
-  private loadCases(): void {
+  loadCases(): void {
     const { from, to } = this.hijri.rangeFor(this.view(), this.anchor());
     this.loading.set(true);
-    this.data.get<{ data: IDataCase[] }>('cases', { from, to }).subscribe({
+    this.failed.set(false);
+    this.casesRequest?.unsubscribe();
+    this.casesRequest = this.data.get<{ data: IDataCase[] }>('cases', { from, to }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
         this.allCases.set(res?.data ?? []);
         this.loading.set(false);
       },
       error: () => {
+        this.failed.set(true);
         this.allCases.set([]);
         this.loading.set(false);
       },
@@ -113,7 +129,7 @@ export class CasesCalendar implements OnInit {
   }
 
   private loadLawyers(): void {
-    this.data.get<{ data: ILawyerOption[] }>('cases/lawyers').subscribe((res) => {
+    this.data.get<{ data: ILawyerOption[] }>('cases/lawyers').pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
       this.lawyerOptions.set(res?.data ?? []);
     });
   }
@@ -281,6 +297,6 @@ export class CasesCalendar implements OnInit {
     const sel = this.selectedCase();
     if (!sel) return;
     this.showCaseDialog.set(false);
-    this.router.navigate(['/dashboard/content/client-cases', sel.case.id, 'edit']);
+    navigateDashboard(this.router, ['/dashboard/content/client-cases', sel.case.id, 'edit']);
   }
 }
