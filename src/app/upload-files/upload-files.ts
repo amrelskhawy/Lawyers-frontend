@@ -2,8 +2,8 @@ import { Component, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { from } from 'rxjs';
-import { concatMap } from 'rxjs/operators';
+import { from, throwError } from 'rxjs';
+import { catchError, concatMap } from 'rxjs/operators';
 import { Data } from '../core/Servies/data';
 import { PUBLIC_LINK_TTL_HOURS } from '../core/utils/public-links';
 
@@ -106,15 +106,22 @@ export class UploadFiles implements OnInit {
     this.error.set('');
     from(files)
       .pipe(
-        concatMap((file) => {
-          const formData = new FormData();
-          formData.append('idNumber', this.idNumber);
-          formData.append('file', file);
-          return this.data.post<{ data: UploadedFile }>(
-            `public/case-upload/${this.token()}/upload`,
-            formData,
-          );
-        }),
+        concatMap((file) =>
+          // Read the bytes up front: a file that vanished or is cloud-only on the device
+          // fails here with a clear error instead of sending a truncated multipart body.
+          from(file.arrayBuffer()).pipe(
+            catchError(() => throwError(() => ({ error: { message: 'UPLOAD_INTERRUPTED' } }))),
+            concatMap((buffer) => {
+              const formData = new FormData();
+              formData.append('idNumber', this.idNumber);
+              formData.append('file', new Blob([buffer], { type: file.type }), file.name);
+              return this.data.post<{ data: UploadedFile }>(
+                `public/case-upload/${this.token()}/upload`,
+                formData,
+              );
+            }),
+          ),
+        ),
       )
       .subscribe({
         next: (res) => {
