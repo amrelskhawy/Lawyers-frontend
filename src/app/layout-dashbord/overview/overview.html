@@ -1,0 +1,132 @@
+<section class="overview" [attr.aria-busy]="loading()">
+  <header class="greeting">
+    <h1>{{ greeting() }}، {{ auth.currentUser()?.name }}</h1>
+    <p>{{ today | date:'EEEE d MMMM y':'+0300':language() }} · لديك {{ overview()?.counts?.todaySessions ?? '—' }} جلسات و{{ overview()?.counts?.tasks ?? '—' }} مهام اليوم</p>
+  </header>
+  @if (failed()) {
+    <div class="load-error" role="alert">{{ 'dashboard_v2_unable_to_load_overview' | translate }}<button (click)="load()">{{ 'dashboard_v2_retry' | translate }}</button></div>
+  }
+
+  <div class="kpis">
+    <article class="kpi tasks"><div class="kpi-top"><span class="kpi-label">{{ 'dashboard_v2_tasks_total' | translate }}</span><span class="icon-tile green"><span class="sprite folder"><img src="/assets/dashboard/31b56.png" alt="" /></span></span></div><strong>{{ overview()?.counts?.tasks ?? '—' }}</strong></article>
+    <article class="kpi"><div class="kpi-top"><span class="kpi-label">{{ 'dashboard_v2_sessions_this_week' | translate }}</span><span class="icon-tile gold"><span class="sprite calendar"><img src="/assets/dashboard/31b56.png" alt="" /></span></span></div><strong>{{ overview()?.counts?.weekSessions ?? '—' }}</strong><small>{{ overview()?.counts?.todaySessions ?? '—' }} منها اليوم</small><span class="kpi-trend gold"><small>{{ overview()?.counts?.todaySessions ?? '—' }} اليوم</small><img src="/assets/dashboard/33ee5.svg" alt="" /></span></article>
+    @if (frontDesk()) {
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">{{ 'dashboard_v2_new_customers' | translate }}</span><span class="icon-tile blue"><span class="sprite customer"><img src="/assets/dashboard/31b56.png" alt="" /></span></span></div><strong>{{ overview()?.counts?.newCustomers ?? '—' }}</strong><small>{{ customersDeltaLabel() }}</small>@if (customersDelta() !== null) {<span class="kpi-trend" [class.danger]="customersDelta()! < 0"><small>{{ customersDelta()! > 0 ? '+' : '' }}{{ customersDelta() }}٪</small><img [src]="customersDelta()! < 0 ? '/assets/dashboard/611cf.svg' : '/assets/dashboard/bf689.svg'" alt="" /></span>}</article>
+    } @else {
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">{{ 'dashboard_v2_active_cases' | translate }}</span><span class="icon-tile blue"><span class="sprite customer"><img src="/assets/dashboard/31b56.png" alt="" /></span></span></div><strong>{{ overview()?.counts?.activeCases ?? '—' }}</strong><small>{{ 'dashboard_v2_your_active_cases' | translate }}</small></article>
+    }
+    @if (manager()) {
+      <article class="kpi money"><div class="kpi-top"><span class="kpi-label">{{ 'dashboard_v2_outstanding_balance' | translate }}</span><span class="icon-tile"><img class="money-icon" src="/assets/dashboard/75363.png" alt="" /></span></div><strong>{{ overview()?.finance?.outstanding | number:'1.0-0' }} ر.س</strong><small>{{ overview()?.finance?.unpaidContracts ?? '—' }} فاتورة متأخرة</small><span class="kpi-trend danger"><small>{{ overview()?.finance?.unpaidContracts ?? '—' }} فاتورة</small><img src="/assets/dashboard/611cf.svg" alt="" /></span></article>
+    }
+  </div>
+
+  <div class="row finance-row">
+    @if (manager()) {
+      <article class="finance">
+        <header class="finance-head">
+          <h2>{{ 'dashboard_v2_revenue' | translate }}</h2>
+          <div class="periods" aria-label="فترة الإيرادات">
+            @for (period of periods; track period.months) {<button [class.active]="months() === period.months" [attr.aria-pressed]="months() === period.months" (click)="setPeriod(period.months)">{{ period.label | translate }}</button>}
+          </div>
+        </header>
+        <div class="revenue-total">
+          <div class="total"><span>{{ 'dashboard_v2_total_revenue' | translate }}</span><strong>{{ overview()?.finance?.revenue | number:'1.0-0' }} ر.س</strong></div>
+          <span>خلال آخر {{ periodLabel() }}</span>
+        </div>
+        <div class="finance-charts">
+          <section class="chart">
+            <h3><span>{{ 'dashboard_v2_revenue_distribution' | translate }}</span><small>{{ 'dashboard_v2_by_service_type' | translate }}</small></h3>
+            <div class="bar"><span [style.width.%]="feesPercent()"></span><i class="rest muted"></i></div>
+            <p><span class="legend"><i class="dot gold"></i>أتعاب المحاماة · {{ feesPercent() | number:'1.1-1' }}٪</span><b>{{ overview()?.finance?.feesRevenue | number:'1.0-0' }} ر.س</b></p>
+            <p><span class="legend"><i class="dot light"></i>الاستشارات · {{ consultingPercent() | number:'1.1-1' }}٪</span><b>{{ overview()?.finance?.consultingRevenue | number:'1.0-0' }} ر.س</b></p>
+          </section>
+          <section class="chart">
+            <h3><span>{{ 'dashboard_v2_collections' | translate }}</span><small>{{ collectedPercent() | number:'1.0-0' }}٪ محصّل</small></h3>
+            <div class="bar"><span [style.width.%]="collectedPercent()"></span><i class="rest"></i></div>
+            <p><span class="legend"><i class="dot gold"></i>{{ 'dashboard_v2_collected' | translate }}</span><b>{{ overview()?.finance?.collected | number:'1.0-0' }} ر.س</b></p>
+            <p><span class="legend"><i class="dot grey"></i>{{ 'dashboard_v2_uncollected' | translate }}</span><b>{{ overview()?.finance?.outstanding | number:'1.0-0' }} ر.س</b></p>
+          </section>
+        </div>
+      </article>
+    }
+    <section class="quick-actions"><h2>{{ 'dashboard_v2_quick_actions' | translate }}</h2><div class="actions-grid">
+      <button (click)="taskVisible = true"><span class="icon-tile"><app-dash-icon name="task-add-01" [size]="18" /></span>{{ 'add_task' | translate }}</button>
+      @if (manager()) {<a [routerLink]="'/dashboard/content/document-signer' | dashboardLink"><span class="icon-tile"><app-dash-icon name="signature" [size]="18" /></span>{{ 'dashboard_v2_sign_document' | translate }}</a>}
+      <a [routerLink]="'/dashboard/content/tasks' | dashboardLink"><span class="icon-tile"><app-dash-icon name="user-settings-01" [size]="18" /></span>{{ 'dashboard_v2_add_reminder' | translate }}</a>
+      @if (manager()) {<button (click)="articleVisible = true"><span class="icon-tile"><app-dash-icon name="file-add" [size]="18" /></span>{{ 'dashboard_v2_new_article' | translate }}</button>}
+      @if (frontDesk()) {<button (click)="customerVisible = true"><span class="icon-tile"><app-dash-icon name="user-add-01" [size]="18" /></span>{{ 'add_customer' | translate }}</button><button (click)="bookingVisible = true"><span class="icon-tile"><app-dash-icon name="calendar-add-01" [size]="18" /></span>{{ 'dashboard_v2_new_booking' | translate }}</button>}
+    </div></section>
+  </div>
+
+  <div class="row sessions-row">
+    <article class="card hearings">
+      <header class="hearings-head">
+        <div><h2>{{ 'dashboard_v2_upcoming_sessions' | translate }}</h2><small>أقرب {{ sessionsByDay().length }} أيام · {{ overview()?.sessions?.length ?? 0 }} قضية مجدولة</small></div>
+        @if (auth.currentUser()?.role !== 'RECEPTIONIST') {<a [routerLink]="'/dashboard/content/cases-calendar' | dashboardLink"><app-dash-icon name="calendar-01" />{{ 'dashboard_v2_view_all_sessions' | translate }}</a>}
+      </header>
+      <div class="days">
+        @for (group of sessionsByDay(); track group.day) {
+          <section class="hearing-day" [class.expanded]="expandedDays().has(group.day)">
+            <button class="day-heading" (click)="toggleDay(group.day)" [attr.aria-expanded]="expandedDays().has(group.day)">
+              <b class="day-number">{{ group.day | date:'d' }}</b>
+              <span class="day-text"><strong>{{ group.day | date:'EEEE، d MMMM y':'+0300':language() }}</strong><small>{{ group.sessions[0].sessionTime | time12:'ar' }} – {{ group.sessions[group.sessions.length - 1].sessionTime | time12:'ar' }}</small></span>
+              <em class="day-count">{{ countLabel(group.sessions.length) }}</em>
+              <span class="day-toggle"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M5 7.5 9 11.5l4-4" stroke="#8a7033" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            @if (expandedDays().has(group.day)) {
+              <div class="day-details">
+                <div class="session-labels"><span>{{ 'dashboard_v2_case_and_customer' | translate }}</span><span>{{ 'case_number_label' | translate }}</span><span>{{ 'dashboard_v2_session_time' | translate }}</span></div>
+                @for (session of group.sessions.slice(0, 2); track session.id) {
+                  <a class="session-row" [routerLink]="(['/dashboard/content/client-cases', session.id, 'edit']) | dashboardLink"><span class="case"><b>{{ caseType(session) }}</b><small>{{ session.customer?.fullName }} · {{ session.courtName || '—' }}</small></span><span class="number">{{ session.caseNumber || '—' }}</span><time>{{ session.sessionTime | time12:'ar' }}</time></a>
+                }
+                <a class="all-day" [routerLink]="(auth.currentUser()?.role === 'RECEPTIONIST' ? '/dashboard/content/client-cases' : '/dashboard/content/cases-calendar') | dashboardLink" [queryParams]="{ day: group.sessions[0].sessionHijriDate }"><span>عرض {{ group.sessions.length < 2 ? group.sessions.length : 2 }} من {{ group.sessions.length }} قضايا</span><b>عرض كل قضايا اليوم ({{ group.sessions.length }}) ←</b></a>
+              </div>
+            }
+          </section>
+        } @empty {<div class="empty-state">{{ loading() ? 'جارٍ تحميل الجلسات…' : 'لا توجد جلسات قادمة' }}</div>}
+      </div>
+      <small class="hint">{{ 'dashboard_v2_select_a_day_to_show_its_sessions' | translate }}</small>
+    </article>
+    <article class="card my-tasks"><header><h2>{{ 'task_scope_created' | translate }}</h2><a [routerLink]="'/dashboard/content/tasks' | dashboardLink">{{ 'task_scope_all' | translate }}</a></header>
+      <div class="task-list">
+        @for (task of overview()?.tasks ?? []; track task.id) {
+          <label class="task" [class.done]="task.status === 'DONE'">
+            <input type="checkbox" [checked]="task.status === 'DONE'" [disabled]="!task.canChangeStatus || pendingTask() !== null" (change)="toggleTask(task)" />
+            <span class="checkbox"><app-dash-icon name="tick-01" [size]="14" /></span>
+            <span class="info"><b>{{ task.title }}</b><small [class.today]="dueLabel(task) === text('contract_day')">{{ dueLabel(task) }}</small></span>
+          </label>
+        } @empty {<div class="empty-state">{{ loading() ? 'جارٍ تحميل المهام…' : 'لا توجد مهام' }}</div>}
+      </div>
+    </article>
+  </div>
+
+  <div class="row bottom-row">
+    @if (frontDesk()) {
+      <article class="card list-card"><header><h2>{{ 'dashboard_v2_consultation_bookings' | translate }}</h2><a [routerLink]="'/dashboard/content/reservations' | dashboardLink">{{ 'dashboard_v2_all_bookings' | translate }}</a></header>
+        @for (booking of overview()?.bookings ?? []; track booking.id) {
+          <a class="item" [routerLink]="'/dashboard/content/reservations' | dashboardLink"><span class="avatar">{{ booking.customer.fullName.charAt(0) }}</span><span class="info"><b>{{ booking.customer.fullName }} · {{ booking.service.name_ar }}</b><small>{{ booking.date | date:'d MMMM':'+0300':language() }} · {{ booking.startTime | time12:'ar' }}</small></span><em class="chip" [class.confirmed]="booking.status === 'CONFIRMED'">{{ booking.status === 'CONFIRMED' ? 'مؤكد' : 'بانتظار التأكيد' }}</em></a>
+        } @empty {<p class="empty-state">{{ 'dashboard_v2_no_upcoming_bookings' | translate }}</p>}
+      </article>
+    }
+    <article class="card list-card"><header><h2>{{ 'customer_meetings' | translate }}</h2><a [routerLink]="'/dashboard/content/customer-meetings' | dashboardLink">{{ 'dashboard_v2_view_all' | translate }}</a></header>
+      @for (prospect of overview()?.prospects ?? []; track prospect.id) {
+        <div class="item"><span class="avatar">{{ prospect.customer?.fullName?.charAt(0) }}</span><a class="info" [routerLink]="(['/dashboard/content/client-cases', prospect.id, 'edit']) | dashboardLink"><b>{{ prospect.customer?.fullName }}</b><small>{{ caseType(prospect) }}</small></a>
+          @if (manager()) {<button class="convert" role="switch" aria-checked="false" [disabled]="pendingProspect() !== null" (click)="convertProspect(prospect)"><span>{{ 'dashboard_v2_convert_to_customer' | translate }}</span><i class="switch"></i></button>}
+        </div>
+      } @empty {<p class="empty-state">{{ 'dashboard_v2_no_prospective_customers' | translate }}</p>}
+    </article>
+    @if (auth.currentUser()?.role === 'ADMIN') {
+      <article class="card activity"><header><h2>{{ 'activity_logs' | translate }}</h2><a [routerLink]="'/dashboard/content/activity-logs' | dashboardLink">{{ 'dashboard_v2_view_all' | translate }}</a></header>
+        <div class="timeline">
+          @for (log of overview()?.activity ?? []; track log.id) {
+            <a class="activity-row" [routerLink]="'/dashboard/content/activity-logs' | dashboardLink"><span class="dot-wrap"><i></i></span><span class="info"><b>{{ log.user?.name }} · {{ actionLabel(log.action) }} {{ resourceLabel(log.resource) }}</b><small>{{ log.createdAt | date:'d MMM، h:mm a':'+0300':language() }}</small></span></a>
+          } @empty {<p class="empty-state">{{ 'dashboard_v2_no_recent_activity' | translate }}</p>}
+        </div>
+      </article>
+    }
+  </div>
+</section>
+@if (taskVisible) {<app-form-task [(visible)]="taskVisible" (success)="load()"></app-form-task>}
+@if (customerVisible) {<app-form-customer [(visible)]="customerVisible" (ResSuccess)="load()"></app-form-customer>}
+@if (bookingVisible) {<app-manual-booking-form [(visible)]="bookingVisible" (bookingCreated)="load()"></app-manual-booking-form>}
+@if (articleVisible) {<app-form-article [(visible)]="articleVisible"></app-form-article>}

@@ -28,6 +28,7 @@ import { DilogBooking } from './reservations/dilog-booking/dilog-booking';
 import { ManualBookingForm } from './reservations/manual-booking-form/manual-booking-form';
 import { Customers } from './customers/customers';
 import { FormCustomer } from './customers/form-customer/form-customer';
+import { ClientDetails } from './customers/client-details/client-details';
 import { ShowCustomerData } from './customers/show-customer-data/show-customer-data';
 import { Organizers } from './organizers/organizers';
 import { OrganizerForm } from './organizers/form/form';
@@ -38,6 +39,7 @@ import { RemindersDialog } from './client-cases/reminders-dialog/reminders-dialo
 import { RejectAssignmentDialog } from './client-cases/reject-assignment-dialog/reject-assignment-dialog';
 import { EditCase } from './client-cases/edit-case/edit-case';
 import { CaseReportTemplate } from './client-cases/case-report-template/case-report-template';
+import { CaseFile } from './client-cases/case-file/case-file';
 import { SessionReport } from './session-report/session-report';
 import { SessionReportTemplate } from './session-report/session-report-template/session-report-template';
 import { SessionReportsList } from './session-reports-list/session-reports-list';
@@ -72,9 +74,18 @@ import { ShowArticleData } from './articles/show-article-data/show-article-data'
 import { Feedback } from './feedback/feedback';
 import { BroadcastDialog } from './broadcast-dialog/broadcast-dialog';
 import { BroadcastHistory } from './broadcast-history/broadcast-history';
+import { Overview } from './overview/overview';
+import { DashIcon } from '../shared/dash-icon/dash-icon';
+import { DashboardMetrics } from '../shared/dashboard-metrics/dashboard-metrics';
+import { MobileCaseCard } from '../shared/mobile-case-card';
+import { BookingCalendar } from '../shared/booking-calendar/booking-calendar';
+import { FollowUpReport } from './follow-up-report/follow-up-report';
 
 @NgModule({
   declarations: [
+    FollowUpReport,
+    BookingCalendar,
+    Overview,
     Menue,
     Content,
     Holidays,
@@ -93,6 +104,7 @@ import { BroadcastHistory } from './broadcast-history/broadcast-history';
     ManualBookingForm,
     Customers,
     FormCustomer,
+    ClientDetails,
     ShowCustomerData,
     Organizers,
     OrganizerForm,
@@ -102,6 +114,7 @@ import { BroadcastHistory } from './broadcast-history/broadcast-history';
     RejectAssignmentDialog,
     EditCase,
     CaseReportTemplate,
+    CaseFile,
     SessionReport,
     SessionReportTemplate,
     SessionReportsList,
@@ -132,6 +145,9 @@ import { BroadcastHistory } from './broadcast-history/broadcast-history';
     BroadcastHistory,
   ],
   imports: [
+    DashboardMetrics,
+    MobileCaseCard,
+    DashIcon,
     CommonModule,
     LayoutDashbordRoutingModule,
     SharedModule,

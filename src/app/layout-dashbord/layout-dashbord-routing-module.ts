@@ -6,9 +6,11 @@ import { Holidays } from './holidays/holidays';
 import { AddServies } from './add-servies/add-servies';
 import { Reservations } from './reservations/reservations';
 import { Users } from './users/users';
+import { ClientDetails } from './customers/client-details/client-details';
 import { Customers } from './customers/customers';
 import { ClientCases } from './client-cases/client-cases';
 import { EditCase } from './client-cases/edit-case/edit-case';
+import { CaseFile } from './client-cases/case-file/case-file';
 import { SessionReport } from './session-report/session-report';
 import { SessionReportsList } from './session-reports-list/session-reports-list';
 import { FieldVisitReport } from './field-visit-report/field-visit-report';
@@ -25,6 +27,8 @@ import { Tasks } from './tasks/tasks';
 import { Articles } from './articles/articles';
 import { Feedback } from './feedback/feedback';
 import { BroadcastHistory } from './broadcast-history/broadcast-history';
+import { Overview } from './overview/overview';
+import { FollowUpReport } from './follow-up-report/follow-up-report';
 
 const routes: Routes = [
   {
@@ -32,10 +36,22 @@ const routes: Routes = [
     component: Content,
     canActivate: [securityAuthGuard],
     children: [
-      // ── Home / Reservations ──────────────────────────────────────────────
-      // LAWYER is redirected to client-cases in content.ts (ngOnInit redirect)
+      {
+        path: 'follow-up-report/:caseId', component: FollowUpReport,
+        canActivate: [roleGuard('ADMIN', 'MODERATOR', 'LAWYER', 'CONSULTANT')],
+      },
+      {
+        path: 'follow-up-report/:caseId/:reportId', component: FollowUpReport,
+        canActivate: [roleGuard('ADMIN', 'MODERATOR', 'LAWYER', 'CONSULTANT')],
+      },
       {
         path: '',
+        component: Overview,
+        pathMatch: 'full',
+        canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT')],
+      },
+      {
+        path: 'reservations',
         component: Reservations,
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST')],
       },
@@ -84,6 +100,11 @@ const routes: Routes = [
         component: Customers,
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST')],
       },
+      {
+        path: 'customers/:id',
+        component: ClientDetails,
+        canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST')],
+      },
 
       // ── All roles: cases ─────────────────────────────────────────────────
       // (Lawyers see only assigned cases — enforced server-side)
@@ -99,6 +120,11 @@ const routes: Routes = [
         path: 'customer-meetings',
         component: ClientCases,
         data: { fixedFilter: { isRealCustomer: 'false' } },
+        canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT')],
+      },
+      {
+        path: 'client-cases/:id',
+        component: CaseFile,
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT')],
       },
       {
@@ -226,6 +252,14 @@ const routes: Routes = [
     ],
   },
 ];
+
+// V1 retains its original screens; V2 is an explicit opt-in route.
+const previewRoute = { ...routes[0], path: 'v2', data: { dashboardV2: true } };
+routes.splice(0, routes.length,
+  { path: '', redirectTo: 'content', pathMatch: 'full' },
+  { path: 'content', loadChildren: () => import('../dashboard-v1/layout-dashbord-module').then(m => m.LayoutDashbordModule) },
+  previewRoute,
+);
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],

@@ -1,86 +1,79 @@
+// Dashboard shell — Figma "Overview – نظرة عامة" (1440 frame: 275 sidebar + 1165 main).
+:host {
+  display: block;
+  --dash-ink: #1f1f2d; --dash-muted: #6b7280; --dash-gold: #8a7033; --dash-border: #dde0e5; --dash-subtle: #f8f9fa;
+  --dash-hover: #f4f4f7; --dash-gold-soft: #fbf7ed; --dash-shadow: 0 4px 4px #ededed;
+  --primary-navy: #1f1f2d; --accent-gold: #8a7033; --golden-bronze: #8a7033;
+  --font-body: 'IBM Plex Sans Arabic', sans-serif; --font-display: 'IBM Plex Sans Arabic', sans-serif;
+}
 .content {
-  display: flex;
+  min-height: 100vh; overflow-x: clip; color: var(--dash-ink); font-family: var(--font-body);
+  // Figma fill: linear 128.49°, gold/700 @ 93% → neutral/50, measured over the 1440×1605 frame.
+  background: linear-gradient(128.49deg, rgba(138, 112, 51, .93) -93.1%, #f8f9fa 18.91%) top left / 100% 1605px no-repeat, #f8f9fa;
 }
-
 .menue {
-  position: fixed;
-  width: 20%;
-  height: 100vh;
-  transition: 0.3s linear;
- z-index: 555 !important;
-  overflow: hidden;
-  white-space: nowrap;
-  box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05), -4px 0 15px rgba(0, 0, 0, 0.05);
-      background-color: var(--white-color);
-  border-inline-end: 2px solid var(--golden-bronze);
-  inset-inline-start: 0;
+  position: fixed; inset-inline-start: 0; top: 0; bottom: 0; width: 275px; z-index: 1100;
+  background: #fff; border: 1px solid #f8f9fa; border-radius: 28px; box-shadow: 0 8px 32px rgba(15, 18, 23, .04); overflow: hidden;
+}
+.content-dashbord { margin-inline-start: 275px; padding: 28px 32px 48px; min-width: 0; }
+.menue.collapsed { width: 76px; } .content-dashbord.collapsed { margin-inline-start: 76px; }
+
+.dashboard-topbar {
+  height: 66px; background: #fff; display: flex; align-items: center; justify-content: space-between;
+  padding: 12px; border-radius: 12px; box-shadow: var(--dash-shadow); margin-bottom: 24px;
+}
+.dashboard-search {
+  height: 42px; width: 430px; max-width: 50%; display: flex; gap: 8px; align-items: center;
+  border: 1px solid var(--dash-border); border-radius: 12px; padding: 0 14px; background: #fff; color: var(--dash-muted);
+}
+.dashboard-search input {
+  min-width: 0; flex: 1; border: 0; outline: none; background: transparent; padding: 0;
+  font: 400 14px/21px var(--font-body); color: var(--dash-ink);
+  &::placeholder { color: var(--dash-muted); opacity: 1; }
+}
+.account-tools { display: flex; align-items: center; gap: 12px; }
+.notification-button {
+  position: relative; width: 40px; height: 40px; border: 1px solid var(--dash-border); border-radius: 12px;
+  display: grid; place-items: center; background: #fff; color: var(--dash-muted);
+}
+.notification-button .count {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 3px; box-sizing: border-box;
+  display: grid; place-items: center; border: 2px solid #fff; border-radius: 999px; background: #c0392b; color: #fff;
+  font: 700 10px/1 var(--font-body);
+}
+.account-profile { height: 38px; min-width: 160px; max-width: 260px; padding: 0 12px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; border-radius: 12px; }
+.account-avatar { width: 32px; height: 32px; border-radius: 18px; background: #eaf1fb; color: #1d4e89; display: grid; place-items: center; flex-shrink: 0; }
+.account-name { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: right; }
+.account-name b { font: 700 14px/21px var(--font-body); color: var(--dash-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.account-name small { font: 400 11px/17px var(--font-body); color: var(--dash-muted); }
+.account-arrow { color: var(--dash-muted); }
+.account-profile { border: 0; background: transparent; cursor: pointer; }
+.account-menu-anchor { position: relative; }
+.account-popover { position: absolute; inset-inline-end: 0; top: calc(100% + 12px); min-width: 230px; max-width: 300px; background: #fff; border: 1px solid #dde0e5; border-radius: 12px; padding: 16px; box-shadow: 0 12px 36px #1f1f2d1a; z-index: 1200; display: flex; flex-direction: column; gap: 8px; }
+.account-popover small { overflow-wrap: anywhere; color: #6b7280; }
+.account-popover button { display: flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: #fdf5f3; color: #a23b2c; padding: 10px; font: inherit; font-size: 13px; cursor: pointer; }
+
+.mobile-menu, .mobile-brand { display: none; } .sidebar-backdrop { display: none; }
+.dashboard-page-title { margin-bottom: 24px; } .dashboard-page-title p { font-size: 12px; color: var(--dash-muted); margin: 0 0 8px; } .dashboard-page-title h1 { font-size: 26px; margin: 0; }
+main { min-width: 0; }
+.dashboard-version-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-bottom: 20px; padding: 10px 14px; border: 1px solid #e9dfc5;
+  border-radius: 12px; background: #fbf7ed; color: #705927; font-size: 12px;
+  a { margin-inline-start: auto; color: #705927; font-weight: 600; text-decoration: none; }
+  a:focus-visible { outline: 2px solid #8a7033; outline-offset: 4px; }
+  .preview-badge { padding: 3px 8px; border-radius: 6px; background: #fff; font-weight: 600; }
 }
 
-.content-dashbord {
-  position: relative;
-  width: 80%;
-  height: 100%;
-  padding:0 20px;
-  transition: 0.3s linear;
-  color: var(--black-color);
-  height: 100vh;
-  margin-inline-start: 20%;
-  display: flex;
-  flex-direction: column;
-}
-
-// Let routed pages fill the height left under the top drawer and scroll
-// internally instead of growing the whole viewport.
-.content-dashbord > main {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-}
-
-.menue.collapsed {
-  width: 5%;
-}
-
-.content-dashbord.collapsed {
-  width: 95%;
-  margin-inline-start: 5%;
-}
-
-
+@media (max-width: 1100px) and (min-width: 768px) { .menue { width: 235px; } .content-dashbord { margin-inline-start: 235px; padding: 24px; } }
 @media (max-width: 767px) {
-  .menue {
-    width: 0;
-  }
-  .content-dashbord {
-    width: 100%;
-    margin-inline-start: 0;
-  }
-
-  .menue.collapsed {
-    width: 80%;
-  }
-
-  .content-dashbord.collapsed {
-    width: 100%;
-    margin-inline-start: 0;
-  }
+  .menue { width: min(300px, 85vw); display: none; border-radius: 20px 0 0 20px; } .menue.collapsed { display: block; width: min(300px, 85vw); }
+  .content-dashbord, .content-dashbord.collapsed { margin-inline-start: 0; padding: 16px; }
+  .dashboard-topbar { background: transparent; box-shadow: none; padding: 0; margin-bottom: 24px; height: 55px; flex-direction: row-reverse; }
+  .mobile-brand { display: block; width: 65px; height: 55px; object-fit: contain; }
+  .mobile-menu { display: grid; place-items: center; width: 36px; height: 36px; background: none; border: 0; color: var(--dash-ink); font-size: 20px; }
+  .dashboard-search, .account-tools { display: none; }
+  .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 1090; border: 0; background: #1f1f2d66; }
+  .dashboard-page-title { margin-bottom: 20px; } .dashboard-page-title h1 { font-size: 22px; }
 }
-
-@media (min-width: 767px) and (max-width: 1200px) {
-  .menue {
-    width: 30%;
-  }
-  .content-dashbord {
-    width: 70%;
-    margin-inline-start: 30%;
-  }
-
-  .menue.collapsed {
-    width: 7%;
-  }
-
-  .content-dashbord.collapsed {
-    width: 93%;
-    margin-inline-start: 7%;
-  }
-}
+.content-dashbord:has(app-dashboard-crud-page, app-client-details, app-broadcast-history, app-activity-logs, app-case-file) .dashboard-page-title { display: none; }

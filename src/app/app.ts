@@ -4,6 +4,7 @@ import { filter } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { Seo } from './core/Servies/seo';
 import { GoogleTagManagerService } from 'angular-google-tag-manager';
+import { environment } from './environments/environment';
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
@@ -28,7 +29,7 @@ export class App implements OnInit {
           pageName: item.url
         };
 
-        this.gtmService.pushTag(gtmTag);
+        if (environment.gtmId) this.gtmService.pushTag(gtmTag);
       }
     });
   }

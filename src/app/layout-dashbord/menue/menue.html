@@ -1,70 +1,31 @@
-<div class="sidebar-wrapper" [ngClass]="{ collpasedMenue: statusMenue() && !widthScreen() }">
-  <div class="top-menue" [ngClass]="{ collpasedMenue: statusMenue() && !widthScreen() }">
-    <button [attr.aria-label]="'Toggle_MENU' | translate" class="toggle-btn" (click)="onToggelMenue()"><i class="fa-solid fa-bars"></i></button>
-    <button [attr.aria-label]="'Close_Menu' | translate" class="close-btn" (click)="onCloselMenue()"><i class="fa-solid fa-xmark"></i></button>
-    @if (widthScreen() || !statusMenue()){
-    <app-translation></app-translation>
-    }
-  </div>
-
-  <section class="content-menue">
-    <div class="logo-container">
-      <img [ngClass]="{ collpasedMenue: statusMenue() }" height="70" src="/assets/Img/LOGO-GOLD.svg" alt="Logo"
-        class="logo-header" />
-    </div>
-
-    <ul class="nav-list" [ngClass]="{ collpasedMenue: statusMenue() && !widthScreen() }">
-      @for (item of ListMenue(); track $index) {
-      <li class="nav-item" (click)="onCloselMenue()" routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }" [routerLink]="item.route"
-        [ngClass]="{ collpasedMenue: statusMenue() && !widthScreen() }">
-        <span class="nav-icon">
-          <i [class]="item.icon"></i>
-          <!-- Collapsed rail has no room for the label, so the count rides the
-               icon itself — same cue, smaller footprint. -->
-          @if (item.badge && taskCount.openCount() > 0 && statusMenue() && !widthScreen()) {
-          <span class="nav-badge nav-badge-dot">{{ taskCount.openCount() }}</span>
+<div class="sidebar-wrapper" [class.rail]="statusMenue() && !widthScreen()">
+  <header class="sidebar-brand"><a [routerLink]="'/dashboard/content' | dashboardLink"  [attr.aria-label]="'dashboard_v2_overview' | translate"><img src="/assets/Img/LOGO-GOLD.svg" alt="شركة سعد البقمي" /></a><button class="close-menu"  [attr.aria-label]="'Close_Menu' | translate" (click)="onCloselMenue()">×</button></header>
+  <nav class="sidebar-nav" [attr.aria-label]="'dashboard_v2_main_navigation' | translate">
+    <section class="nav-home">
+      <span class="section-label">{{ 'NAV_HOME' | translate }}</span>
+      <div class="home-links">
+        @for (item of homeLinks(); track item.route) {
+          <a class="nav-link" [routerLink]="(item.route) | dashboardLink" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="widthScreen() && onCloselMenue()" [attr.title]="item.label | translate"><app-dash-icon [name]="item.icon" /><span>{{ item.label | translate }}</span></a>
+        }
+      </div>
+    </section>
+    @for (section of sections(); track section.title) {
+      <section class="nav-section" [class.open]="openSections().has(section.title)">
+        <button class="section-toggle" (click)="toggleSection(section.title)" [attr.aria-expanded]="openSections().has(section.title)"><app-dash-icon class="section-icon" [name]="section.icon" /><span>{{ section.title | translate }}</span><app-dash-icon class="chevron" name="arrow-down-01" /></button>
+        <div class="section-links" [class.expanded]="openSections().has(section.title) || (statusMenue() && !widthScreen())">
+          @for (item of section.links; track item.route) {
+            <a class="nav-link sub" [routerLink]="(item.route) | dashboardLink" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="widthScreen() && onCloselMenue()" [attr.title]="item.label | translate"><app-dash-icon [name]="item.icon" /><span>{{ item.label | translate }}</span>@if (item.badge && taskCount.openCount() > 0) {<b class="nav-badge">{{ taskCount.openCount() }}</b>}</a>
           }
-        </span>
-        @if (widthScreen() || !statusMenue()) {
-        <span class="nav-text">{{ item.name | translate }}</span>
-        @if (item.badge && taskCount.openCount() > 0) {
-        <span class="nav-badge">{{ taskCount.openCount() }}</span>
-        }
-        }
-      </li>
-      }
-    </ul>
-  </section>
-
-  <div class="menue-footer" [ngClass]="{ collpasedMenue: statusMenue() && !widthScreen() }">
-    @if (canManageWorkDay()) {
-    <button [attr.aria-label]="'Work_Day' | translate" class="action-btn work-btn" (click)="openWorkDay()">
-      <i class="fa-solid fa-business-time"></i>
-      <span *ngIf="widthScreen() || !statusMenue()">{{ 'Work_Day' | translate }}</span>
-    </button>
+        </div>
+      </section>
     }
-
-    @if (pwa.installable()) {
-    <button [attr.aria-label]="'pwa_install_title' | translate" class="action-btn install-btn"
-      (click)="onInstall()" [disabled]="pwa.installing()">
-      <i class="fa-solid" [ngClass]="pwa.installing() ? 'fa-spinner fa-spin' : 'fa-download'"></i>
-      <span *ngIf="widthScreen() || !statusMenue()">{{ 'pwa_install_title' | translate }}</span>
-    </button>
-    }
-
-    <button [attr.aria-label]="'logout' | translate" class="action-btn logout-btn" (click)="onLogout()">
-      <i class="fa-solid fa-arrow-right-from-bracket"></i>
-      <span *ngIf="widthScreen() || !statusMenue()">{{ 'logout' | translate }}</span>
-    </button>
-
-    <app-form-work-days [(visible)]="visibelform"></app-form-work-days>
-
-    @if (widthScreen() || !statusMenue()) {
-    <div class="info-card">
-      <img width="100" src="/assets/Img/NAME-GOLD.svg" alt="logo" />
-      <p>{{ 'features_company' | translate }}</p>
+  </nav>
+  <footer class="sidebar-footer">
+    @if (pwa.installable()) {<div class="install-card"><img class="install-glow soft" src="/assets/dashboard/9142b.svg" alt="" /><img class="install-glow gold" src="/assets/dashboard/3d6b9.svg" alt="" /><h3>{{ 'dashboard_v2_your_office_closer_to_you' | translate }}</h3><p>{{ 'dashboard_v2_all_your_tools_one_click_away' | translate }}</p><button (click)="onInstall()" [disabled]="pwa.installing()"><app-dash-icon name="download-03" [size]="18" />{{ 'pwa_install_title' | translate }}</button></div>}
+    <div class="footer-actions">
+      @if (canManageWorkDay()) {<button (click)="openWorkDay()"><app-dash-icon name="calendar-01" /><span>{{ 'Work_Day' | translate }}</span></button>}
+      <button class="logout" (click)="onLogout()"><app-dash-icon name="logout-01" /><span>{{ 'logout' | translate }}</span></button>
     </div>
-    }
-  </div>
+    @if (canManageWorkDay() && visibelform()) {<app-form-work-days [(visible)]="visibelform"></app-form-work-days>}
+  </footer>
 </div>

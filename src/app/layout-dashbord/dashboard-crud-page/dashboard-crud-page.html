@@ -1,35 +1,68 @@
-<app-top-grid (search)="onSearch($event)" [page]="page" [showAddButton]="showAddButton" [showBroadcastButton]="showBroadcastButton" [broadcastLabel]="broadcastLabel" (visibelformadd)="addNew.emit()" (broadcast)="broadcast.emit()"></app-top-grid>
+<div class="crud-page">
+  <header class="page-head">
+    <div class="page-title">
+      <p class="crumbs">{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ title() | translate }}</p>
+      <div class="title-row">
+        <h1>{{ title() | translate }}</h1>
+        @if (dataStatus() !== 'loading') {<span class="count">({{ total() }})</span>}
+      </div>
+      @if (pageSubtitle) {<p class="subtitle">{{ pageSubtitle }}</p>}
+    </div>
+    <div class="page-actions">
+      @if (showBroadcastButton) {<button class="btn-secondary" (click)="broadcast.emit()">{{ broadcastLabel | translate }}<app-dash-icon name="message-multiple-01" [size]="24" /></button>}
+      @if (showAddButton && page !== 'Admin') {<button class="btn-primary" (click)="addNew.emit()">{{ addLabel | translate }}<app-dash-icon name="add-01" [size]="24" /></button>}
+    </div>
+  </header>
 
-<ng-content></ng-content>
+  <ng-content select="[crudSummary]"></ng-content>
 
-<app-confirmation-delete [visibelConfirme]="visibelConfirme()" (handelstatusConfirmation)="onHandelStatusConfirmation($event)"></app-confirmation-delete>
+  <div class="filters-card">
+    <label class="search-field">
+      <app-dash-icon name="search-01" [size]="20" />
+      <input #searchInput [value]="searchText()" (input)="onSearch(searchInput.value)" (keyup.enter)="onSearch(searchInput.value)" (search)="onSearch(searchInput.value)" type="search" [placeholder]="searchPlaceholder"  [attr.aria-label]="'dashboard_v2_search' | translate" />
+    </label>
+    <ng-content select="[crudFilters]"></ng-content>
+    @if (bulkDeleteEndpoint && selectable) {
+      <button class="bulk-delete" [disabled]="selectedItems().length === 0" (click)="onBulkDelete()" [attr.aria-label]="'dashboard_v2_delete_selected' | translate: { count: selectedItems().length }" [title]="'dashboard_v2_delete_selected' | translate: { count: selectedItems().length }"><app-dash-icon name="delete-02" [size]="24" /></button>
+    }
+  </div>
 
-@if (bulkDeleteEndpoint) {
-  <app-confirmation-delete [visibelConfirme]="visibelConfirmeBulk()" (handelstatusConfirmation)="onHandelBulkDeleteConfirmation($event)"></app-confirmation-delete>
-}
+  <ng-content></ng-content>
 
-<div class="table-wrapper">
-  @if (selectable && selectedItems().length > 0) {
-    <button class="bulk-delete-btn" (click)="onBulkDelete()">
-      <i class="fa-solid fa-trash"></i> {{ 'delete_selected' | translate }} ({{ selectedItems().length }})
-    </button>
+  <app-confirmation-delete [visibelConfirme]="visibelConfirme()" (handelstatusConfirmation)="onHandelStatusConfirmation($event)"></app-confirmation-delete>
+  @if (bulkDeleteEndpoint) {
+    <app-confirmation-delete [visibelConfirme]="visibelConfirmeBulk()" (handelstatusConfirmation)="onHandelBulkDeleteConfirmation($event)"></app-confirmation-delete>
   }
-  <app-table [data]="data()" [bodyTable]="columns" [no_data]="dataStatus()" [selectable]="selectable" [columnTemplates]="columnTemplates" (selectionChange)="onSelectionChange($event)">
-    <ng-template let-item>
-      <ng-container *ngTemplateOutlet="actionsTemplate; context: {$implicit: item, delete: deleteHandler}"></ng-container>
-    </ng-template>
-  </app-table>
+
+  @if (failed()) {
+    <div class="table-error" role="alert"><p>{{ 'dashboard_v2_load_error' | translate }}</p><button type="button" (click)="loadData()">{{ 'dashboard_v2_retry' | translate }}</button></div>
+  } @else {
+  <div class="table-card" [attr.aria-busy]="dataStatus() === 'loading'">
+    <ng-template #mobileRow let-item><ng-container *ngTemplateOutlet="mobileTemplate; context: { $implicit: item, delete: deleteHandler }" /></ng-template>
+    <app-table [data]="data()" [bodyTable]="columns" [no_data]="dataStatus()" [selectable]="selectable" [mobileTemplate]="mobileTemplate ? mobileRow : null" [columnTemplates]="columnTemplates" [externalSort]="true" (sortChange)="onSort($event)" (selectionChange)="onSelectionChange($event)">
+      <ng-template let-item>
+        <ng-container *ngTemplateOutlet="actionsTemplate; context: {$implicit: item, delete: deleteHandler}"></ng-container>
+      </ng-template>
+    </app-table>
+  </div>
+  }
 
   @if (total() > 0) {
-    <p-paginator
-      class="crud-paginator"
-      [first]="(pageIndex() - 1) * rows()"
-      [rows]="rows()"
-      [totalRecords]="total()"
-      [rowsPerPageOptions]="rowsPerPageOptions"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="{first} - {last} / {totalRecords}"
-      (onPageChange)="onPageChange($event)"
-    ></p-paginator>
+    <nav class="pager"  [attr.aria-label]="'dashboard_v2_pagination' | translate">
+      <span class="range">{{ 'dashboard_v2_page_range' | translate: { start: rangeStart(), end: rangeEnd(), total: total() } }}</span>
+      <div class="pages">
+        <button class="step" [disabled]="pageIndex() === 1" (click)="goTo(pageIndex() - 1)"  [attr.aria-label]="'dashboard_v2_previous_page' | translate">‹</button>
+        @for (p of pageNumbers(); track $index) {
+          @if (p === null) {<span class="gap">…</span>} @else {<button [class.current]="p === pageIndex()" [attr.aria-current]="p === pageIndex() ? 'page' : null" (click)="goTo(p)">{{ p }}</button>}
+        }
+        <button class="step" [disabled]="pageIndex() === pageCount()" (click)="goTo(pageIndex() + 1)"  [attr.aria-label]="'dashboard_v2_next_page' | translate">›</button>
+      </div>
+      <label class="per-page">
+        <select [value]="rows()" (change)="changeRows(+$any($event.target).value)"  [attr.aria-label]="'dashboard_v2_rows_per_page' | translate">
+          @for (n of rowsPerPageOptions; track n) {<option [value]="n" [selected]="n === rows()">{{ 'dashboard_v2_page_size' | translate: { count: n } }}</option>}
+        </select>
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true"><path d="M4.5 6.5 8.5 10.5l4-4" stroke="#1f1f2d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </label>
+    </nav>
   }
 </div>

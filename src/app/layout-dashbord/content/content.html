@@ -1,16 +1,43 @@
-
-  <section class="content">
-
-    <div class="menue" [ngClass]="{ collapsed: toggel() }">
-      <app-menue [toggel]="toggel()" (toggelMenue)="onToggelMenue($event)"></app-menue>
+<section class="content dashboard-shell" [class.dashboard-v2]="preview">
+  @if (toggel()) {<button class="sidebar-backdrop"  [attr.aria-label]="'Close_Menu' | translate" (click)="onToggelMenue(false)"></button>}
+  <aside class="menue" [class.collapsed]="toggel()"><app-menue [toggel]="toggel()" (toggelMenue)="onToggelMenue($event)"></app-menue></aside>
+  <div class="content-dashbord" [class.collapsed]="toggel()">
+    <header class="dashboard-topbar">
+      <button class="mobile-menu icon-button"  [attr.aria-label]="'dashboard_v2_open_navigation' | translate" (click)="onToggelMenue(!toggel())"><i class="fa-solid fa-bars"></i></button>
+      <form class="dashboard-search" (submit)="$event.preventDefault(); searchDashboard()">
+        <app-dash-icon name="search-01" [size]="20" />
+        <input [(ngModel)]="search" name="dashboardSearch"  [attr.aria-label]="'dashboard_v2_search' | translate"  [placeholder]="'dashboard_v2_search_for_a_customer_case_or_document' | translate" />
+      </form>
+      <div class="account-tools">
+        <a class="notification-button" [routerLink]="'/dashboard/content/tasks' | dashboardLink"  [attr.aria-label]="'dashboard_v2_tasks_and_notifications' | translate">
+          <app-dash-icon name="notification-02" [size]="18" />
+          @if (taskCount.openCount() > 0) {<span class="count">{{ taskCount.openCount() }}</span>}
+        </a>
+        <div class="account-menu-anchor">
+        <button type="button" class="account-profile" [attr.aria-expanded]="accountMenu()" aria-controls="dashboard-account-menu" (click)="$event.stopPropagation(); accountMenu.set(!accountMenu())">
+          <span class="account-avatar"><app-dash-icon name="user-settings-01" [size]="16" /></span>
+          <span class="account-name"><b>{{ auth.currentUser()?.name }}</b><small>{{ roleLabel() | translate }}</small></span>
+          <app-dash-icon class="account-arrow" name="arrow-down-01" [size]="16" />
+        </button>
+        @if (accountMenu()) {
+          <div id="dashboard-account-menu" class="account-popover" (click)="$event.stopPropagation()">
+            <b>{{ auth.currentUser()?.name }}</b><small>{{ auth.currentUser()?.email }}</small>
+            <button type="button" (click)="auth.handelLogOut()"><app-dash-icon name="logout-01" [size]="16" />{{ 'logout' | translate }}</button>
+          </div>
+        }
+        </div>
+      </div>
+      <img class="mobile-brand" src="/assets/Img/LOGO-GOLD.svg" alt="شركة سعد البقمي" />
+    </header>
+    <div class="dashboard-version-bar" [class.preview]="preview">
+      <span class="preview-badge">{{ 'dashboard_v2_preview' | translate }}</span>
+      <span>{{ (preview ? 'dashboard_v2_description' : 'dashboard_v2_invitation') | translate }}</span>
+      <a [routerLink]="versionLink()">{{ (preview ? 'dashboard_v2_return' : 'dashboard_v2_try') | translate }} <span aria-hidden="true">↗</span></a>
+      <app-translation />
     </div>
-
-    <div class="content-dashbord" [ngClass]="{ collapsed: toggel() }">
-      <app-drawer-left (toggelMenue)="onToggelMenue($event)"></app-drawer-left>
-      <main>
-        <router-outlet></router-outlet>
-      </main>
-    </div>
-
-
-  </section>
+    <main>
+      @if (!isOverview()) {<header class="dashboard-page-title"><p>{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ pageTitle() | translate }}</p><h1>{{ pageTitle() | translate }}</h1></header>}
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</section>

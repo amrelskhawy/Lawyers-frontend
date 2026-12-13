@@ -1,332 +1,52 @@
-:host {
-  display: block;
-  height: 100%;
+// Sidebar — Figma component "Sidebar" (275 wide, padding 24/16/20, gap 3).
+:host { display: block; height: 100%; }
+.sidebar-wrapper { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 24px 16px 20px; color: #6b7280; font: 400 14px/21px 'IBM Plex Sans Arabic', sans-serif; }
+.sidebar-brand { display: flex; justify-content: center; position: relative; flex-shrink: 0; }
+.sidebar-brand a { display: block; width: 72px; height: 72px; }
+.sidebar-brand a > img { width: 72px; height: 72px; object-fit: contain; display: block; }
+.close-menu { display: none; position: absolute; inset-inline-end: 0; top: 0; border: 0; background: transparent; color: #6b7280; font-size: 24px; cursor: pointer; }
+// Divider (3px below the logo) + 8px spacer, then the sections start.
+.sidebar-nav { flex: 1; overflow-y: auto; scrollbar-width: thin; margin-top: 3px; border-top: 1px solid #f8f9fa; padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+
+.nav-home { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; }
+.section-label { display: block; height: 34px; box-sizing: border-box; padding: 2px 12px; line-height: 30px; }
+.home-links, .section-links { display: flex; flex-direction: column; }
+.home-links { gap: 6px; }
+
+.nav-link, .section-toggle {
+  display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; height: 34px; padding: 8px 12px;
+  border-radius: 10px; color: #6b7280; text-decoration: none; font: inherit; text-align: start;
 }
+.nav-link > span, .section-toggle > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-link.active, .nav-link:hover { background: #f4f4f7; }
 
-.sidebar-wrapper {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background-color: var(--white-color, #ffffff);
-  border-inline-end: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
-  transition: all 0.3s ease;
-  overflow: hidden;
-}
+.section-toggle { background: transparent; border: 0; cursor: pointer; border-radius: 12px; }
+.section-toggle:hover { color: #1f1f2d; }
+.chevron { transition: transform .2s; }
+.nav-section.open .section-toggle { font-weight: 500; }
+.nav-section.open .section-icon { opacity: .7; }
+.nav-section.open .chevron { transform: rotate(180deg); }
 
-.top-menue {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem;
-  .toggle-btn,
-  .close-btn {
-    background: transparent;
-    color: var(--accent-gold);
-    border: none;
-    border-radius: 8px;
-    height: 40px;
-    width: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: 0.3s ease;
+// Expanded group: list hangs under the group icon with a 1px rule on the start side.
+.section-links { display: none; gap: 4px; margin: 8px 28px 0 29px; padding-inline-start: 10px; border-inline-start: 1px solid #dde0e5; }
+.section-links.expanded { display: flex; }
+.nav-link.sub { height: 38px; padding: 7px 12px; line-height: 22px; }
+.nav-link.sub.active, .nav-link.sub:hover { background: rgba(244, 244, 247, .82); }
+.nav-badge { background: #fbf7ed; color: #8a7033; border-radius: 12px; font-size: 10px; line-height: 18px; padding: 0 6px; }
 
-    i {
-      font-size: 1.25rem;
-    }
+.sidebar-footer { flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; padding-top: 3px; }
+.install-card { position: relative; isolation: isolate; overflow: hidden; height: 150px; box-sizing: border-box; border-radius: 18px; background: #1f1f2d; text-align: center; padding: 24px 18px 0; }
+.install-card h3 { margin: 0; font: 600 18px/27px 'IBM Plex Sans Arabic', sans-serif; color: #fff; }
+.install-card p { margin: 6px 0 0; font: 400 12px/18px 'IBM Plex Sans Arabic', sans-serif; color: #cdcdd8; }
+.install-card button { margin-top: 15px; width: 100%; height: 42px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #1f1f2d; background: #d7ba6c; border: 0; border-radius: 10px; font: 600 15px/23px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+.install-glow { position: absolute; z-index: -1; pointer-events: none; } .install-glow.soft { left: -76px; top: -190px; } .install-glow.gold { left: 160px; top: 50px; }
+.footer-actions { height: 44px; box-sizing: border-box; border-top: 1px solid #dde0e5; display: flex; justify-content: space-between; align-items: center; padding-top: 7px; }
+.footer-actions button { height: 36px; border: 0; background: transparent; color: #6b7280; font: 400 12px/18px 'IBM Plex Sans Arabic', sans-serif; display: flex; align-items: center; gap: 6px; padding: 0; cursor: pointer; }
+.footer-actions .logout { color: #a23b2c; }
 
-    &:hover {
-      background-color: var(--bg-cream-light);
-      border: 1px solid var(--accent-gold);
-    }
-  }
-
-  /* hide close btn on desktop */
-  .fa-xmark {
-    font-size: 30px;
-    display: none;
-  }
-
-  .close-btn {
-    display: none;
-  }
-}
-
-.content-menue {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0 1.25rem;
-  /* hide scrollbar for sleek look */
-  &::-webkit-scrollbar {
-    width: 4px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.1);
-    border-radius: 4px;
-  }
-}
-
-.logo-container {
-  display: flex;
-  justify-content: center;
-  padding: 1rem 0 2rem;
-
-  .logo-header {
-    transition: all 0.3s ease;
-    object-fit: contain;
-  }
-}
-
-.nav-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  cursor: pointer;
-  color: var(--primary-navy, #1a2530);
-  font-weight: 600;
-  transition: all 0.2s ease;
-  border: 1px solid transparent;
-
-  .nav-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    color: var(--accent-gold);
-    background-color: var(--bg-cream-light);
-    transition: all 0.2s ease;
-
-    i {
-      font-size: 1.1rem;
-    }
-  }
-
-  .nav-text {
-    flex: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  // Unfinished-task counter — reads as a notification pill next to the label.
-  .nav-badge {
-    flex: 0 0 auto;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
-    border-radius: 999px;
-    background: #d13b3b;
-    color: #fff;
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 22px;
-    text-align: center;
-  }
-
-  // Collapsed rail: the same pill, pinned to the icon's corner.
-  .nav-icon {
-    position: relative;
-
-    .nav-badge-dot {
-      position: absolute;
-      top: -6px;
-      inset-inline-end: -6px;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 4px;
-      font-size: 0.65rem;
-      line-height: 18px;
-      box-shadow: 0 0 0 2px var(--white-color, #fff);
-    }
-  }
-
-  &:hover {
-    background-color: var(--bg-cream-light);
-    color: var(--accent-gold);
-
-    .nav-icon {
-      background-color: transparent;
-      border: 1px solid var(--accent-gold);
-    }
-  }
-
-  &.active {
-    background-color: #8b733d !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 10px rgba(139, 115, 61, 0.2);
-    .nav-icon {
-      color: var(--accent-gold);
-      background-color: var(--white-color);
-    }
-  }
-}
-
-.menue-footer {
-  padding: 1.5rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
-  background-color: var(--white-color, #ffffff);
-
-  .action-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border-radius: 12px;
-    font-weight: 600;
-    transition: all 0.2s ease;
-    border: none;
-    cursor: pointer;
-
-    i {
-      font-size: 1.1rem;
-    }
-  }
-
-  .work-btn {
-    background-color: #f9f7f2;
-    color: #745e2d !important;
-    border: 2px dashed #745e2d !important;
-    font-weight: bold !important;
-
-    &:hover {
-      background-color: var(--accent-gold);
-      color: var(--white-color) !important;
-      border-style: solid;
-    }
-  }
-
-  .logout-btn {
-    background-color: #19142e !important;
-    color: #ffffff !important;
-
-    &:hover {
-      background-color: #e63946;
-      color: var(--white-color);
-      box-shadow: 0 4px 12px rgba(230, 57, 70, 0.2);
-    }
-  }
-
-  .install-btn {
-    background-color: var(--accent-gold);
-    color: var(--white-color) !important;
-
-    &:hover:not(:disabled) {
-      filter: brightness(1.08);
-      box-shadow: 0 4px 12px rgba(181, 168, 99, 0.3);
-    }
-
-    &:disabled {
-      opacity: 0.7;
-      cursor: default;
-    }
-  }
-
-  .info-card {
-    margin-top: 0.5rem;
-    padding: 1.25rem;
-    border-radius: 12px;
-    background: linear-gradient(
-      135deg,
-      var(--Pale-Gold) 0%,
-      rgb(255, 255, 255) 50%,
-      var(--Pale-Gold) 100%
-    );
-    border: 1px solid rgba(196, 161, 99, 0.2);
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-    p {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--tertiary-color, #555);
-      line-height: 1.5;
-      font-weight: bold;
-      white-space: normal;
-    }
-  }
-}
-
-/* Collapsed State Styles */
-.collpasedMenue {
-  &.top-menue {
-    justify-content: center;
-    padding: 1rem 0;
-  }
-
-  img {
-    width: 50px;
-  }
-
-  &.nav-list {
-    align-items: center;
-  }
-
-  &.nav-item {
-    padding: 1px;
-    justify-content: center;
-
-    .nav-icon {
-      margin: 0;
-    }
-  }
-
-  &.menue-footer {
-    align-items: center;
-    padding: 1rem 0.5rem;
-
-    .action-btn {
-      justify-content: center;
-      padding: 0.75rem;
-
-      i {
-        margin: 0;
-      }
-    }
-  }
-}
-
-/* Responsive Overrides */
-@media (max-width: 767px) {
-  .toggle-btn {
-    display: none !important;
-  }
-  .top-menue .fa-xmark {
-    display: block !important;
-  }
-  .close-btn {
-    display: inline-block !important;
-    //   position: absolute;
-    //   inset-inline-start: 10px;
-    //   top: 10px;
-    //   z-index: 10;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1200px) {
-  .nav-item {
-    margin-top: 0;
-  }
-}
+// Tablet rail (collapsed): icons only.
+.rail { padding: 16px 8px; } .rail .sidebar-brand a, .rail .sidebar-brand a > img { width: 48px; height: 55px; }
+.rail .section-label, .rail .nav-link > span, .rail .section-toggle, .rail .install-card, .rail .footer-actions span { display: none; }
+.rail .section-links { margin: 0; padding: 0; border: 0; } .rail .nav-link { justify-content: center; position: relative; }
+.rail .nav-badge { position: absolute; top: 0; inset-inline-end: 0; } .rail .footer-actions { flex-direction: column; height: auto; }
+@media (max-width: 767px) { .close-menu { display: block; } .sidebar-wrapper { padding-top: 16px; } }

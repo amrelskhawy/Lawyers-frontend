@@ -1,6 +1,9 @@
 import {
   Component,
+  computed,
   EventEmitter,
+  DestroyRef,
+  inject,
   Input,
   OnChanges,
   OnInit,
@@ -9,9 +12,12 @@ import {
   SimpleChanges,
   TemplateRef,
 } from '@angular/core';
-import { Subject } from 'rxjs';
-import { distinctUntilChanged } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, skip } from 'rxjs/operators';
+import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Data } from '../../core/Servies/data';
+import { Content } from '../content/content';
 
 /** Pagination metadata returned by paginated list endpoints. */
 export interface PageMeta {
@@ -23,6 +29,17 @@ export interface PageMeta {
   [key: string]: any;
 }
 
+interface DashboardListResponse {
+  data?: any[];
+  meta?: PageMeta;
+}
+
+const SORT_FIELD_ALIASES: Record<string, string> = {
+  displayName: 'nameAr', roleLabel: 'role', statusLabel: 'status', priorityLabel: 'priority',
+  dueDateLabel: 'dueDate', contractNumberDisplay: 'contractNumber', clientNameDisplay: 'clientName',
+  contractDateFormatted: 'contractDate', totalFeesFormatted: 'totalFees', createdAtFormatted: 'createdAt',
+};
+
 @Component({
   selector: 'app-dashboard-crud-page',
   standalone: false,
@@ -30,6 +47,8 @@ export interface PageMeta {
   styleUrl: './dashboard-crud-page.scss',
 })
 export class DashboardCrudPage implements OnInit, OnChanges {
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   @Input() endpoint!: string;
   @Input() deleteEndpoint!: string;
   @Input() bulkDeleteEndpoint?: string;
@@ -42,7 +61,12 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   @Input() columnTemplates: { [columnValue: string]: TemplateRef<any> } = {};
   @Input() showAddButton = true;
   @Input() showBroadcastButton = false;
-  @Input() broadcastLabel = 'إرسال رسالة';
+  @Input() broadcastLabel = 'dashboard_v2_send_message';
+  /** Page heading; defaults to the dashboard shell's title for the current route. */
+  @Input() pageTitle?: string;
+  @Input() pageSubtitle?: string;
+  @Input() addLabel = 'add';
+  @Input() searchPlaceholder = 'ابحث…';
   /** Default rows per page. */
   @Input() pageSize = 10;
   /** Extra query params (server-side filters) merged into every request. */
@@ -54,6 +78,11 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   @Output() loaded = new EventEmitter<any[]>();
   /** Emits the pagination metadata (incl. any endpoint extras) after each load. */
   @Output() metaLoaded = new EventEmitter<PageMeta | null>();
+  @Input() mobileTemplate: TemplateRef<any> | null = null;
+  readonly failed = signal(false);
+  private request?: Subscription;
+  private sortField = '';
+  private sortOrder = -1;
 
   data = signal<any[]>([]);
   originalData: any[] = [];
@@ -73,16 +102,40 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   private search$ = new Subject<string>();
 
   private deleteTarget: any = null;
+  private readonly shell = inject(Content, { optional: true });
+  readonly searchText = signal('');
+
+  title(): string {
+    return this.pageTitle ?? this.shell?.pageTitle() ?? '';
+  }
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.rows())));
+  readonly rangeStart = computed(() => (this.total() === 0 ? 0 : (this.pageIndex() - 1) * this.rows() + 1));
+  readonly rangeEnd = computed(() => Math.min(this.total(), this.pageIndex() * this.rows()));
+  /** Page buttons: first, last, and a window around the current page; null marks a gap. */
+  readonly pageNumbers = computed<(number | null)[]>(() => {
+    const count = this.pageCount(), current = this.pageIndex();
+    const pages: (number | null)[] = [];
+    for (let p = 1; p <= count; p++) {
+      if (p === 1 || p === count || Math.abs(p - current) <= 1) pages.push(p);
+      else if (pages[pages.length - 1] !== null) pages.push(null);
+    }
+    return pages;
+  });
 
   constructor(private dataService: Data) {}
 
   ngOnInit() {
+    this.searchValue = this.route.snapshot.queryParamMap.get('search') ?? '';
+    this.searchText.set(this.searchValue);
     this.rows.set(this.pageSize);
-    this.search$.pipe(distinctUntilChanged()).subscribe((q) => {
+    this.search$.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe((q) => {
       this.searchValue = q;
       this.pageIndex.set(1);
       if (this.serverMode === false) this.applyClientView();
       else this.fetch();
+    });
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      this.onSearch(params.get('search') ?? '');
     });
     this.fetch();
   }
@@ -120,42 +173,50 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   // ── Loading ────────────────────────────────────────────────────────────
   /** Fetch a page from the server (used in server mode and on first load). */
   private fetch() {
+    this.request?.unsubscribe();
+    this.failed.set(false);
     this.dataStatus.set('loading');
-    const params: { [key: string]: any } = {
-      page: this.pageIndex(),
-      limit: this.rows(),
-    };
-    if (this.searchValue) params['search'] = this.searchValue;
-    Object.assign(params, this.extraParams);
-
-    this.dataService.get(this.endpoint, params).subscribe({
-      next: (res: any) => {
-        const mapper =
-          this.dataMapper || ((item: any, index: number) => ({ ...item, index: index + 1 }));
-        const rows = (res?.data ?? []).map(mapper);
-
-        if (res?.meta) {
-          // Server-side pagination: rows are already the page slice.
-          this.serverMode = true;
-          this.total.set(res.meta.total ?? rows.length);
-          if (res.meta.limit) this.rows.set(res.meta.limit);
-          if (res.meta.page) this.pageIndex.set(res.meta.page);
-          this.setRows(rows, this.indexOffset());
-          this.metaLoaded.emit(res.meta);
-        } else {
-          // Legacy endpoint: got the full list — paginate/search on the client.
-          this.serverMode = false;
-          this.originalData = rows;
-          this.applyClientView();
-          this.metaLoaded.emit(null);
-        }
-      },
-      error: () => {
-        this.setRows([], 0);
-        this.total.set(0);
-        this.metaLoaded.emit(null);
-      },
+    this.request = this.dataService.get<DashboardListResponse>(this.endpoint, this.listQuery()).pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: response => this.applyListResponse(response),
+      error: () => this.clearFailedPage(),
     });
+  }
+
+  private listQuery(): Record<string, any> {
+    const query: Record<string, any> = { page: this.pageIndex(), limit: this.rows() };
+    if (this.searchValue) query['search'] = this.searchValue;
+    if (this.sortField) {
+      query['sortBy'] = SORT_FIELD_ALIASES[this.sortField] ?? this.sortField;
+      query['sortOrder'] = this.sortOrder === 1 ? 'asc' : 'desc';
+    }
+    return { ...query, ...this.extraParams };
+  }
+
+  private applyListResponse(response: DashboardListResponse) {
+    const mapper = this.dataMapper || ((row: any, index: number) => ({ ...row, index: index + 1 }));
+    const mappedRows = (response?.data ?? []).map(mapper);
+    if (!response?.meta) {
+      this.serverMode = false;
+      this.originalData = mappedRows;
+      this.applyClientView();
+      this.metaLoaded.emit(null);
+      return;
+    }
+    this.serverMode = true;
+    this.total.set(response.meta.total ?? mappedRows.length);
+    if (response.meta.limit) this.rows.set(response.meta.limit);
+    if (response.meta.page) this.pageIndex.set(response.meta.page);
+    this.setRows(mappedRows, this.indexOffset());
+    this.metaLoaded.emit(response.meta);
+  }
+
+  private clearFailedPage() {
+    this.failed.set(true);
+    this.setRows([], 0);
+    this.total.set(0);
+    this.metaLoaded.emit(null);
   }
 
   /** Client-side search + slice over the full list (legacy endpoints only). */
@@ -168,7 +229,15 @@ export class DashboardCrudPage implements OnInit, OnChanges {
             return val && val.toString().toLowerCase().includes(q);
           }),
         )
-      : this.originalData;
+      : [...this.originalData];
+
+    if (this.sortField) filtered.sort((a, b) => {
+      const left = a[this.sortField], right = b[this.sortField];
+      if (left == null) return right == null ? 0 : 1;
+      if (right == null) return -1;
+      return (typeof left === 'number' && typeof right === 'number'
+        ? left - right : String(left).localeCompare(String(right), undefined, { numeric: true })) * this.sortOrder;
+    });
 
     this.total.set(filtered.length);
     const start = (this.pageIndex() - 1) * this.rows();
@@ -190,7 +259,26 @@ export class DashboardCrudPage implements OnInit, OnChanges {
 
   // ── Events ─────────────────────────────────────────────────────────────
   onSearch(query: string) {
+    this.searchText.set(query ?? '');
     this.search$.next(query ?? '');
+  }
+
+  onSort(event: { field: string; order: number }) {
+    if (event.field === 'index' || (event.field === this.sortField && event.order === this.sortOrder)) return;
+    this.sortField = event.field; this.sortOrder = event.order; this.pageIndex.set(1);
+    if (this.serverMode === false) this.applyClientView(); else this.fetch();
+  }
+
+  goTo(page: number) {
+    if (page < 1 || page > this.pageCount() || page === this.pageIndex()) return;
+    this.onPageChange({ page: page - 1 });
+  }
+
+  changeRows(rows: number) {
+    this.rows.set(rows);
+    this.pageIndex.set(1);
+    if (this.serverMode === false) this.applyClientView();
+    else this.fetch();
   }
 
   onPageChange(event: { first?: number; rows?: number; page?: number }) {

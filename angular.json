@@ -25,7 +25,9 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
-            "allowedCommonJsDependencies": ["qrcode"],
+            "allowedCommonJsDependencies": [
+              "qrcode"
+            ],
             "polyfills": [],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
@@ -47,6 +49,7 @@
             ],
             "styles": [
               "src/styles.scss",
+              "src/dashboard-v2.scss",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "quill/dist/quill.snow.css"
             ]
@@ -96,6 +99,14 @@
               },
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "dashboard": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/environments/environment.ts",
+                  "with": "src/app/environments/environment.dashboard.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -111,6 +122,10 @@
             },
             "development": {
               "buildTarget": "LawyeringFrelancer:build:development"
+            },
+            "dashboard": {
+              "buildTarget": "LawyeringFrelancer:build:development,dashboard",
+              "proxyConfig": "proxy.dashboard.json"
             }
           },
           "defaultConfiguration": "development"
@@ -132,6 +147,7 @@
             ],
             "styles": [
               "src/styles.scss",
+              "src/dashboard-v2.scss",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "quill/dist/quill.snow.css"
             ]

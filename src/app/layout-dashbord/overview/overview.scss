@@ -1,0 +1,172 @@
+// Overview — Figma "Overview – نظرة عامة" (main column 1101px, vertical gap 24).
+// Card widths are Figma's fixed widths used as flex basis + grow weight, so rows
+// scale proportionally and still fill the column when a role hides a card.
+:host { display: block; --font: 'IBM Plex Sans Arabic', sans-serif; }
+.overview { display: flex; flex-direction: column; gap: 24px; color: #1f1f2d; font: 400 14px/21px var(--font); }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+button:disabled { cursor: wait; opacity: .6; }
+.card, .kpi, .finance { background: #fff; border-radius: 12px; box-shadow: 0 4px 4px #ededed; box-sizing: border-box; min-width: 0; }
+.row { display: flex; align-items: flex-start; }
+
+// ── Greeting ──
+.greeting { height: 60px; text-align: right; }
+.greeting h1 { font: 700 26px/39px var(--font); }
+.greeting p { font: 400 14px/21px var(--font); color: #6b7280; }
+
+// ── KPIs: 235 + 3×262, gap 18, height 153 ──
+.kpis { display: flex; gap: 18px; }
+.kpi { position: relative; flex: 262 1 262px; height: 153px; padding: 16px 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.kpi.tasks { flex: 235 1 235px; }
+.kpi-top { align-self: stretch; height: 36px; display: flex; justify-content: space-between; align-items: center; }
+.kpi-label { font: 600 16px/24px var(--font); color: #6b7280; }
+.kpi > strong { font: 700 24px/36px var(--font); }
+.kpi.money > strong { font: 700 20px/30px var(--font); margin-block: 3px; }
+.kpi > small { font: 400 14px/21px var(--font); color: #6b7280; }
+.icon-tile { width: 36px; height: 36px; border-radius: 10.8px; background: #f4f4f7; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.icon-tile.green { background: #e6f4ec; } .icon-tile.blue { background: #eaf1fb; } .icon-tile.gold { background: #fbf7ed; }
+.money-icon { width: 32px; height: 29px; object-fit: cover; }
+.sprite { width: 24px; height: 22px; position: relative; overflow: hidden; display: block; }
+.sprite img { position: absolute; width: 433.11%; max-width: none; height: 152.45%; top: -30.77%; }
+.sprite.customer img { left: -115.89%; } .sprite.calendar img { left: -217.73%; } .sprite.folder img { left: -322.54%; top: -27.1%; }
+// Illustrative trend: 63×52 at (18, 77) from the card's top-left.
+.kpi-trend { position: absolute; left: 18px; top: 77px; width: 63px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.kpi-trend small { font: 500 12.43px/19px var(--font); color: #1f6b45; opacity: .65; }
+.kpi-trend.gold small { color: #8a7033; } .kpi-trend.danger small { color: #a23b2c; }
+.kpi-trend img { width: 62px; height: 28px; object-fit: contain; }
+
+// ── Revenue (637) + quick actions (440), gap 24 ──
+.finance-row { gap: 24px; }
+.finance { flex: 637 1 637px; height: 270px; border-radius: 20px; padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 12px; }
+.finance-head { height: 36px; display: flex; justify-content: space-between; align-items: center; }
+.finance-head h2 { font: 700 18px/20px var(--font); }
+.periods { display: flex; gap: 4px; padding: 4px; height: 32px; box-sizing: content-box; margin-block: -4px; background: #f8f9fa; border-radius: 12px; }
+.periods button { height: 32px; padding: 6px 12px; box-sizing: border-box; border-radius: 9px; font: 400 13px/20px var(--font); color: #6b7280; white-space: nowrap; }
+.periods button.active { background: #fff; color: #1f1f2d; font-weight: 700; }
+.revenue-total { height: 44px; display: flex; justify-content: space-between; align-items: center; }
+.revenue-total .total { display: flex; align-items: center; gap: 12px; }
+.revenue-total .total strong { font: 700 26px/36px var(--font); }
+.revenue-total span { font: 400 12px/20px var(--font); color: #6b7280; }
+.finance-charts { display: flex; gap: 12px; }
+.chart { flex: 1 1 0; min-width: 0; height: 128px; box-sizing: border-box; border: 1px solid #dde0e5; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.chart h3 { height: 20px; display: flex; justify-content: space-between; align-items: center; font: 600 13px/20px var(--font); }
+.chart h3 small { font: 400 11px/20px var(--font); color: #6b7280; }
+.bar { height: 12px; border-radius: 6px; overflow: hidden; display: flex; }
+.bar span { height: 100%; background: #8a7033; }
+.bar .rest { flex: 1; background: #dde0e5; } .bar .rest.muted { background: #e7e7ed; }
+.chart p { height: 22px; display: flex; justify-content: space-between; align-items: center; }
+.chart p + p { margin-top: -4px; }
+.chart b { font: 600 13px/20px var(--font); }
+.legend { display: flex; align-items: center; gap: 6px; font: 400 11px/20px var(--font); color: #6b7280; }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.dot.gold { background: #8a7033; } .dot.light { background: #ece0bb; } .dot.grey { background: #dde0e5; }
+
+.quick-actions { flex: 440 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.quick-actions h2 { font: 600 14px/21px var(--font); }
+.actions-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.actions-grid > * { height: 113px; box-sizing: border-box; padding: 24px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #fff; border-radius: 18px; box-shadow: 0 4px 7.3px rgba(221, 224, 229, .25); font: 500 14px/21px var(--font); color: #4d4d63; text-align: center; transition: box-shadow .15s; }
+.actions-grid > *:hover { box-shadow: 0 0 0 1px #8a7033, 0 4px 7.3px rgba(221, 224, 229, .25); }
+.actions-grid .icon-tile { width: 32px; height: 32px; border-radius: 8.6px; background: #eceef1; color: #1d4e89; }
+
+// ── Upcoming sessions (722) + my tasks (359), gap 20 ──
+.sessions-row, .bottom-row { gap: 20px; }
+.card > header { height: 27px; display: flex; justify-content: space-between; align-items: center; }
+.card > header h2 { font: 700 18px/27px var(--font); }
+.card > header a { font: 700 14px/21px var(--font); color: #8a7033; }
+
+.hearings { flex: 722 1 722px; min-height: 566px; padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 12px; }
+.card > header.hearings-head { height: 48px; }
+.hearings-head > div { display: flex; flex-direction: column; gap: 2px; }
+.hearings-head h2 { font: 700 18px/22px var(--font) !important; }
+.hearings-head small { font: 400 12px/18px var(--font); color: #6b7280; }
+.card > header.hearings-head a { display: flex; align-items: center; gap: 6px; font: 600 13px/22px var(--font); }
+.days { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.hearing-day { border: 1px solid #dde0e5; border-radius: 12px; overflow: hidden; background: #f8f9fa; }
+.hearing-day.expanded { background: #fff; }
+.day-heading { width: 100%; height: 60px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #f8f9fa; text-align: right; }
+.day-number { width: 44px; height: 44px; flex-shrink: 0; border-radius: 9px; display: grid; place-items: center; background: #fff; color: #8a7033; font: 700 18px/22px var(--font); }
+.expanded .day-number { background: #8a7033; color: #fff; }
+.day-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.day-text strong { font: 700 14px/22px var(--font); }
+.day-text small { font: 400 12px/18px var(--font); color: #6b7280; }
+.day-count { width: 74px; height: 28px; flex-shrink: 0; border-radius: 14px; display: grid; place-items: center; background: #fff; color: #8a7033; font: normal 600 12px/18px var(--font); }
+.expanded .day-count { background: #f5edda; }
+.day-toggle { width: 28px; height: 32px; display: grid; place-items: center; flex-shrink: 0; }
+.day-toggle svg { transform: rotate(0deg); transition: transform .2s; }
+.expanded .day-toggle svg { transform: rotate(180deg); }
+.day-details { padding: 6px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
+.session-labels, .session-row { display: grid; grid-template-columns: minmax(0, 1fr) 100px 96px; gap: 12px; align-items: center; padding-inline: 12px; }
+.session-labels { height: 26px; padding-bottom: 4px; box-sizing: border-box; font: 400 11px/18px var(--font); color: #6b7280; }
+.session-labels span:not(:first-child) { text-align: center; }
+.session-row { height: 64px; box-sizing: border-box; padding-block: 10px; background: #fff; border-radius: 8px; }
+.session-row:hover { background: #fbf7ed; }
+.session-row .case { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.session-row .case b { font: 700 14px/22px var(--font); }
+.session-row .case small { font: 400 12px/18px var(--font); color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-row .number { font: 600 13px/22px var(--font); text-align: center; }
+.session-row time { font: 600 14px/22px var(--font); color: #8a7033; text-align: center; }
+.all-day { height: 42px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #fbf7ed; border-radius: 8px; }
+.all-day span { font: 400 12px/22px var(--font); color: #6b7280; }
+.all-day b { font: 600 13px/22px var(--font); color: #8a7033; }
+.hint { font: 400 11px/18px var(--font); color: #6b7280; text-align: right; }
+
+.my-tasks { flex: 359 1 359px; min-height: 357px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.task-list { display: flex; flex-direction: column; gap: 4px; }
+.task { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 10px 4px; min-height: 60px; box-sizing: border-box; border-bottom: 1px solid #fbf7ed; cursor: pointer; }
+.task:last-child { border-bottom: 0; }
+.task input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.task .checkbox { width: 20px; height: 20px; box-sizing: border-box; flex-shrink: 0; border: 1.5px solid #dde0e5; border-radius: 5px; background: #fff; display: grid; place-items: center; color: transparent; }
+.task input:checked + .checkbox { background: #1f6b45; border-color: #1f6b45; color: #fff; }
+.task input:focus-visible + .checkbox { outline: 2px solid #8a7033; outline-offset: 2px; }
+.task .info { display: flex; flex-direction: column; min-width: 0; }
+.task .info b { font: 700 14px/21px var(--font); }
+.task .info small { font: 600 12px/18px var(--font); color: #6b7280; }
+.task .info small.today { color: #a23b2c; }
+.task.done .info b { font-weight: 600; color: #6b7280; text-decoration: line-through; }
+
+// ── Bookings (351) + leads (351) + activity (359), gap 20 ──
+.bottom-row .card { min-height: 293px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.list-card { flex: 351 1 351px; }
+.item { height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px; background: #f8f9fa; border-radius: 14px; }
+.avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 20px; background: #fbf7ed; color: #8a7033; display: grid; place-items: center; font: 700 15px/23px var(--font); }
+.item .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.item .info b { font: 700 14px/21px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .info small { font: 400 12px/18px var(--font); color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip { flex-shrink: 0; height: 28px; box-sizing: border-box; padding: 5px 12px; border-radius: 999px; background: #ece0bb; color: #8a7033; font: normal 700 12px/18px var(--font); white-space: nowrap; }
+.chip.confirmed { background: #e6f4ec; color: #1f6b45; }
+.convert { flex-shrink: 0; height: 36px; display: flex; align-items: center; gap: 8px; padding-block: 8px; font: 700 13px/20px var(--font); color: #1f1f2d; white-space: nowrap; }
+.switch { position: relative; width: 36px; height: 20px; border-radius: 10px; background: #6b7280; }
+.switch::after { content: ''; position: absolute; top: 2px; left: 18px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+
+.activity { flex: 359 1 359px; gap: 14px !important; }
+.timeline { display: flex; flex-direction: column; gap: 16px; }
+.activity-row { display: flex; gap: 12px; }
+.activity-row .dot-wrap { width: 10px; padding-top: 8px; flex-shrink: 0; }
+.activity-row .dot-wrap i { display: block; width: 10px; height: 10px; border-radius: 50%; background: #b3964a; }
+.activity-row .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.activity-row .info b { font: 600 14px/21px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-row .info small { font: 400 12px/18px var(--font); color: #6b7280; }
+
+.empty-state { color: #6b7280; text-align: center; padding: 40px 8px; font-size: 13px; }
+.load-error { background: #fdf5f3; border: 1px solid #f1d9d4; color: #a23b2c; padding: 16px; border-radius: 12px; }
+.load-error button { text-decoration: underline; }
+
+// ── Responsive ──
+@media (max-width: 1100px) {
+  .kpis { flex-wrap: wrap; } .kpi, .kpi.tasks { flex: 1 1 calc(50% - 9px); }
+  .row { flex-wrap: wrap; } .finance, .quick-actions, .hearings, .my-tasks, .list-card, .activity { flex: 1 1 100%; }
+  .kpi-label { font-size: 14px; }
+}
+@media (max-width: 767px) {
+  .overview { gap: 20px; } .greeting { display: none; }
+  .kpis { gap: 12px; } .kpi, .kpi.tasks { height: auto; min-height: 112px; padding: 12px; gap: 8px; }
+  .kpi-label { font-size: 12px; } .kpi > strong, .kpi.money > strong { font-size: 19px; line-height: 28px; } .kpi > small { font-size: 11px; }
+  .kpi-trend { display: none; } .icon-tile { width: 28px; height: 28px; }
+  .finance { height: auto; } .finance-charts { flex-direction: column; } .revenue-total .total strong { font-size: 22px; }
+  .actions-grid { gap: 12px; } .actions-grid > * { height: 105px; font-size: 12px; }
+  .card, .finance { padding: 16px; } .hearings { min-height: 0; }
+  .session-labels, .session-row { grid-template-columns: minmax(0, 1fr) 60px 64px; gap: 8px; padding-inline: 8px; }
+  .day-heading { gap: 8px; padding: 8px; } .day-count { width: auto; padding: 0 10px; }
+  .bottom-row { display: none; }
+}

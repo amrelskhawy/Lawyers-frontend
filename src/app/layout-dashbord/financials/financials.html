@@ -184,7 +184,7 @@
             <!-- Recording collections is staff work; the backend rejects it for
                  lawyers, so the action is not offered to them. -->
             <td class="actions-cell" *ngIf="!selfScoped">
-              <button type="button" class="pay-btn" (click)="openPayments(r)"
+              <button type="button" class="pay-btn" [attr.aria-label]="'contract_payments' | translate" (click)="openPayments(r)"
                 [pTooltip]="'contract_payments' | translate" tooltipPosition="top">
                 <i class="fa-solid fa-money-bill-wave"></i>
               </button>

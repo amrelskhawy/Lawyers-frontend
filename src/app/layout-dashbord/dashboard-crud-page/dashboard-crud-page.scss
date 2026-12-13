@@ -1,1 +1,67 @@
-@use "../glopalstyles.scss";
+// List page — Figma "Clients" (247:12720): header 86 · filters 84 · table · pager 64, 24px apart.
+:host { display: block; }
+.crud-page { display: flex; flex-direction: column; color: #1f1f2d; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+
+.page-head { min-height: 86px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.page-title { min-width: 0; }
+.crumbs, .subtitle { margin: 0; font: 400 12px/22px 'IBM Plex Sans Arabic', sans-serif; color: #737783; }
+.subtitle { font-size: 13px; }
+.title-row { display: flex; align-items: center; gap: 8px; }
+.title-row h1 { margin: 0; font: 700 28px/38px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
+.count { min-width: 30px; height: 30px; padding: 0 4px; box-sizing: border-box; display: grid; place-items: center; border-radius: 14px; background: #eaf1fb; color: #1d4e89; font: 600 13px/22px 'IBM Plex Sans Arabic', sans-serif; }
+
+.page-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.btn-primary, .btn-secondary {
+  height: 44px; padding: 9px 20px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px;
+  border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 15px; line-height: 26px; white-space: nowrap;
+}
+.btn-primary { border: 0; color: #fff; font-weight: 700; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%); }
+.btn-secondary { border: 1px solid #6b7280; background: transparent; color: #6b7280; font-weight: 500; }
+
+.filters-card, .table-card, .pager { margin-top: 24px; }
+.filters-card { min-height: 84px; box-sizing: border-box; padding: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fff; border-radius: 12px; }
+.search-field {
+  width: 330px; max-width: 100%; height: 44px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 10px;
+  border: 1px solid #6b7280; border-radius: 12px; color: #6b7280; cursor: text;
+}
+.search-field:focus-within { border-color: #8a7033; }
+.search-field input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; padding: 0; font: 400 14px/22px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
+.search-field input::placeholder { color: #6b7280; opacity: 1; }
+.bulk-delete { margin-inline-start: auto; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: #c0392b; cursor: pointer; border-radius: 12px; }
+.bulk-delete:disabled { color: #6b7280; opacity: .5; cursor: default; }
+
+// Filter pills projected via [crudFilters] (e.g. city select, created-date range).
+:host ::ng-deep .filter-pill {
+  position: relative; height: 44px; min-width: 138px; box-sizing: border-box; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid #6b7280; border-radius: 12px; color: #6b7280; font: 400 14px/22px 'IBM Plex Sans Arabic', sans-serif; background: #fff;
+  select, input { border: 0; outline: none; background: transparent; color: inherit; font: inherit; padding: 0; }
+  select { appearance: none; flex: 1; min-width: 0; cursor: pointer; padding-inline-end: 22px; }
+  > app-dash-icon.chevron { position: absolute; inset-inline-end: 12px; opacity: .8; pointer-events: none; }
+}
+
+.pager {
+  height: 64px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+  background: #fff; border-radius: 16px; box-shadow: 0 3px 12px rgba(51, 38, 20, .04);
+}
+.range { font: 400 12px/22px 'IBM Plex Sans Arabic', sans-serif; color: #737783; min-width: 110px; }
+.pages { display: flex; align-items: center; gap: 4px; }
+.pages button, .gap { min-width: 22px; height: 30px; padding: 0 4px; border: 0; background: transparent; border-radius: 6px; font: 600 15px/22px 'IBM Plex Sans Arabic', sans-serif; color: #a8843e; cursor: pointer; }
+.pages button:disabled { cursor: default; }
+.pages button.current { background: #fbf6eb; }
+.per-page { position: relative; width: 110px; height: 42px; display: block; }
+.per-page select {
+  width: 100%; height: 100%; appearance: none; box-sizing: border-box; padding: 0 12px 0 32px; border: 1px solid #e7e3db; border-radius: 9px;
+  background: #fff; font: 600 12px/22px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; cursor: pointer;
+}
+.per-page svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+
+@media (max-width: 767px) {
+  .page-head { flex-direction: column; align-items: stretch; }
+  .title-row h1 { font-size: 22px; line-height: 32px; }
+  .page-actions { flex-wrap: wrap; }
+  .search-field { width: 100%; }
+  .pager { height: auto; padding: 12px; flex-wrap: wrap; gap: 8px; }
+}
+
+.table-error { margin-top: 24px; padding: 32px; border: 1px solid #e5b8b1; border-radius: 12px; background: #fdf5f3; color: #a23b2c; text-align: center; }
+.table-error button { border: 1px solid currentColor; border-radius: 8px; padding: 8px 20px; background: white; color: inherit; cursor: pointer; }

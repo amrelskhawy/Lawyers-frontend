@@ -1,0 +1,143 @@
+import { TranslateService } from '@ngx-translate/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { Auth } from '../../core/Servies/auth';
+import { Data } from '../../core/Servies/data';
+import { TaskCount } from '../../core/Servies/task-count';
+import { IDataCase, CASE_TYPE_OPTIONS } from '../../core/Models/case.model';
+import { activityActionLabel, activityResourceLabel } from '../../core/utils/activity-labels';
+import { registerLocaleData } from '@angular/common';
+import arabicLocale from '@angular/common/locales/ar';
+
+registerLocaleData(arabicLocale);
+
+interface OverviewTask { id: string; title: string; status: string; dueDate: string | null; canChangeStatus: boolean; }
+interface OverviewBooking { id: string; date: string; startTime: string; status: string; customer: { fullName: string }; service: { name_ar: string; name_en: string }; }
+interface OverviewFinance { total: number; collected: number; outstanding: number; revenue: number; feesRevenue: number; consultingRevenue: number; unpaidContracts: number; }
+interface OverviewPayload {
+  counts: { tasks: number; activeCases: number; weekSessions: number; todaySessions: number; newCustomers: number | null; prevNewCustomers: number | null };
+  sessions: IDataCase[]; tasks: OverviewTask[]; prospects: IDataCase[]; bookings: OverviewBooking[];
+  activity: { id: string; action: string; resource: string; createdAt: string; user: { name: string } | null }[];
+  finance: OverviewFinance | null;
+}
+
+@Component({ selector: 'app-overview', standalone: false, templateUrl: './overview.html', styleUrl: './overview.scss' })
+export class Overview implements OnInit, OnDestroy {
+  readonly auth = inject(Auth);
+  private readonly translate = inject(TranslateService);
+  readonly language = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), { initialValue: this.translate.currentLang || 'ar' });
+  text(key: string) { return this.translate.instant(key); }
+  private readonly api = inject(Data);
+  private readonly taskCount = inject(TaskCount);
+  private overviewRequest?: Subscription;
+  readonly overview = signal<OverviewPayload | null>(null);
+  readonly loading = signal(true);
+  readonly failed = signal(false);
+  readonly months = signal(6);
+  readonly pendingTask = signal<string | null>(null);
+  readonly pendingProspect = signal<string | null>(null);
+  readonly today = new Date();
+  readonly expandedDays = signal<Set<string>>(new Set());
+  taskVisible = false;
+  customerVisible = false;
+  bookingVisible = false;
+  articleVisible = false;
+  readonly manager = computed(() => ['ADMIN', 'MODERATOR'].includes(this.auth.currentUser()?.role));
+  readonly frontDesk = computed(() => this.manager() || this.auth.currentUser()?.role === 'RECEPTIONIST');
+  readonly sessionsByDay = computed(() => {
+    const groups = new Map<string, IDataCase[]>();
+    for (const session of this.overview()?.sessions ?? []) {
+      const day = new Date(session.sessionDate!).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+      groups.set(day, [...(groups.get(day) ?? []), session]);
+    }
+    return [...groups].slice(0, 3).map(([day, sessions]) => ({ day, sessions }));
+  });
+  readonly periods = [{ months: 3, label: 'dashboard_v2_3_months' }, { months: 6, label: 'dashboard_v2_6_months' }, { months: 12, label: 'view_year' }];
+  readonly periodLabel = computed(() => this.months() === 12 ? 'سنة' : `${this.months()} شهور`);
+  readonly greeting = computed(() => { this.language(); return (Number(new Intl.DateTimeFormat('en', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Riyadh' }).format(this.today)) < 12 ? this.text('dashboard_v2_good_morning') : this.text('dashboard_v2_good_evening')); });
+  /** Month-over-month change in new customers, as a whole percentage (null when there is no baseline). */
+  readonly customersDelta = computed(() => {
+    const counts = this.overview()?.counts;
+    if (counts?.newCustomers == null || !counts.prevNewCustomers) return null;
+    return Math.round((counts.newCustomers - counts.prevNewCustomers) / counts.prevNewCustomers * 100);
+  });
+  readonly customersDeltaLabel = computed(() => {
+    this.language();
+    const delta = this.customersDelta();
+    return delta === null ? this.text('dashboard_v2_during_this_month') : this.language() === 'ar' ? `${delta > 0 ? '+' : ''}${delta}٪ عن الشهر اللي فات` : `${delta > 0 ? '+' : ''}${delta}% vs last month`;
+  });
+  readonly collectedPercent = computed(() => {
+    const finance = this.overview()?.finance;
+    return finance?.total ? Math.min(100, Math.max(0, finance.collected / finance.total * 100)) : 0;
+  });
+  readonly consultingPercent = computed(() => this.overview()?.finance?.revenue ? 100 - this.feesPercent() : 0);
+  readonly feesPercent = computed(() => {
+    const finance = this.overview()?.finance;
+    return finance?.revenue ? finance.feesRevenue / finance.revenue * 100 : 0;
+  });
+
+  ngOnInit() { this.load(); }
+  ngOnDestroy() { this.overviewRequest?.unsubscribe(); }
+
+  load() {
+    this.overviewRequest?.unsubscribe();
+    this.loading.set(true);
+    this.failed.set(false);
+    this.overviewRequest = this.api.get<{ data: OverviewPayload }>('dashboard/overview', { months: this.months() }).subscribe({
+      next: response => {
+        const initialLoad = this.overview() === null;
+        this.overview.set(response.data);
+        if (initialLoad && this.sessionsByDay()[0]) this.expandedDays.set(new Set([this.sessionsByDay()[0].day]));
+        this.loading.set(false);
+      },
+      error: () => { this.failed.set(true); this.loading.set(false); },
+    });
+  }
+
+  setPeriod(months: number) { this.months.set(months); this.load(); }
+
+  toggleDay(day: string) {
+    const expanded = new Set(this.expandedDays());
+    expanded.has(day) ? expanded.delete(day) : expanded.add(day);
+    this.expandedDays.set(expanded);
+  }
+
+  toggleTask(task: OverviewTask) {
+    this.pendingTask.set(task.id);
+    this.api.patch(`tasks/${task.id}/progress`, { status: task.status === 'DONE' ? 'TODO' : 'DONE' }).subscribe({
+      next: () => { this.pendingTask.set(null); this.taskCount.refresh(); this.load(); },
+      error: () => this.pendingTask.set(null),
+    });
+  }
+
+  convertProspect(prospect: IDataCase) {
+    this.pendingProspect.set(prospect.id);
+    this.api.patch(`cases/${prospect.id}`, { isRealCustomer: true }).subscribe({
+      next: () => { this.pendingProspect.set(null); this.load(); },
+      error: () => this.pendingProspect.set(null),
+    });
+  }
+
+  readonly actionLabel = activityActionLabel;
+  readonly resourceLabel = activityResourceLabel;
+
+  countLabel(count: number): string {
+    return this.language() === 'en' ? `${count} ${count === 1 ? 'case' : 'cases'}` : count === 1 ? 'قضية واحدة' : count === 2 ? 'قضيتان' : `${count} قضايا`;
+  }
+
+  dueLabel(task: OverviewTask): string {
+    if (task.status === 'DONE') return this.text('dashboard_v2_completed');
+    if (!task.dueDate) return this.text('dashboard_v2_no_due_date');
+    const day = (date: Date) => date.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+    const due = day(new Date(task.dueDate));
+    if (due <= day(this.today)) return this.text('contract_day');
+    if (due === day(new Date(this.today.getTime() + 86400000))) return this.text('dashboard_v2_tomorrow');
+    return new Date(task.dueDate).toLocaleDateString(this.language(), { day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' });
+  }
+
+  caseType(session: IDataCase): string {
+    return session.otherCaseType || CASE_TYPE_OPTIONS.find(option => option.value === session.caseType)?.label || session.caseType;
+  }
+}
