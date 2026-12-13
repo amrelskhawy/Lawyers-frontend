@@ -3,7 +3,6 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { Seo } from './core/Servies/seo';
-import { GoogleTagManagerService } from 'angular-google-tag-manager';
 import { environment } from './environments/environment';
 @Component({
   selector: 'app-root',
@@ -20,7 +19,6 @@ export class App implements OnInit {
     private router: Router,
     private seo: Seo,
     private translate: TranslateService,
-    private gtmService: GoogleTagManagerService,
   ) {
     this.router.events.forEach(item => {
       if (item instanceof NavigationEnd) {
@@ -29,7 +27,8 @@ export class App implements OnInit {
           pageName: item.url
         };
 
-        if (environment.gtmId) this.gtmService.pushTag(gtmTag);
+        // gtm.js itself is injected (deferred) by index.html.
+        if (environment.gtmId) ((window as any).dataLayer ||= []).push(gtmTag);
       }
     });
   }

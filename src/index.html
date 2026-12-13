@@ -90,14 +90,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" />
-  <link rel="modulepreload" href="main.js" />
+  <!-- Home-page LCP image: fetch it before the app boots. -->
+  <link rel="preload" as="image" href="assets/Img/hero-scale.webp" fetchpriority="high">
 
   <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-PWZKGMHH');</script>
+  <!-- Loaded on the first interaction, or 5s after `load`, so tracking tags
+       never compete with the first render. This is the only place gtm.js is
+       injected; the app just pushes to dataLayer. -->
+  <script>(function(w,d){w.dataLayer=w.dataLayer||[];var done=false,
+  events=['pointerdown','touchstart','keydown','scroll','mousemove'];
+  function start(){if(done)return;done=true;
+  events.forEach(function(e){w.removeEventListener(e,start);});
+  w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+  var j=d.createElement('script');j.async=true;
+  j.src='https://www.googletagmanager.com/gtm.js?id=GTM-PWZKGMHH';d.head.appendChild(j);}
+  events.forEach(function(e){w.addEventListener(e,start,{passive:true});});
+  w.addEventListener('load',function(){setTimeout(start,5000);});
+  })(window,document);</script>
   <!-- End Google Tag Manager -->
 </head>
 

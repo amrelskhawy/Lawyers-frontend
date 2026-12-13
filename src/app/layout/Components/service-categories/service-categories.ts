@@ -18,7 +18,7 @@ export class ServiceCategories implements OnInit {
   constructor(private data: Data) {}
 
   ngOnInit(): void {
-    this.data.get<any>('public/service-categories').subscribe({
+    this.data.getServiceCategories().subscribe({
       next: (res) => {
         this.categories.set(res?.data ?? []);
         this.loading.set(false);

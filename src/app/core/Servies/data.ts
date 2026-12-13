@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
-import { Observable, tap, of } from 'rxjs';
+import { Observable, tap, of, shareReplay } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -9,6 +9,7 @@ import { environment } from '../../environments/environment';
 export class Data {
   private baseUrl: string = environment.baseApi;
   publicData = signal<any>(null);
+  private serviceCategories$?: Observable<any>;
 
   constructor(private http: HttpClient) { }
 
@@ -23,6 +24,14 @@ export class Data {
     return this.http.get<any>(`${this.baseUrl}public`).pipe(
       tap(res => this.publicData.set(res.data))
     );
+  }
+
+  /** Shared by the header and the home grid so the list is requested once. */
+  getServiceCategories(): Observable<any> {
+    return (this.serviceCategories$ ??= this.get<any>('public/service-categories').pipe(
+      tap({ error: () => (this.serviceCategories$ = undefined) }),
+      shareReplay(1),
+    ));
   }
 
   // ============================================== GET Request ============================================== //

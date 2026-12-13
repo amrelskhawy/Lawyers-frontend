@@ -12,8 +12,6 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { SharedModule } from './shared/shared-module';
 import { providePrimeNG } from 'primeng/config';
 import { Observable } from 'rxjs';
-import { GoogleTagManagerModule } from 'angular-google-tag-manager';
-import { environment } from './environments/environment';
 
 //===========================Translatetion=======================================//
 export class CustomTranslateLoader implements TranslateLoader {
@@ -49,13 +47,12 @@ export function createTranslateLoader(http: HttpClient): TranslateLoader {
         deps: [HttpClient],
       },
     }),
-    GoogleTagManagerModule.forRoot({ id: environment.gtmId }),
     // PWA: register the generated service worker in production builds only.
-    // `registerWhenStable` defers registration until the app is idle so it
-    // never competes with initial rendering.
+    // Delayed because installing it prefetches every JS chunk, which must not
+    // compete with the first render.
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: !isDevMode(),
-      registrationStrategy: 'registerWhenStable:30000',
+      registrationStrategy: 'registerWithDelay:15000',
     }),
   ],
   providers: [

@@ -24,7 +24,7 @@ export class Header implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.data.get<any>('public/service-categories').subscribe({
+    this.data.getServiceCategories().subscribe({
       next: (res) => this.categories.set(res?.data ?? []),
     });
   }
