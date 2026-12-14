@@ -21,7 +21,8 @@ import { ActivityLogs } from './activity-logs/activity-logs';
 import { CasesCalendar } from './cases-calendar/cases-calendar';
 import { ConsultantReminders } from './consultant-reminders/consultant-reminders';
 import { Financials } from './financials/financials';
-import { DocumentSigner } from './document-signer/document-signer';
+import { SigningDocuments } from './signing-documents/signing-documents';
+import { SigningDocumentEditor } from './signing-documents/signing-document-editor/signing-document-editor';
 import { Tasks } from './tasks/tasks';
 import { Articles } from './articles/articles';
 import { Feedback } from './feedback/feedback';
@@ -86,10 +87,20 @@ const routes: Routes = [
         canActivate: [roleGuard('ADMIN', 'MODERATOR')],
       },
 
-      // ── Admin + Moderator: client-side document signer ───────────────────
+      // ── Admin + Moderator: documents sent to clients for signature ───────
       {
         path: 'document-signer',
-        component: DocumentSigner,
+        component: SigningDocuments,
+        canActivate: [roleGuard('ADMIN', 'MODERATOR')],
+      },
+      {
+        path: 'document-signer/new',
+        component: SigningDocumentEditor,
+        canActivate: [roleGuard('ADMIN', 'MODERATOR')],
+      },
+      {
+        path: 'document-signer/:id',
+        component: SigningDocumentEditor,
         canActivate: [roleGuard('ADMIN', 'MODERATOR')],
       },
 
