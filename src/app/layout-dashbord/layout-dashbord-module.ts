@@ -58,7 +58,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { PaginatorModule } from 'primeng/paginator';
 import { CasesCalendar } from './cases-calendar/cases-calendar';
 import { ConsultantReminders } from './consultant-reminders/consultant-reminders';
-import { UnscheduledCases } from './unscheduled-cases/unscheduled-cases';
 import { DocumentSigner } from './document-signer/document-signer';
 import { Financials } from './financials/financials';
 import { ContractPaymentsDialog } from './contract-payments-dialog/contract-payments-dialog';
@@ -128,7 +127,6 @@ import { FollowUpReport } from './follow-up-report/follow-up-report';
     FormUser,
     CasesCalendar,
     ConsultantReminders,
-    UnscheduledCases,
     DocumentSigner,
     Financials,
     ContractPaymentsDialog,

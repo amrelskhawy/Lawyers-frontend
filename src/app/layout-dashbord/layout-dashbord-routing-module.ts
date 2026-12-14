@@ -20,7 +20,6 @@ import { LawyerFeesContract } from './lawyer-fees-contract/lawyer-fees-contract'
 import { ActivityLogs } from './activity-logs/activity-logs';
 import { CasesCalendar } from './cases-calendar/cases-calendar';
 import { ConsultantReminders } from './consultant-reminders/consultant-reminders';
-import { UnscheduledCases } from './unscheduled-cases/unscheduled-cases';
 import { Financials } from './financials/financials';
 import { DocumentSigner } from './document-signer/document-signer';
 import { Tasks } from './tasks/tasks';
@@ -111,7 +110,7 @@ const routes: Routes = [
       {
         path: 'client-cases',
         component: ClientCases,
-        data: { fixedFilter: { isRealCustomer: 'true' } },
+        data: { variant: 'cases', fixedFilter: { isRealCustomer: 'true' } },
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT')],
       },
       // ── Customer Meetings: cases not (yet) flagged as real customers ──────
@@ -119,7 +118,7 @@ const routes: Routes = [
       {
         path: 'customer-meetings',
         component: ClientCases,
-        data: { fixedFilter: { isRealCustomer: 'false' } },
+        data: { variant: 'potential', fixedFilter: { isRealCustomer: 'false' } },
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT')],
       },
       // Full-page add case form (Figma 386:40790) — same page as edit, without an id.
@@ -143,7 +142,8 @@ const routes: Routes = [
       // Receptionist excluded. Lawyers/consultants see only their own (server-side).
       {
         path: 'unscheduled-cases',
-        component: UnscheduledCases,
+        component: ClientCases,
+        data: { variant: 'unscheduled', fixedFilter: { isRealCustomer: 'true' } },
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'LAWYER', 'CONSULTANT')],
       },
 
