@@ -122,6 +122,12 @@ const routes: Routes = [
         data: { fixedFilter: { isRealCustomer: 'false' } },
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT')],
       },
+      // Full-page add case form (Figma 386:40790) — same page as edit, without an id.
+      {
+        path: 'client-cases/new',
+        component: EditCase,
+        canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST')],
+      },
       {
         path: 'client-cases/:id',
         component: CaseFile,
