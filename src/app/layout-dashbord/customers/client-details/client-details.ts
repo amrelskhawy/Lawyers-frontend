@@ -6,7 +6,9 @@ import { catchError, map } from 'rxjs/operators';
 import { Data } from '../../../core/Servies/data';
 import { Auth } from '../../../core/Servies/auth';
 import { IDataCustomer } from '../../../core/Models/customers.model';
-import { CASE_DEGREE_OPTIONS, CASE_TYPE_OPTIONS, IDataCase } from '../../../core/Models/case.model';
+import {
+  CASE_TYPE_OPTIONS, IDataCase, caseDegreeLabel, caseSessionLabel, caseSourceLabel, caseTypeLabel,
+} from '../../../core/Models/case.model';
 import { format12h } from '../../../core/utils/time-format';
 
 type Tab = 'cases' | 'fees' | 'bookings';
@@ -238,23 +240,14 @@ export class ClientDetails implements OnInit {
   }
 
   // ── Labels ──────────────────────────────────────────────────────────────
-  caseTypeLabel(c: IDataCase) {
-    return c.caseType === 'OTHER' && c.otherCaseType ? c.otherCaseType : CASE_TYPE_OPTIONS.find(t => t.value === c.caseType)?.label ?? '—';
-  }
-  caseDegreeLabel(c: IDataCase) {
-    if (!c.caseDegree) return '—';
-    return c.caseDegree === 'OTHER' && c.otherDegreeText ? c.otherDegreeText : CASE_DEGREE_OPTIONS.find(d => d.value === c.caseDegree)?.label ?? '—';
-  }
+  readonly caseTypeLabel = caseTypeLabel;
+  readonly caseDegreeLabel = caseDegreeLabel;
+  readonly sourceLabel = caseSourceLabel;
+  readonly sessionLabel = caseSessionLabel;
   lawyerName(c: IDataCase) { return c.tempLawyerName || c.preferredLawyerName || c.preferredLawyer?.name || '—'; }
   consultantName(c: IDataCase) { return c.tempConsultantName || c.consultantName || c.consultant?.name || '—'; }
-  sourceLabel(c: IDataCase) { return c.isCompany ? 'الشركة' : c.sourceLawyer?.name ?? '—'; }
   caseStatusKey(c: IDataCase) { return c.completedAt ? 'CLOSED' : c.sessionDate ? 'ACTIVE' : 'UNSCHEDULED'; }
   caseStatusLabel(c: IDataCase) { return this.caseStatuses.find(s => s.value === this.caseStatusKey(c))!.label; }
-  sessionLabel(c: IDataCase) {
-    if (!c.sessionDate) return '—';
-    const date = this.formatDate(c.sessionDate);
-    return c.sessionTime ? `${date} · ${format12h(c.sessionTime, 'ar')}` : date;
-  }
 
   feeStatusLabel(f: FeeContract) { return f.secondPartySignedAt ? 'موقّع' : f.sentToClientAt ? 'مرسل' : 'مسودة'; }
   feeTotal(f: FeeContract) {
