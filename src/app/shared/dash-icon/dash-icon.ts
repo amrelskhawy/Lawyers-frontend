@@ -7,7 +7,7 @@ import {
   SignatureIcon, Sun01Icon, TaskAdd01Icon, Tick01Icon, UserAdd01Icon, UserGroupIcon, UserSettings01Icon, Wallet01Icon,
   Add01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, Delete02Icon, Edit02Icon, EyeIcon, MessageMultiple01Icon,
   MoreVerticalIcon, WhatsappIcon, CourtLawIcon, LocationCheck01Icon, Agreement03Icon, Money01Icon, Money02Icon,
-  FolderDetailsIcon, User02Icon, Briefcase01Icon, Clock01Icon, PencilEdit02Icon,
+  FolderDetailsIcon, User02Icon, Briefcase01Icon, Clock01Icon, PencilEdit02Icon, PrinterIcon, Pdf01Icon, UserRemove01Icon, Upload01Icon,
 } from '@hugeicons/core-free-icons';
 
 type IconSvgObject = typeof Search01Icon;
@@ -28,6 +28,7 @@ const ICONS: Record<string, IconSvgObject> = {
   'court-law': CourtLawIcon, 'location-check-01': LocationCheck01Icon, 'agreement-03': Agreement03Icon,
   'money-01': Money01Icon, 'money-02': Money02Icon, 'folder-details': FolderDetailsIcon, 'user-02': User02Icon,
   'briefcase-01': Briefcase01Icon, 'clock-01': Clock01Icon, 'pencil-edit-02': PencilEdit02Icon,
+  printer: PrinterIcon, 'pdf-01': Pdf01Icon, 'user-remove-01': UserRemove01Icon, 'upload-01': Upload01Icon,
 };
 
 const attr = (key: string) => key.replace(/[A-Z]/g, c => '-' + c.toLowerCase());

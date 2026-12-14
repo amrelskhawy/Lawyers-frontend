@@ -142,6 +142,20 @@ export const CASE_TYPE_OPTIONS: { value: CaseType; label: string }[] = [
   { value: 'OTHER', label: 'أخرى' },
 ];
 
+/** Arabic case-type label, using the free-text type for OTHER. */
+export function caseTypeLabel(c: Pick<IDataCase, 'caseType' | 'otherCaseType'> | null | undefined): string {
+  if (!c) return '';
+  if (c.caseType === 'OTHER' && c.otherCaseType) return c.otherCaseType;
+  return CASE_TYPE_OPTIONS.find((t) => t.value === c.caseType)?.label ?? '—';
+}
+
+/** Status pill shown on the case file and edit pages. */
+export function caseStatus(c: Pick<IDataCase, 'completedAt' | 'sessionDate'> | null | undefined): { label: string; tone: 'done' | 'active' | 'pending' } {
+  if (c?.completedAt) return { label: 'مكتملة', tone: 'done' };
+  if (c?.sessionDate) return { label: 'قيد المتابعة', tone: 'active' };
+  return { label: 'غير مجدولة', tone: 'pending' };
+}
+
 /**
  * Litigation degrees (الدرجات) with their fixed colors:
  * الابتدائية = أخضر، الاستئناف = أصفر، النقض = أزرق، الالتماس = برتقالي.
