@@ -1,142 +1,60 @@
 <ng-template #mobileCase let-item let-onDelete="delete"><app-mobile-case-card [item]="item"><ng-container *ngTemplateOutlet="actions; context: { $implicit: item, delete: onDelete }" /></app-mobile-case-card></ng-template>
-<!-- Case degree cell: colored litigation-degree badge (الدرجة) -->
+<!-- Figma 471:51371 row cells -->
 <ng-template #degreeCell let-item>
-  <span *ngIf="item.caseDegreeLabel" class="degree-badge"
-    [style.color]="item.caseDegreeColor"
-    [style.border-color]="item.caseDegreeColor"
-    [style.background]="item.caseDegreeColor + '1f'">
-    <i class="fa-solid fa-circle"></i> {{ item.caseDegreeLabel }}
-  </span>
-  <span *ngIf="!item.caseDegreeLabel">—</span>
+  @if (item.caseDegreeLabel) {<span class="pill">{{ item.caseDegreeLabel }}</span>} @else {—}
 </ng-template>
+<ng-template #statusCell let-item><span class="pill" [attr.data-tone]="item.status.tone">{{ item.status.label }}</span></ng-template>
 
-<!-- Consultant column cell: name + the consultant slot's own status badge -->
+<!-- Assignee cells: the name, plus a dot for that slot's own assignment status. -->
 <ng-template #consultantCell let-item>
-  <div class="assignee-cell">
-    <span class="assignee-name">{{ item.assignedConsultantName || '—' }}</span>
-    <span *ngIf="item.assignedConsultantName" class="assignment-status-badge"
-      [class.badge-pending]="item.consultantAssignmentStatus === 'PENDING'"
-      [class.badge-accepted]="item.consultantAssignmentStatus === 'ACCEPTED'"
-      [class.badge-rejected]="item.consultantAssignmentStatus === 'REJECTED'"
-      [class.badge-unassigned]="item.consultantAssignmentStatus === 'UNASSIGNED' || !item.consultantAssignmentStatus"
-      [pTooltip]="('assignment_status_' + (item.consultantAssignmentStatus ?? 'unassigned').toLowerCase()) | translate"
-      tooltipPosition="top">
-      <i class="fa-solid fa-circle"></i>
-    </span>
-    <!-- When the slot was assigned. -->
-    <span *ngIf="item.assignedConsultantName && item.consultantAssignedAt" class="assigned-at"
-      [pTooltip]="'assigned_at' | translate" tooltipPosition="top">
-      <i class="fa-regular fa-calendar"></i>
-      {{ item.consultantAssignedAt | date: 'yyyy/MM/dd h:mm a' }}
-    </span>
-    <!-- Who is covering the slot, when someone is. -->
-    <span *ngIf="item.standInConsultantName" class="stand-in-name"
-      [pTooltip]="'case_stand_in' | translate" tooltipPosition="top">
-      <i class="fa-solid fa-user-clock"></i>
-      {{ item.standInConsultantName }}
-    </span>
-  </div>
+  <ng-container *ngTemplateOutlet="assignee; context: { name: item.assignedConsultantName, status: item.consultantAssignmentStatus, standIn: item.standInConsultantName }" />
 </ng-template>
-
-<!-- Lawyer column cell: name + the lawyer slot's own status badge -->
 <ng-template #lawyerCell let-item>
-  <div class="assignee-cell">
-    <span class="assignee-name">{{ item.assignedLawyerName || '—' }}</span>
-    <span *ngIf="item.assignedLawyerName" class="assignment-status-badge"
-      [class.badge-pending]="item.assignmentStatus === 'PENDING'"
-      [class.badge-accepted]="item.assignmentStatus === 'ACCEPTED'"
-      [class.badge-rejected]="item.assignmentStatus === 'REJECTED'"
-      [class.badge-unassigned]="item.assignmentStatus === 'UNASSIGNED' || !item.assignmentStatus"
-      [pTooltip]="('assignment_status_' + (item.assignmentStatus ?? 'unassigned').toLowerCase()) | translate"
-      tooltipPosition="top">
-      <i class="fa-solid fa-circle"></i>
-    </span>
-    <!-- When the slot was assigned. -->
-    <span *ngIf="item.assignedLawyerName && item.lawyerAssignedAt" class="assigned-at"
-      [pTooltip]="'assigned_at' | translate" tooltipPosition="top">
-      <i class="fa-regular fa-calendar"></i>
-      {{ item.lawyerAssignedAt | date: 'yyyy/MM/dd h:mm a' }}
-    </span>
-    <!-- Who is covering the slot, when someone is. -->
-    <span *ngIf="item.standInLawyerName" class="stand-in-name"
-      [pTooltip]="'case_stand_in' | translate" tooltipPosition="top">
-      <i class="fa-solid fa-user-clock"></i>
-      {{ item.standInLawyerName }}
-    </span>
-  </div>
+  <ng-container *ngTemplateOutlet="assignee; context: { name: item.assignedLawyerName, status: item.assignmentStatus, standIn: item.standInLawyerName }" />
 </ng-template>
-
-<!-- Closed/open state cell: green "closed" badge when completedAt is set, else grey "open". -->
-<ng-template #closedCell let-item>
-  <span class="assignment-status-badge case-state-badge"
-    [class.badge-accepted]="item.isClosed"
-    [class.badge-unassigned]="!item.isClosed">
-    <i class="fa-solid" [class.fa-circle-check]="item.isClosed" [class.fa-circle]="!item.isClosed"></i>
-    {{ (item.isClosed ? 'case_state_closed' : 'case_state_open') | translate }}
+<ng-template #assignee let-name="name" let-status="status" let-standIn="standIn">
+  <span class="assignee">
+    @if (name) {
+      <span class="status-dot" [attr.data-status]="status ?? 'UNASSIGNED'" [pTooltip]="('assignment_status_' + (status ?? 'unassigned').toLowerCase()) | translate" tooltipPosition="top"></span>
+    }
+    <span>{{ name || '—' }}</span>
+    @if (standIn) {<small [pTooltip]="'case_stand_in' | translate" tooltipPosition="top">{{ standIn }}</small>}
   </span>
 </ng-template>
 
 <ng-template #actions let-item let-onDelete="delete">
-  <div class="action-btn">
-    <a class="show-btn" [routerLink]="['/dashboard/content/client-cases', item.id] | dashboardLink" [attr.aria-label]="'dashboard_v2_view_case' | translate" [pTooltip]="'dashboard_v2_view_case' | translate"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
-
-    <!-- Assignee (lawyer/consultant): accept / reject their OWN pending assignment -->
-    <ng-container *ngIf="isLawyer && mySlotStatus(item) === 'PENDING'">
-      <button class="accept-btn" [pTooltip]="'accept_assignment' | translate" tooltipPosition="top"
-        (click)="acceptAssignment(item, $event)">
-        <i class="fa-solid fa-check"></i>
-      </button>
-      <button class="reject-btn" [pTooltip]="'reject_assignment' | translate" tooltipPosition="top"
-        (click)="rejectAssignment(item, $event)">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </ng-container>
-
-    <!-- Staff + assignees with an active (pending/accepted) own slot: edit -->
-    <button *ngIf="!isLawyer || mySlotStatus(item) === 'ACCEPTED' || mySlotStatus(item) === 'PENDING'"
-      [pTooltip]="'edit' | translate" tooltipPosition="top" [attr.aria-label]="'edit' | translate"
-      (click)="onEditCase(item)" class="edit-btn">
-      <i class="fa-solid fa-pen-to-square"></i>
-    </button>
-
-    <!-- Reports: admin + moderator + assignee (own slot accepted only); hidden for receptionist -->
-    <ng-container *ngIf="canViewReports && (!isLawyer || mySlotStatus(item) === 'ACCEPTED')">
-      <button [attr.aria-label]="'create_session_report' | translate" [pTooltip]="'create_session_report' | translate"
-        tooltipPosition="top" (click)="onCreateSessionReport(item)" class="session-report-btn">
-        <i class="fa-solid fa-file-lines"></i>
-      </button>
-      <button [attr.aria-label]="'field_visit_report' | translate" [pTooltip]="'field_visit_report' | translate"
-        tooltipPosition="top" (click)="onCreateFieldVisitReport(item)" class="field-visit-btn">
-        <i class="fa-solid fa-location-dot"></i>
-      </button>
-      <button *ngIf="canManageFeesContract" [attr.aria-label]="'lawyer_fees_contract' | translate"
-        [pTooltip]="'lawyer_fees_contract' | translate"
-        tooltipPosition="top" (click)="onCreateLawyerFeesContract(item)" class="fees-contract-btn">
-        <i class="fa-solid fa-file-signature"></i>
-      </button>
-      <!-- Collections against this case's fees contract -->
-      <button *ngIf="canManageFeesContract" [attr.aria-label]="'contract_payments' | translate"
-        [pTooltip]="'contract_payments' | translate"
-        tooltipPosition="top" (click)="onManagePayments(item)" class="payments-btn">
-        <i class="fa-solid fa-money-bill-wave"></i>
-      </button>
-      <button [attr.aria-label]="'reminders_title' | translate" [pTooltip]="'reminders_title' | translate"
-        tooltipPosition="top" (click)="onManageReminders(item)" class="reminder-btn">
-        <i class="fa-solid fa-bell"></i>
-      </button>
-    </ng-container>
-
-    <a *ngIf="item.customer?.caseReportsFolderId"
-      [href]="'https://drive.google.com/drive/folders/' + item.customer.caseReportsFolderId"
-      target="_blank" rel="noopener noreferrer"
-      [pTooltip]="'drive_folder' | translate" tooltipPosition="top"
-      class="drive-btn">
-      <i class="fa-brands fa-google-drive"></i>
-    </a>
-
-    <button *ngIf="!isLawyer && !isReceptionist" [attr.aria-label]="'delete' | translate" (click)="onDelete(item)" class="delete-btn">
-      <i class="fa-solid fa-trash"></i>
-    </button>
+  <div class="row-actions">
+    <a class="act" [routerLink]="['/dashboard/content/client-cases', item.id] | dashboardLink" [attr.aria-label]="'dashboard_v2_view_case' | translate" [title]="'dashboard_v2_view_case' | translate"><app-dash-icon name="eye" [size]="16" /></a>
+    @if (!isLawyer || mySlotStatus(item) === 'ACCEPTED' || mySlotStatus(item) === 'PENDING') {
+      <button class="act" (click)="onEditCase(item)" [attr.aria-label]="'edit' | translate" [title]="'edit' | translate"><app-dash-icon name="edit" [size]="16" /></button>
+    }
+    <div class="menu-anchor">
+      <button class="act" (click)="toggleRowMenu(item.id, $event)" aria-label="المزيد" title="المزيد" [attr.aria-expanded]="rowMenu() === item.id"><app-dash-icon name="more-vertical" [size]="16" /></button>
+      @if (rowMenu() === item.id) {
+        <div class="menu" role="menu" [style.top.px]="rowMenuAt().top" [style.left.px]="rowMenuAt().left" (click)="$event.stopPropagation(); closeRowMenu()">
+          @if (isLawyer && mySlotStatus(item) === 'PENDING') {
+            <button role="menuitem" (click)="acceptAssignment(item, $event)"><span>{{ 'accept_assignment' | translate }}</span><app-dash-icon name="tick-01" [size]="13" /></button>
+            <button role="menuitem" class="danger" (click)="rejectAssignment(item, $event)"><span>{{ 'reject_assignment' | translate }}</span><app-dash-icon name="cancel-01" [size]="13" /></button>
+            <hr />
+          }
+          @if (canViewReports && (!isLawyer || mySlotStatus(item) === 'ACCEPTED')) {
+            <button role="menuitem" (click)="onCreateSessionReport(item)"><span>{{ 'create_session_report' | translate }}</span><app-dash-icon name="court-law" [size]="13" /></button>
+            <button role="menuitem" (click)="onCreateFieldVisitReport(item)"><span>{{ 'field_visit_report' | translate }}</span><app-dash-icon name="location-check-01" [size]="13" /></button>
+            @if (canManageFeesContract) {
+              <button role="menuitem" (click)="onCreateLawyerFeesContract(item)"><span>{{ 'lawyer_fees_contract' | translate }}</span><app-dash-icon name="agreement-03" [size]="13" /></button>
+              <button role="menuitem" (click)="onManagePayments(item)"><span>{{ 'contract_payments' | translate }}</span><app-dash-icon name="money-02" [size]="13" /></button>
+            }
+            <button role="menuitem" (click)="onManageReminders(item)"><span>{{ 'reminders_title' | translate }}</span><app-dash-icon name="notification-01" [size]="13" /></button>
+          }
+          @if (item.customer?.caseReportsFolderId) {
+            <a role="menuitem" [href]="'https://drive.google.com/drive/folders/' + item.customer.caseReportsFolderId" target="_blank" rel="noopener noreferrer"><span>{{ 'drive_folder' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></a>
+          }
+          @if (!isLawyer && !isReceptionist) {
+            <button role="menuitem" class="danger" (click)="onDelete(item)"><span>{{ 'delete' | translate }}</span><app-dash-icon name="delete-02" [size]="13" /></button>
+          }
+        </div>
+      }
+    </div>
   </div>
 </ng-template>
 
@@ -147,7 +65,7 @@
 </div>
 
 <!-- User filter (arrived from the Users page) — degree filtering is cleared from the card itself -->
-<div *ngIf="casesFilter()['lawyerId']" class="user-filter-banner" role="status">
+<div *ngIf="filterAssigneeName() || filterDegreeLabel()" class="user-filter-banner" role="status">
   <span class="lead-icon"><i class="fa-solid fa-filter"></i></span>
   <span class="filter-text">
     <ng-container *ngIf="filterAssigneeName()">
@@ -169,89 +87,38 @@
   </button>
 </div>
 
-<!-- Per-degree summary cards (الدرجات) — click to filter the table by that degree,
-     click the active card again to clear it. Counts refresh on every table load. -->
-<div class="degree-summary-cards">
-  <div class="degree-stat-card" *ngFor="let d of degreeCounts()"
-    role="button" tabindex="0"
-    [class.active]="isDegreeActive(d.value)"
-    [class.dimmed]="casesFilter()['caseDegree'] && !isDegreeActive(d.value)"
-    [pTooltip]="(isDegreeActive(d.value) ? 'clear_filter' : 'filter_by_this_degree') | translate"
-    tooltipPosition="top"
-    [style.background]="'linear-gradient(135deg, ' + d.color + ', ' + d.colorLight + ')'"
-    (click)="toggleDegreeFilter(d.value)"
-    (keydown.enter)="toggleDegreeFilter(d.value)" (keydown.space)="toggleDegreeFilter(d.value)">
-    <!-- Remove-filter control, only on the active card -->
-    <button *ngIf="isDegreeActive(d.value)" type="button" class="card-clear-btn"
-      [pTooltip]="'clear_filter' | translate" tooltipPosition="top"
-      (click)="$event.stopPropagation(); toggleDegreeFilter(d.value)">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-    <div class="stat-icon-wrap">
-      <i class="fa-solid fa-scale-balanced"></i>
-    </div>
-    <div class="stat-body">
-      <span class="stat-value">{{ d.count }}</span>
-      <span class="stat-label">{{ d.label }}</span>
-    </div>
-    <div class="stat-bg-icon"><i class="fa-solid fa-scale-balanced"></i></div>
-  </div>
-
-  <!-- Cases awaiting their first next-session date -->
-  <div class="degree-stat-card"
-    role="button" tabindex="0"
-    [class.active]="isUnscheduledFilterActive"
-    [class.dimmed]="casesFilter()['onlyClosed']"
-    style="background: linear-gradient(135deg, #d97706, #fbbf24);"
-    [pTooltip]="(isUnscheduledFilterActive ? 'clear_filter' : 'no_session_date') | translate"
-    tooltipPosition="top"
-    (click)="toggleUnscheduledFilter()"
-    (keydown.enter)="toggleUnscheduledFilter()" (keydown.space)="toggleUnscheduledFilter()">
-    <button *ngIf="isUnscheduledFilterActive" type="button" class="card-clear-btn"
-      [pTooltip]="'clear_filter' | translate" tooltipPosition="top"
-      (click)="$event.stopPropagation(); toggleUnscheduledFilter()">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-    <div class="stat-icon-wrap">
-      <i class="fa-regular fa-calendar-xmark"></i>
-    </div>
-    <div class="stat-body">
-      <span class="stat-value">{{ unscheduledCount() }}</span>
-      <span class="stat-label">{{ 'no_session_date' | translate }}</span>
-    </div>
-    <div class="stat-bg-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
-  </div>
-
-  <!-- Closed cases card -->
-  <div class="degree-stat-card"
-    role="button" tabindex="0"
-    [class.active]="isClosedFilterActive"
-    [class.dimmed]="casesFilter()['caseDegree'] && !isClosedFilterActive"
-    style="background: linear-gradient(135deg, #0f766e, #2dd4bf);"
-    [pTooltip]="(isClosedFilterActive ? 'clear_filter' : 'filter_by_this_degree') | translate"
-    tooltipPosition="top"
-    (click)="toggleClosedFilter()"
-    (keydown.enter)="toggleClosedFilter()" (keydown.space)="toggleClosedFilter()">
-    <button *ngIf="isClosedFilterActive" type="button" class="card-clear-btn"
-      [pTooltip]="'clear_filter' | translate" tooltipPosition="top"
-      (click)="$event.stopPropagation(); toggleClosedFilter()">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-    <div class="stat-icon-wrap">
-      <i class="fa-solid fa-circle-check"></i>
-    </div>
-    <div class="stat-body">
-      <span class="stat-value">{{ closedCount() }}</span>
-      <span class="stat-label">{{ 'closed_cases' | translate }}</span>
-    </div>
-    <div class="stat-bg-icon"><i class="fa-solid fa-circle-check"></i></div>
-  </div>
-</div>
-
 <app-dashboard-crud-page endpoint="cases" deleteEndpoint="cases" [columns]="columns" [searchFields]="searchFields"
-  [mobileTemplate]="mobileCase" [actionsTemplate]="actions" [columnTemplates]="columnTemplates" [dataMapper]="dataMapper" [showAddButton]="!isLawyer"
-  [extraParams]="casesFilter()"
-  (addNew)="visibelform.set(true)" (metaLoaded)="onCasesMeta($event)">
+  [mobileTemplate]="mobileCase" [actionsTemplate]="actions" [columnTemplates]="columnTemplates" [dataMapper]="dataMapper"
+  [pageTitle]="pageTitle()" [pageSubtitle]="pageSubtitle()" [showAddButton]="false" searchPlaceholder="ابحث باسم الطلب أو العميل…"
+  [extraParams]="casesFilter()" (metaLoaded)="onCasesMeta($event)">
+
+  <app-dashboard-metrics crudSummary asset="case-folder" [class.tall]="isPotential" [loading]="openCount() === null" [cards]="metrics()" />
+
+  <ng-container crudFilters>
+    <label class="filter-pill">
+      <select [value]="casesFilter()['caseType'] ?? ''" (change)="setFilter('caseType', $any($event.target).value)" [attr.aria-label]="'case_type' | translate">
+        <option value="">{{ 'case_type' | translate }}</option>
+        @for (t of caseTypes; track t.value) {<option [value]="t.value" [selected]="t.value === casesFilter()['caseType']">{{ t.label }}</option>}
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+    </label>
+    <label class="filter-pill">
+      <select [value]="casesFilter()['lawyerId'] ?? ''" (change)="setFilter('lawyerId', $any($event.target).value)" aria-label="المسؤول">
+        <option value="">المسؤول</option>
+        @for (l of lawyers(); track l.id) {<option [value]="l.id" [selected]="l.id === casesFilter()['lawyerId']">{{ l.name }}</option>}
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+    </label>
+    <label class="filter-pill">
+      <select [value]="statusFilter" (change)="setStatusFilter($any($event.target).value)" [attr.aria-label]="'حالة الطلب'">
+        @for (o of statusOptions; track o.value) {<option [value]="o.value" [selected]="o.value === statusFilter">{{ o.label }}</option>}
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+    </label>
+    @if (!isLawyer) {
+      <button type="button" class="add-case" (click)="onAddCase()">{{ addLabel() }}<app-dash-icon name="add-01" [size]="24" /></button>
+    }
+  </ng-container>
 
   <app-form-create-case *ngIf="!isLawyer" [(visible)]="visibelform" (created)="onCreated($event)">
   </app-form-create-case>

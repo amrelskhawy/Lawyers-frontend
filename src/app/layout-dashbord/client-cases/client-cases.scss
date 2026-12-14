@@ -113,244 +113,75 @@
   }
 }
 
-// ── Assignee cell (name + own status badge) ──────────────────
-.assignee-cell {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  flex-wrap: wrap;
 
-  .assignee-name {
-    font-size: 0.9rem;
-  }
+// ── Figma 471:51333 (potential customers) / 436:48749 (cases) ──
+$font: 'IBM Plex Sans Arabic', sans-serif;
 
-  // Assignment date on its own line under the holder.
-  .assigned-at {
-    flex-basis: 100%;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.75rem;
-    color: #6b7280;
-  }
+// Header: crumbs 20 · title 42 · subtitle 21, 3px apart, no count badge.
+:host ::ng-deep .page-head { min-height: 89px; }
+:host ::ng-deep .page-title { display: flex; flex-direction: column; gap: 3px; }
+:host ::ng-deep .page-title .crumbs { font: 400 12px/20px $font; color: #6b7280; }
+:host ::ng-deep .crud-page .page-title .title-row h1 { font: 600 26px/42px $font; }
+:host ::ng-deep .title-row .count { display: none; }
+:host ::ng-deep .page-title .subtitle { font: 400 13px/21px $font; color: #6b7280; }
+// The v2 shell leaves 4px more above the page than Figma; same correction as the client details page.
+:host ::ng-deep .crud-page { margin-top: -4px; }
+// Blocks sit 20px apart on these pages (the shared list uses 24).
+:host ::ng-deep .crud-page .filters-card, :host ::ng-deep .crud-page .table-card, :host ::ng-deep .crud-page .pager { margin-top: 20px; }
+:host ::ng-deep .filters-card { gap: 8px; }
+:host ::ng-deep .search-field input::placeholder { font-size: 12px; }
 
-  // The stand-in sits on its own line under the holder — secondary by weight
-  // and size, so "who owns this" still reads first.
-  .stand-in-name {
-    flex-basis: 100%;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.78rem;
-    color: #6b7280;
+app-dashboard-metrics { margin: 20px 0 0; }
+:host ::ng-deep app-dashboard-metrics .metric-heading { font: 600 16px/24px $font; }
+:host ::ng-deep app-dashboard-metrics strong { font: 700 24px/36px $font; }
+:host ::ng-deep app-dashboard-metrics.tall .metric { min-height: 144px; }
+:host ::ng-deep app-dashboard-metrics.tall .metric-heading { font-size: 14px; line-height: 22px; }
+:host ::ng-deep app-dashboard-metrics.tall strong { font-size: 28px; line-height: 40px; }
 
-    i { color: #b99a4b; }
-  }
+.add-case {
+  height: 44px; margin-inline-start: auto; padding: 9px 20px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 12px; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%);
+  color: #fff; font: 700 15px/23px $font; white-space: nowrap; cursor: pointer;
 }
 
-// ── Per-degree summary cards above the table ─────────────────
-// Same look as the dashboard stat cards (activity-logs); the gradient
-// background comes inline per degree color.
-.degree-summary-cards {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 1.25rem;
-  margin-top: 20px;
-  margin-bottom: 16px;
-
-  @media (max-width: 1200px) { grid-template-columns: repeat(3, 1fr); }
-  @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
-  @media (max-width: 500px) { grid-template-columns: 1fr; }
-
-  .degree-stat-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 16px;
-    padding: 1.5rem 1.75rem;
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
-    color: #fff;
-    cursor: pointer;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease,
-      filter 0.18s ease;
-
-    &:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); }
-    &:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.9); outline-offset: 2px; }
-
-    // The card currently filtering the table — lifted, ringed, with a check-style
-    // glow so it clearly reads as "selected".
-    &.active {
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.26);
-      outline: 3px solid rgba(255, 255, 255, 0.95);
-      outline-offset: -3px;
-
-      .stat-icon-wrap { background: rgba(255, 255, 255, 0.38); }
-    }
-
-    // Remove-filter (×) badge shown on the active card's top corner.
-    .card-clear-btn {
-      position: absolute;
-      top: 8px;
-      inset-inline-start: 8px;
-      z-index: 2;
-      width: 26px;
-      height: 26px;
-      border: none;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.95);
-      color: #334155;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
-      transition: transform 0.12s ease, background 0.12s ease;
-
-      i { font-size: 0.8rem; }
-      &:hover { transform: scale(1.12); background: #fff; color: #dc2626; }
-      &:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-    }
-
-    // Non-selected cards recede (softer, slightly desaturated) while a filter is on,
-    // so the active one stands out without the others looking broken.
-    &.dimmed {
-      opacity: 0.78;
-      filter: saturate(0.8);
-      transform: scale(0.97);
-    }
-    &.dimmed:hover { opacity: 1; filter: none; transform: translateY(-3px) scale(0.99); }
-
-    .stat-icon-wrap {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-
-      i { font-size: 1.4rem; }
-    }
-
-    .stat-body {
-      display: flex;
-      flex-direction: column;
-      z-index: 1;
-    }
-
-    .stat-value {
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1;
-    }
-
-    .stat-label {
-      font-size: 0.8rem;
-      opacity: 0.85;
-      margin-top: 0.3rem;
-    }
-
-    .stat-bg-icon {
-      position: absolute;
-      left: -10px;
-      bottom: -10px;
-
-      i { font-size: 6rem; opacity: 0.08; color: #fff; }
-    }
-  }
+// Table (Figma 471:51371): 50px white rows, 11px grey text, 90px actions column.
+// :host-context matches the specificity of the v2 table theme (dashboard-theme.scss).
+:host-context(.dashboard-v2) ::ng-deep .table-card .p-datatable {
+  .p-datatable-thead > tr > th { font-size: 11px; }
+  .p-datatable-thead > tr > th:last-child { width: 90px; min-width: 90px !important; }
+  .p-datatable-tbody > tr > td { height: 50px; font-size: 11px; color: #6b7280; }
+  .p-datatable-tbody > tr:nth-child(even) > td { background: #fff !important; }
+  .p-datatable-tbody > tr:hover > td { background: #fbf7ed !important; }
+  // Every cell is its own stacking layer; lift the one holding an open menu above the rows after it.
+  .p-datatable-tbody > tr > td:has(.menu) { z-index: 5; }
 }
 
-// ── Case degree badge (الدرجة) — color comes inline per degree ──
-.degree-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border: 1px solid;
-  border-radius: 50px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  white-space: nowrap;
+// Cells
+.pill { display: inline-block; padding: 5px 10px; border-radius: 20px; background: #eaf1fb; color: #1d4e89; font: 400 11px/18px $font; white-space: nowrap; }
+.pill[data-tone="done"] { background: #e6f4ec; color: #1f6b45; }
+.pill[data-tone="pending"] { background: #fbf7ed; color: #7f4c00; }
+.assignee { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.assignee small { flex-basis: 100%; color: #8a7033; font-size: 10px; }
+.status-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #9ca3af; }
+.status-dot[data-status="PENDING"] { background: #f59e0b; }
+.status-dot[data-status="ACCEPTED"] { background: #16a34a; }
+.status-dot[data-status="REJECTED"] { background: #dc2626; }
 
-  i {
-    font-size: 0.55rem;
-    line-height: 1;
-  }
+// Row actions: eye · edit · more (24x28 each, 4px apart), more opens a 137px menu.
+.row-actions { display: inline-flex; align-items: center; gap: 4px; }
+.act { width: 24px; height: 28px; padding: 0 4px; box-sizing: border-box; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #737783; cursor: pointer; }
+.act:hover { background: #f4f4f7; }
+.menu-anchor { position: relative; display: inline-flex; }
+.menu {
+  // Fixed so the table's scroll container cannot clip it; placed from the trigger's rect.
+  position: fixed; z-index: 1000; width: 160px; box-sizing: border-box; padding: 5px;
+  display: flex; flex-direction: column; gap: 1px; background: #fff; border: 1px solid #dde0e5; border-radius: 8px; box-shadow: 0 8px 24px rgba(31, 31, 45, .1);
+  button, a { height: 28px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; border-radius: 5px; background: none; color: #6b7280; font: 400 11px/16px $font; text-decoration: none; cursor: pointer; text-align: right; }
+  button:hover, a:hover { background: #f4f4f7; }
+  .danger { color: #c0392b; }
+  hr { margin: 0; border: 0; border-top: 1px solid #dde0e5; }
 }
 
-// ── Assignment status indicator ──────────────────────────────
-.assignment-status-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  i {
-    font-size: 0.7rem;
-    line-height: 1;
-    transition: color 0.2s ease;
-  }
-
-  // Pending — awaiting the lawyer's response: amber + pulse
-  &.badge-pending i {
-    color: #f59e0b;
-    animation: assignment-pulse 1.4s ease-in-out infinite;
-  }
-
-  // Accepted — green
-  &.badge-accepted i {
-    color: #22c55e;
-  }
-
-  // Rejected — red
-  &.badge-rejected i {
-    color: #ef4444;
-  }
-
-  // Unassigned — neutral gray
-  &.badge-unassigned i {
-    color: #9ca3af;
-  }
-}
-
-// Closed/open state pill in the "Is Closed" column: icon + label with a soft tint.
-.case-state-badge {
-  gap: 0.35rem;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-
-  &.badge-accepted {
-    color: #15803d;
-    background: rgba(34, 197, 94, 0.12);
-  }
-
-  &.badge-unassigned {
-    color: #6b7280;
-    background: rgba(156, 163, 175, 0.15);
-  }
-}
-
-@keyframes assignment-pulse {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-    filter: drop-shadow(0 0 0 rgba(245, 158, 11, 0.7));
-  }
-  50% {
-    transform: scale(1.25);
-    opacity: 0.75;
-    filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.7));
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-    filter: drop-shadow(0 0 0 rgba(245, 158, 11, 0));
-  }
+@media (max-width: 767px) {
+  .add-case { width: 100%; justify-content: center; margin-inline-start: 0; }
 }
