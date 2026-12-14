@@ -1,4 +1,5 @@
 @use "sass:math";
+@use "../case-print";
 // Case file — Figma 422:45090 (crumbs 114 · head 154 · summary 241 · actions 464 · tabs 524 · content 586).
 $font: 'IBM Plex Sans Arabic', sans-serif;
 $ink: #1f1f2d;
@@ -109,7 +110,7 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
 .grid td.soft { color: $muted; }
 .grid tr.empty td { height: 120px; color: $muted; }
 @each $w in 70, 100, 103, 110, 145, 150, 156, 160, 165, 186, 190, 193, 245, 250 {
-  .w#{$w} { width: percentage(math.div($w, 1101)); }
+  .w#{$w} { width: math.percentage(math.div($w, 1101)); }
 }
 .row-actions { display: flex; justify-content: center; gap: 6px; }
 .act { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: $muted; cursor: pointer; }
@@ -158,9 +159,3 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
   .pager { height: auto; padding: 12px; flex-wrap: wrap; gap: 8px; }
 }
 
-// Print only the document preview.
-@media print {
-  ::ng-deep body.printing-case-file * { visibility: hidden; }
-  ::ng-deep body.printing-case-file .preview-doc, ::ng-deep body.printing-case-file .preview-doc * { visibility: visible; }
-  ::ng-deep body.printing-case-file .preview-doc { position: absolute; inset: 0; border: 0; background: #fff; }
-}
