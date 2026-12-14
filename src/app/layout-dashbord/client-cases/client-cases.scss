@@ -1,4 +1,5 @@
 @use "../glopalstyles.scss";
+@use "../dashboard-crud-page/figma-list" as list;
 
 // ── Pending-assignments banner ───────────────────────────────
 .pending-assignments-banner {
@@ -117,32 +118,11 @@
 // ── Figma 471:51333 (potential customers) / 436:48749 (cases) ──
 $font: 'IBM Plex Sans Arabic', sans-serif;
 
-// Header: crumbs 20 · title 42 · subtitle 21, 3px apart, no count badge.
-:host ::ng-deep .page-head { min-height: 89px; }
-:host ::ng-deep .page-title { display: flex; flex-direction: column; gap: 3px; }
-:host ::ng-deep .page-title .crumbs { font: 400 12px/20px $font; color: #6b7280; }
-:host ::ng-deep .crud-page .page-title .title-row h1 { font: 600 26px/42px $font; }
-:host ::ng-deep .title-row .count { display: none; }
-:host ::ng-deep .page-title .subtitle { font: 400 13px/21px $font; color: #6b7280; }
-// The v2 shell leaves 4px more above the page than Figma; same correction as the client details page.
-:host ::ng-deep .crud-page { margin-top: -4px; }
-// Blocks sit 20px apart on these pages (the shared list uses 24).
-:host ::ng-deep .crud-page .filters-card, :host ::ng-deep .crud-page .table-card, :host ::ng-deep .crud-page .pager { margin-top: 20px; }
-:host ::ng-deep .filters-card { gap: 8px; }
-:host ::ng-deep .search-field input::placeholder { font-size: 12px; }
+@include list.figma-list-page;
 
-app-dashboard-metrics { margin: 20px 0 0; }
-:host ::ng-deep app-dashboard-metrics .metric-heading { font: 600 16px/24px $font; }
-:host ::ng-deep app-dashboard-metrics strong { font: 700 24px/36px $font; }
 :host ::ng-deep app-dashboard-metrics.tall .metric { min-height: 144px; }
 :host ::ng-deep app-dashboard-metrics.tall .metric-heading { font-size: 14px; line-height: 22px; }
 :host ::ng-deep app-dashboard-metrics.tall strong { font-size: 28px; line-height: 40px; }
-
-.add-case {
-  height: 44px; margin-inline-start: auto; padding: 9px 20px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px;
-  border: 0; border-radius: 12px; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%);
-  color: #fff; font: 700 15px/23px $font; white-space: nowrap; cursor: pointer;
-}
 
 // Table (Figma 471:51371): 50px white rows, 11px grey text, 90px actions column.
 // :host-context matches the specificity of the v2 table theme (dashboard-theme.scss).
@@ -184,6 +164,3 @@ app-dashboard-metrics { margin: 20px 0 0; }
   hr { margin: 0; border: 0; border-top: 1px solid #dde0e5; }
 }
 
-@media (max-width: 767px) {
-  .add-case { width: 100%; justify-content: center; margin-inline-start: 0; }
-}
