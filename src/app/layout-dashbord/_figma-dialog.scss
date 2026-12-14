@@ -1,0 +1,89 @@
+// Pop-up form shared by the Figma v2 dialogs (create case 489:18222, task 638:33161):
+// 584 wide — head 96 · body p20/24 gap 14 · footer 82. Hosts use styleClass "figma-modal",
+// maskStyleClass "figma-modal-mask" and a ".figma-form" root.
+$font: 'IBM Plex Sans Arabic', sans-serif;
+$ink: #1f1f2d;
+$muted: #6b7280;
+$line: #dde0e5;
+$gold: #8a7033;
+$red: #c0392b;
+
+@mixin figma-dialog {
+  :host { display: contents; }
+  :host ::ng-deep .figma-modal-mask { background: rgba(31, 31, 45, .28); }
+  :host ::ng-deep .figma-modal.p-dialog { border: 0; border-radius: 16px; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, .15); overflow: hidden; }
+
+  .figma-form { max-height: calc(100vh - 48px); display: flex; flex-direction: column; font-family: $font; color: $ink; }
+  .form-head { min-height: 96px; box-sizing: border-box; padding: 24px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid $line; }
+  .head-icon { width: 43px; height: 42px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; color: #fff; background: linear-gradient(126.46deg, $ink 7.8%, #7f4c00 125.6%); }
+  .head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .head-text h2 { margin: 0; font: 700 20px/22px $font; }
+  .head-text p { margin: 0; font: 400 14px/22px $font; color: #737783; }
+  .close { width: 24px; height: 24px; padding: 0; flex-shrink: 0; border: 0; background: none; color: $ink; cursor: pointer; }
+
+  .form-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .field-row { display: flex; gap: 18px; }
+  .field-row.dates { gap: 16px; }
+  .field-row > * { flex: 1 1 0; min-width: 0; }
+  .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .label { font: 500 13px/21px $font; }
+  .error { font: 400 12px/18px $font; color: $red; }
+
+  .control {
+    width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid $line; border-radius: 9px; background: #fff; outline: none;
+    font: 400 14px/23px $font; color: $ink;
+    &::placeholder { color: $muted; opacity: 1; }
+    &:focus { border-color: $gold; box-shadow: 0 0 0 3px rgba(138, 112, 51, .12); }
+  }
+  :host ::ng-deep .p-select.control {
+    display: flex; align-items: center; gap: 10px; box-shadow: none; transition: none;
+    .p-select-label { flex: 1; min-width: 0; padding: 0; font: 400 14px/23px $font; color: $ink; }
+    .p-select-label.p-placeholder { color: $muted; }
+    .p-select-dropdown { width: auto; color: $muted; background: none; }
+    .p-select-clear-icon { position: static; margin: 0; color: $muted; }
+    &.p-focus { border-color: $gold; box-shadow: 0 0 0 3px rgba(138, 112, 51, .12); }
+    &.ng-invalid.ng-touched { border-color: $red; }
+  }
+  .date-control, .hijri-control { position: relative; }
+  .date-control > app-dash-icon, .hijri-control > app-dash-icon { position: absolute; left: 13px; top: 13px; color: $muted; pointer-events: none; }
+  :host ::ng-deep {
+    .date-control .p-datepicker { width: 100%; }
+    .date-control .p-datepicker-input {
+      width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px 0 40px; border: 1px solid $line; border-radius: 9px; box-shadow: none;
+      font: 400 14px/23px $font; color: $ink;
+      &::placeholder { color: $muted; }
+      &:enabled:focus { border-color: $gold; box-shadow: 0 0 0 3px rgba(138, 112, 51, .12); }
+    }
+    .hijri-control {
+      .hijri-input-wrapper { height: 44px; padding: 0 12px 0 40px; border: 1px solid $line; border-radius: 9px; }
+      .hijri-input-wrapper:focus-within { border-color: $gold; box-shadow: 0 0 0 3px rgba(138, 112, 51, .12); }
+      .hijri-icon-btn { display: none; }
+      .hijri-input { font: 400 14px/23px $font; color: $ink; }
+      .hijri-input::placeholder { color: $muted; }
+    }
+  }
+
+  // Switch rows: the switch sits at the start (right), its title and hint beside it.
+  .switch { min-height: 46px; display: flex; align-items: flex-start; gap: 16px; cursor: pointer; }
+  .switch span { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .switch b { font: 500 14px/23px $font; }
+  .switch small { font: 400 12px/20px $font; color: $muted; }
+  .switch input {
+    appearance: none; position: relative; box-sizing: border-box; width: 40px; height: 24px; margin: 0; padding: 0; border: 0; flex-shrink: 0; border-radius: 12px; background: $line; cursor: pointer; transition: background .15s;
+    &::before { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: inset-inline-start .15s; }
+    &:checked { background: $ink; }
+    &:checked::before { inset-inline-start: 19px; }
+    &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
+  }
+
+  .form-actions { min-height: 82px; box-sizing: border-box; padding: 20px 24px; display: flex; gap: 24px; border-top: 1px solid $line; }
+  .form-actions button { flex: 1; height: 42px; padding: 9px 20px; border-radius: 12px; font: 700 15px/23px $font; cursor: pointer; }
+  .btn-primary { border: 0; color: #fff; background: linear-gradient(126.46deg, $ink 7.8%, #7f4c00 125.6%); }
+  .btn-primary:disabled { opacity: .6; cursor: progress; }
+  .btn-secondary { border: 1px solid $muted; background: #fff; color: $muted; }
+
+  @media (max-width: 600px) {
+    .field-row { flex-direction: column; }
+    .form-head, .form-body, .form-actions { padding-inline: 16px; }
+  }
+}

@@ -1,8 +1,8 @@
 <!-- Figma 489:18222 — create case pop-up. -->
 <p-dialog [(visible)]="visible" (onHide)="closeDialog()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
-  styleClass="case-modal" maskStyleClass="case-modal-mask" [style]="{ width: '584px', maxWidth: 'calc(100vw - 32px)' }">
+  styleClass="figma-modal" maskStyleClass="figma-modal-mask" [style]="{ width: '584px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
-    <form class="case-form" [formGroup]="Form()" (ngSubmit)="onSubmit()">
+    <form class="figma-form" [formGroup]="Form()" (ngSubmit)="onSubmit()">
       <header class="form-head">
         <span class="head-icon"><app-dash-icon name="add-01" [size]="24" /></span>
         <div class="head-text">
