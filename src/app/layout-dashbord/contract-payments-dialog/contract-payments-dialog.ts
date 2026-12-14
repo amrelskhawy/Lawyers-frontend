@@ -39,6 +39,10 @@ export class ContractPaymentsDialog implements OnChanges {
   /** Open on a case — its contracts are resolved, and picked between if several. */
   @Input() caseId: string | null = null;
   @Input() currency = 'SAR';
+  /** Lists the recorded payments under the form; the case file has its own table, so it turns this off. */
+  @Input() showHistory = true;
+  /** Shown in the remaining-balance line ("القضية ٤٤٧١ · …"). */
+  @Input() caseRef: string | null = null;
 
   isVisible = signal(false);
   loading = signal(false);
@@ -53,6 +57,7 @@ export class ContractPaymentsDialog implements OnChanges {
 
   form: FormGroup;
   attachments: File[] = [];
+  dragOver = signal(false);
 
   get isAdmin(): boolean {
     const raw = sessionStorage.getItem('user');
@@ -178,6 +183,7 @@ export class ContractPaymentsDialog implements OnChanges {
           this.form.reset({ amount: null, paidAt: new Date(), note: '' });
           this.attachments = [];
           this.paymentsChanged.emit();
+          if (!this.showHistory) this.close();
         },
         error: (err) => {
           this.saving.set(false);
@@ -228,6 +234,16 @@ export class ContractPaymentsDialog implements OnChanges {
   onAttachmentsSelected(event: Event) {
     const input = event.target as HTMLInputElement;
     this.attachments = Array.from(input.files ?? []);
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    this.dragOver.set(false);
+    this.attachments = Array.from(event.dataTransfer?.files ?? []);
+  }
+
+  attachmentNames(): string {
+    return this.attachments.map((f) => f.name).join('، ');
   }
 
   close() {
