@@ -1,101 +1,47 @@
-@use "../glopalstyles.scss";
+@use "../dashboard-crud-page/figma-list" as list;
 
-.scope-tabs {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-  align-items: center;
+// Figma 618:29960 — head 114 · metrics 223 · tabs 367 (42) · filters 429 (84) · table 533 (48 + 50 rows).
+$font: 'IBM Plex Sans Arabic', sans-serif;
 
-  .user-filter {
-    margin-inline-start: auto;
-    min-width: 14rem;
-  }
+@include list.figma-list-page;
 
-  button {
-    border: 1px solid var(--accent-gold);
-    background: transparent;
-    color: var(--primary-navy);
-    border-radius: 999px;
-    padding: 0.35rem 1.1rem;
-    cursor: pointer;
-    font-size: 0.9rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-
-    .scope-count {
-      min-width: 1.5rem;
-      padding: 0.05rem 0.45rem;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.06);
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-align: center;
-    }
-
-    &.active {
-      background: var(--accent-gold);
-      color: var(--white-color);
-
-      .scope-count {
-        background: rgba(255, 255, 255, 0.25);
-      }
-    }
-  }
+.tabs {
+  margin-top: 20px; padding: 4px; display: flex; gap: 8px; background: #fff; border-radius: 8px;
+  button { flex: 1; height: 34px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: #6b7280; font: 600 12px/20px $font; cursor: pointer; }
+  button.on { background: #f8f7f5; color: #8a7033; }
 }
 
-.overdue {
-  color: #b91c1c;
-  font-weight: 600;
+:host-context(.dashboard-v2) ::ng-deep .table-card .p-datatable {
+  .p-datatable-thead > tr > th { font-size: 12px; }
+  .p-datatable-thead > tr > th:last-child { width: 220px; min-width: 220px !important; }
+  .p-datatable-tbody > tr > td { height: 50px; font-size: 13px; color: #1f1f2d; }
 }
 
-.action-btn {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
+.task-title { font: 600 14px/21px $font; }
+.overdue { color: #c0392b; font-weight: 600; }
+
+// Tones shared by the priority and status pills.
+[data-tone="waiting"] { background: #fff1dc; color: #7f4c00; }
+[data-tone="info"] { background: #eaf1fb; color: #1d4e89; }
+[data-tone="done"] { background: #e6f4ec; color: #1f6b45; }
+[data-tone="urgent"] { background: #fff1f1; color: #c0392b; }
+[data-tone="muted"] { background: #f8f9fa; color: #6b7280; }
+
+.channel { width: 106px; height: 30px; box-sizing: border-box; display: inline-grid; place-items: center; border-radius: 8px; font: 400 11px/17px $font; }
+.badge { width: 100px; height: 27px; box-sizing: border-box; display: inline-grid; place-items: center; border-radius: 6px; font: 400 11px/17px $font; white-space: nowrap; }
+.status-pick { position: relative; cursor: pointer; }
+.status-pick select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.avatars { display: inline-flex; }
+.avatar {
+  width: 32px; height: 32px; box-sizing: border-box; display: grid; place-items: center; flex-shrink: 0;
+  border: 2px solid #fff; border-radius: 50%; background: #f8f7f5; color: #8a7033; font: 700 11px/1 $font;
+  & + & { margin-inline-start: -16px; }
 }
 
-/* The status pill replaces the plain label inside the inline select trigger. */
-.tag-select {
-  ::ng-deep .p-select-label {
-    display: flex;
-    align-items: center;
-  }
+.row-actions { display: inline-flex; gap: 3px; }
+.act {
+  width: 28px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #6b7280; cursor: pointer;
+  &:hover { background: #f4f4f7; }
+  &.danger { color: #c0392b; }
 }
-
-/* Assignee rings — one gold circle per person, mirroring the avatar used on a
-   case's assigned lawyer/consultant card. */
-.assignee-rings {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-
-  .assignee-ring {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--bg-cream-light, #f7f3ea);
-    border: 2px solid var(--accent-gold, #b99a4b);
-    color: var(--accent-gold, #b99a4b);
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1;
-    cursor: default;
-    user-select: none;
-    flex: 0 0 auto;
-  }
-
-  .no-assignees {
-    color: #6b7280;
-  }
-}
-
-[crudFilters] { display: flex; gap: 8px; flex-wrap: wrap; }.task-filter { height: 44px; border: 1px solid #9ba0ae; border-radius: 10px; padding: 0 12px; background: #fff; color: #6b7280; font: inherit; font-size: 13px; }
-
-[crudFilters] { flex-shrink: 0; } .task-filter { width: auto; min-width: 138px; flex: 0 0 auto; }

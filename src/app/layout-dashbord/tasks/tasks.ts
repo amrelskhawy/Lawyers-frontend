@@ -1,12 +1,20 @@
-import { Content } from '../content/content';
 import { formatDate } from '@angular/common';
-import { Component, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { Component, OnDestroy, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { IColumn } from '../types/shared';
 import { Auth } from '../../core/Servies/auth';
 import { Data } from '../../core/Servies/data';
-import { TaskCount } from '../../core/Servies/task-count';
+import { TaskCount, TaskScopeCounts } from '../../core/Servies/task-count';
+import { TASK_PRIORITIES, TASK_STATUSES, TaskOption } from './task-options';
+
+type TaskScope = 'all' | 'created' | 'completed';
+
+const SCOPE_TABS: { value: TaskScope & keyof TaskScopeCounts; label: string }[] = [
+  { value: 'all', label: 'كل المهام' },
+  { value: 'created', label: 'مهامي' },
+  { value: 'completed', label: 'المكتملة' },
+];
+const optionOf = (options: readonly TaskOption[], value: string) => options.find((o) => o.value === value) ?? options[0];
 
 /** Two letters at most — an Arabic name's first two words read best. */
 function initialsOf(name: string): string {
@@ -19,9 +27,8 @@ function initialsOf(name: string): string {
 }
 
 /**
- * Tasks list. The server already limits the response to tasks the signed-in
- * user created or was assigned to, so there is nothing to filter here — even an
- * ADMIN sees only their own slice.
+ * Tasks list — Figma 618:29960. The server already limits the response to tasks
+ * the signed-in user created or was assigned to (plus shared ones for managers).
  */
 @Component({
   selector: 'app-tasks',
@@ -30,32 +37,48 @@ function initialsOf(name: string): string {
   styleUrl: './tasks.scss',
 })
 export class Tasks implements OnInit, OnDestroy {
-  readonly preview = inject(Content).preview;
   @ViewChild(DashboardCrudPage) crudPage!: DashboardCrudPage;
 
-  columns: IColumn[] = [];
-  searchFields = ['title', 'description', 'assigneeNames', 'statusLabel', 'priorityLabel'];
+  readonly columns: IColumn[] = [
+    { key: 'عنوان المهمة', value: 'title', minWidth: '201px' },
+    { key: 'أنشأها', value: 'createdByName', minWidth: '150px', sortable: false },
+    { key: 'تاريخ الاستحقاق', value: 'dueDate', minWidth: '150px' },
+    { key: 'المسؤول', value: 'assigneeNames', minWidth: '130px', sortable: false },
+    { key: 'الأولوية', value: 'priority', minWidth: '130px' },
+    { key: 'الحالة', value: 'status', minWidth: '120px' },
+  ];
+  readonly searchFields = ['title', 'assigneeNames', 'createdByName'];
+  readonly statusOptions = TASK_STATUSES;
+  readonly priorityOptions = TASK_PRIORITIES;
   visibelform = signal<boolean>(false);
   visibelShow = signal<boolean>(false);
   selectedTask = signal<any>(null);
 
   /** Server-side filters handed to the crud page. */
   extraParams = signal<{ [key: string]: any }>({ excludeStatus: 'DONE' });
-  activeScope = signal<'all' | 'created' | 'assigned' | 'completed'>('all');
+  activeScope = signal<TaskScope>('all');
 
-  /** Staff for the user filter; picking one keeps the tasks they created or are assigned to. */
+  /** Staff for the user filters. */
   users = signal<{ label: string; value: string }[]>([]);
   selectedUserId = signal<string | null>(null);
+  readonly selectedCreatorId = signal('');
   readonly selectedStatus = signal('');
   readonly selectedPriority = signal('');
-  readonly priorities = ['LOW', 'MEDIUM', 'HIGH'];
-  setStatusFilter(value: string) { this.selectedStatus.set(value); this.applyFilters(); }
-  setPriorityFilter(value: string) { this.selectedPriority.set(value); this.applyFilters(); }
 
-  statusOptions: { label: string; value: string }[] = [];
+  readonly tabs = computed(() => {
+    const counts = this.taskCount.scopeCounts();
+    return SCOPE_TABS.map((tab) => ({ ...tab, count: counts[tab.value] }));
+  });
+  readonly metrics = computed(() => {
+    const counts = this.taskCount.scopeCounts();
+    return [
+      { label: 'إجمالي المهام', value: counts.all + counts.completed },
+      { label: 'قيد الانتظار', value: counts.all },
+      { label: 'المهام المكتملة', value: counts.completed },
+    ];
+  });
 
   constructor(
-    private translate: TranslateService,
     private auth: Auth,
     private Data: Data,
     /** Read by the template so the sidebar badge follows this list. */
@@ -63,31 +86,13 @@ export class Tasks implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.columns = [
-      { key: '#', value: 'index' },
-      { key: this.translate.instant('task_title'), value: 'title', frozen: true },
-      { key: this.translate.instant('task_status'), value: 'statusLabel' },
-      { key: this.translate.instant('task_priority'), value: 'priorityLabel' },
-      { key: this.translate.instant('task_assignees'), value: 'assigneeNames', sortable: false },
-      { key: this.translate.instant('task_due_date'), value: 'dueDateLabel' },
-      { key: this.translate.instant('task_created_by'), value: 'createdByName', sortable: false },
-      { key: this.translate.instant('created_at'), value: 'createdAt' },
-    ];
-
-    // Labels stay as i18n keys and are translated by the pipe in the template:
-    // ngOnInit runs before the language file resolves, so instant() here would
-    // bake in the raw key.
-    this.statusOptions = ['TODO', 'IN_PROGRESS', 'DONE'].map((value) => ({
-      label: `task_status_${value}`,
-      value,
-    }));
-
     this.Data.get<any>('tasks/assignable-users').subscribe((res) => {
       this.users.set((res?.data ?? []).map((u: any) => ({ label: u.name, value: u.id })));
     });
   }
 
   /** The filter lives on a root service, so leaving the page must clear it. */
+  /** The user filter lives on a root service, so leaving the page must clear it. */
   ngOnDestroy() {
     this.taskCount.userFilter.set(null);
   }
@@ -101,28 +106,24 @@ export class Tasks implements OnInit, OnDestroy {
     return role === 'ADMIN' || role === 'MODERATOR';
   }
 
-  dataMapper = (item: any, index: number) => {
+  dataMapper = (item: any) => {
     const due = item.dueDate ? new Date(item.dueDate) : null;
     return {
       ...item,
-      index: index + 1,
-      // Kept for client-side search only — the cells render the pipe instead.
-      statusLabel: this.translate.instant(`task_status_${item.status}`),
-      priorityLabel: this.translate.instant(`task_priority_${item.priority}`),
+      statusPill: optionOf(TASK_STATUSES, item.status),
+      priorityPill: optionOf(TASK_PRIORITIES, item.priority),
+      // Kept for client-side search only; the cell renders the avatars.
       assigneeNames: (item.assignees ?? []).map((a: any) => a.user?.name).filter(Boolean).join('، '),
-      // Rings rendered in the cell; the joined names above stay for search.
       assigneeAvatars: this.toAvatars(item),
       createdByName: item.createdBy?.name ?? '',
-      // Same layout as the created-at column. Due dates are calendar days stored at
-      // UTC midnight (no time picked), so format in UTC to keep the picked day.
-      dueDateLabel: due ? formatDate(due, 'yyyy/MM/dd', 'en-US', 'UTC') : '—',
+      // Due dates are calendar days stored at UTC midnight, so format in UTC to keep the picked day.
+      dueDateLabel: due ? formatDate(due, 'dd/MM/yyyy', 'en-US', 'UTC') : '—',
       // Overdue only matters while there is still work left on the task.
       isOverdue: !!due && due.getTime() < Date.now() && item.status !== 'DONE',
       isMine: item.createdById === this.myId,
       canChangeStatus: this.isParticipant(item),
       // Deleting is the creator's, plus an ADMIN/MODERATOR assigned to the task.
-      canDelete:
-        item.createdById === this.myId || (this.isManager && this.isParticipant(item)),
+      canDelete: item.createdById === this.myId || (this.isManager && this.isParticipant(item)),
     };
   };
 
@@ -133,7 +134,6 @@ export class Tasks implements OnInit, OnDestroy {
       .map((a: any) => ({
         id: a.user.id,
         name: a.user.name,
-        tooltip: a.user.name,
         initials: initialsOf(a.user.name),
       }));
   }
@@ -145,34 +145,36 @@ export class Tasks implements OnInit, OnDestroy {
     );
   }
 
-  setScope(scope: 'all' | 'created' | 'assigned' | 'completed') {
+  setScope(scope: TaskScope) {
     this.activeScope.set(scope);
     this.selectedStatus.set('');
     this.applyFilters();
   }
 
+  setFilter(filter: 'status' | 'priority' | 'creator', value: string) {
+    const target = { status: this.selectedStatus, priority: this.selectedPriority, creator: this.selectedCreatorId }[filter];
+    target.set(value);
+    this.applyFilters();
+  }
+
   /** The tab counts follow the user filter too, so they refresh with the list. */
-  onUserChange(userId: string | null) {
-    this.selectedUserId.set(userId ?? null);
-    this.taskCount.userFilter.set(userId ?? null);
+  onUserChange(userId: string) {
+    this.selectedUserId.set(userId || null);
+    this.taskCount.userFilter.set(userId || null);
     this.applyFilters();
   }
 
   private applyFilters() {
     const scope = this.activeScope();
-    const params: { [key: string]: any } =
-      scope === 'completed'
-        ? { status: 'DONE' }
-        : scope === 'all'
-          ? { excludeStatus: 'DONE' }
-          : { mine: scope, excludeStatus: 'DONE' };
-    const userId = this.selectedUserId();
-    if (userId) params['userId'] = userId;
+    const params: { [key: string]: any } = scope === 'completed' ? { status: 'DONE' } : { excludeStatus: 'DONE' };
+    if (scope === 'created') params['mine'] = 'created';
     if (this.selectedStatus() && scope !== 'completed') {
       params['status'] = this.selectedStatus();
       delete params['excludeStatus'];
     }
     if (this.selectedPriority()) params['priority'] = this.selectedPriority();
+    if (this.selectedUserId()) params['userId'] = this.selectedUserId();
+    if (this.selectedCreatorId()) params['createdById'] = this.selectedCreatorId();
     this.extraParams.set(params);
   }
 
