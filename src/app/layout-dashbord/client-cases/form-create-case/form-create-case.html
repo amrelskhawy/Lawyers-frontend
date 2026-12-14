@@ -1,139 +1,91 @@
-<p-dialog
-  maskStyleClass="backdrop-blur-sm"
-  [(visible)]="visible"
-  (onHide)="closeDialog()"
-  [modal]="true"
-  [baseZIndex]="10000"
-  styleClass="modern-modal"
-  [style]="{ width: '90vw', maxWidth: '520px' }">
-
+<!-- Figma 489:18222 — create case pop-up. -->
+<p-dialog [(visible)]="visible" (onHide)="closeDialog()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
+  styleClass="case-modal" maskStyleClass="case-modal-mask" [style]="{ width: '584px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
-    <div class="modern-form-container">
-
-      <div class="form-header">
-        <div class="header-content">
-          <h3>{{ 'create_case' | translate }}</h3>
-          <p class="subtitle">{{ 'create_case_subtitle' | translate }}</p>
+    <form class="case-form" [formGroup]="Form()" (ngSubmit)="onSubmit()">
+      <header class="form-head">
+        <span class="head-icon"><app-dash-icon name="add-01" [size]="24" /></span>
+        <div class="head-text">
+          <h2>إنشاء قضية</h2>
+          <p>اختر العميل ونوع القضية وأكمل البيانات الأساسية.</p>
         </div>
-        <img src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="header-logo" />
-        <button class="close-icon-btn" (click)="closeDialog()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <button type="button" class="close" (click)="closeDialog()" aria-label="إغلاق"><app-dash-icon name="cancel-01" [size]="24" /></button>
+      </header>
+
+      <div class="form-body">
+        <div class="field-row">
+          <div class="field">
+            <span class="label">العميل *</span>
+            <p-select formControlName="customerId" [options]="customers()" optionLabel="fullName" optionValue="id" [filter]="true" filterBy="fullName,phone,email" placeholder="اختر العميل" styleClass="control" appendTo="body">
+              <ng-template #dropdownicon><app-dash-icon name="arrow-down-01" [size]="18" /></ng-template>
+            </p-select>
+            @if (getControlName('customerId')?.invalid && getControlName('customerId')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
+          </div>
+          <div class="field">
+            <span class="label">نوع القضية *</span>
+            <p-select formControlName="caseType" [options]="caseTypes" optionLabel="label" optionValue="value" placeholder="اختر نوع القضية" styleClass="control" appendTo="body">
+              <ng-template #dropdownicon><app-dash-icon name="arrow-down-01" [size]="18" /></ng-template>
+            </p-select>
+            @if (getControlName('caseType')?.invalid && getControlName('caseType')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
+          </div>
+        </div>
+
+        @if (Form().value.caseType === 'OTHER') {
+          <div class="field">
+            <span class="label">نوع القضية (أخرى)</span>
+            <input class="control" formControlName="otherCaseType" placeholder="اكتب نوع القضية" />
+          </div>
+        }
+
+        <div class="field-row dates">
+          <div class="field">
+            <span class="label">تاريخ الاجتماع (ميلادي)</span>
+            <div class="date-control">
+              <p-datepicker formControlName="caseDate" dateFormat="dd / mm / yy" placeholder="اختر التاريخ" appendTo="body" />
+              <app-dash-icon name="calendar-01" [size]="18" />
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">التاريخ الهجري</span>
+            <div class="hijri-control">
+              <app-hijri-datepicker formControlName="hijriDate" placeholder="اختر التاريخ الهجري" />
+              <app-dash-icon name="calendar-01" [size]="18" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">رقم الوكالة</span>
+          <input class="control" formControlName="agencyNumber" placeholder="أدخل رقم الوكالة" />
+        </div>
+
+        <div class="field-row">
+          <label class="switch">
+            <input type="checkbox" role="switch" formControlName="isCompany" />
+            <span><b>العميل من الشركة</b><small>فعّله إذا جاء العميل عن طريق الشركة.</small></span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" role="switch" formControlName="isRealCustomer" />
+            <span><b>عميل مؤكد</b><small>يُفعّل عند اكتمال الموافقة وسداد العربون.</small></span>
+          </label>
+        </div>
+
+        <!-- Lawyer-sourced clients must name the lawyer who brought them in. -->
+        @if (!getControlName('isCompany')?.value) {
+          <div class="field">
+            <span class="label">المحامي مصدر العميل *</span>
+            <p-select formControlName="sourceLawyerId" [options]="lawyerOptions()" optionLabel="name" optionValue="id" [filter]="true" filterBy="name,email" [showClear]="true" placeholder="اختر المحامي مصدر العميل" styleClass="control" appendTo="body">
+              <ng-template #dropdownicon><app-dash-icon name="arrow-down-01" [size]="18" /></ng-template>
+            </p-select>
+            @if (getControlName('sourceLawyerId')?.invalid && getControlName('sourceLawyerId')?.touched) {<small class="error">{{ 'source_lawyer_required' | translate }}</small>}
+          </div>
+        }
       </div>
 
-      <form [formGroup]="Form()" (ngSubmit)="onSubmit()" class="form-body">
-        <div class="inputs-wrapper">
-
-          <div class="input-group">
-            <label>{{ 'case_customer' | translate }}</label>
-            <p-select
-              formControlName="customerId"
-              [options]="customers()"
-              optionLabel="fullName"
-              optionValue="id"
-              [filter]="true"
-              filterBy="fullName,phone,email"
-              [placeholder]="'select_customer' | translate"
-              styleClass="w-full">
-            </p-select>
-            <small class="error-msg"
-              *ngIf="getControlName('customerId')?.invalid && getControlName('customerId')?.touched">
-              {{ 'filed_reqierd' | translate }}
-            </small>
-          </div>
-
-          <div class="input-group">
-            <label>{{ 'case_type' | translate }}</label>
-            <p-select
-              formControlName="caseType"
-              [options]="caseTypes"
-              optionLabel="label"
-              optionValue="value"
-              styleClass="w-full">
-            </p-select>
-          </div>
-
-          <div class="input-group" *ngIf="Form().value.caseType === 'OTHER'">
-            <label>{{ 'other_case_type' | translate }}</label>
-            <input type="text" pInputText formControlName="otherCaseType"
-                   [placeholder]="'other_case_type_placeholder' | translate" />
-          </div>
-
-          <div class="input-group">
-            <label>{{ 'case_date' | translate }}</label>
-            <p-datepicker
-              formControlName="caseDate"
-              [showIcon]="true"
-              dateFormat="dd/mm/yy"
-              styleClass="w-full">
-            </p-datepicker>
-          </div>
-
-          <div class="input-group">
-            <label>{{ 'hijri_date' | translate }}</label>
-            <app-hijri-datepicker formControlName="hijriDate"></app-hijri-datepicker>
-          </div>
-
-          <div class="input-group">
-            <label>{{ 'agency_number' | translate }}</label>
-            <input type="text" pInputText formControlName="agencyNumber"
-                   [placeholder]="'agency_number_placeholder' | translate" />
-          </div>
-
-          <div class="input-group">
-            <label>{{ 'is_real_customer_label' | translate }}</label>
-            <div class="input-wrapper" style="align-items: center; gap: 0.75rem;">
-              <p-toggleswitch formControlName="isRealCustomer"></p-toggleswitch>
-              <span style="font-size: 0.85rem; color: var(--text-muted, #6b7280);">
-                {{ 'is_real_customer_hint' | translate }}
-              </span>
-            </div>
-          </div>
-
-          <div class="input-group">
-            <label>{{ 'is_company_label' | translate }}</label>
-            <div class="input-wrapper" style="align-items: center; gap: 0.75rem;">
-              <p-toggleswitch formControlName="isCompany"></p-toggleswitch>
-              <span style="font-size: 0.85rem; color: var(--text-muted, #6b7280);">
-                {{ 'is_company_hint' | translate }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Lawyer-sourced clients must name the lawyer who brought them in. -->
-          <div class="input-group" *ngIf="!getControlName('isCompany')?.value">
-            <label>{{ 'source_lawyer' | translate }}</label>
-            <p-select
-              formControlName="sourceLawyerId"
-              [options]="lawyerOptions()"
-              optionLabel="name"
-              optionValue="id"
-              [filter]="true"
-              filterBy="name,email"
-              [placeholder]="'select_source_lawyer' | translate"
-              [showClear]="true"
-              styleClass="w-full"
-            >
-            </p-select>
-            <small
-              class="error-msg"
-              *ngIf="getControlName('sourceLawyerId')?.invalid && getControlName('sourceLawyerId')?.touched"
-            >
-              {{ 'source_lawyer_required' | translate }}
-            </small>
-          </div>
-
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn-secondary" (click)="closeDialog()">
-            {{ 'close' | translate }}
-          </button>
-          <button type="submit" class="btn-primary" [disabled]="submitting()">
-            {{ 'create' | translate }} <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-      </form>
-    </div>
+      <footer class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="submitting()">إنشاء طلب</button>
+        <button type="button" class="btn-secondary" (click)="closeDialog()">إلغاء</button>
+      </footer>
+    </form>
   </ng-template>
 </p-dialog>

@@ -44,9 +44,9 @@ export class FormCreateCase implements OnInit {
     this.Form.set(
       this.fb.group({
         customerId: [this.presetCustomer ?? '', Validators.required],
-        caseType: ['LABOR', Validators.required],
+        caseType: ['', Validators.required],
         otherCaseType: [''],
-        caseDate: [new Date(), Validators.required],
+        caseDate: [null],
         hijriDate: [null],
         agencyNumber: [''],
         isRealCustomer: [false],
@@ -97,7 +97,7 @@ export class FormCreateCase implements OnInit {
   closeDialog() {
     this.visible = false;
     this.visibleChange.emit(false);
-    this.Form().reset({ customerId: this.presetCustomer ?? '', caseType: 'LABOR', otherCaseType: '', caseDate: new Date(), agencyNumber: '', isRealCustomer: false, isCompany: true, sourceLawyerId: null });
+    this.Form().reset({ customerId: this.presetCustomer ?? '', caseType: '', otherCaseType: '', caseDate: null, hijriDate: null, agencyNumber: '', isRealCustomer: false, isCompany: true, sourceLawyerId: null });
   }
 
   onSubmit() {
@@ -109,7 +109,8 @@ export class FormCreateCase implements OnInit {
     const payload: any = {
       customerId: v.customerId,
       caseType: v.caseType,
-      caseDate: toIsoCalendarDate(v.caseDate),
+      // The meeting date defaults to today when left empty.
+      caseDate: toIsoCalendarDate(v.caseDate ?? new Date()),
       isRealCustomer: !!v.isRealCustomer,
       isCompany: !!v.isCompany,
       sourceLawyerId: v.isCompany ? null : v.sourceLawyerId,
