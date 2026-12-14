@@ -3,7 +3,8 @@
 <ng-template #degreeCell let-item>
   @if (item.caseDegreeLabel) {<span class="pill">{{ item.caseDegreeLabel }}</span>} @else {—}
 </ng-template>
-<ng-template #statusCell let-item><span class="pill" [attr.data-tone]="item.status.tone">{{ item.status.label }}</span></ng-template>
+<!-- Status / scheduling pills: the column's value is a { label, tone } pair. -->
+<ng-template #pillCell let-item let-col="col"><span class="pill" [attr.data-tone]="item[col.value].tone">{{ item[col.value].label }}</span></ng-template>
 
 <!-- Assignee cells: the name, plus a dot for that slot's own assignment status. -->
 <ng-template #consultantCell let-item>
@@ -87,12 +88,12 @@
   </button>
 </div>
 
-<app-dashboard-crud-page endpoint="cases" deleteEndpoint="cases" [columns]="columns" [searchFields]="searchFields"
+<app-dashboard-crud-page [endpoint]="variant.endpoint" deleteEndpoint="cases" [columns]="columns" [searchFields]="searchFields"
   [mobileTemplate]="mobileCase" [actionsTemplate]="actions" [columnTemplates]="columnTemplates" [dataMapper]="dataMapper"
-  [pageTitle]="pageTitle()" [pageSubtitle]="pageSubtitle()" [showAddButton]="false" searchPlaceholder="ابحث باسم الطلب أو العميل…"
+  [pageTitle]="variant.title" [pageSubtitle]="variant.subtitle" [showAddButton]="false" [searchPlaceholder]="variant.searchPlaceholder"
   [extraParams]="casesFilter()" (metaLoaded)="onCasesMeta($event)">
 
-  <app-dashboard-metrics crudSummary asset="case-folder" [class.tall]="isPotential" [loading]="openCount() === null" [cards]="metrics()" />
+  <app-dashboard-metrics crudSummary asset="case-folder" [class.tall]="variant.tallMetrics" [loading]="metrics()[0].value === null" [cards]="metrics()" />
 
   <ng-container crudFilters>
     <label class="filter-pill">
@@ -110,13 +111,13 @@
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
     </label>
     <label class="filter-pill">
-      <select [value]="statusFilter" (change)="setStatusFilter($any($event.target).value)" [attr.aria-label]="'حالة الطلب'">
-        @for (o of statusOptions; track o.value) {<option [value]="o.value" [selected]="o.value === statusFilter">{{ o.label }}</option>}
+      <select [value]="statusFilter" (change)="setStatusFilter($any($event.target).value)" aria-label="الحالة">
+        @for (o of variant.statusOptions; track o.value) {<option [value]="o.value" [selected]="o.value === statusFilter">{{ o.label }}</option>}
       </select>
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
     </label>
     @if (!isLawyer) {
-      <button type="button" class="add-case" (click)="onAddCase()">{{ addLabel() }}<app-dash-icon name="add-01" [size]="24" /></button>
+      <button type="button" class="add-case" (click)="onAddCase()">{{ variant.addLabel }}<app-dash-icon name="add-01" [size]="24" /></button>
     }
   </ng-container>
 
