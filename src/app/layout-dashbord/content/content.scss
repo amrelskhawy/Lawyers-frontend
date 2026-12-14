@@ -76,4 +76,4 @@ main { min-width: 0; }
   .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 1090; border: 0; background: #1f1f2d66; }
   .dashboard-page-title { margin-bottom: 20px; } .dashboard-page-title h1 { font-size: 22px; }
 }
-.content-dashbord:has(app-dashboard-crud-page, app-client-details, app-broadcast-history, app-activity-logs, app-case-file, app-edit-case) .dashboard-page-title { display: none; }
+.content-dashbord:has(app-dashboard-crud-page, app-client-details, app-broadcast-history, app-activity-logs, app-case-file, app-edit-case, app-cases-calendar) .dashboard-page-title { display: none; }
