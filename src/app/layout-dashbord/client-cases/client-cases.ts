@@ -1,14 +1,18 @@
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
-import { Component, OnInit, signal, TemplateRef, ViewChild } from '@angular/core';
+import { Component, HostListener, OnInit, computed, signal, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { CaseAssignmentStatus, CASE_DEGREE_OPTIONS, CASE_TYPE_OPTIONS, IDataCase } from '../../core/Models/case.model';
+import {
+  CaseAssignmentStatus, CASE_DEGREE_OPTIONS, CASE_TYPE_OPTIONS, IDataCase,
+  caseDegreeLabel, caseSessionLabel, caseSourceLabel, caseStatus, caseTypeLabel,
+} from '../../core/Models/case.model';
 import { canonicalToPickerHijri, gregorianToPickerHijri } from '../../core/utils/hijri-format';
 import { format12h } from '../../core/utils/time-format';
 import { DashboardCrudPage, PageMeta } from '../dashboard-crud-page/dashboard-crud-page';
 import { Data } from '../../core/Servies/data';
 import { SoundService } from '../../core/Servies/sound';
 import { IColumn } from '../types/shared';
+import { CASE_LIST_VARIANTS, CaseListCounts, CaseListVariant, CaseListVariantName } from './case-list-variants';
 
 @Component({
   selector: 'app-client-cases',
@@ -21,7 +25,7 @@ export class ClientCases implements OnInit {
   @ViewChild('consultantCell', { static: true }) consultantCell!: TemplateRef<any>;
   @ViewChild('lawyerCell', { static: true }) lawyerCell!: TemplateRef<any>;
   @ViewChild('degreeCell', { static: true }) degreeCell!: TemplateRef<any>;
-  @ViewChild('closedCell', { static: true }) closedCell!: TemplateRef<any>;
+  @ViewChild('pillCell', { static: true }) pillCell!: TemplateRef<any>;
 
   columnTemplates: { [columnValue: string]: TemplateRef<any> } = {};
 
@@ -47,26 +51,18 @@ export class ClientCases implements OnInit {
    *  Drives the always-visible banner (the chime can be blocked by the browser). */
   pendingCount = signal<number>(0);
 
-  /** Neutral "card" for cases that have no degree set yet. */
-  private static readonly UNASSIGNED_DEGREE = {
-    value: 'UNASSIGNED',
-    label: 'غير محدد',
-    color: '#64748b',
-    colorLight: '#94a3b8',
-  };
+  /** Label for the "no degree yet" scope the Users page can hand over. */
+  private static readonly UNASSIGNED_DEGREE_LABEL = 'غير محدد';
 
-  /** Per-degree case counts for the summary cards above the table (+ unassigned). */
-  degreeCounts = signal<
-    { value: string; label: string; color: string; colorLight: string; count: number }[]
-  >([
-    ...CASE_DEGREE_OPTIONS.map((o) => ({ ...o, count: 0 })),
-    { ...ClientCases.UNASSIGNED_DEGREE, count: 0 },
-  ]);
-
-  /** Count of cases marked fully completed (completedAt IS NOT NULL). */
-  closedCount = signal<number>(0);
-  /** Count of open cases that do not have a next session date. */
-  unscheduledCount = signal<number>(0);
+  /** Which page this list is (route data `variant`): cases, potential customers or unscheduled. */
+  variant: CaseListVariant = CASE_LIST_VARIANTS.cases;
+  counts = signal<CaseListCounts>({ open: null, closed: null, tasks: null, neverScheduled: null, pastSession: null });
+  readonly metrics = computed(() => this.variant.metrics(this.counts()));
+  lawyers = signal<{ id: string; name: string }[]>([]);
+  readonly caseTypes = CASE_TYPE_OPTIONS;
+  rowMenu = signal<string | null>(null);
+  /** Viewport position of the open row menu, under its trigger and aligned to its left edge. */
+  rowMenuAt = signal({ top: 0, left: 0 });
 
   columns: IColumn[] = [];
   searchFields = [
@@ -96,7 +92,6 @@ export class ClientCases implements OnInit {
   // "isLawyer" historically means "an assignee role" (lawyer OR consultant) — kept for
   // shared gating (add button, delete, reports). Slot-specific logic uses mySlotStatus().
   get isLawyer(): boolean { return this.role === 'LAWYER' || this.role === 'CONSULTANT'; }
-  get isConsultantRole(): boolean { return this.role === 'CONSULTANT'; }
   get isReceptionist(): boolean { return this.role === 'RECEPTIONIST'; }
 
   /**
@@ -109,7 +104,6 @@ export class ClientCases implements OnInit {
     if (this.role === 'LAWYER') return item.assignmentStatus ?? 'UNASSIGNED';
     return null;
   }
-  get canAssign(): boolean { return ['ADMIN', 'MODERATOR', 'RECEPTIONIST'].includes(this.role); }
   get canViewReports(): boolean { return ['ADMIN', 'MODERATOR', 'LAWYER', 'CONSULTANT'].includes(this.role); }
   get canManageFeesContract(): boolean { return ['ADMIN', 'MODERATOR'].includes(this.role); }
   /**
@@ -122,14 +116,17 @@ export class ClientCases implements OnInit {
     ...item,
     index: index + 1,
     customerName: item.customer?.fullName ?? '',
-    caseTypeLabel:
-      CASE_TYPE_OPTIONS.find((o) => o.value === item.caseType)?.label ?? item.caseType,
-    caseDegreeLabel: item.caseDegree === 'OTHER' && item.otherDegreeText
-      ? item.otherDegreeText
-      : (CASE_DEGREE_OPTIONS.find((o) => o.value === item.caseDegree)?.label ?? ''),
-    caseDegreeColor:
-      CASE_DEGREE_OPTIONS.find((o) => o.value === item.caseDegree)?.color ?? '',
+    caseTypeLabel: caseTypeLabel(item),
+    caseDegreeLabel: item.caseDegree ? caseDegreeLabel(item) : '',
+    // Hijri date for the mobile card; the desktop table shows sessionLabel.
     nextSessionDateFormatted: this.formatNextSessionDate(item),
+    sessionLabel: caseSessionLabel(item),
+    status: caseStatus(item),
+    // Unscheduled list only: there, a case with a session date is past its last session.
+    scheduling: item.sessionDate
+      ? { label: 'بانتظار موعد', tone: 'awaiting' }
+      : { label: 'لم تُحدد جلسة', tone: 'none' },
+    sourceLabel: caseSourceLabel(item),
     assignedLawyerName: item.preferredLawyerName ?? item.preferredLawyer?.name ?? '',
     assignedConsultantName: item.consultantName ?? item.consultant?.name ?? '',
     // Who covers each slot while its holder is away — shown under the name.
@@ -137,8 +134,6 @@ export class ClientCases implements OnInit {
     standInConsultantName: item.tempConsultantName ?? item.tempConsultant?.name ?? '',
     // Empty for company-sourced clients — they have no bringing lawyer.
     sourceLawyerName: item.sourceLawyer?.name ?? '',
-    // A case is "closed" once it's marked fully completed (completedAt set).
-    isClosed: !!item.completedAt,
   });
 
   /** "1448 / 01 / 09 - 9:00 AM" — Hijri session date plus the 12h session time. */
@@ -180,34 +175,38 @@ export class ClientCases implements OnInit {
       this.casesFilter.set({ ...fixedFilter });
     }
 
+    this.variant = CASE_LIST_VARIANTS[this.route.snapshot.data['variant'] as CaseListVariantName] ?? CASE_LIST_VARIANTS.cases;
     this.columns = [
-      { key: '#', value: 'index' },
-      { key: this.translate.instant('case_customer'), value: 'customerName', frozen: true, minWidth: '20rem' },
-      { key: this.translate.instant('case_type'), value: 'caseTypeLabel' },
-      { key: this.translate.instant('other_case_type'), value: 'otherCaseType' },
-      { key: this.translate.instant('case_degree'), value: 'caseDegreeLabel' },
-      // Single "next session date + time" column (Hijri), replacing the former
-      // Gregorian meeting-date + standalone Hijri session-date columns.
-      { key: this.translate.instant('next_session'), value: 'nextSessionDateFormatted' },
-      { key: this.translate.instant('assigned_consultant'), value: 'assignedConsultantName' },
-      { key: this.translate.instant('assigned_lawyer'), value: 'assignedLawyerName' },
-      ...(this.canViewSourceLawyer
-        ? [{ key: this.translate.instant('source_lawyer'), value: 'sourceLawyerName' }]
-        : []),
-      { key: this.translate.instant('case_state'), value: 'isClosed' },
-      { key: this.translate.instant('created_by'), value: 'createdBy.name' },
+      { key: 'case_type', value: 'caseTypeLabel', minWidth: '131px' },
+      { key: 'اسم العميل', value: 'customerName', minWidth: '130px' },
+      { key: 'dashboard_v2_responsible_lawyer', value: 'assignedLawyerName', minWidth: '120px' },
+      { key: 'dashboard_v2_assigned_consultant', value: 'assignedConsultantName', minWidth: '125px' },
+      { key: 'case_degree', value: 'caseDegreeLabel', minWidth: '115px' },
+      ...(this.canViewSourceLawyer ? [{ key: 'dashboard_v2_customer_source', value: 'sourceLabel', minWidth: '90px' }] : []),
+      ...this.variant.trailingColumns,
     ];
     // Searching a hidden column would leak it back, so drop the field too.
     if (!this.canViewSourceLawyer) {
       this.searchFields = this.searchFields.filter((f) => f !== 'sourceLawyerName');
     }
-    // Render the consultant/lawyer columns as "name + own-status badge" cells.
     this.columnTemplates = {
       assignedConsultantName: this.consultantCell,
       assignedLawyerName: this.lawyerCell,
       caseDegreeLabel: this.degreeCell,
-      isClosed: this.closedCell,
+      status: this.pillCell,
+      scheduling: this.pillCell,
     };
+    this.loadFilterOptions();
+  }
+
+  private loadFilterOptions() {
+    this.data.get<{ data: { id: string; name: string; nameAr?: string }[] }>('public/lawyers').subscribe((res) =>
+      this.lawyers.set((res.data ?? []).map((u) => ({ id: u.id, name: u.nameAr || u.name }))),
+    );
+    if (this.variant.showsTasks) {
+      this.data.get<{ meta: PageMeta }>('tasks', { page: 1, limit: 1 })
+        .subscribe((res) => this.counts.update((c) => ({ ...c, tasks: res.meta?.total ?? 0 })));
+    }
   }
 
   /**
@@ -219,13 +218,15 @@ export class ClientCases implements OnInit {
   onCasesMeta(meta: PageMeta | null) {
     if (!meta) return;
 
-    const dc: Record<string, number> = meta['degreeCounts'] ?? {};
-    this.degreeCounts.set([
-      ...CASE_DEGREE_OPTIONS.map((o) => ({ ...o, count: dc[o.value] ?? 0 })),
-      { ...ClientCases.UNASSIGNED_DEGREE, count: dc['UNASSIGNED'] ?? 0 },
-    ]);
-    this.closedCount.set(meta['closedCount'] ?? 0);
-    this.unscheduledCount.set(meta['unscheduledCount'] ?? 0);
+    // Degree groups are always counted over open cases, even when the list shows closed ones.
+    const degreeCounts: Record<string, number> = meta['degreeCounts'] ?? {};
+    this.counts.update((c) => ({
+      ...c,
+      open: Object.values(degreeCounts).reduce((sum, n) => sum + n, 0),
+      closed: meta['closedCount'] ?? 0,
+      neverScheduled: meta['neverScheduledCount'] ?? 0,
+      pastSession: meta['pastSessionCount'] ?? 0,
+    }));
 
     const pending: number = meta['pendingCount'] ?? 0;
     this.pendingCount.set(pending);
@@ -236,68 +237,45 @@ export class ClientCases implements OnInit {
     }
   }
 
+  /** Sets (or, with '', clears) one server-side list filter. */
+  setFilter(key: 'caseType' | 'lawyerId', value: string) {
+    const next = { ...this.casesFilter() };
+    if (value) next[key] = value;
+    else delete next[key];
+    this.casesFilter.set(next);
+  }
+
+  /** The status option whose params are all in the current filter ('' = all). */
+  get statusFilter(): string {
+    const filter = this.casesFilter();
+    const active = this.variant.statusOptions.find((o) => o.value && Object.entries(o.params).every(([k, v]) => filter[k] === v));
+    return active?.value ?? '';
+  }
+
+  setStatusFilter(value: string) {
+    const next = { ...this.casesFilter() };
+    this.variant.statusOptions.forEach((o) => Object.keys(o.params).forEach((k) => delete next[k]));
+    Object.assign(next, this.variant.statusOptions.find((o) => o.value === value)?.params);
+    this.casesFilter.set(next);
+  }
+
+  toggleRowMenu(id: string, event: MouseEvent) {
+    event.stopPropagation();
+    const trigger = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.rowMenuAt.set({ top: trigger.bottom + 4, left: trigger.left });
+    this.rowMenu.set(this.rowMenu() === id ? null : id);
+  }
+
+  @HostListener('document:click')
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  closeRowMenu() {
+    this.rowMenu.set(null);
+  }
+
   private degreeLabelFor(value: string): string {
-    if (value === ClientCases.UNASSIGNED_DEGREE.value) return ClientCases.UNASSIGNED_DEGREE.label;
+    if (value === 'UNASSIGNED') return ClientCases.UNASSIGNED_DEGREE_LABEL;
     return CASE_DEGREE_OPTIONS.find((o) => o.value === value)?.label ?? '';
-  }
-
-  /**
-   * Clicking a degree summary card filters the table to that litigation degree.
-   * Clicking the already-active card toggles the degree filter back off. Any
-   * user (lawyerId) filter already in effect is preserved.
-   */
-  toggleDegreeFilter(value: string) {
-    const next = { ...this.casesFilter() };
-    if (next['caseDegree'] === value) {
-      delete next['caseDegree'];
-      this.filterDegreeLabel.set('');
-    } else {
-      next['caseDegree'] = value;
-      this.filterDegreeLabel.set(this.degreeLabelFor(value));
-      // Clear closed filter when switching to a degree filter.
-      delete next['onlyClosed'];
-    }
-    this.casesFilter.set(next);
-  }
-
-  /** Whether a given degree card is the one currently filtering the table. */
-  isDegreeActive(value: string): boolean {
-    return this.casesFilter()['caseDegree'] === value;
-  }
-
-  /** Toggle filter to show only closed (completed) cases. */
-  toggleClosedFilter() {
-    const next = { ...this.casesFilter() };
-    if (next['onlyClosed']) {
-      delete next['onlyClosed'];
-    } else {
-      next['onlyClosed'] = 'true';
-      // Clear degree filter when switching to closed view.
-      delete next['caseDegree'];
-      this.filterDegreeLabel.set('');
-      delete next['onlyUnscheduled'];
-    }
-    this.casesFilter.set(next);
-  }
-
-  get isClosedFilterActive(): boolean {
-    return !!this.casesFilter()['onlyClosed'];
-  }
-
-  /** Toggle the open cases that have no next session date assigned yet. */
-  toggleUnscheduledFilter() {
-    const next = { ...this.casesFilter() };
-    if (next['onlyUnscheduled']) {
-      delete next['onlyUnscheduled'];
-    } else {
-      next['onlyUnscheduled'] = 'true';
-      delete next['onlyClosed'];
-    }
-    this.casesFilter.set(next);
-  }
-
-  get isUnscheduledFilterActive(): boolean {
-    return !!this.casesFilter()['onlyUnscheduled'];
   }
 
   /** Return to the Users page we were filtered from (the banner only shows when
@@ -351,6 +329,12 @@ export class ClientCases implements OnInit {
   /** The reminders dialog changed the case (e.g. degree saved) — refresh the table. */
   onCaseUpdated() {
     this.crudPage?.refresh();
+  }
+
+  /** Potential customers open the quick pop-up (Figma 478:52367); confirmed cases get the full form (386:40790). */
+  onAddCase() {
+    if (this.variant.addInPopup) this.visibelform.set(true);
+    else navigateDashboard(this.router, ['/dashboard/content/client-cases/new']);
   }
 
   onCreated(newCase: IDataCase) {

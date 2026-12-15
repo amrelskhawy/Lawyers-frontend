@@ -1,81 +1,63 @@
-<p-dialog
-  maskStyleClass="backdrop-blur-sm"
-  [(visible)]="visible"
-  (onHide)="closeDialog()"
-  [modal]="true"
-  [baseZIndex]="10000"
-  styleClass="modern-modal"
-  [style]="{ width: '90vw', maxWidth: '560px' }"
->
+<!-- Figma 657:34334 — task details pop-up. -->
+<p-dialog [(visible)]="visible" (onHide)="closeDialog()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
+  styleClass="task-details-modal" maskStyleClass="figma-modal-mask" [style]="{ width: '740px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
-    <div class="Header-Popup-Task">
-      <div>
-        <h3>{{ 'tasks' | translate }}</h3>
-        <p>{{ task()?.title }}</p>
-      </div>
-      <img height="100" width="100" src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="header-logo" />
-    </div>
+    @if (task(); as t) {
+      <article class="details" aria-labelledby="task-details-title">
+        <header class="head">
+          <div class="head-text">
+            <h2 id="task-details-title">{{ t.title }}</h2>
+            <span class="task-id">TASK-{{ t.id.slice(0, 6).toUpperCase() }}</span>
+          </div>
+          <span class="kind">{{ t.case ? 'مهمة قضية' : 'مهمة مكتب' }} •</span>
+          <button type="button" class="close" (click)="closeDialog()" aria-label="إغلاق"><app-dash-icon name="cancel-01" [size]="24" /></button>
+        </header>
 
-    <div class="content-view">
-      <div class="row">
-        <span class="label">{{ 'task_status' | translate }}</span>
-        <span class="value">{{ task()?.statusLabel }}</span>
-      </div>
-      <div class="row">
-        <span class="label">{{ 'task_priority' | translate }}</span>
-        <span class="value">{{ task()?.priorityLabel }}</span>
-      </div>
-      <div class="row">
-        <span class="label">{{ 'task_due_date' | translate }}</span>
-        <span class="value" [class.overdue]="task()?.isOverdue">{{ task()?.dueDateLabel }}</span>
-      </div>
-      <div class="row">
-        <span class="label">{{ 'task_created_by' | translate }}</span>
-        <span class="value">{{ task()?.createdByName }}</span>
-      </div>
-      <div class="row">
-        <span class="label">{{ 'task_assignees' | translate }}</span>
-        <div class="value assignee-rings">
-          @for (person of task()?.assigneeAvatars ?? []; track person.id) {
-            <span class="assignee-ring" [pTooltip]="person.name" tooltipPosition="top">
-              {{ person.initials }}
-            </span>
-          } @empty {
-            <span>—</span>
+        <dl class="meta">
+          <div class="meta-row">
+            <dt><app-dash-icon name="calendar-01" [size]="20" /> تاريخ الاستحقاق</dt>
+            <dd [class.overdue]="t.isOverdue">{{ t.dueDateLabel.split('/').join(' / ') }}</dd>
+          </div>
+          <div class="meta-row">
+            <dt><app-dash-icon name="activity-02" [size]="20" /> الأولوية</dt>
+            <dd><span class="pill" [attr.data-tone]="t.priorityPill.tone">⚑ {{ t.priorityPill.label }}</span></dd>
+          </div>
+          <div class="meta-row">
+            <dt><app-dash-icon name="user-group" [size]="20" /> المسؤولون</dt>
+            <dd class="people">
+              @for (person of t.assigneeAvatars; track person.id) {
+                <span class="person"><span class="avatar">{{ person.initials }}</span>{{ person.name }}</span>
+              } @empty { — }
+            </dd>
+          </div>
+          <div class="meta-row">
+            <dt><app-dash-icon name="clock-01" [size]="20" /> الحالة</dt>
+            <dd><span class="pill" [attr.data-tone]="t.statusPill.tone">◷ {{ t.statusPill.label }}</span></dd>
+          </div>
+          @if (t.case) {
+            <div class="meta-row">
+              <dt><app-dash-icon name="briefcase-01" [size]="20" /> القضية</dt>
+              <dd>{{ t.case.customer?.fullName }}</dd>
+            </div>
           }
-        </div>
-      </div>
-      @if (task()?.case) {
-        <div class="row">
-          <span class="label">{{ 'case' | translate }}</span>
-          <span class="value">{{ task()?.case?.customer?.fullName }}</span>
-        </div>
-      }
-      <div class="row description">
-        <span class="label">{{ 'task_description' | translate }}</span>
-        <p class="value">{{ task()?.description || '—' }}</p>
-      </div>
+        </dl>
 
-      <div class="row description notes">
-        <span class="label">{{ 'task_notes' | translate }}</span>
-        @if (canEditNotes) {
-          <textarea
-            rows="3"
-            class="notes-textarea"
-            [ngModel]="notes()"
-            (ngModelChange)="notes.set($event)"
-            placeholder="{{ 'task_notes_placeholder' | translate }}"></textarea>
-          <button type="button" class="btn-save-notes" [disabled]="saving()" (click)="saveNotes()">
-            {{ (saving() ? 'saving' : 'save_notes') | translate }}
-          </button>
-        } @else {
-          <p class="value">{{ task()?.notes || '—' }}</p>
-        }
-      </div>
+        <section class="block">
+          <h3><app-dash-icon name="file-01" [size]="20" /> التفاصيل</h3>
+          <p class="box">{{ t.description || 'لا توجد تفاصيل لهذه المهمة.' }}</p>
+        </section>
 
-      <button type="button" class="btn-close-dilog" (click)="closeDialog()">
-        {{ 'close' | translate }}
-      </button>
-    </div>
+        <!-- Notes are the one field an assignee may write, so they live here rather than in the creator-only form. -->
+        <section class="block">
+          <h3><app-dash-icon name="pencil-edit-02" [size]="20" /> ملاحظات التقدّم</h3>
+          @if (canEditNotes) {
+            <textarea class="box notes" [ngModel]="notes()" (ngModelChange)="notes.set($event)" placeholder="أضف ملاحظة عن تقدّم المهمة" aria-label="ملاحظات التقدّم"></textarea>
+            <button type="button" class="save" [disabled]="saving()" (click)="saveNotes()">{{ saving() ? 'جارٍ الحفظ…' : 'حفظ الملاحظات' }}</button>
+          } @else {
+            <p class="box">{{ t.notes || '—' }}</p>
+          }
+        </section>
+      </article>
+    }
   </ng-template>
 </p-dialog>

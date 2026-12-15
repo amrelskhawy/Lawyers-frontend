@@ -1,0 +1,130 @@
+<div class="doc-page">
+  <header class="page-head">
+    <p class="crumbs">لوحة التحكم ‹ <a [routerLink]="'/dashboard/content/document-signer' | dashboardLink">توقيع المستندات</a> ‹ تجهيز مستند</p>
+    <h1>{{ isNew() ? 'رفع مستند جديد' : 'إرسال المستند للتوقيع' }}</h1>
+    <p class="subtitle">{{ isNew() ? 'ابدأ برفع المستند الأصلي، ثم اختر العميل وطريقة الإرسال' : 'ارفع الأصل وأرسله للعميل، ثم أرفق النسخة الموقّعة عند استلامها' }}</p>
+  </header>
+
+  <div class="workspace">
+    <!-- Preview -->
+    <section class="preview-card">
+      <div class="preview-bar">
+        <div class="file-info">
+          <b>{{ original()?.name ?? 'لا يوجد مستند مرفوع' }}</b>
+          <small>{{ original()?.meta ?? 'PDF أو صورة' }}</small>
+        </div>
+        @if (doc()) {
+          <span class="pages-info">صفحة {{ pages().length ? 1 : 0 }} من {{ pages().length }}</span>
+          <button type="button" class="btn-outline" (click)="download('original')"><app-dash-icon name="download-03" [size]="18" /> {{ fileType() }}</button>
+        }
+      </div>
+      <div class="preview-pane">
+        @switch (previewState()) {
+          @case ('ready') { @for (p of pages(); track $index) { <img [src]="p.src" alt="معاينة المستند" /> } }
+          @case ('loading') { <p class="state">جاري تحميل المعاينة…</p> }
+          @case ('unsupported') { <p class="state">لا تتوفر معاينة لهذا النوع من الملفات.</p> }
+          @case ('failed') { <p class="state">تعذّر عرض المستند.</p> }
+          @default {
+            <label class="drop">
+              <app-dash-icon name="signature" [size]="28" />
+              <b>ارفع المستند الأصلي</b>
+              <small>اسحب الملف هنا أو اضغط لرفعه · PDF أو صورة</small>
+              <span class="btn-dark"><app-dash-icon name="upload-01" [size]="18" /> رفع مستند</span>
+              <input type="file" [accept]="accept" (change)="onOriginalPicked($event)" hidden />
+            </label>
+          }
+        }
+      </div>
+    </section>
+
+    <!-- Client, copies and status -->
+    <aside class="side-card">
+      <label class="field">
+        <span>العميل</span>
+        <p-select [options]="customers()" optionLabel="label" optionValue="id" [ngModel]="customerId()" (ngModelChange)="onCustomerChosen($event)"
+          [filter]="true" filterBy="label" placeholder="اختر العميل" [disabled]="!isNew()" appendTo="body" styleClass="client-select" />
+      </label>
+
+      @if (isNew()) {
+        <h3>المستند الأصلي</h3>
+        <label class="btn-dark wide"><app-dash-icon name="upload-01" [size]="18" /> رفع المستند الأصلي<input type="file" [accept]="accept" (change)="onOriginalPicked($event)" hidden /></label>
+        <div class="file-row"><b>{{ original()?.name ?? 'لم يتم اختيار ملف' }}</b><small>{{ original()?.meta ?? 'ارفع المستند أولاً' }}</small></div>
+        <hr />
+        <div class="steps">
+          <b>بعد رفع المستند</b>
+          <ol>
+            <li>اختر العميل وطريقة الإرسال.</li>
+            <li>أرسل المستند للعميل للتوقيع.</li>
+            <li>أرفق النسخة الموقّعة على نفس السجل عند استلامها.</li>
+          </ol>
+        </div>
+      } @else {
+        <h3>نسخ المستند</h3>
+        <label class="btn-outline wide"><app-dash-icon name="upload-01" [size]="18" /> استبدال الأصل<input type="file" [accept]="accept" (change)="onOriginalPicked($event)" hidden /></label>
+        <div class="file-row"><b>{{ doc()!.originalName }}</b><small>النسخة الأصلية · {{ original()?.meta }}</small></div>
+        <hr />
+        <h4>النسخة الموقّعة</h4>
+        @if (doc()!.signedName) {
+          <button type="button" class="file-row signed" (click)="download('signed')"><b>{{ doc()!.signedName }}</b><small>النسخة الموقّعة · اضغط للتنزيل</small></button>
+          <button type="button" class="link" (click)="openSignedDialog()">استبدال النسخة الموقّعة</button>
+        } @else {
+          <p class="muted">بعد استلام المستند موقّعاً من العميل، ارفع النسخة هنا على نفس السجل.</p>
+          <button type="button" class="drop small" (click)="openSignedDialog()">
+            <app-dash-icon name="signature" [size]="24" />
+            <b>رفع النسخة الموقّعة</b>
+            <small>ملف PDF أو صورة المستند الموقّع</small>
+          </button>
+        }
+        <div class="status" [attr.data-tone]="status()!.tone">
+          <small>حالة التوقيع</small>
+          <b>{{ status()!.tone === 'signed' ? 'تم استلام النسخة الموقّعة' : 'بانتظار النسخة الموقّعة' }}</b>
+        </div>
+        <p class="muted">سيتم الاحتفاظ بالمستند الأصلي والنسخة الموقّعة معاً على نفس السجل.</p>
+      }
+    </aside>
+  </div>
+
+  <!-- Send -->
+  <section class="send-card">
+    <div class="send-head">
+      <h3>إرسال المستند</h3>
+      <p>اختر العميل والطريقة المناسبة لمشاركة النسخة الحالية</p>
+    </div>
+    <div class="methods" role="radiogroup" aria-label="طريقة الإرسال">
+      @for (c of channels; track c.value) {
+        <button type="button" role="radio" class="method" [class.on]="channel() === c.value" [attr.aria-checked]="channel() === c.value" (click)="channel.set(c.value)">
+          <app-dash-icon [name]="c.icon" [size]="20" />
+          <span class="method-text"><b>{{ c.label }}</b><small>{{ c.caption }}</small></span>
+          <span class="switch"><i></i></span>
+        </button>
+      }
+    </div>
+    <div class="send-foot">
+      <p>{{ sendCopy().hint }}</p>
+      <button type="button" class="btn-outline cancel" (click)="back()">إلغاء</button>
+      <button type="button" class="btn-dark send" [disabled]="!doc() || busy()" (click)="send()">
+        <app-dash-icon [name]="channel() === 'EMAIL' ? 'mail-01' : channel() === 'WHATSAPP' ? 'whatsapp' : 'download-03'" [size]="18" /> {{ sendCopy().action }}
+      </button>
+    </div>
+  </section>
+</div>
+
+@if (signedDialog() && doc(); as d) {
+  <div class="backdrop" (click)="signedDialog.set(false)">
+    <div class="dialog" role="dialog" aria-label="رفع النسخة الموقّعة" (click)="$event.stopPropagation()">
+      <h3>رفع النسخة الموقّعة</h3>
+      <p class="muted">{{ d.originalName }} · {{ d.customer.fullName }}</p>
+      <label class="drop small">
+        <app-dash-icon name="signature" [size]="24" />
+        <b>{{ signedFile()?.name ?? 'اختر الملف الموقّع' }}</b>
+        <small>PDF أو صورة المستند الموقّع</small>
+        <input type="file" [accept]="accept" (change)="onSignedPicked($event)" hidden />
+      </label>
+      <p class="muted center">سيتم ربط هذه النسخة بنفس المستند، مع الاحتفاظ بالأصل.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn-dark" [disabled]="!signedFile() || busy()" (click)="saveSigned()"><app-dash-icon name="upload-01" [size]="18" /> حفظ النسخة الموقّعة</button>
+        <button type="button" class="btn-outline" (click)="signedDialog.set(false)">إلغاء</button>
+      </div>
+    </div>
+  </div>
+}

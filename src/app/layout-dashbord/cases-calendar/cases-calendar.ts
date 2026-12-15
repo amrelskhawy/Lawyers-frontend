@@ -1,50 +1,46 @@
-import { navigateDashboard } from '../../core/utils/dashboard-navigation';
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription } from 'rxjs';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { catchError, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 import {
-  CaseType,
   CASE_DEGREE_OPTIONS,
-  CASE_TYPE_OPTIONS,
   IDataCase,
   ILawyerOption,
+  caseStatus,
+  caseTypeLabel,
 } from '../../core/Models/case.model';
 import { Data } from '../../core/Servies/data';
 import { format12h } from '../../core/utils/time-format';
-import {
-  CalendarView,
-  HijriCalendar,
-  HijriDayCell,
-  HijriParts,
-  WEEKDAY_NAMES_AR,
-} from './hijri-calendar';
+import { CalendarGrid, CalendarSystem, DayCell, MonthGrid, canonicalHijri } from './calendar-grid';
+import { CalendarView, WEEKDAY_NAMES_AR } from './hijri-calendar';
 
-/** A case as it sits inside a calendar day cell, pre-decorated for display. */
-interface CalendarCase {
-  case: IDataCase;
-  customerName: string;
+/** A case session, shaped for the calendar's chips, cards and details pop-up. */
+interface CalendarSession {
+  id: string;
+  hijri: string;
+  /** "HH:mm", 24h; '' when the session has no time. */
   time: string;
-  degreeLabel: string;
-  caseTypeLabel: string;
-  /** The lawyer/consultant assigned to this case (display only). */
-  assigneeName: string;
-  /** Background color for the chip — the litigation-degree color, or neutral grey. */
-  color: string;
+  hour: number | null;
+  title: string;
+  clientName: string;
+  lawyerId: string;
+  lawyerName: string;
+  consultantId: string;
+  consultantName: string;
+  caseNumber: string;
+  courtName: string;
+  degree: { label: string; color: string };
+  status: ReturnType<typeof caseStatus>;
 }
 
-/** One month tile in the year overview. */
-interface YearMonth {
-  iYear: number;
-  iMonth: number;
-  name: string;
-  weeks: HijriDayCell[][];
-  count: number;
-}
-
-const NEUTRAL_DEGREE_COLOR = '#64748b';
-/** Max chips rendered inline in a month-grid day cell before collapsing into "+N more". */
-const MAX_CHIPS_PER_DAY = 3;
+const NEUTRAL_DEGREE = { label: 'غير محددة', color: '#6b7280' };
+/** Sessions shown inside a month cell before the "+N جلسة أخرى" line. */
+const CHIPS_PER_DAY = 2;
+/** Office hours the week and day grids always show (Figma 519:12547). */
+const FIRST_HOUR = 8;
+const LAST_HOUR = 16;
+const POPUP_WIDTH = 320;
+const POPUP_HEIGHT = 376;
 
 @Component({
   selector: 'app-cases-calendar',
@@ -53,250 +49,232 @@ const MAX_CHIPS_PER_DAY = 3;
   styleUrl: './cases-calendar.scss',
 })
 export class CasesCalendar implements OnInit {
-  private readonly destroyRef = inject(DestroyRef);
-  private casesRequest?: Subscription;
-  readonly failed = signal(false);
+  private readonly data = inject(Data);
+  private readonly grid = inject(CalendarGrid);
+  private readonly route = inject(ActivatedRoute);
+
   readonly weekdays = WEEKDAY_NAMES_AR;
-  readonly maxChips = MAX_CHIPS_PER_DAY;
-  /** Degree colors shown in the legend. */
-  readonly degreeOptions = CASE_DEGREE_OPTIONS;
-  readonly views: CalendarView[] = ['day', 'week', 'month', 'year'];
+  readonly weekdayInitials = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+  readonly degrees = CASE_DEGREE_OPTIONS;
+  readonly chipsPerDay = CHIPS_PER_DAY;
+  readonly views: { value: CalendarView; label: string }[] = [
+    { value: 'day', label: 'يوم' },
+    { value: 'week', label: 'أسبوع' },
+    { value: 'month', label: 'شهر' },
+    { value: 'year', label: 'سنة' },
+  ];
+  readonly systems: { value: CalendarSystem; label: string }[] = [
+    { value: 'gregorian', label: 'ميلادي' },
+    { value: 'hijri', label: 'هجري' },
+  ];
+  readonly statusOptions = [
+    { value: '', label: 'كل الحالات' },
+    { value: 'active', label: 'قيد المتابعة' },
+    { value: 'done', label: 'مكتملة' },
+  ];
 
-  // ── Current user / role ──────────────────────────────────────────────────
-  private get currentUser(): { role: string } | null {
-    const raw = sessionStorage.getItem('user');
-    return raw ? JSON.parse(raw) : null;
+  readonly system = signal<CalendarSystem>('gregorian');
+  readonly view = signal<CalendarView>('month');
+  /** The selected day ("YYYY-MM-DD"); every view is centred on it. */
+  readonly anchor = signal(this.grid.today());
+
+  readonly search = signal('');
+  readonly lawyerId = signal('');
+  readonly consultantId = signal('');
+  readonly status = signal('');
+  readonly staff = signal<ILawyerOption[]>([]);
+  readonly lawyers = computed(() => this.staff().filter((u) => u.role !== 'CONSULTANT'));
+  readonly consultants = computed(() => this.staff().filter((u) => u.role === 'CONSULTANT'));
+
+  readonly loading = signal(false);
+  readonly failed = signal(false);
+  private readonly attempt = signal(0);
+  private readonly sessions = signal<CalendarSession[]>([]);
+
+  readonly opened = signal<CalendarSession | null>(null);
+  readonly openedAt = signal({ top: 0, left: 0 });
+  readonly openedDate = computed(() => {
+    const iso = this.grid.fromHijri(this.opened()?.hijri ?? '');
+    return iso ? this.grid.dayLabel(this.system(), iso) : '';
+  });
+
+  readonly canFilterByStaff = ['ADMIN', 'MODERATOR'].includes(JSON.parse(sessionStorage.getItem('user') ?? 'null')?.role);
+
+  constructor() {
+    const request = computed(() => ({
+      ...this.grid.range(this.system(), this.view(), this.anchor()),
+      attempt: this.attempt(),
+    }));
+    toObservable(request)
+      .pipe(
+        distinctUntilChanged((a, b) => a.from === b.from && a.to === b.to && a.attempt === b.attempt),
+        tap(() => this.loading.set(true)),
+        switchMap(({ from, to }) =>
+          this.data.get<{ data: IDataCase[] }>('cases', { from, to }).pipe(
+            map((res) => ({ ok: true, cases: res?.data ?? [] })),
+            catchError(() => of({ ok: false, cases: [] as IDataCase[] })),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe(({ ok, cases }) => {
+        this.failed.set(!ok);
+        this.sessions.set(cases.flatMap((c) => this.toSession(c) ?? []));
+        this.loading.set(false);
+      });
   }
-  get role(): string {
-    return this.currentUser?.role ?? '';
-  }
-  get canFilterByLawyer(): boolean {
-    return this.role === 'ADMIN' || this.role === 'MODERATOR';
-  }
-
-  // ── State ────────────────────────────────────────────────────────────────
-  /** All cases returned for the current range (already role-scoped by the backend). */
-  private allCases = signal<IDataCase[]>([]);
-  lawyerOptions = signal<ILawyerOption[]>([]);
-  selectedLawyerId = signal<string>('');
-
-  /** Active zoom level. */
-  view = signal<CalendarView>('month');
-  /** The Hijri date the current view is centred on. */
-  anchor = signal<HijriParts>({ iYear: 0, iMonth: 0, iDay: 0 });
-
-  selectedCase = signal<CalendarCase | null>(null);
-  showCaseDialog = signal<boolean>(false);
-  loading = signal<boolean>(false);
-
-  constructor(
-    private data: Data,
-    private router: Router,
-    private hijri: HijriCalendar,
-    private route: ActivatedRoute,
-  ) {}
 
   ngOnInit(): void {
-    this.anchor.set(this.hijri.todayParts());
-    const selectedDay = this.route.snapshot.queryParamMap.get('day');
-    if (selectedDay && /^1[3-6]\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|30)$/.test(selectedDay)) {
-      const [iYear, iMonth, iDay] = selectedDay.split('-').map(Number);
-      this.anchor.set({ iYear, iMonth, iDay });
+    // Deep link to one day: ?day=iYYYY-iMM-iDD.
+    const day = this.grid.fromHijri(this.route.snapshot.queryParamMap.get('day') ?? '');
+    if (day) {
+      this.anchor.set(day);
       this.view.set('day');
     }
-    this.loadCases();
-    if (this.canFilterByLawyer) this.loadLawyers();
-  }
-
-  // ── Data loading ─────────────────────────────────────────────────────────
-  /** Fetch the cases whose session falls in the current view's Hijri range. */
-  loadCases(): void {
-    const { from, to } = this.hijri.rangeFor(this.view(), this.anchor());
-    this.loading.set(true);
-    this.failed.set(false);
-    this.casesRequest?.unsubscribe();
-    this.casesRequest = this.data.get<{ data: IDataCase[] }>('cases', { from, to }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (res) => {
-        this.allCases.set(res?.data ?? []);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.failed.set(true);
-        this.allCases.set([]);
-        this.loading.set(false);
-      },
-    });
-  }
-
-  private loadLawyers(): void {
-    this.data.get<{ data: ILawyerOption[] }>('cases/lawyers').pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
-      this.lawyerOptions.set(res?.data ?? []);
-    });
-  }
-
-  // ── Derived data ─────────────────────────────────────────────────────────
-  private filteredCases = computed<IDataCase[]>(() => {
-    const id = this.selectedLawyerId();
-    if (!id) return this.allCases();
-    return this.allCases().filter((c) => c.preferredLawyerId === id || c.consultantId === id);
-  });
-
-  /** Cases bucketed by canonical Hijri session date. */
-  private buckets = computed(() =>
-    this.hijri.bucketBySession(this.filteredCases(), (c) => c.sessionHijriDate),
-  );
-
-  /** Month-grid (6×7) for the month view. */
-  weeks = computed<HijriDayCell[][]>(() => {
-    const a = this.anchor();
-    return a.iYear ? this.hijri.buildMonthGrid(a.iYear, a.iMonth) : [];
-  });
-
-  /** Week strip (7 cells) for the week view. */
-  weekCells = computed<HijriDayCell[]>(() => {
-    const a = this.anchor();
-    return a.iYear ? this.hijri.buildWeek(a) : [];
-  });
-
-  /** Sessions on the anchored day (day view). */
-  dayCases = computed<CalendarCase[]>(() => {
-    const a = this.anchor();
-    return a.iYear ? this.casesForDay(this.hijri.canonical(a)) : [];
-  });
-
-  /** 12 month tiles for the year view, each with its grid + case count. */
-  yearMonths = computed<YearMonth[]>(() => {
-    const a = this.anchor();
-    if (!a.iYear) return [];
-    const counts = new Map<number, number>();
-    for (const c of this.filteredCases()) {
-      const key = this.hijri.normalizeSessionHijri(c.sessionHijriDate);
-      if (!key) continue;
-      const m = Number(key.slice(5, 7));
-      counts.set(m, (counts.get(m) ?? 0) + 1);
+    if (this.canFilterByStaff) {
+      this.data.get<{ data: ILawyerOption[] }>('cases/lawyers').subscribe((res) => this.staff.set(res?.data ?? []));
     }
-    return this.hijri.monthsOfYear(a.iYear).map((mo) => ({
-      ...mo,
-      weeks: this.hijri.buildMonthGrid(mo.iYear, mo.iMonth),
-      count: counts.get(mo.iMonth) ?? 0,
-    }));
+  }
+
+  retry(): void {
+    this.attempt.update((n) => n + 1);
+  }
+
+  // ── Filtering and bucketing ──────────────────────────────────────────────
+  private readonly visible = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    const lawyer = this.lawyerId();
+    const consultant = this.consultantId();
+    const status = this.status();
+    return this.sessions().filter((s) =>
+      (!q || s.clientName.toLowerCase().includes(q) || s.caseNumber.toLowerCase().includes(q)) &&
+      (!lawyer || s.lawyerId === lawyer) &&
+      (!consultant || s.consultantId === consultant) &&
+      (!status || s.status.tone === status),
+    );
   });
 
-  /** Header label for the active view. */
-  title = computed<string>(() => {
-    const a = this.anchor();
-    if (!a.iYear) return '';
-    switch (this.view()) {
-      case 'day':
-        return this.hijri.dayLabel(a);
-      case 'week':
-        return this.hijri.weekLabel(a);
-      case 'year':
-        return `${a.iYear}`;
-      default:
-        return this.hijri.monthLabel(a.iYear, a.iMonth);
-    }
+  private readonly byDay = computed(() => {
+    const buckets = new Map<string, CalendarSession[]>();
+    for (const s of this.visible()) buckets.set(s.hijri, [...(buckets.get(s.hijri) ?? []), s]);
+    buckets.forEach((list) => list.sort((a, b) => a.time.localeCompare(b.time)));
+    return buckets;
   });
 
-  /** True when a (year-grid) day cell carries at least one session. */
-  hasCases(hijri: string): boolean {
-    return (this.buckets().get(hijri)?.length ?? 0) > 0;
+  sessionsOn(cell: DayCell): CalendarSession[] {
+    return this.byDay().get(cell.hijri) ?? [];
   }
 
-  /** 24h "HH:mm" → 12h "h:mm AM/PM" for display. */
-  fmtTime(time: string | null | undefined): string {
-    return format12h(time);
+  /** A cell's sessions in one hour slot; the null slot holds sessions with no time. */
+  sessionsAt(cell: DayCell, hour: number | null): CalendarSession[] {
+    return this.sessionsOn(cell).filter((s) => s.hour === hour);
   }
 
-  /** Decorated, time-sorted cases for a day key. */
-  casesForDay(hijri: string): CalendarCase[] {
-    const raw = this.buckets().get(hijri) ?? [];
-    return raw.map((c) => this.decorate(c)).sort((a, b) => a.time.localeCompare(b.time));
+  /** Distinct degree colors of a day's sessions, for the year view's dots. */
+  degreeDots(cell: DayCell): string[] {
+    return [...new Set(this.sessionsOn(cell).map((s) => s.degree.color))].slice(0, 3);
   }
 
-  private decorate(c: IDataCase): CalendarCase {
-    const degree = CASE_DEGREE_OPTIONS.find((o) => o.value === c.caseDegree);
-    const type = CASE_TYPE_OPTIONS.find((o) => o.value === (c.caseType as CaseType));
-    const assignee =
-      c.preferredLawyer?.name ?? c.preferredLawyerName ?? c.consultant?.name ?? c.consultantName ?? '';
-    return {
-      case: c,
-      customerName: c.customer?.fullName ?? '',
-      time: c.sessionTime ?? '',
-      degreeLabel: degree?.label ?? '',
-      caseTypeLabel: type?.label ?? '',
-      assigneeName: assignee,
-      color: degree?.color ?? NEUTRAL_DEGREE_COLOR,
-    };
+  monthCount(month: MonthGrid): number {
+    return month.weeks.flat().filter((c) => c.inMonth).reduce((n, c) => n + this.sessionsOn(c).length, 0);
   }
 
-  // ── View + navigation ────────────────────────────────────────────────────
-  setView(v: CalendarView): void {
-    if (this.view() === v) return;
-    this.view.set(v);
-    this.loadCases();
+  // ── Grids ────────────────────────────────────────────────────────────────
+  readonly month = computed(() => this.grid.month(this.system(), this.anchor()));
+  readonly week = computed(() => this.grid.week(this.system(), this.anchor()));
+  readonly year = computed(() => this.grid.year(this.system(), this.anchor()));
+  readonly selectedDay = computed(() => this.week().find((c) => c.iso === this.anchor())!);
+  readonly selectedSessions = computed(() => this.sessionsOn(this.selectedDay()));
+  readonly periodLabel = computed(() => this.grid.periodLabel(this.system(), this.view(), this.anchor()));
+  readonly selectedLabel = computed(() => this.grid.dayLabel(this.system(), this.anchor(), false));
+  readonly selectedFullLabel = computed(() => this.grid.dayLabel(this.system(), this.anchor()));
+
+  /**
+   * Hour rows of the week and day timelines: office hours, widened to fit any
+   * session outside them, plus a leading null row when some session has no time.
+   */
+  readonly hours = computed<(number | null)[]>(() => {
+    const cells = this.view() === 'day' ? [this.selectedDay()] : this.week();
+    const booked = cells.flatMap((c) => this.sessionsOn(c)).map((s) => s.hour);
+    const timed = booked.filter((h): h is number => h !== null);
+    const first = Math.min(FIRST_HOUR, ...timed);
+    const last = Math.max(LAST_HOUR, ...timed);
+    const office = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+    return booked.includes(null) ? [null, ...office] : office;
+  });
+
+  outsideMonthName(cell: DayCell): string {
+    return this.grid.monthLabel(this.system(), cell.iso);
   }
 
-  /** Step backward/forward by one unit of the active view. */
-  private step(delta: number): void {
-    const a = this.anchor();
-    switch (this.view()) {
-      case 'day':
-        this.anchor.set(this.hijri.addDays(a, delta));
-        break;
-      case 'week':
-        this.anchor.set(this.hijri.addDays(a, delta * 7));
-        break;
-      case 'year':
-        this.anchor.set(this.hijri.addYears(a, delta));
-        break;
-      default: {
-        const { iYear, iMonth } = this.hijri.addMonths(a.iYear, a.iMonth, delta);
-        this.anchor.set({ iYear, iMonth, iDay: 1 });
-      }
-    }
-    this.loadCases();
+  hourLabel(hour: number | null): string {
+    return hour === null ? 'بدون موعد' : `${String(hour).padStart(2, '0')}:00`;
   }
 
-  prev(): void {
-    this.step(-1);
-  }
-  next(): void {
-    this.step(1);
+  // ── Navigation ───────────────────────────────────────────────────────────
+  setView(view: CalendarView): void {
+    this.view.set(view);
   }
 
-  goToday(): void {
-    this.anchor.set(this.hijri.todayParts());
-    this.loadCases();
+  setSystem(system: CalendarSystem): void {
+    this.system.set(system);
   }
 
-  /** Drill from the year overview into a month. */
-  openMonth(m: YearMonth): void {
-    this.anchor.set({ iYear: m.iYear, iMonth: m.iMonth, iDay: 1 });
+  move(delta: number): void {
+    this.anchor.set(this.grid.step(this.system(), this.view(), this.anchor(), delta));
+  }
+
+  selectDay(cell: DayCell): void {
+    this.anchor.set(cell.iso);
+  }
+
+  openMonth(month: MonthGrid): void {
+    this.anchor.set(month.iso);
     this.view.set('month');
-    this.loadCases();
   }
 
-  /** Drill into a single day (from month/week/year grids). */
-  openDay(hijri: string): void {
-    const m = hijri.match(/^(\d{3,4})-(\d{1,2})-(\d{1,2})$/);
-    if (!m) return;
-    this.anchor.set({ iYear: +m[1], iMonth: +m[2], iDay: +m[3] });
-    this.view.set('day');
-    this.loadCases();
+  // ── Session details pop-up ───────────────────────────────────────────────
+  openSession(session: CalendarSession, event: MouseEvent): void {
+    event.stopPropagation();
+    const at = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const left = at.left - POPUP_WIDTH - 8 >= 8 ? at.left - POPUP_WIDTH - 8 : Math.min(at.right + 8, innerWidth - POPUP_WIDTH - 8);
+    const top = Math.max(8, Math.min(at.top - 40, innerHeight - POPUP_HEIGHT - 8));
+    this.openedAt.set({ top, left });
+    this.opened.set(session);
   }
 
-  // ── Dialog ───────────────────────────────────────────────────────────────
-  openCase(item: CalendarCase, event?: Event): void {
-    event?.stopPropagation();
-    this.selectedCase.set(item);
-    this.showCaseDialog.set(true);
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  @HostListener('window:resize')
+  @HostListener('window:scroll')
+  closeSession(): void {
+    this.opened.set(null);
   }
 
-  viewDetails(): void {
-    const sel = this.selectedCase();
-    if (!sel) return;
-    this.showCaseDialog.set(false);
-    navigateDashboard(this.router, ['/dashboard/content/client-cases', sel.case.id, 'edit']);
+  timeLabel(session: CalendarSession): string {
+    return session.time ? format12h(session.time, 'ar') : 'بدون موعد';
+  }
+
+  private toSession(c: IDataCase): CalendarSession | null {
+    const hijri = canonicalHijri(c.sessionHijriDate);
+    if (!hijri) return null;
+    const degree = CASE_DEGREE_OPTIONS.find((o) => o.value === c.caseDegree) ?? NEUTRAL_DEGREE;
+    const time = c.sessionTime ?? '';
+    return {
+      id: c.id,
+      hijri,
+      time,
+      hour: time ? Number(time.slice(0, 2)) : null,
+      title: caseTypeLabel(c),
+      clientName: c.customer?.fullName ?? '—',
+      lawyerId: c.preferredLawyerId ?? '',
+      lawyerName: c.preferredLawyer?.name ?? c.preferredLawyerName ?? '—',
+      consultantId: c.consultantId ?? '',
+      consultantName: c.consultant?.name ?? c.consultantName ?? '—',
+      caseNumber: c.caseNumber ?? '',
+      courtName: c.courtName ?? '',
+      degree: { label: degree.label, color: degree.color },
+      status: caseStatus(c),
+    };
   }
 }

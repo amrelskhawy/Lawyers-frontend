@@ -17,7 +17,7 @@ export interface DashboardMetric {
         <article class="metric">
           <div class="metric-heading">
             <span>{{ card.label | translate }}</span>
-            <span class="metric-icon" [class.task]="asset === 'task'">
+            <span class="metric-icon" [attr.data-asset]="asset">
               <img [src]="'/assets/dashboard-v2/' + asset + '.png'" alt="" />
             </span>
           </div>
@@ -30,6 +30,6 @@ export interface DashboardMetric {
 })
 export class DashboardMetrics {
   @Input({ required: true }) cards: readonly DashboardMetric[] = [];
-  @Input() asset: 'task' | 'holiday' | 'contract' = 'task';
+  @Input() asset: 'task' | 'holiday' | 'contract' | 'case-folder' = 'task';
   @Input() loading = false;
 }

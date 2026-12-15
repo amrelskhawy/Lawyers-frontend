@@ -1,123 +1,65 @@
-<p-dialog
-  maskStyleClass="backdrop-blur-sm"
-  [(visible)]="visible"
-  (onHide)="onClose()"
-  [modal]="true"
-  [baseZIndex]="10000"
-  styleClass="modern-modal"
-  [style]="{ width: '90vw', maxWidth: '620px' }"
->
+<!-- Figma 638:33161 — add / edit task pop-up. -->
+<p-dialog [(visible)]="visible" (onHide)="closeDialog()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
+  styleClass="figma-modal" maskStyleClass="figma-modal-mask" [style]="{ width: '584px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
-    <div class="Header-Popup-Task">
-      <div>
-        <h3>{{ 'tasks' | translate }}</h3>
-        <p>{{ (editing() ? 'edit_task' : 'add_task') | translate }}</p>
+    <form class="figma-form" [formGroup]="Form()" (ngSubmit)="onSubmit()">
+      <header class="form-head">
+        <span class="head-icon task-icon"><img src="/assets/dashboard-v2/task.png" alt="" /></span>
+        <div class="head-text">
+          <h2>{{ editing() ? 'تعديل المهمة' : 'تفاصيل المهمة' }}</h2>
+          <p>أدخل عنوان المهمة والمسؤولين عنها وموعد استحقاقها.</p>
+        </div>
+        <button type="button" class="close" (click)="closeDialog()" aria-label="إغلاق"><app-dash-icon name="cancel-01" [size]="24" /></button>
+      </header>
+
+      <div class="form-body">
+        <label class="field">
+          <span class="label">عنوان المهمة</span>
+          <input class="control" formControlName="title" placeholder="أدخل عنوان المهمة" />
+          @if (getControlName('title')?.invalid && getControlName('title')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
+        </label>
+
+        <div class="field">
+          <span class="label">المسؤولون</span>
+          <p-multiselect formControlName="assigneeIds" [options]="users()" optionLabel="label" optionValue="value" [filter]="true" filterBy="label"
+            display="chip" placeholder="اختر المسؤولين" styleClass="control" appendTo="body">
+            <ng-template #dropdownicon><app-dash-icon name="arrow-down-01" [size]="18" /></ng-template>
+          </p-multiselect>
+          <small class="hint">المهمة تظهر فقط لمن أنشأها وللمسؤولين المحددين.</small>
+        </div>
+
+        <label class="field">
+          <span class="label">التفاصيل</span>
+          <textarea class="control textarea" formControlName="description" placeholder="اكتب تفاصيل المهمة"></textarea>
+        </label>
+
+        <div class="field">
+          <span class="label">الاستحقاق</span>
+          <div class="date-control">
+            <p-datepicker formControlName="dueDate" dateFormat="dd / mm / yy" placeholder="اختر تاريخ الاستحقاق" appendTo="body" />
+            <app-dash-icon name="calendar-01" [size]="18" />
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">الأولوية</span>
+          <p-select formControlName="priority" [options]="priorityOptions" optionLabel="label" optionValue="value" styleClass="control" appendTo="body">
+            <ng-template #dropdownicon><app-dash-icon name="arrow-down-01" [size]="18" /></ng-template>
+          </p-select>
+        </div>
+
+        @if (canShareWithManagers) {
+          <label class="switch">
+            <input type="checkbox" role="switch" formControlName="isVisibleForOtherAdmins" />
+            <span><b>إظهارها لباقي المسؤولين والمشرفين</b><small>تتيح لباقي المسؤولين والمشرفين متابعة هذه المهمة.</small></span>
+          </label>
+        }
       </div>
 
-      <img height="100" width="100" src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="header-logo" />
-    </div>
-
-    <div class="content-form">
-      <form [formGroup]="Form()" (ngSubmit)="onSubmit()">
-        <div class="Group">
-          <label>{{ 'task_title' | translate }}</label>
-          <input type="text" pInputText formControlName="title" [style]="{ width: '100%' }" />
-          <div class="wrapper-error">
-            <small class="error-message" *ngIf="getControlName('title')?.invalid && getControlName('title')?.touched">
-              {{ 'filed_reqierd' | translate }}
-            </small>
-          </div>
-        </div>
-
-        <div class="Group">
-          <label>{{ 'task_description' | translate }}</label>
-          <textarea rows="3" formControlName="description" class="task-textarea"></textarea>
-        </div>
-
-        <div class="Group-row">
-          <div class="Group">
-            <label>{{ 'task_status' | translate }}</label>
-            <p-select
-              formControlName="status" [ariaLabel]="'task_status' | translate"
-              [options]="statusOptions"
-              optionValue="value"
-              appendTo="body"
-              styleClass="tag-select"
-              [style]="{ width: '100%' }">
-              <ng-template let-opt pTemplate="item">
-                <span class="tag" [ngClass]="'status-' + opt.value">{{ opt.label | translate }}</span>
-              </ng-template>
-              <ng-template let-opt pTemplate="selectedItem">
-                <span class="tag" [ngClass]="'status-' + opt.value">{{ opt.label | translate }}</span>
-              </ng-template>
-            </p-select>
-          </div>
-
-          <div class="Group">
-            <label>{{ 'task_priority' | translate }}</label>
-            <p-select
-              formControlName="priority" [ariaLabel]="'task_priority' | translate"
-              [options]="priorityOptions"
-              optionValue="value"
-              appendTo="body"
-              styleClass="tag-select"
-              [style]="{ width: '100%' }">
-              <ng-template let-opt pTemplate="item">
-                <span class="tag" [ngClass]="'priority-' + opt.value">{{ opt.label | translate }}</span>
-              </ng-template>
-              <ng-template let-opt pTemplate="selectedItem">
-                <span class="tag" [ngClass]="'priority-' + opt.value">{{ opt.label | translate }}</span>
-              </ng-template>
-            </p-select>
-          </div>
-        </div>
-
-        <div class="Group">
-          <label>{{ 'task_due_date' | translate }}</label>
-          <p-datepicker
-            formControlName="dueDate"
-            dateFormat="dd/mm/yy"
-            appendTo="body"
-            [showIcon]="true"
-            [style]="{ width: '100%' }">
-          </p-datepicker>
-        </div>
-
-        <div class="Group">
-          <label>{{ 'task_assignees' | translate }}</label>
-          <p-multiselect
-            formControlName="assigneeIds"
-            [options]="users()"
-            optionLabel="label"
-            optionValue="value"
-            [filter]="true"
-            filterBy="label"
-            appendTo="body"
-            placeholder="{{ 'task_select_assignees' | translate }}"
-            [style]="{ width: '100%' }">
-          </p-multiselect>
-          <small class="hint">{{ 'task_visibility_hint' | translate }}</small>
-        </div>
-
-
-        <div class="Group" *ngIf="canShareWithManagers">
-          <div class="checkbox-row">
-            <div class="toggle-text">
-              <label>{{ 'task_share_with_managers' | translate }}</label>
-              <span>{{ 'task_share_with_managers_hint' | translate }}</span>
-            </div>
-            <p-toggleswitch formControlName="isVisibleForOtherAdmins"></p-toggleswitch>
-          </div>
-        </div>
-
-        <div class="Group">
-          <button class="btn-submit" type="submit">{{ 'submit' | translate }}</button>
-        </div>
-      </form>
-
-      <button type="button" class="btn-close-dilog" (click)="closeDialog()">
-        {{ 'close' | translate }}
-      </button>
-    </div>
+      <footer class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="submitting()">{{ editing() ? 'حفظ التعديلات' : 'إنشاء مهمة' }}</button>
+        <button type="button" class="btn-secondary" (click)="closeDialog()">إلغاء</button>
+      </footer>
+    </form>
   </ng-template>
 </p-dialog>

@@ -14,3 +14,12 @@ export function toIsoCalendarDate(v: unknown): string | null {
   if (isNaN(d.getTime())) return null;
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
 }
+
+/** Dashboard display date, "DD / MM / YYYY" in local time; null when there is no valid date. */
+export function formatDayMonthYear(v: string | Date | null | undefined): string | null {
+  if (!v) return null;
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return null;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())} / ${pad(d.getMonth() + 1)} / ${d.getFullYear()}`;
+}

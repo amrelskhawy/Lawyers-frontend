@@ -5,9 +5,10 @@ import { forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { Data } from '../../../core/Servies/data';
 import { Auth } from '../../../core/Servies/auth';
-import { CASE_TYPE_OPTIONS, IDataCase } from '../../../core/Models/case.model';
+import { caseStatus, caseTypeLabel, IDataCase } from '../../../core/Models/case.model';
 import { ICasePaymentContract, IContractPayment } from '../../../core/Models/financials.model';
 import { CaseReportData } from '../case-report-template/case-report-template';
+import { formatDayMonthYear } from '../../../core/utils/date-format';
 
 type Tab = 'data' | 'sessions' | 'visits' | 'payments' | 'follow-ups';
 
@@ -72,17 +73,8 @@ export class CaseFile implements OnInit {
     const c = this.caseData();
     return c?.caseNumber || '—';
   });
-  readonly typeLabel = computed(() => {
-    const c = this.caseData();
-    if (!c) return '';
-    return c.caseType === 'OTHER' && c.otherCaseType ? c.otherCaseType : CASE_TYPE_OPTIONS.find(t => t.value === c.caseType)?.label ?? '—';
-  });
-  readonly status = computed(() => {
-    const c = this.caseData();
-    if (c?.completedAt) return { label: 'مكتملة', tone: 'done' };
-    if (c?.sessionDate) return { label: 'قيد المتابعة', tone: 'active' };
-    return { label: 'غير مجدولة', tone: 'pending' };
-  });
+  readonly typeLabel = computed(() => caseTypeLabel(this.caseData()));
+  readonly status = computed(() => caseStatus(this.caseData()));
   readonly lawyer = computed(() => {
     const c = this.caseData();
     return c?.tempLawyerName || c?.preferredLawyerName || c?.preferredLawyer?.name || '—';
@@ -182,11 +174,7 @@ export class CaseFile implements OnInit {
   rangeEnd(total: number, page: number) { return Math.min(total, page * PAGE_SIZE); }
 
   // ── Formatting ──────────────────────────────────────────────────────
-  date(value: string | Date | null | undefined) {
-    if (!value) return '—';
-    const d = new Date(value);
-    return `${String(d.getDate()).padStart(2, '0')} / ${String(d.getMonth() + 1).padStart(2, '0')} / ${d.getFullYear()}`;
-  }
+  date(value: string | Date | null | undefined) { return formatDayMonthYear(value) ?? '—'; }
   dateTime(value: string | null | undefined) {
     if (!value) return '—';
     const d = new Date(value);

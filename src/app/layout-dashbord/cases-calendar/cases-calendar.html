@@ -1,194 +1,261 @@
-<div class="cases-calendar">
-  @if (failed()) { <div class="calendar-error" role="alert"><span>{{ 'dashboard_v2_load_error' | translate }}</span><button type="button" (click)="loadCases()">{{ 'dashboard_v2_retry' | translate }}</button></div> }
-  <!-- ── Toolbar ─────────────────────────────────────────────────────── -->
-  <div class="cal-toolbar">
-    <div class="cal-nav">
-      <button type="button" class="nav-btn" (click)="prev()" [attr.aria-label]="'prev_month' | translate">
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-      <h2 class="cal-title">{{ title() }}</h2>
-      <button type="button" class="nav-btn" (click)="next()" [attr.aria-label]="'next_month' | translate">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-      <button type="button" class="today-btn" (click)="goToday()">{{ 'today' | translate }}</button>
-    </div>
+<!-- Case calendar — Figma 700:26721 (month), 519:12547 (week), 519:12092 (day), 519:13089 (year), 505:7934 (details). -->
+<div class="calendar-page">
+  <header class="page-head">
+    <p class="crumbs">
+      لوحة التحكم &nbsp;/&nbsp; <a [routerLink]="'/dashboard/content/client-cases' | dashboardLink">القضايا</a> &nbsp;/&nbsp; تقويم القضايا
+    </p>
+    <h1>تقويم القضايا</h1>
+    <p class="subtitle">استعرض مواعيد الجلسات وتفاصيل القضايا في مكان واحد</p>
+  </header>
 
-    <!-- View switcher -->
-    <div class="cal-views">
-      <button
-        *ngFor="let v of views"
-        type="button"
-        class="view-btn"
-        [class.active]="view() === v"
-        (click)="setView(v)"
-      >
-        {{ 'view_' + v | translate }}
-      </button>
-    </div>
+  <section class="filters-card">
+    <label class="search-field">
+      <app-dash-icon name="search-01" [size]="20" />
+      <input type="search" placeholder="ابحث برقم القضية أو اسم العميل..." [value]="search()" (input)="search.set($any($event.target).value)" aria-label="بحث" />
+    </label>
+    @if (canFilterByStaff) {
+      <label class="filter-pill">
+        <select [value]="lawyerId()" (change)="lawyerId.set($any($event.target).value)" aria-label="المحامي">
+          <option value="">كل المحامين</option>
+          @for (u of lawyers(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
+        </select>
+        <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+      </label>
+      <label class="filter-pill">
+        <select [value]="consultantId()" (change)="consultantId.set($any($event.target).value)" aria-label="المسؤول">
+          <option value="">المسؤول</option>
+          @for (u of consultants(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
+        </select>
+        <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+      </label>
+    }
+    <label class="filter-pill">
+      <select [value]="status()" (change)="status.set($any($event.target).value)" aria-label="الحالة">
+        @for (o of statusOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+    </label>
+    <a class="add-session" [routerLink]="'/dashboard/content/unscheduled-cases' | dashboardLink">
+      <app-dash-icon name="add-01" [size]="24" /> إضافة جلسة
+    </a>
+  </section>
 
-    <!-- Lawyer filter — admin / moderator only -->
-    <div class="cal-filter" *ngIf="canFilterByLawyer">
-      <p-select
-        [options]="lawyerOptions()"
-        optionLabel="name"
-        optionValue="id"
-        [ngModel]="selectedLawyerId()"
-        (ngModelChange)="selectedLawyerId.set($event)"
-        [showClear]="true"
-        [filter]="true"
-        filterBy="name"
-        [placeholder]="'all_lawyers' | translate"
-        appendTo="body"
-      ></p-select>
-    </div>
-  </div>
-
-  <!-- ── Legend ──────────────────────────────────────────────────────── -->
-  <div class="cal-legend">
-    <span class="legend-item" *ngFor="let d of degreeOptions">
-      <span class="legend-dot" [style.background]="d.color"></span>{{ d.label }}
-    </span>
-  </div>
-
-  <!-- ── MONTH ───────────────────────────────────────────────────────── -->
-  <div class="cal-grid" *ngIf="view() === 'month'">
-    <div class="cal-weekday" *ngFor="let w of weekdays">{{ w }}</div>
-    <ng-container *ngFor="let week of weeks()">
-      <div
-        class="cal-day"
-        *ngFor="let cell of week"
-        [class.out-month]="!cell.inMonth"
-        [class.is-today]="cell.isToday"
-      >
-        <span class="day-number" (click)="openDay(cell.hijri)">{{ cell.day }}</span>
-        <div class="day-cases">
-          <ng-container *ngFor="let item of casesForDay(cell.hijri); let i = index">
-            <button
-              *ngIf="i < maxChips"
-              type="button"
-              class="case-chip"
-              [style.background]="item.color"
-              (click)="openCase(item, $event)"
-              [pTooltip]="item.customerName + ' • ' + fmtTime(item.time)"
-              tooltipPosition="top"
-            >
-              <span class="chip-time">{{ item.time | time12 }}</span>
-              <span class="chip-name">{{ item.customerName }}</span>
-            </button>
-          </ng-container>
-          <span class="more-cases" *ngIf="casesForDay(cell.hijri).length > maxChips"
-            (click)="openDay(cell.hijri)">
-            +{{ casesForDay(cell.hijri).length - maxChips }} {{ 'more' | translate }}
-          </span>
-        </div>
+  <section class="calendar-card" [attr.aria-busy]="loading()">
+    <div class="toolbar">
+      <div class="segmented views" role="group" aria-label="طريقة العرض">
+        @for (v of views; track v.value) {
+          <button type="button" [class.on]="view() === v.value" [class.wide]="v.value === 'week'" [attr.aria-pressed]="view() === v.value" (click)="setView(v.value)">{{ v.label }}</button>
+        }
       </div>
-    </ng-container>
-  </div>
-
-  <!-- ── WEEK ────────────────────────────────────────────────────────── -->
-  <div class="cal-week" *ngIf="view() === 'week'">
-    <div class="week-col" *ngFor="let cell of weekCells(); let idx = index" [class.is-today]="cell.isToday">
-      <div class="week-col-head" (click)="openDay(cell.hijri)">
-        <span class="wk-weekday">{{ weekdays[idx] }}</span>
-        <span class="wk-day">{{ cell.day }}</span>
+      <div class="period">
+        <button type="button" class="step" (click)="move(-1)" aria-label="السابق">›</button>
+        <h2>{{ periodLabel() }}</h2>
+        <app-dash-icon name="calendar-01" [size]="20" />
+        <button type="button" class="step" (click)="move(1)" aria-label="التالي">‹</button>
       </div>
-      <div class="week-col-body">
-        <button
-          *ngFor="let item of casesForDay(cell.hijri)"
-          type="button"
-          class="case-chip"
-          [style.background]="item.color"
-          (click)="openCase(item, $event)"
-        >
-          <span class="chip-time">{{ item.time | time12 }}</span>
-          <span class="chip-name">{{ item.customerName }}</span>
-        </button>
-        <span class="week-empty" *ngIf="casesForDay(cell.hijri).length === 0">—</span>
+      <div class="segmented systems" role="group" aria-label="نوع التقويم">
+        @for (s of systems; track s.value) {
+          <button type="button" [class.on]="system() === s.value" [attr.aria-pressed]="system() === s.value" (click)="setSystem(s.value)">{{ s.label }}</button>
+        }
       </div>
     </div>
-  </div>
 
-  <!-- ── DAY (agenda) ────────────────────────────────────────────────── -->
-  <div class="cal-day-view" *ngIf="view() === 'day'">
-    <ng-container *ngIf="dayCases().length > 0; else noDay">
-      <div class="agenda-count">
-        {{ 'sessions_count' | translate }}: <b>{{ dayCases().length }}</b>
-      </div>
-      <button
-        *ngFor="let item of dayCases(); let i = index"
-        type="button"
-        class="agenda-row"
-        (click)="openCase(item, $event)"
-      >
-        <span class="agenda-index">{{ i + 1 }}</span>
-        <span class="agenda-time">{{ (item.time | time12) || '—' }}</span>
-        <span class="agenda-degree-dot" [style.background]="item.color"></span>
-        <span class="agenda-main">
-          <span class="agenda-name">{{ item.customerName }}</span>
-          <span class="agenda-sub">{{ item.caseTypeLabel }}<ng-container *ngIf="item.assigneeName"> • {{ item.assigneeName }}</ng-container></span>
-        </span>
-        <i class="fa-solid fa-chevron-left agenda-chevron"></i>
-      </button>
-    </ng-container>
-    <ng-template #noDay>
-      <p class="cal-empty"><i class="fa-solid fa-calendar-day"></i> {{ 'no_sessions' | translate }}</p>
-    </ng-template>
-  </div>
-
-  <!-- ── YEAR ────────────────────────────────────────────────────────── -->
-  <div class="cal-year" *ngIf="view() === 'year'">
-    <div class="year-month" *ngFor="let m of yearMonths()">
-      <div class="ym-head" (click)="openMonth(m)">
-        <span class="ym-name">{{ m.name }}</span>
-        <span class="ym-count" *ngIf="m.count > 0">{{ m.count }}</span>
-      </div>
-      <div class="ym-grid">
-        <div class="ym-weekday" *ngFor="let w of weekdays">{{ w.charAt(0) }}</div>
-        <ng-container *ngFor="let week of m.weeks">
-          <span
-            class="ym-cell"
-            *ngFor="let cell of week"
-            [class.out-month]="!cell.inMonth"
-            [class.is-today]="cell.isToday"
-            [class.has-cases]="cell.inMonth && hasCases(cell.hijri)"
-            (click)="cell.inMonth && hasCases(cell.hijri) ? openDay(cell.hijri) : null"
-          >{{ cell.day }}</span>
-        </ng-container>
-      </div>
+    <div class="legend">
+      <strong>درجة التقاضي</strong>
+      @for (d of degrees; track d.value) {
+        <span><i [style.background]="d.color"></i>{{ d.label }}</span>
+      }
     </div>
-  </div>
+
+    @if (failed()) {
+      <div class="load-error" role="alert">
+        <span>تعذّر تحميل الجلسات.</span>
+        <button type="button" (click)="retry()">إعادة المحاولة</button>
+      </div>
+    }
+
+    @if (view() === 'year') {
+      <div class="year-grid">
+        @for (m of year(); track m.iso) {
+          @let count = monthCount(m);
+          <button type="button" class="mini-month year-month" [class.busy]="count > 0" (click)="openMonth(m)">
+            <ng-container *ngTemplateOutlet="miniHead; context: { $implicit: m, count: count }" />
+            <span class="mini-days">
+              @for (w of m.weeks; track $index) {
+                <span class="mini-week">
+                  @for (c of w; track c.iso) {
+                    <span class="mini-day" [class.out]="!c.inMonth">
+                      @if (c.inMonth) {
+                        <b [class.today]="c.isToday">{{ c.day }}</b>
+                        <span class="dots">@for (color of degreeDots(c); track color) { <i [style.background]="color"></i> }</span>
+                      }
+                    </span>
+                  }
+                </span>
+              }
+            </span>
+            <small>{{ count ? 'النقاط تبيّن درجات التقاضي' : 'لا توجد جلسات مجدولة' }}</small>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="body">
+        <!-- Month grid, week or day timeline -->
+        @switch (view()) {
+          @case ('month') {
+            <div class="month-grid">
+              <div class="month-head">@for (d of weekdays; track d) { <span>{{ d }}</span> }</div>
+              @for (w of month().weeks; track $index) {
+                <div class="month-week">
+                  @for (c of w; track c.iso) {
+                    @let list = sessionsOn(c);
+                    <div class="day" [class.weekend]="c.weekday >= 5" [class.out]="!c.inMonth" [class.selected]="c.iso === anchor()" (click)="selectDay(c)">
+                      <span class="num">{{ c.day }}</span>
+                      @if (!c.inMonth) { <small class="out-month">{{ outsideMonthName(c) }}</small> }
+                      @for (s of list.slice(0, chipsPerDay); track s.id) {
+                        <button type="button" class="chip" [style.--deg]="s.degree.color" [class.open]="opened()?.id === s.id" (click)="openSession(s, $event)">
+                          <span>{{ s.time }}&nbsp; {{ s.title }}</span><i></i>
+                        </button>
+                      }
+                      @if (list.length > chipsPerDay) { <small class="more">+{{ list.length - chipsPerDay }} جلسة أخرى</small> }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+          @case ('week') {
+            <div class="timeline">
+              <div class="t-row t-head">
+                <span class="t-time">الوقت</span>
+                @for (c of week(); track c.iso) {
+                  <button type="button" class="t-day" [class.weekend]="c.weekday >= 5" [class.selected]="c.iso === anchor()" (click)="selectDay(c)">
+                    <span>{{ weekdays[c.weekday] }}</span><b>{{ c.day }}</b>
+                  </button>
+                }
+              </div>
+              @for (h of hours(); track h) {
+                <div class="t-row">
+                  <span class="t-time">{{ hourLabel(h) }}</span>
+                  @for (c of week(); track c.iso) {
+                    <div class="t-cell" [class.weekend]="c.weekday >= 5">
+                      @for (s of sessionsAt(c, h); track s.id) {
+                        <button type="button" class="block" [style.--deg]="s.degree.color" (click)="openSession(s, $event)">
+                          <b>{{ s.title }}</b><span>{{ s.clientName }}</span><small>{{ s.time }}</small><i></i>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+          @case ('day') {
+            <div class="timeline day-line">
+              <div class="d-head">
+                <h3>{{ selectedFullLabel() }}</h3>
+                <span class="count">{{ selectedSessions().length }} جلسات</span>
+              </div>
+              @for (h of hours(); track h) {
+                <div class="t-row">
+                  <span class="t-time">{{ hourLabel(h) }}</span>
+                  <div class="t-cell"><ng-container *ngTemplateOutlet="dayEntries; context: { $implicit: sessionsAt(selectedDay(), h) }" /></div>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- Selected day -->
+        <aside class="side">
+          @if (view() !== 'month') {
+            <div class="mini-month">
+              <ng-container *ngTemplateOutlet="miniHead; context: { $implicit: month(), count: monthCount(month()), hideYear: true }" />
+              <span class="mini-days">
+                @for (w of month().weeks; track $index) {
+                  <span class="mini-week">
+                    @for (c of w; track c.iso) {
+                      @if (c.inMonth) {
+                        <button type="button" class="mini-day" [class.busy]="sessionsOn(c).length" [class.selected]="c.iso === anchor()" (click)="selectDay(c)">{{ c.day }}</button>
+                      } @else { <span class="mini-day"></span> }
+                    }
+                  </span>
+                }
+              </span>
+              <small>اختر يومًا لعرض جلساته</small>
+            </div>
+          }
+          <h3>جلسات اليوم المختار</h3>
+          <div class="side-date">
+            <span>{{ selectedLabel() }}</span>
+            <span class="count">{{ selectedSessions().length }} جلسات</span>
+          </div>
+          <div class="cards">
+            @for (s of selectedSessions(); track s.id) {
+              <article class="session-card" [style.--deg]="s.degree.color">
+                <div class="card-top">
+                  <h4>جلسة {{ s.title }}</h4>
+                  <span class="badge">{{ s.degree.label }}</span>
+                </div>
+                <p><span class="tile"><app-dash-icon name="user-02" [size]="16" /></span>{{ s.clientName }}</p>
+                <p><span class="tile"><app-dash-icon name="briefcase-01" [size]="16" /></span>{{ s.lawyerName }} · {{ s.status.label }}</p>
+                <div class="card-foot">
+                  <span class="time"><span class="tile"><app-dash-icon name="clock-01" [size]="16" /></span>{{ s.time || '—' }}</span>
+                  <button type="button" class="details" (click)="openSession(s, $event)">عرض التفاصيل &nbsp;›</button>
+                </div>
+              </article>
+            } @empty {
+              <p class="empty">لا توجد جلسات في هذا اليوم</p>
+            }
+          </div>
+        </aside>
+      </div>
+    }
+  </section>
 </div>
 
-<!-- ── Case dialog (centered) ─────────────────────────────────────────── -->
-<p-dialog
-  [visible]="showCaseDialog()"
-  (visibleChange)="showCaseDialog.set($event)"
-  [modal]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [dismissableMask]="true"
-  [style]="{ width: '24rem' }"
-  styleClass="case-dialog"
->
-  <ng-template pTemplate="header">
-    <span class="pop-title">{{ selectedCase()?.customerName }}</span>
-  </ng-template>
+<ng-template #miniHead let-m let-count="count" let-hideYear="hideYear">
+  <span class="mini-head">
+    <b>{{ m.name }}</b>
+    @if (count) { <span class="count">{{ count }} جلسات</span> } @else if (!hideYear) { <small>{{ m.year }}</small> }
+  </span>
+  <span class="mini-week initials">@for (d of weekdayInitials; track $index) { <span>{{ d }}</span> }</span>
+</ng-template>
 
-  <div class="case-popover" *ngIf="selectedCase() as sel">
-    <ul class="pop-meta">
-      <li>
-        <span class="pop-degree-dot" [style.background]="sel.color"></span>
-        <span class="pop-label">{{ 'case_degree' | translate }}:</span>
-        {{ sel.degreeLabel || ('not_set' | translate) }}
-      </li>
-      <li><span class="pop-label">{{ 'case_type' | translate }}:</span> {{ sel.caseTypeLabel }}</li>
-      <li><span class="pop-label">{{ 'session_time' | translate }}:</span> {{ (sel.time | time12) || '—' }}</li>
-      <li *ngIf="sel.assigneeName">
-        <span class="pop-label">{{ 'assigned_to' | translate }}:</span> {{ sel.assigneeName }}
-      </li>
-    </ul>
-    <button type="button" class="pop-details-btn" (click)="viewDetails()">
-      {{ 'view_details' | translate }}
+<ng-template #dayEntries let-list>
+  @for (s of list; track s.id) {
+    <button type="button" class="entry" [style.--deg]="s.degree.color" (click)="openSession(s, $event)">
+      <span class="entry-top">
+        <b>{{ s.clientName }}</b>
+        <span class="pill" [attr.data-tone]="s.status.tone">{{ s.status.label }}</span>
+        <time>{{ s.time }}</time>
+      </span>
+      <span class="entry-meta">المستشار : {{ s.consultantName }} &nbsp;•&nbsp; المحامي: {{ s.lawyerName }}@if (s.caseNumber) { &nbsp;•&nbsp; القضية: {{ s.caseNumber }} }</span>
+      <i></i>
     </button>
+  }
+</ng-template>
+
+@if (opened(); as s) {
+  <div class="details-pop" role="dialog" aria-label="تفاصيل الجلسة" [style.top.px]="openedAt().top" [style.left.px]="openedAt().left" (click)="$event.stopPropagation()">
+    <div class="pop-head">
+      <h3>جلسة {{ s.title }}</h3>
+      <button type="button" (click)="closeSession()" aria-label="إغلاق"><app-dash-icon name="cancel-01" [size]="24" /></button>
+    </div>
+    <div class="pop-status">
+      <b [style.color]="s.degree.color">درجة التقاضي: {{ s.degree.label }}</b>
+      <span class="pill" [attr.data-tone]="s.status.tone">{{ s.status.label }}</span>
+    </div>
+    <p class="pop-date">{{ openedDate() }}</p>
+    <p class="muted">{{ timeLabel(s) }}</p>
+    <hr />
+    <p>رقم القضية: {{ s.caseNumber || '—' }}</p>
+    <p>العميل: {{ s.clientName }}</p>
+    <p>المحامي: {{ s.lawyerName }}</p>
+    @if (s.courtName) { <p class="muted">{{ s.courtName }}</p> }
+    <div class="pop-actions">
+      <a class="primary" [routerLink]="['/dashboard/content/client-cases', s.id] | dashboardLink">عرض القضية</a>
+      <a class="secondary" [routerLink]="['/dashboard/content/client-cases', s.id, 'edit'] | dashboardLink">تعديل</a>
+    </div>
   </div>
-</p-dialog>
+}

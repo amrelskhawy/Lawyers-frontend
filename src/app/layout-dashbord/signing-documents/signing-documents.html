@@ -1,0 +1,61 @@
+<ng-template #nameCell let-item>
+  <span class="doc-name"><b>{{ item.originalName }}</b><small>{{ item.caption }}</small></span>
+</ng-template>
+<ng-template #dateCell let-item>
+  <span class="doc-date">{{ item.sentDate }}@if (item.sentTime) {<small>{{ item.sentTime }}</small>}</span>
+</ng-template>
+<ng-template #channelCell let-item>
+  @if (item.channel; as c) { <span class="channel"><app-dash-icon [name]="c.icon" [size]="16" />{{ c.label }}</span> } @else { — }
+</ng-template>
+<ng-template #statusCell let-item>
+  <span class="pill" [attr.data-tone]="item.status.tone">{{ item.status.label }}</span>
+</ng-template>
+
+<ng-template #actions let-item>
+  <div class="row-actions">
+    <button type="button" class="act" (click)="resend(item, 'email')" aria-label="إرسال بالبريد" title="إرسال بالبريد"><app-dash-icon name="mail-01" [size]="16" /></button>
+    <button type="button" class="act" (click)="resend(item, 'whatsapp')" aria-label="إرسال عبر واتساب" title="إرسال عبر واتساب"><app-dash-icon name="whatsapp" [size]="16" /></button>
+    <a class="act" [routerLink]="['/dashboard/content/document-signer', item.id] | dashboardLink" aria-label="عرض المستند" title="عرض المستند"><app-dash-icon name="eye" [size]="16" /></a>
+  </div>
+</ng-template>
+
+<app-dashboard-crud-page endpoint="signing-documents" [columns]="columns" [searchFields]="searchFields"
+  [actionsTemplate]="actions" [columnTemplates]="columnTemplates" [dataMapper]="dataMapper"
+  pageTitle="توقيع المستندات" pageSubtitle="جميع المستندات المرسلة للعملاء، وحالة توقيعها وطرق مشاركتها" [showAddButton]="false"
+  searchPlaceholder="ابحث باسم المستند أو العميل..." [extraParams]="params()" (metaLoaded)="onMeta($event)">
+
+  <app-dashboard-metrics crudSummary asset="case-folder" [loading]="counts() === null" [cards]="metrics()" />
+
+  <ng-container crudFilters>
+    <label class="filter-pill">
+      <select (change)="setFilter('sentVia', $any($event.target).value)" aria-label="طريقة الإرسال">
+        <option value="">طريقة الإرسال</option>
+        @for (c of channels; track c.value) { <option [value]="c.value">{{ c.label }}</option> }
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+    </label>
+    <label class="filter-pill">
+      <select (change)="setFilter('sentById', $any($event.target).value)" aria-label="أُرسل بواسطة">
+        <option value="">أُرسل بواسطة</option>
+        @for (u of staff(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+    </label>
+    <label class="filter-pill">
+      <select (change)="setFilter('kind', $any($event.target).value)" aria-label="نوع المستند">
+        <option value="">نوع المستند</option>
+        @for (k of kinds; track k.value) { <option [value]="k.value">{{ k.label }}</option> }
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+    </label>
+    <button type="button" class="add-button" (click)="openNew()"><app-dash-icon name="add-01" [size]="24" /> رفع مستند</button>
+  </ng-container>
+
+  <div class="tabs" role="tablist" aria-label="حالة التوقيع">
+    @for (t of tabs(); track t.value) {
+      <button type="button" role="tab" [class.on]="tab() === t.value" [attr.aria-selected]="tab() === t.value" (click)="tab.set(t.value)">
+        {{ t.label }}@if (t.count !== undefined) { ({{ t.count }}) }
+      </button>
+    }
+  </div>
+</app-dashboard-crud-page>

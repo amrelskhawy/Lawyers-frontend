@@ -1,8 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular/core';
+import { finalize } from 'rxjs';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Data } from '../../../core/Servies/data';
 import { Auth } from '../../../core/Servies/auth';
 import { toIsoCalendarDate } from '../../../core/utils/date-format';
+import { TASK_PRIORITIES } from '../task-options';
 
 /** Create/edit dialog. Any staff member may create a task and assign it to anyone. */
 @Component({
@@ -25,17 +27,8 @@ export class FormTask implements OnInit {
   editing = signal<any>(null);
   users = signal<{ label: string; value: string }[]>([]);
 
-  statusOptions = [
-    { label: 'task_status_TODO', value: 'TODO' },
-    { label: 'task_status_IN_PROGRESS', value: 'IN_PROGRESS' },
-    { label: 'task_status_DONE', value: 'DONE' },
-  ];
-
-  priorityOptions = [
-    { label: 'task_priority_LOW', value: 'LOW' },
-    { label: 'task_priority_MEDIUM', value: 'MEDIUM' },
-    { label: 'task_priority_HIGH', value: 'HIGH' },
-  ];
+  readonly priorityOptions = TASK_PRIORITIES;
+  readonly submitting = signal(false);
 
   constructor(
     private FB: FormBuilder,
@@ -60,7 +53,6 @@ export class FormTask implements OnInit {
       this.FB.group({
         title: ['', [Validators.required, Validators.maxLength(200)]],
         description: [''],
-        status: ['TODO', Validators.required],
         priority: ['MEDIUM', Validators.required],
         dueDate: [null],
         assigneeIds: [[]],
@@ -77,7 +69,6 @@ export class FormTask implements OnInit {
     this.Form().patchValue({
       title: task.title ?? '',
       description: task.description ?? '',
-      status: task.status ?? 'TODO',
       priority: task.priority ?? 'MEDIUM',
       dueDate: task.dueDate ? new Date(task.dueDate) : null,
       assigneeIds: (task.assignees ?? []).map((a: any) => a.userId),
@@ -88,7 +79,6 @@ export class FormTask implements OnInit {
   /** The blank state, shared by "add" and by a successful save. */
   private resetForm() {
     this.Form().reset({
-      status: 'TODO',
       priority: 'MEDIUM',
       assigneeIds: [],
       isVisibleForOtherAdmins: false,
@@ -98,7 +88,7 @@ export class FormTask implements OnInit {
   loadUsers() {
     this.Data.get<any>('tasks/assignable-users').subscribe((res) => {
       this.users.set(
-        (res.data as any[]).map((u) => ({ label: `${u.name} (${u.role})`, value: u.id })),
+        (res.data as any[]).map((u) => ({ label: u.name, value: u.id })),
       );
     });
   }
@@ -119,7 +109,8 @@ export class FormTask implements OnInit {
 
     const task = this.editing();
     const request = task?.id ? this.Data.put(`tasks/${task.id}`, body) : this.Data.post('tasks', body);
-    request.subscribe(() => this.handelResponseSuccess());
+    this.submitting.set(true);
+    request.pipe(finalize(() => this.submitting.set(false))).subscribe(() => this.handelResponseSuccess());
   }
 
   handelResponseSuccess() {
@@ -131,10 +122,6 @@ export class FormTask implements OnInit {
   closeDialog() {
     this.visible = false;
     this.visibleChange.emit(false);
-  }
-
-  onClose() {
-    this.closeDialog();
   }
 
   getControlName(controlName: string) {

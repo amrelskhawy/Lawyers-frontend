@@ -1,3 +1,5 @@
+import { format12h } from '../utils/time-format';
+
 export type CaseAssignmentStatus = 'UNASSIGNED' | 'PENDING' | 'ACCEPTED' | 'REJECTED';
 
 export type CaseType =
@@ -142,6 +144,20 @@ export const CASE_TYPE_OPTIONS: { value: CaseType; label: string }[] = [
   { value: 'OTHER', label: 'أخرى' },
 ];
 
+/** Arabic case-type label, using the free-text type for OTHER. */
+export function caseTypeLabel(c: Pick<IDataCase, 'caseType' | 'otherCaseType'> | null | undefined): string {
+  if (!c) return '';
+  if (c.caseType === 'OTHER' && c.otherCaseType) return c.otherCaseType;
+  return CASE_TYPE_OPTIONS.find((t) => t.value === c.caseType)?.label ?? '—';
+}
+
+/** Status pill shown on the case file and edit pages. */
+export function caseStatus(c: Pick<IDataCase, 'completedAt' | 'sessionDate'> | null | undefined): { label: string; tone: 'done' | 'active' | 'pending' } {
+  if (c?.completedAt) return { label: 'مكتملة', tone: 'done' };
+  if (c?.sessionDate) return { label: 'قيد المتابعة', tone: 'active' };
+  return { label: 'غير مجدولة', tone: 'pending' };
+}
+
 /**
  * Litigation degrees (الدرجات) with their fixed colors:
  * الابتدائية = أخضر، الاستئناف = أصفر، النقض = أزرق، الالتماس = برتقالي.
@@ -159,6 +175,27 @@ export const CASE_DEGREE_OPTIONS: {
   { value: 'PETITION', label: 'الالتماس', color: '#f97316', colorLight: '#fb923c' },
   { value: 'OTHER', label: 'أخرى', color: '#8b5cf6', colorLight: '#a78bfa' },
 ];
+
+/** Litigation degree as shown in case tables; '—' when none is set yet. */
+export function caseDegreeLabel(c: Pick<IDataCase, 'caseDegree' | 'otherDegreeText'>): string {
+  if (!c.caseDegree) return '—';
+  if (c.caseDegree === 'OTHER' && c.otherDegreeText) return c.otherDegreeText;
+  return CASE_DEGREE_OPTIONS.find((d) => d.value === c.caseDegree)?.label ?? '—';
+}
+
+/** Who brought the client in: the firm itself, or the named source lawyer. */
+export function caseSourceLabel(c: Pick<IDataCase, 'isCompany' | 'sourceLawyer'>): string {
+  return c.isCompany ? 'الشركة' : c.sourceLawyer?.name ?? '—';
+}
+
+/** Next session as "DD/MM/YYYY · h:mm ص" (Gregorian, local time); '—' when unscheduled. */
+export function caseSessionLabel(c: Pick<IDataCase, 'sessionDate' | 'sessionTime'>): string {
+  if (!c.sessionDate) return '—';
+  const d = new Date(c.sessionDate);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const date = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  return c.sessionTime ? `${date} · ${format12h(c.sessionTime, 'ar')}` : date;
+}
 
 export const REPORT_REQUIREMENTS: string[] = [
   'صورة الهوية',

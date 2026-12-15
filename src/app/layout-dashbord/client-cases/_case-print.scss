@@ -1,0 +1,6 @@
+// Prints only the case document preview: the page adds `printing-case-file` to <body> around window.print().
+@media print {
+  ::ng-deep body.printing-case-file * { visibility: hidden; }
+  ::ng-deep body.printing-case-file .preview-doc, ::ng-deep body.printing-case-file .preview-doc * { visibility: visible; }
+  ::ng-deep body.printing-case-file .preview-doc { position: absolute; inset: 0; border: 0; background: #fff; }
+}

@@ -1,0 +1,95 @@
+// Figma 572:10623 — head 114 (88) · workspace 222 (600): preview 745 | side 340, gap 16 · send card 842.
+$font: 'IBM Plex Sans Arabic', sans-serif;
+$ink: #1f1f2d;
+$muted: #6b7280;
+$line: #dde0e5;
+$soft: #f8f9fa;
+
+:host { display: block; }
+.doc-page { margin-top: -4px; display: flex; flex-direction: column; gap: 20px; color: $ink; font-family: $font; }
+h1, h3, h4, p { margin: 0; }
+button, label { font-family: $font; }
+
+.page-head { min-height: 88px; display: flex; flex-direction: column; gap: 4px; }
+.crumbs { font: 400 12px/20px $font; color: $muted; a { color: inherit; text-decoration: none; } a:hover { color: #8a7033; } }
+.page-head h1 { font: 700 26px/39px $font; }
+.subtitle { font: 400 13px/20px $font; color: $muted; }
+.muted { color: $muted; font: 400 13px/20px $font; }
+.center { text-align: center; }
+
+.btn-dark, .btn-outline {
+  height: 40px; padding: 0 12px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 8px; font: 700 13px/20px $font; cursor: pointer; white-space: nowrap;
+}
+.btn-dark { border: 0; background: linear-gradient(126.46deg, $ink 7.8%, #7f4c00 125.6%); color: #fff; }
+.btn-dark:disabled { background: #9ca3af; cursor: default; }
+.btn-outline { border: 1px solid $line; background: #fff; color: $ink; }
+.wide { width: 100%; height: 42px; }
+
+// ── Workspace ──
+.workspace { display: flex; gap: 16px; align-items: stretch; }
+.preview-card { flex: 1; min-width: 0; height: 600px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: #fff; border-radius: 16px; }
+.preview-bar { min-height: 40px; display: flex; align-items: center; gap: 12px; }
+.file-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; b { font: 700 14px/21px $font; } small { color: $muted; font: 400 11px/17px $font; } }
+.pages-info { color: $muted; font: 400 12px/18px $font; }
+.preview-pane {
+  flex: 1; min-height: 0; padding: 16px; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  background: $soft; border-radius: 12px;
+  img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 2px 8px rgba(31, 31, 45, .08); }
+}
+.state { margin: auto; color: $muted; font-size: 13px; }
+.drop {
+  margin: auto; width: min(100%, 332px); padding: 32px 16px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  border: 1px dashed $line; border-radius: 10px; background: #fff; color: $ink; text-align: center; cursor: pointer;
+  b { font: 700 18px/27px $font; } small { color: $muted; font: 400 12px/18px $font; }
+  .btn-dark { margin-top: 8px; width: 110px; }
+  &.small { margin: 0; width: 100%; padding: 16px; background: $soft; b { font: 600 13px/20px $font; } small { font-size: 11px; } }
+}
+
+.side-card { width: 340px; flex-shrink: 0; min-height: 600px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 8px; background: #fff; border-radius: 16px; }
+.side-card h3 { margin-top: 8px; font: 700 18px/27px $font; }
+.side-card h4 { font: 700 16px/24px $font; }
+.side-card hr { width: 100%; margin: 0; border: 0; border-top: 1px solid $line; }
+.field { display: flex; flex-direction: column; gap: 6px; > span { font: 700 12px/18px $font; } }
+:host ::ng-deep .client-select { width: 100%; height: 42px; border: 1px solid $line; border-radius: 8px; font: 600 13px/20px $font; }
+.file-row {
+  padding: 10px; display: flex; flex-direction: column; gap: 2px; border: 0; border-radius: 8px; background: $soft; text-align: start;
+  b { font: 700 13px/20px $font; color: $ink; } small { color: $muted; font: 400 11px/17px $font; }
+  &.signed { cursor: pointer; background: #e6f4ec; }
+}
+.link { align-self: flex-start; padding: 0; border: 0; background: none; color: #8a7033; font: 600 12px/18px $font; cursor: pointer; }
+.steps { padding: 12px; border-radius: 8px; background: $soft; b { font: 700 14px/21px $font; } ol { margin: 8px 0 0; padding-inline-start: 18px; color: $muted; font: 400 12px/22px $font; } }
+.status {
+  padding: 10px 12px; display: flex; flex-direction: column; border-radius: 8px; background: #fff1dc; color: #7f4c00;
+  small { font: 400 11px/17px $font; } b { font: 700 13px/20px $font; }
+  &[data-tone="signed"] { background: #e6f4ec; color: #1f6b45; }
+}
+
+// ── Send ──
+.send-card { padding: 20px; display: flex; flex-direction: column; gap: 16px; background: #fff; border-radius: 16px; }
+.send-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; h3 { font: 700 18px/27px $font; } p { color: $muted; font: 400 12px/18px $font; } }
+.methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.method {
+  min-height: 82px; padding: 14px; display: flex; align-items: center; gap: 12px; border: 1px solid $line; border-radius: 10px; background: #fff; color: $muted; text-align: start; cursor: pointer;
+  .method-text { flex: 1; display: flex; flex-direction: column; gap: 4px; b { font: 700 14px/21px $font; color: $ink; } small { font: 400 11px/17px $font; } }
+  .switch { width: 36px; height: 20px; flex-shrink: 0; position: relative; border-radius: 10px; background: $muted; }
+  .switch i { position: absolute; top: 2px; inset-inline-end: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: inset-inline-end .15s; }
+  &.on { border-color: #1f6b45; background: #e6f4ec; color: #1f6b45; b { color: #1f6b45; } .switch { background: #1f6b45; } .switch i { inset-inline-end: 18px; } }
+}
+.send-foot { display: flex; align-items: center; gap: 12px; p { flex: 1; color: $muted; font: 400 12px/18px $font; } .cancel, .send { width: 190px; height: 42px; } }
+
+// ── Signed copy pop-up (Figma 578:11709) ──
+.backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(31, 31, 45, .45); }
+.dialog {
+  width: min(360px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  border-radius: 8px; background: #fff; font-family: $font;
+  h3 { font: 700 18px/27px $font; }
+}
+.dialog-actions { display: flex; gap: 8px; button { flex: 1; } }
+
+@media (max-width: 1100px) {
+  .workspace { flex-direction: column; }
+  .side-card { width: 100%; min-height: 0; }
+  .methods { grid-template-columns: 1fr; }
+  .send-foot { flex-wrap: wrap; p { flex-basis: 100%; } .cancel, .send { flex: 1; width: auto; } }
+}

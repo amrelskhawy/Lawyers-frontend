@@ -1,157 +1,89 @@
-<!-- Assignees as rings — same visual language as a case's assignee avatar. -->
+<ng-template #titleCell let-item><b class="task-title">{{ item.title }}</b></ng-template>
+<ng-template #dueCell let-item><span [class.overdue]="item.isOverdue">{{ item.dueDateLabel }}</span></ng-template>
+<ng-template #priorityCell let-item><span class="channel" [attr.data-tone]="item.priorityPill.tone">{{ item.priorityPill.label }}</span></ng-template>
+
 <ng-template #assigneesCell let-item>
-  <div class="assignee-rings">
+  <div class="avatars">
     @for (person of item.assigneeAvatars; track person.id) {
-      <span class="assignee-ring" [pTooltip]="person.tooltip" tooltipPosition="top">
-        {{ person.initials }}
-      </span>
-    } @empty {
-      <span class="no-assignees">—</span>
-    }
+      <span class="avatar" [pTooltip]="person.name" tooltipPosition="top">{{ person.initials }}</span>
+    } @empty { — }
   </div>
 </ng-template>
 
+<!-- Participants move a task along without being allowed to edit it. -->
 <ng-template #statusCell let-item>
-  <span class="tag" [ngClass]="'status-' + item.status">
-    {{ 'task_status_' + item.status | translate }}
-  </span>
+  @if (item.canChangeStatus) {
+    <label class="badge status-pick" [attr.data-tone]="item.statusPill.tone">
+      <select [value]="item.status" (change)="onStatusChange(item, $any($event.target).value)" aria-label="حالة المهمة">
+        @for (s of statusOptions; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+      </select>
+      {{ item.statusPill.label }}
+    </label>
+  } @else {
+    <span class="badge" [attr.data-tone]="item.statusPill.tone">{{ item.statusPill.label }}</span>
+  }
 </ng-template>
 
-<ng-template #priorityCell let-item>
-  <span class="tag" [ngClass]="'priority-' + item.priority">
-    {{ 'task_priority_' + item.priority | translate }}
-  </span>
-</ng-template>
-
-<ng-template #dueCell let-item>
-  <span [class.overdue]="item.isOverdue">{{ item.dueDateLabel }}</span>
-</ng-template>
-
+<!-- Editing is the creator's alone; deleting extends to a manager on the task. The server enforces both. -->
 <ng-template #actions let-item let-onDelete="delete">
-  <div class="action-btn">
-    <button [attr.aria-label]="'show' | translate" (click)="onView(item)" class="show-btn">
-      <i class="fa-solid fa-eye"></i>
-    </button>
-
-    @if (item.canChangeStatus) {
-      <p-select
-        [ngModel]="item.status" [ariaLabel]="'task_status' | translate"
-        [options]="statusOptions"
-        optionValue="value"
-        appendTo="body"
-        styleClass="tag-select"
-        [style]="{ minWidth: '9rem' }"
-        (onChange)="onStatusChange(item, $event.value)">
-        <ng-template let-opt pTemplate="item">
-          <span class="tag" [ngClass]="'status-' + opt.value">{{ opt.label | translate }}</span>
-        </ng-template>
-        <ng-template let-opt pTemplate="selectedItem">
-          <span class="tag" [ngClass]="'status-' + opt.value">{{ opt.label | translate }}</span>
-        </ng-template>
-      </p-select>
-    }
-
-    <!-- Editing is the creator's alone; deleting extends to a manager on the
-         task. The server enforces both. -->
+  <div class="row-actions">
+    <button type="button" class="act" (click)="onView(item)" aria-label="عرض المهمة" title="عرض"><app-dash-icon name="eye" [size]="16" /></button>
     @if (item.isMine) {
-      <button [attr.aria-label]="'edit' | translate" (click)="onEdit(item)" class="edit-btn">
-        <i class="fa-solid fa-pen"></i>
-      </button>
+      <button type="button" class="act" (click)="onEdit(item)" aria-label="تعديل المهمة" title="تعديل"><app-dash-icon name="edit" [size]="16" /></button>
     }
     @if (item.canDelete) {
-      <button [attr.aria-label]="'delete' | translate" (click)="onDelete(item)" class="delete-btn">
-        <i class="fa-solid fa-trash"></i>
-      </button>
+      <button type="button" class="act danger" (click)="onDelete(item)" aria-label="حذف المهمة" title="حذف"><app-dash-icon name="delete-02" [size]="16" /></button>
     }
   </div>
 </ng-template>
 
-<ng-template #taskScopes>
-<div class="scope-tabs">
-  <button [class.active]="activeScope() === 'all'" (click)="setScope('all')">
-    {{ 'task_scope_all' | translate }}
-    <span class="scope-count">{{ taskCount.scopeCounts().all }}</span>
-  </button>
-  <button [class.active]="activeScope() === 'assigned'" (click)="setScope('assigned')">
-    {{ 'task_scope_assigned' | translate }}
-    <span class="scope-count">{{ taskCount.scopeCounts().assigned }}</span>
-  </button>
-  <button [class.active]="activeScope() === 'created'" (click)="setScope('created')">
-    {{ 'task_scope_created' | translate }}
-    <span class="scope-count">{{ taskCount.scopeCounts().created }}</span>
-  </button>
-  <button [class.active]="activeScope() === 'completed'" (click)="setScope('completed')">
-    {{ 'task_scope_completed' | translate }}
-    <span class="scope-count">{{ taskCount.scopeCounts().completed }}</span>
-  </button>
+<app-dashboard-crud-page endpoint="tasks" deleteEndpoint="tasks" [columns]="columns" [searchFields]="searchFields"
+  [dataMapper]="dataMapper" [actionsTemplate]="actions" [extraParams]="extraParams()"
+  [columnTemplates]="{ title: titleCell, status: statusCell, priority: priorityCell, dueDate: dueCell, assigneeNames: assigneesCell }"
+  pageTitle="إدارة المهام" pageSubtitle="متابعة مهام المكتب والمسؤولين والأولويات ومواعيد الاستحقاق"
+  addLabel="إضافة مهمة" searchPlaceholder="ابحث بعنوان المهمة أو المسؤول…"
+  (addNew)="onAdd()" (loaded)="taskCount.refresh()">
 
-  <p-select
-    class="user-filter"
-    [ngModel]="selectedUserId()"
-    [options]="users()"
-    optionLabel="label"
-    optionValue="value"
-    [filter]="true"
-    filterBy="label"
-    [showClear]="true"
-    appendTo="body"
-    [placeholder]="'task_filter_user' | translate"
-    [ariaLabel]="'task_filter_user' | translate"
-    (onChange)="onUserChange($event.value)" />
-</div>
-</ng-template>
-@if (!preview) {<ng-container *ngTemplateOutlet="taskScopes" />}
+  <ng-container crudSummary>
+    <app-dashboard-metrics asset="task" [cards]="metrics()" />
+    <div class="tabs" role="tablist" aria-label="نطاق المهام">
+      @for (t of tabs(); track t.value) {
+        <button type="button" role="tab" [class.on]="activeScope() === t.value" [attr.aria-selected]="activeScope() === t.value" (click)="setScope(t.value)">{{ t.label }} ({{ t.count }})</button>
+      }
+    </div>
+  </ng-container>
 
-<app-dashboard-crud-page
-  endpoint="tasks"
-  deleteEndpoint="tasks"
-  bulkDeleteEndpoint="tasks/many"
-  [columns]="columns"
-  [searchFields]="searchFields"
-  [selectable]="true"
-  [dataMapper]="dataMapper"
-  [actionsTemplate]="actions"
-  [extraParams]="extraParams()"
-  [columnTemplates]="{
-    statusLabel: statusCell,
-    priorityLabel: priorityCell,
-    dueDateLabel: dueCell,
-    assigneeNames: assigneesCell
-  }"
-  (addNew)="onAdd()"
-  (loaded)="taskCount.refresh()">
-  <div crudFilters>
-    <select class="task-filter" [disabled]="activeScope() === 'completed'" [value]="selectedStatus()" (change)="setStatusFilter($any($event.target).value)" [attr.aria-label]="'task_status' | translate">
-      <option value="">{{ 'dashboard_v2_all_statuses' | translate }}</option>
-      @for (status of statusOptions; track status.value) {<option [value]="status.value">{{ status.label | translate }}</option>}
-    </select>
-    <select class="task-filter" [value]="selectedPriority()" (change)="setPriorityFilter($any($event.target).value)" [attr.aria-label]="'task_priority' | translate">
-      <option value="">{{ 'task_priority' | translate }}</option>
-      @for (priority of priorities; track priority) {<option [value]="priority">{{ 'task_priority_' + priority | translate }}</option>}
-    </select>
-  </div>
-  <div crudSummary>
-    @if (preview) {
-      <app-dashboard-metrics [cards]="[
-        { label: 'dashboard_v2_tasks_total', value: taskCount.scopeCounts().all + taskCount.scopeCounts().completed },
-        { label: 'dashboard_v2_tasks_pending', value: taskCount.scopeCounts().all },
-        { label: 'dashboard_v2_tasks_completed', value: taskCount.scopeCounts().completed }
-      ]" />
-      <ng-container *ngTemplateOutlet="taskScopes" />
-    }
-  </div>
+  <ng-container crudFilters>
+    <label class="filter-pill">
+      <select [disabled]="activeScope() === 'completed'" [value]="selectedStatus()" (change)="setFilter('status', $any($event.target).value)" aria-label="الحالة">
+        <option value="">الحالة</option>
+        @for (s of statusOptions; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+    </label>
+    <label class="filter-pill">
+      <select [value]="selectedPriority()" (change)="setFilter('priority', $any($event.target).value)" aria-label="الأولوية">
+        <option value="">الأولوية</option>
+        @for (p of priorityOptions; track p.value) { <option [value]="p.value">{{ p.label }}</option> }
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+    </label>
+    <label class="filter-pill">
+      <select (change)="onUserChange($any($event.target).value)" aria-label="المسؤول">
+        <option value="">المسؤول</option>
+        @for (u of users(); track u.value) { <option [value]="u.value">{{ u.label }}</option> }
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+    </label>
+    <label class="filter-pill">
+      <select (change)="setFilter('creator', $any($event.target).value)" aria-label="أنشأها">
+        <option value="">أنشأها</option>
+        @for (u of users(); track u.value) { <option [value]="u.value">{{ u.label }}</option> }
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+    </label>
+  </ng-container>
 
-  <app-form-task
-    [visible]="visibelform()"
-    [objdata]="selectedTask()"
-    (visibleChange)="visibelform.set($event)"
-    (success)="HandelResponseSuccess()">
-  </app-form-task>
-
-  <app-show-task-data
-    [visible]="visibelShow()"
-    [objdata]="selectedTask()"
-    (visibleChange)="visibelShow.set($event)"
-    (notesSaved)="onNotesSaved()">
-  </app-show-task-data>
+  <app-form-task [visible]="visibelform()" [objdata]="selectedTask()" (visibleChange)="visibelform.set($event)" (success)="HandelResponseSuccess()" />
+  <app-show-task-data [visible]="visibelShow()" [objdata]="selectedTask()" (visibleChange)="visibelShow.set($event)" (notesSaved)="onNotesSaved()" />
 </app-dashboard-crud-page>
