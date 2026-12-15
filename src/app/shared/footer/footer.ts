@@ -1,6 +1,7 @@
 import { Router } from '@angular/router';
 import { Component, EventEmitter, OnInit, Output, signal, effect, ChangeDetectionStrategy } from '@angular/core';
 import { Data } from '../../core/Servies/data';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-footer',
@@ -10,7 +11,7 @@ import { Data } from '../../core/Servies/data';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Footer implements OnInit {
-  constructor(private Data: Data, private router: Router) {
+  constructor(private Data: Data, private translate: TranslateService, private router: Router) {
     effect(() => {
       const publicData = this.Data.publicData();
       if (publicData && publicData.workingDays) {
@@ -64,6 +65,8 @@ export class Footer implements OnInit {
       return {
         ...item,
         translationKey: dayTranslationKeys[item.day] || item.day,
+        startTime: isClosed ? '00' : this.formatTo12Hour(item.startTime),
+        endTime: isClosed ? '00' : this.formatTo12Hour(item.endTime),
         status: isClosed ? 'Closed' : 'Open',
       };
     });
@@ -74,5 +77,13 @@ export class Footer implements OnInit {
     });
 
     this.data.set(formattedData);
+  }
+
+  private formatTo12Hour(time: string): string {
+    if (!time) return '';
+    const [hours, minutes] = time.split(':').map(Number);
+    const period = this.translate.instant(hours >= 12 ? 'PM' : 'AM');
+    const displayHours = hours % 12 || 12;
+    return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
   }
 }

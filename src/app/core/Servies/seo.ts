@@ -42,15 +42,9 @@ const SITE_NAME: Record<'ar' | 'en', string> = {
   en: 'Saad Al-Baqami Law Firm & Legal Consultations',
 };
 
-/** Home page <title>: leads with the query most clients search for. */
-const HOME_TITLE: Record<'ar' | 'en', string> = {
-  ar: 'محامي في جدة | شركة سعد البقمي للمحاماة والاستشارات القانونية',
-  en: 'Lawyer in Jeddah | Saad Al-Baqami Law Firm & Legal Consultations',
-};
-
 const SITE_DESCRIPTION: Record<'ar' | 'en', string> = {
-  ar: 'محامي في جدة: شركة سعد البقمي للمحاماة والاستشارات القانونية، خبرة تمتد لأكثر من 15 عامًا في العقود والتقاضي والشركات وقضايا الأسرة. حي الشاطئ، جدة.',
-  en: 'Lawyer in Jeddah: Saad Al-Baqami Law Firm & Legal Consultations, over 15 years of experience in contracts, litigation, corporate and family cases. Al Shati District, Jeddah.',
+  ar: 'شركة سعد البقمي للمحاماة والاستشارات القانونية تقدم خدمات قانونية احترافية ومتخصصة تغطي جميع جوانب القانون السعودي، بخبرة تمتد لأكثر من 15 عامًا في العقود والتقاضي والشركات وقضايا الأسرة.',
+  en: 'Saad Al-Baqami Law Firm & Legal Consultations – professional and specialized legal services covering all aspects of Saudi law, with over 15 years of experience.',
 };
 
 /**
@@ -123,10 +117,6 @@ export class Seo {
     return SITE_NAME[this.uiLanguage];
   }
 
-  get homeTitle(): string {
-    return HOME_TITLE[this.uiLanguage];
-  }
-
   /** The other language's name — used as `alternateName` in structured data. */
   get siteNameAlternate(): string {
     return SITE_NAME[this.uiLanguage === 'ar' ? 'en' : 'ar'];
@@ -158,7 +148,7 @@ export class Seo {
     if (this.ownedByPage) return;
     const language = this.uiLanguage;
     this.write({
-      title: this.document.location.pathname === '/' ? this.homeTitle : SITE_NAME[language],
+      title: SITE_NAME[language],
       // The translated string when i18n has loaded, otherwise the built-in copy
       // for that language — never the English one as a stand-in for Arabic.
       description: description || SITE_DESCRIPTION[language],
