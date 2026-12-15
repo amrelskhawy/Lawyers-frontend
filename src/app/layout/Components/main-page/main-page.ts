@@ -43,7 +43,7 @@ export class MainPage implements OnInit {
   private applyMetadata() {
     this.translate.get('HOME_META_DESCRIPTION').subscribe((description: string) => {
       this.seo.apply({
-        title: this.seo.siteName,
+        title: this.seo.homeTitle,
         description,
         canonical: this.seo.url(''),
         type: 'website',
