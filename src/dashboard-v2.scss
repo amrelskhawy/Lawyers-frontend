@@ -103,7 +103,3 @@ body:has(.dashboard-v2) {
   html:has(.dashboard-v2) { scrollbar-width: none; }
   html:has(.dashboard-v2)::-webkit-scrollbar { width: 0; }
 }
-
-@media(min-width:768px) and (min-height:1260px) { body:has(.dashboard-v2) .article-modal-mask { align-items: flex-start !important; justify-content: center; padding-top: 82px; } }
-@media(min-width:768px) and (min-height:920px) { body:has(.dashboard-v2) .service-modal-mask { align-items: flex-start !important; justify-content: center; padding-top: 80px; } }
-@media(min-width:768px) and (min-height:900px) { body:has(.dashboard-v2) .holiday-modal-mask { align-items: flex-start !important; justify-content: center; padding-top: 140px; } }
