@@ -2,6 +2,7 @@
 // Card widths are Figma's fixed widths used as flex basis + grow weight, so rows
 // scale proportionally and still fill the column when a role hides a card.
 :host { display: block; --font: 'IBM Plex Sans Arabic', sans-serif; }
+.mobile-only { display: none; }
 .overview { display: flex; flex-direction: column; gap: 24px; color: #1f1f2d; font: 400 14px/21px var(--font); }
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; text-decoration: none; }
@@ -11,17 +12,20 @@ button:disabled { cursor: wait; opacity: .6; }
 .row { display: flex; align-items: flex-start; }
 
 // ── Greeting ──
-.greeting { height: 60px; text-align: right; }
+.greeting { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: start; }
+.greeting > div { order: -1; }
+.manage-sections { color: #637084; font: 400 13px/20px var(--font); text-align: start; }
 .greeting h1 { font: 700 26px/39px var(--font); }
 .greeting p { font: 400 14px/21px var(--font); color: #6b7280; }
 
 // ── KPIs: 235 + 3×262, gap 18, height 153 ──
-.kpis { display: flex; gap: 18px; }
+.kpis { display: flex; gap: 18px; align-items: center; padding-inline-start: 26.75px; }
 .kpi { position: relative; flex: 262 1 262px; height: 153px; padding: 16px 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .kpi.tasks { flex: 235 1 235px; }
 .kpi-top { align-self: stretch; height: 36px; display: flex; justify-content: space-between; align-items: center; }
 .kpi-label { font: 600 16px/24px var(--font); color: #6b7280; }
 .kpi > strong { font: 700 24px/36px var(--font); }
+.kpi.money { height: 147px; }
 .kpi.money > strong { font: 700 20px/30px var(--font); margin-block: 3px; }
 .kpi > small { font: 400 14px/21px var(--font); color: #6b7280; }
 .icon-tile { width: 36px; height: 36px; border-radius: 10.8px; background: #f4f4f7; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -65,6 +69,7 @@ button:disabled { cursor: wait; opacity: .6; }
 .quick-actions { flex: 440 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .quick-actions h2 { font: 600 14px/21px var(--font); }
 .actions-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.actions-grid > .mobile-only { display: none; }
 .actions-grid > * { height: 113px; box-sizing: border-box; padding: 24px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #fff; border-radius: 18px; box-shadow: 0 4px 7.3px rgba(221, 224, 229, .25); font: 500 14px/21px var(--font); color: #4d4d63; text-align: center; transition: box-shadow .15s; }
 .actions-grid > *:hover { box-shadow: 0 0 0 1px #8a7033, 0 4px 7.3px rgba(221, 224, 229, .25); }
 .actions-grid .icon-tile { width: 32px; height: 32px; border-radius: 8.6px; background: #eceef1; color: #1d4e89; }
@@ -84,7 +89,7 @@ button:disabled { cursor: wait; opacity: .6; }
 .days { display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .hearing-day { border: 1px solid #dde0e5; border-radius: 12px; overflow: hidden; background: #f8f9fa; }
 .hearing-day.expanded { background: #fff; }
-.day-heading { width: 100%; height: 60px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #f8f9fa; text-align: right; }
+.day-heading { width: 100%; height: 60px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #f8f9fa; text-align: start; }
 .day-number { width: 44px; height: 44px; flex-shrink: 0; border-radius: 9px; display: grid; place-items: center; background: #fff; color: #8a7033; font: 700 18px/22px var(--font); }
 .expanded .day-number { background: #8a7033; color: #fff; }
 .day-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -109,7 +114,7 @@ button:disabled { cursor: wait; opacity: .6; }
 .all-day { height: 42px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #fbf7ed; border-radius: 8px; }
 .all-day span { font: 400 12px/22px var(--font); color: #6b7280; }
 .all-day b { font: 600 13px/22px var(--font); color: #8a7033; }
-.hint { font: 400 11px/18px var(--font); color: #6b7280; text-align: right; }
+.hint { font: 400 11px/18px var(--font); color: #6b7280; text-align: start; }
 
 .my-tasks { flex: 359 1 359px; min-height: 357px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
 .task-list { display: flex; flex-direction: column; gap: 4px; }
@@ -154,19 +159,90 @@ button:disabled { cursor: wait; opacity: .6; }
 
 // ── Responsive ──
 @media (max-width: 1100px) {
-  .kpis { flex-wrap: wrap; } .kpi, .kpi.tasks { flex: 1 1 calc(50% - 9px); }
+  .kpis { flex-wrap: wrap; padding-inline-start: 0; } .kpi, .kpi.tasks { flex: 1 1 calc(50% - 9px); }
   .row { flex-wrap: wrap; } .finance, .quick-actions, .hearings, .my-tasks, .list-card, .activity { flex: 1 1 100%; }
   .kpi-label { font-size: 14px; }
 }
 @media (max-width: 767px) {
-  .overview { gap: 20px; } .greeting { display: none; }
-  .kpis { gap: 12px; } .kpi, .kpi.tasks { height: auto; min-height: 112px; padding: 12px; gap: 8px; }
-  .kpi-label { font-size: 12px; } .kpi > strong, .kpi.money > strong { font-size: 19px; line-height: 28px; } .kpi > small { font-size: 11px; }
-  .kpi-trend { display: none; } .icon-tile { width: 28px; height: 28px; }
-  .finance { height: auto; } .finance-charts { flex-direction: column; } .revenue-total .total strong { font-size: 22px; }
-  .actions-grid { gap: 12px; } .actions-grid > * { height: 105px; font-size: 12px; }
-  .card, .finance { padding: 16px; } .hearings { min-height: 0; }
-  .session-labels, .session-row { grid-template-columns: minmax(0, 1fr) 60px 64px; gap: 8px; padding-inline: 8px; }
-  .day-heading { gap: 8px; padding: 8px; } .day-count { width: auto; padding: 0 10px; }
+  .overview { gap: 20px; }
+  .finance-row, .sessions-row { display: contents; }
+  .greeting { order: 6; min-height: 0; justify-content: flex-end; }
+  .greeting > div, .desktop-only { display: none; }
+  .mobile-only { display: inline; }
+  .kpis { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+  .kpi, .kpi.tasks, .kpi.money { height: 111px; min-height: 111px; padding: 10px 12px; gap: 8px; border-radius: 8px; box-shadow: 0 2.58px 1.29px #ededed; }
+  .kpi.new-customers { order: -2; } .kpi.money { order: -1; }
+  .kpi-label { font-size: 12px; line-height: 18px; }
+  .kpi > strong, .kpi.money > strong { font-size: 16px; line-height: 24px; margin-block: 0; }
+  .kpi > small { font-size: 10px; line-height: 15px; }
+  .kpi-top { height: 30px; gap: 4px; }
+  .icon-tile { width: 30px; height: 30px; border-radius: 9px; }
+  .money-icon { width: 26.667px; height: 24.37px; }
+  .sprite { width: 20px; height: 18.94px; }
+  .kpi-trend { top: 51px; left: 14px; width: 36px; height: 30px; }
+  .kpi-trend small { font-size: 7.1px; line-height: 11px; }
+  .kpi-trend img { width: auto; height: auto; display: block; }
+  .quick-actions { order: 2; flex: none; }
+  .actions-grid { gap: 14px; }
+  .actions-grid > .desktop-only { display: none; }
+  .actions-grid > .mobile-only { display: flex; }
+  .actions-grid > * { height: 113px; font-size: 12px; padding: 24px 8px; }
+  .quick-actions::after { content: ''; height: 21px; }
+  .hearings { order: 3; flex: none; min-height: 0; padding: 20px 16px; }
+  .card > header.hearings-head { height: auto; min-height: 54px; }
+  .hearings-head > div { gap: 4px; }
+  .card > header.hearings-head a { display: none; }
+  .day-heading { gap: 8px; padding: 10px 8px; }
+  .day-text strong { font-size: 12px; line-height: 18px; }
+  .day-text small { font-size: 10px; line-height: 15px; }
+  .day-count { width: auto; padding: 0 10px; font-size: 10px; }
+  .day-toggle { width: 18px; }
+  .day-details { padding: 6px 8px 14px; }
+  .session-labels, .session-row { grid-template-columns: minmax(0, 1fr) 48px 54px; gap: 4px; padding-inline: 0; }
+  .session-labels { font-size: 9px; }
+  .session-row { height: auto; min-height: 82px; }
+  .session-row .case b { font-size: 13px; }
+  .session-row .case small { font-size: 10px; white-space: normal; }
+  .session-row .number, .session-row time { font-size: 11px; }
+  .all-day { gap: 8px; }
+  .all-day span { font-size: 10px; } .all-day b { font-size: 11px; }
+  .my-tasks { order: 4; flex: none; min-height: 357px; padding: 22px 16px; }
+  .finance { order: 5; flex: none; height: auto; padding: 16px; }
+  .finance-head h2 { font-size: 16px; }
+  .finance-charts { flex-direction: column-reverse; }
+  .chart { flex: auto; height: 128px; }
+  .revenue-total { flex-direction: column; align-items: stretch; height: auto; gap: 4px; }
+  .revenue-total .total { justify-content: space-between; }
+  .revenue-total .total strong { font-size: 24px; }
+  .revenue-total > span { text-align: end; }
   .bottom-row { display: none; }
 }
+
+// Figma 1600:46264 — native modal keeps focus inside and restores its trigger.
+.sections-dialog {
+  width: 420px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px);
+  margin: auto; padding: 0; border: 1px solid #e8e4dc; border-radius: 15px;
+  background: #fff; color: #1f1f2d; box-shadow: 0 10px 26px #14121f26;
+  font: 400 14px/21px var(--font); overflow-y: auto;
+}
+.sections-dialog::backdrop { background: #1f1f2d66; }
+.sections-panel { display: flex; flex-direction: column; gap: 12px; padding: 17px; }
+.sections-heading { display: flex; align-items: center; gap: 12px; }
+.sections-heading > div { flex: 1; min-width: 0; }
+.sections-heading h2 { font: 700 18px/27px var(--font); }
+.sections-heading p { margin-top: 2px; color: #637084; font: 400 12px/18px var(--font); }
+.sections-close { display: grid; place-items: center; flex-shrink: 0; width: 35px; height: 35px; background: #f6f4ef; border-radius: 10px; }
+.section-close-icon { position: relative; width: 24px; height: 24px; transform: scale(.7083333); }
+.section-close-icon img { position: absolute; top: 6.0072px; left: 6.0072px; display: block; }
+.sections-divider { height: 1px; background: #e8e4dc; }
+.sections-options { display: flex; flex-direction: column; gap: 6px; }
+.section-option { display: flex; gap: 10px; align-items: center; width: 100%; height: 45px; padding: 0 11px; border-radius: 8px; background: #faf9f6; }
+.section-option:hover { background: #f6f4ef; }
+.section-eye { position: relative; width: 17px; height: 17px; flex-shrink: 0; }
+.section-eye > span { position: absolute; top: 0; left: 0; width: 24px; height: 24px; transform: scale(.7083333); transform-origin: top left; }
+.section-eye img { position: absolute; top: 6.2496px; left: 2.2512px; }
+.section-label { flex: 1; min-width: 0; text-align: start; font-weight: 600; }
+.section-switch { display: block; flex-shrink: 0; }
+.sections-done { height: 42px; border-radius: 10px; background: linear-gradient(to right, #1f1f2d, #7f4c00); color: #fff; font-weight: 600; }
+:host-context([dir=ltr]) .kpi-trend { left: auto; right: 18px; }
+@media(max-width:767px) { .manage-sections { font-size: 12px; } }

@@ -1,7 +1,7 @@
 import { TranslateService } from '@ngx-translate/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Auth } from '../../core/Servies/auth';
 import { Data } from '../../core/Servies/data';
@@ -16,6 +16,17 @@ registerLocaleData(arabicLocale);
 interface OverviewTask { id: string; title: string; status: string; dueDate: string | null; canChangeStatus: boolean; }
 interface OverviewBooking { id: string; date: string; startTime: string; status: string; customer: { fullName: string }; service: { name_ar: string; name_en: string }; }
 interface OverviewFinance { total: number; collected: number; outstanding: number; revenue: number; feesRevenue: number; consultingRevenue: number; unpaidContracts: number; }
+type OverviewSection = 'kpis' | 'finance' | 'actions' | 'sessions' | 'tasks' | 'bookings' | 'prospects' | 'activity';
+const OVERVIEW_SECTIONS: { id: OverviewSection; label: string; enabledAsset: string }[] = [
+  { id: 'kpis', label: 'dashboard_v2_key_indicators', enabledAsset: '89d051793bf4ee55.svg' },
+  { id: 'finance', label: 'dashboard_v2_sections_revenue', enabledAsset: 'e608ae28afa72cfc.svg' },
+  { id: 'actions', label: 'dashboard_v2_quick_actions', enabledAsset: '16da289e09df2dc5.svg' },
+  { id: 'sessions', label: 'dashboard_v2_upcoming_sessions', enabledAsset: 'e1f730a821648e1a.svg' },
+  { id: 'tasks', label: 'task_scope_created', enabledAsset: '4e645ffc2a848b06.svg' },
+  { id: 'bookings', label: 'dashboard_v2_consultation_bookings', enabledAsset: '55e2fc0d411005a0.svg' },
+  { id: 'prospects', label: 'dashboard_v2_sections_prospects', enabledAsset: '5ca83148c06c1dcc.svg' },
+  { id: 'activity', label: 'activity_logs', enabledAsset: 'a2941b22b1abd0cb.svg' },
+];
 interface OverviewPayload {
   counts: { tasks: number; activeCases: number; weekSessions: number; todaySessions: number; newCustomers: number | null; prevNewCustomers: number | null };
   sessions: IDataCase[]; tasks: OverviewTask[]; prospects: IDataCase[]; bookings: OverviewBooking[];
@@ -40,6 +51,30 @@ export class Overview implements OnInit, OnDestroy {
   readonly pendingProspect = signal<string | null>(null);
   readonly today = new Date();
   readonly expandedDays = signal<Set<string>>(new Set());
+  @ViewChild('sectionsDialog') private sectionsDialog!: ElementRef<HTMLDialogElement>;
+  readonly hiddenSections = signal<ReadonlySet<OverviewSection>>(new Set());
+  readonly availableSections = computed(() => OVERVIEW_SECTIONS.filter(section =>
+    (section.id !== 'finance' || this.manager()) &&
+    (section.id !== 'bookings' || this.frontDesk()) &&
+    (section.id !== 'activity' || this.auth.currentUser()?.role === 'ADMIN')));
+
+  sectionVisible(section: OverviewSection): boolean { return !this.hiddenSections().has(section); }
+  openSections() { this.sectionsDialog.nativeElement.showModal(); }
+  closeSections() { this.sectionsDialog.nativeElement.close(); }
+  toggleSection(section: OverviewSection) {
+    if (!this.availableSections().some(item => item.id === section)) return;
+    const hidden = new Set(this.hiddenSections());
+    hidden.has(section) ? hidden.delete(section) : hidden.add(section);
+    this.hiddenSections.set(hidden);
+    try { localStorage.setItem(this.preferencesKey(), JSON.stringify([...hidden])); } catch { /* The current view still works when storage is unavailable. */ }
+  }
+  private preferencesKey(): string { return `dashboard-v2:overview:${this.auth.currentUser()?.id}:hidden`; }
+  private restoreSections() {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(this.preferencesKey()) || '[]');
+      if (Array.isArray(saved)) this.hiddenSections.set(new Set(OVERVIEW_SECTIONS.filter(section => saved.includes(section.id)).map(section => section.id)));
+    } catch { /* Ignore invalid or unavailable browser storage. */ }
+  }
   taskVisible = false;
   customerVisible = false;
   bookingVisible = false;
@@ -56,7 +91,7 @@ export class Overview implements OnInit, OnDestroy {
   });
   readonly periods = [{ months: 3, label: 'dashboard_v2_3_months' }, { months: 6, label: 'dashboard_v2_6_months' }, { months: 12, label: 'view_year' }];
   readonly periodLabel = computed(() => this.months() === 12 ? 'سنة' : `${this.months()} شهور`);
-  readonly greeting = computed(() => { this.language(); return (Number(new Intl.DateTimeFormat('en', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Riyadh' }).format(this.today)) < 12 ? this.text('dashboard_v2_good_morning') : this.text('dashboard_v2_good_evening')); });
+  readonly greeting = toSignal(this.translate.stream(Number(new Intl.DateTimeFormat('en', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Riyadh' }).format(this.today)) < 12 ? 'dashboard_v2_good_morning' : 'dashboard_v2_good_evening'), { initialValue: '' });
   /** Month-over-month change in new customers, as a whole percentage (null when there is no baseline). */
   readonly customersDelta = computed(() => {
     const counts = this.overview()?.counts;
@@ -78,7 +113,7 @@ export class Overview implements OnInit, OnDestroy {
     return finance?.revenue ? finance.feesRevenue / finance.revenue * 100 : 0;
   });
 
-  ngOnInit() { this.load(); }
+  ngOnInit() { this.restoreSections(); this.load(); }
   ngOnDestroy() { this.overviewRequest?.unsubscribe(); }
 
   load() {

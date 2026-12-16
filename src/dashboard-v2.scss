@@ -98,3 +98,9 @@ body:has(.dashboard-v2) {
   .dashboard-v2 .mobile-row-select input, .dashboard-v2 .mobile-select-all input { accent-color: #8a7033; width: 16px; height: 16px; }
   .dashboard-v2 .mobile-select-all { display: flex; align-items: center; gap: 8px; color: #6b7280; font-size: 12px; }
 }
+
+// Mobile browsers do not reserve the desktop scrollbar's ten-pixel gutter.
+@media(max-width:767px) {
+  html:has(.dashboard-v2) { scrollbar-width: none; }
+  html:has(.dashboard-v2)::-webkit-scrollbar { width: 0; }
+}

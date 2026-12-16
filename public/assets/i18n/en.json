@@ -1378,5 +1378,13 @@
   "dashboard_v2_delete_selected": "Delete selected ({{count}})",
   "dashboard_v2_page_range": "Showing {{start}}–{{end}} of {{total}}",
   "dashboard_v2_page_size": "{{count}} / page",
-  "dashboard_v2_dashboard_label": "Dashboard"
+  "dashboard_v2_dashboard_label": "Dashboard",
+  "dashboard_v2_key_indicators": "Key indicators",
+  "dashboard_v2_customize_hint": "Manage overview sections",
+  "dashboard_v2_manage_sections": "Manage sections",
+  "dashboard_v2_sections_description": "Show or hide sections on your overview dashboard",
+  "dashboard_v2_sections_done": "Done",
+  "dashboard_v2_sections_revenue": "Revenue",
+  "dashboard_v2_sections_prospects": "Prospective customers",
+  "dashboard_v2_mobile_prospect": "Prospective customer"
 }
