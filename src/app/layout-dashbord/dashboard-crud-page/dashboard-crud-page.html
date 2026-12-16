@@ -22,7 +22,7 @@
       <input #searchInput [value]="searchText()" (input)="onSearch(searchInput.value)" (keyup.enter)="onSearch(searchInput.value)" (search)="onSearch(searchInput.value)" type="search" [placeholder]="searchPlaceholder"  [attr.aria-label]="'dashboard_v2_search' | translate" />
     </label>
     <ng-content select="[crudFilters]"></ng-content>
-    @if (bulkDeleteEndpoint && selectable) {
+    @if (bulkDeleteEndpoint && selectable && selectedItems().length > 0) {
       <button class="bulk-delete" [disabled]="selectedItems().length === 0" (click)="onBulkDelete()" [attr.aria-label]="'dashboard_v2_delete_selected' | translate: { count: selectedItems().length }" [title]="'dashboard_v2_delete_selected' | translate: { count: selectedItems().length }"><app-dash-icon name="delete-02" [size]="24" /></button>
     }
   </div>
