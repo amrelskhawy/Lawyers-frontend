@@ -2,6 +2,7 @@
 import { inject, Injectable } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
+import { Auth } from '../Servies/auth';
 
 /** True when a token exists and its `exp` is still in the future.
  *  Sessions last 1 hour — an expired token is cleared so stale tabs
@@ -116,4 +117,12 @@ export const roleGuard = (...roles: string[]): CanActivateFn => (route, state) =
     router.navigate(['/dashboard/content']);
   }
   return false;
+};
+
+/** Signed-in users returning to login resume their existing dashboard. */
+export const guestGuard: CanActivateFn = () => {
+  const auth = inject(Auth);
+  return auth.isAuthenticated()
+    ? inject(Router).createUrlTree([auth.dashboardUrl()])
+    : true;
 };

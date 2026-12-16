@@ -23,6 +23,23 @@ export class Auth {
     sessionStorage.setItem('user', JSON.stringify(user));
   }
 
+  /** Keep login persistence and the reactive user state in sync. */
+  setSession(token: string, user: any) {
+    sessionStorage.setItem('token', token);
+    this.setCurrentUser(user);
+  }
+
+  isAuthenticated(): boolean {
+    return !!this.currentUser() && !this.isTokenExpired();
+  }
+
+  dashboardUrl(): string {
+    const role = this.currentUser()?.role;
+    return role === 'LAWYER' || role === 'CONSULTANT'
+      ? '/dashboard/content/client-cases'
+      : '/dashboard/content';
+  }
+
   getDecodedToken(): any | null {
     const token = sessionStorage.getItem('token');
     if (!token) {
