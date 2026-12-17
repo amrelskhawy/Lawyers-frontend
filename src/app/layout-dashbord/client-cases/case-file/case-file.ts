@@ -249,6 +249,13 @@ export class CaseFile implements OnInit {
     window.print();
   }
 
+  /** Prints the blank meeting-summary letterhead, preceded by the print cover. */
+  printMeetingSummary() {
+    document.body.classList.add('printing-meeting-summary');
+    window.addEventListener('afterprint', () => document.body.classList.remove('printing-meeting-summary'), { once: true });
+    window.print();
+  }
+
   askDelete(kind: 'session' | 'visit', id: string) { this.confirmDelete.set({ kind, id }); }
   onDeleteConfirmed(status: string) {
     const target = this.confirmDelete();
