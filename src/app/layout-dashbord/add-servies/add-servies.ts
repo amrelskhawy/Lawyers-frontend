@@ -33,6 +33,10 @@ export class AddServies implements OnInit {
     'description_en',
     'priceFormatted',
   ];
+  readonly categories = signal<IServiceCategory[]>([]);
+  readonly filters = signal<{ categoryId?: string }>({});
+  setCategory(categoryId: string) { this.filters.set(categoryId ? { categoryId } : {}); }
+  onAdd() { this.objdata.set(null); this.visibelform.set(true); }
   objdata = signal<IDataServies | null>(null);
   visibelform = signal<boolean>(false);
   visibelAllData = signal<boolean>(false);
@@ -52,9 +56,7 @@ export class AddServies implements OnInit {
 
   ngOnInit() {
     this.columns = [
-      { key: '#', value: 'index' },
       { key: this.translate.instant('name_ar'), value: 'name_ar', frozen: true },
-      { key: this.translate.instant('name_en'), value: 'name_en' },
       { key: this.translate.instant('description_ar'), value: 'description_ar' },
       { key: this.translate.instant('description_en'), value: 'description_en' },
       { key: 'created_At', value: 'createdAt' },
@@ -67,6 +69,7 @@ export class AddServies implements OnInit {
     // category name instead of the raw enum id.
     this.data.get<any>('public/service-categories').subscribe((res) => {
       const list: IServiceCategory[] = res?.data ?? [];
+      this.categories.set(list);
       this.categoryById = new Map(list.map((c) => [c.id, c]));
       this.crudPage?.loadData();
     });
