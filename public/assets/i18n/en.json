@@ -1401,6 +1401,8 @@
   "dashboard_v2_save_holiday": "Save holiday",
   "dashboard_v2_services_description": "Manage legal services, descriptions, prices and website categories.",
   "dashboard_v2_services_search": "Search by service name…",
+  "dashboard_v2_category_all": "Category: All",
+  "dashboard_v2_installment_all": "Installment plan: All",
   "dashboard_v2_holidays_title": "Holidays",
   "dashboard_v2_holidays_description": "Manage full-day holidays, time periods and their effect on bookings.",
   "dashboard_v2_holidays_search": "Search by holiday name…",
