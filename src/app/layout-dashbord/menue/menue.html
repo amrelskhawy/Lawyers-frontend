@@ -19,11 +19,11 @@
         </div>
       </section>
     }
+    @if (canManageWorkDay()) {<button class="section-toggle work-days-link" (click)="openWorkDay()"><app-dash-icon name="calendar-01" /><span>{{ 'Work_Day' | translate }}</span></button>}
   </nav>
   <footer class="sidebar-footer">
     @if (pwa.installable()) {<div class="install-card"><img class="install-glow soft" src="/assets/dashboard/9142b.svg" alt="" /><img class="install-glow gold" src="/assets/dashboard/3d6b9.svg" alt="" /><h3>{{ 'dashboard_v2_your_office_closer_to_you' | translate }}</h3><p>{{ 'dashboard_v2_all_your_tools_one_click_away' | translate }}</p><button (click)="onInstall()" [disabled]="pwa.installing()"><app-dash-icon name="download-03" [size]="18" />{{ 'pwa_install_title' | translate }}</button></div>}
     <div class="footer-actions">
-      @if (canManageWorkDay()) {<button (click)="openWorkDay()"><app-dash-icon name="calendar-01" /><span>{{ 'Work_Day' | translate }}</span></button>}
       <button class="logout" (click)="onLogout()"><app-dash-icon name="logout-01" /><span>{{ 'logout' | translate }}</span></button>
     </div>
     @if (canManageWorkDay() && visibelform()) {<app-form-work-days [(visible)]="visibelform"></app-form-work-days>}

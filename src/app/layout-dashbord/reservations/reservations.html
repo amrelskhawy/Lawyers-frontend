@@ -1,4 +1,6 @@
 @if (preview) {
+  <div class="operational-calendar-page">
+  <header class="booking-page-head"><p>{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ 'reservations' | translate }}</p><h1>{{ 'reservations' | translate }}</h1><small>{{ 'dashboard_v2_bookings_description' | translate }}</small></header>
   <div class="booking-v2-filters">
     <label class="booking-v2-search"><app-dash-icon name="search-01" [size]="20" /><input type="search" [value]="search()" (input)="search.set($any($event.target).value)" [placeholder]="'dashboard_v2_search_bookings' | translate" [attr.aria-label]="'dashboard_v2_search_bookings' | translate" /></label>
     <select [value]="selectedStatus()" (change)="GetAllBookingByStatus($any($event.target).value)" [attr.aria-label]="'dashboard_v2_booking_status' | translate">
@@ -8,6 +10,7 @@
     <button class="booking-v2-add" (click)="onOpenManualBooking()"><app-dash-icon name="add-01" [size]="20" />{{ 'new_manual_booking' | translate }}</button>
   </div>
   <app-booking-calendar [bookings]="calendarBookings()" [loading]="loading()" [failed]="failed()" (rangeChange)="loadRange($event)" (bookingSelected)="onShowDilogBooking($event)" (addBooking)="createOnDate($event)" (retry)="getAllBooking()" />
+  </div>
 } @else {
 <div class="calendar-wrapper">
   <div class="calendar-nav">

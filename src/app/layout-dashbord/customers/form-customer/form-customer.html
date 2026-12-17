@@ -4,7 +4,7 @@
   <ng-template pTemplate="headless">
     <form class="client-form" [formGroup]="Form()" (ngSubmit)="onSubmitData()" novalidate>
       <header class="form-head">
-        <span class="head-icon" aria-hidden="true"><app-dash-icon name="user-add-01" [size]="24" /></span>
+        <span class="head-icon" aria-hidden="true"><span class="customer-icon"><img src="/assets/dashboard/forms/customer-add.png" alt="" /></span></span>
         <div class="head-text">
           <h2>{{ objData() ? 'تعديل بيانات العميل' : 'إضافة عميل' }}</h2>
           <p>{{ objData() ? 'حدّث بيانات العميل ثم احفظ التغييرات.' : 'أدخل بيانات العميل لإضافته إلى قائمة العملاء.' }}</p>
@@ -23,11 +23,11 @@
         <div class="phone-row">
           <p-select [options]="countries" [(ngModel)]="selectedCountry" [ngModelOptions]="{ standalone: true }" optionLabel="name"
             [filter]="true" filterBy="name,code" styleClass="country-select" appendTo="body" ariaLabel="كود الدولة">
-            <ng-template pTemplate="selectedItem"><span class="country-selected"><span class="flag">{{ selectedCountry.flag }}</span><span dir="ltr">+{{ selectedCountry.code }}</span></span></ng-template>
+            <ng-template pTemplate="selectedItem"><span class="country-selected"><span class="flag">@if (selectedCountry.code === '966') {<span class="saudi-flag"><img src="/assets/dashboard/forms/saudi-flag.svg" alt="" /></span>} @else {{{ selectedCountry.flag }}}</span><span dir="ltr">+{{ selectedCountry.code }}</span></span></ng-template>
             <ng-template pTemplate="item" let-country><span class="country-option">{{ country.flag }} {{ country.name }} <span dir="ltr">+{{ country.code }}</span></span></ng-template>
             <ng-template pTemplate="dropdownicon"><app-dash-icon name="arrow-down-01" [size]="18" /></ng-template>
           </p-select>
-          <input class="control phone" formControlName="phone" [placeholder]="selectedCountry.example" type="tel" dir="ltr" autocomplete="tel-national" aria-labelledby="phone-label" />
+          <input class="control phone" formControlName="phone" [placeholder]="selectedCountry.code === '966' ? '55 000 0000' : selectedCountry.example" type="tel" dir="ltr" autocomplete="tel-national" aria-labelledby="phone-label" />
         </div>
         @if (getControlName('phone')?.invalid && getControlName('phone')?.touched) {<small class="error">{{ 'dashboard_v2_phone_number_is_required' | translate }}</small>}
       </div>

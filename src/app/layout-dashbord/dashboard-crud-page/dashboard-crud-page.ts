@@ -59,6 +59,7 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   @Input() dataMapper?: (item: any, index: number) => any;
   @Input() actionsTemplate!: TemplateRef<any>;
   @Input() columnTemplates: { [columnValue: string]: TemplateRef<any> } = {};
+  @Input() showHeader = true;
   @Input() showAddButton = true;
   @Input() showBroadcastButton = false;
   @Input() broadcastLabel = 'dashboard_v2_send_message';
@@ -78,6 +79,7 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   @Output() loaded = new EventEmitter<any[]>();
   /** Emits the pagination metadata (incl. any endpoint extras) after each load. */
   @Output() metaLoaded = new EventEmitter<PageMeta | null>();
+  @Input() emptyTemplate: TemplateRef<unknown> | null = null;
   @Input() mobileTemplate: TemplateRef<any> | null = null;
   readonly failed = signal(false);
   private request?: Subscription;

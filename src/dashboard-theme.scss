@@ -51,20 +51,15 @@
   .action-btn { gap: 10px; }
   .action-btn button:not(.p-button), .action-btn .edit-btn, .action-btn .show_data, .action-btn .show-btn, .action-btn .delete-btn { width: 24px; min-width: 24px; height: 28px; padding: 2px; border: 0; background: transparent; box-shadow: none; color: #6b7280; border-radius: 6px; font-size: 12px; }
   .action-btn .delete-btn { color: #d84d44 !important; }
-  .scope-tabs { display: flex; background: white; padding: 5px; border: 0; border-radius: 10px; gap: 8px; margin-bottom: 20px; }
-  .scope-tabs > button, .scope-tab { flex: 1; background: transparent; color: #6b7280; border: 0; box-shadow: none; border-radius: 8px; padding: 10px; font-size: 13px; }
-  .scope-tabs > button.active, .scope-tab.active { color: #8a7033; background: #f8f7f4; box-shadow: none; border-color: transparent; }
+  .scope-tabs:not(.finance-tabs):not(.article-tabs) { display: flex; background: white; padding: 5px; border: 0; border-radius: 10px; gap: 8px; margin-bottom: 20px; }
+  .scope-tabs:not(.finance-tabs):not(.article-tabs) > button, .scope-tab { flex: 1; background: transparent; color: #6b7280; border: 0; box-shadow: none; border-radius: 8px; padding: 10px; font-size: 13px; }
+  .scope-tabs:not(.finance-tabs):not(.article-tabs) > button.active, .scope-tab.active { color: #8a7033; background: #f8f7f4; box-shadow: none; border-color: transparent; }
   .scope-count { color: inherit; background: transparent; font-size: 12px; }
   .tag { font-size: 11px; padding: 5px 14px; border-radius: 7px; border: 0; }
   .status-TODO { background: #fff2dc; color: #a17a35; }
   .status-IN_PROGRESS, .priority-MEDIUM { background: #eaf1fb; color: #3766a2; }
   .status-DONE { background: #e6f4ec; color: #1f6b45; }
   .priority-HIGH { background: #fff0f1; color: #c0392b; }
-  .financials-page { padding: 0; gap: 20px; }
-  .financials-page .title-block { display: none; }
-  .financials-page .page-head { display: block; }
-  .financials-page .scope-tabs { width: 100%; }
-  .financials-page .summary-card, .financials-page .stat-card, .financials-page .kpi-card { background: white; border: 0; border-radius: 12px; box-shadow: 0 4px 4px #ededed; }
   .degree-summary-cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin: 0 0 20px; }
   .degree-stat-card { min-height: 120px; border-radius: 12px; border: 0; background: white !important; color: #1f1f2d; box-shadow: none; padding: 20px; }
   .degree-stat-card .stat-bg-icon { display: none; }
@@ -79,8 +74,8 @@
     .p-datatable-tbody > tr > td, .p-datatable-thead > tr > th { padding: 12px !important; font-size: 11px; }
     .degree-summary-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
     .degree-stat-card { padding: 14px; min-height: 105px; }
-    .scope-tabs { flex-wrap: wrap; }
-    .scope-tabs > button { white-space: nowrap; font-size: 12px; padding: 8px; }
+    .scope-tabs:not(.finance-tabs):not(.article-tabs) { flex-wrap: wrap; }
+    .scope-tabs:not(.finance-tabs):not(.article-tabs) > button { white-space: nowrap; font-size: 12px; padding: 8px; }
   }
 }
 @media (max-width: 767px) {
@@ -88,19 +83,6 @@
 }
 .dashboard-v2.dashboard-v2.dashboard-v2 {
   .account-profile .lang { padding: 4px 6px; border: 0; border-radius: 8px; font-size: 11px; color: #6b7280; }
-  .financials-page .kpi-card { min-height: 125px; padding: 20px; }
-  .financials-page .kpi-card::before { display: none; }
-  .financials-page .kpi-head { flex-direction: row-reverse; justify-content: space-between; font-size: 14px; font-weight: 500; }
-  .financials-page .kpi-head i { color: #8a7033; background: #e6f4ec; padding: 8px; border-radius: 8px; }
-  .financials-page .kpi-value { text-align: start; font-size: 26px; color: #1f1f2d; margin-top: 12px; }
-  .financials-page .kpi-note { font-size: 10px; }
-  .financials-page .table-card { border: 0; }
-  .financials-page .table-card thead th { background: #f4f4f7; color: #6b7280; font-size: 12px; font-weight: 500; padding: 16px; }
-  .financials-page .table-card tbody td { border: 0; padding: 14px 16px; font-size: 12px; }
-  .financials-page .table-card tbody tr:nth-child(even) td { background: #f8f9fa; }
-  .financials-page .period-bar { border: 0; border-radius: 12px; }
-  .financials-page .chip { border-radius: 8px; font-size: 12px; }
-  .financials-page .period-bar input { border-radius: 10px; }
   app-no-data .empty-state { min-height: 420px; background: white; border-radius: 12px; animation: none; padding: 40px 20px; }
   app-no-data .divider, app-no-data .ring-outer, app-no-data .ring-inner, app-no-data .bottom-ornament { display: none; }
   app-no-data .icon-wrapper { width: 64px; height: 64px; margin-bottom: 20px; }

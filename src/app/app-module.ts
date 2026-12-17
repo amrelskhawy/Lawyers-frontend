@@ -5,6 +5,7 @@ import Aura from '@primeuix/themes/aura';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
+import { FinancialAccessDialog } from './core/financial-access/financial-access-dialog';
 import { RouterModule } from '@angular/router';
 import { CoreModule } from './core/core-module';
 import { HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
@@ -35,6 +36,7 @@ export function createTranslateLoader(http: HttpClient): TranslateLoader {
   declarations: [App],
   imports: [
     BrowserModule,
+    FinancialAccessDialog,
     AppRoutingModule,
     RouterModule.forRoot([]),
     CoreModule,

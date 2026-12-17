@@ -1,1 +1,15 @@
- @use '../glopalstyles.scss';
+@use '../dashboard-crud-page/figma-list' as list;
+@include list.figma-list-page;
+.holiday-badge { display: inline-block; border-radius: 100px; padding: 5px 12px; background: #fff1dc; color: #7f4c00; font-size: 12px; }
+.holiday-badge.partial { background: #eaf1fb; color: #1d4e89; }
+.holiday-period { color: #6b7280; font-size: 13px; }
+:host ::ng-deep .table-card .p-datatable-tbody > tr > td { height: 50px !important; font-size: 13px; }
+:host ::ng-deep .table-card th:nth-child(1) { width: 300px; }
+:host ::ng-deep .table-card th:nth-child(2) { width: 200px; }
+:host ::ng-deep .table-card th:nth-child(3) { width: 170px; }
+:host ::ng-deep .table-card th:nth-child(4) { width: 240px; }
+.action-btn { display: flex; justify-content: center; }.action-btn button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; color: #6b7280; cursor: pointer; }
+.holiday-impact { margin: 0; padding: 14px 20px; border-radius: 0 0 12px 12px; background: #fff1dc; color: #7f4c00; font-size: 12px; }
+:host ::ng-deep .filter-pill { min-width: 138px; width: 138px; }
+:host ::ng-deep .filter-pill input { width: 100%; min-width: 0; }
+:host ::ng-deep .metric-icon[data-asset="holiday"] img { width: 25px; height: 24px; }

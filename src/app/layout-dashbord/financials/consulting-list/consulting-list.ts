@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, signal, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Data } from '../../../core/Servies/data';
 import { DashboardCrudPage } from '../../dashboard-crud-page/dashboard-crud-page';
@@ -21,6 +21,7 @@ export class ConsultingList implements OnInit {
     private data: Data,
   ) {}
 
+  @Output() summaryLoaded = new EventEmitter<IConsultingSummary>();
   readonly months = MONTHS;
 
   columns: IColumn[] = [];
@@ -70,7 +71,7 @@ export class ConsultingList implements OnInit {
         month: this.month() ?? undefined,
       })
       .subscribe({
-        next: (res) => this.summary.set(res.data),
+        next: (res) => { this.summary.set(res.data); this.summaryLoaded.emit(res.data); },
         error: () => this.summary.set(null),
       });
   }

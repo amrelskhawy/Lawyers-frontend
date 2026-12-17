@@ -1,57 +1,28 @@
 <div class="lawyer-fees-contracts-list-page">
-  <div class="page-header">
-    <h2>{{ 'lawyer_fees_contracts' | translate }}</h2>
-  </div>
+  <header class="fee-page-head"><p>{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ 'financials' | translate }} ‹ {{ 'lawyer_fees_contracts' | translate }}</p><h1>{{ 'lawyer_fees_contracts' | translate }}</h1><small>{{ 'dashboard_v2_fee_contracts_description' | translate }}</small></header>
 
   <ng-template #actions let-item let-onDelete="delete">
     <div class="action-btn">
-      <button
-        [attr.aria-label]="(item.secondPartySignedAt ? 'view' : 'edit') | translate"
-        (click)="onEdit(item)"
-        class="edit-btn">
-        <i
-          class="fa-solid"
-          [class.fa-eye]="item.secondPartySignedAt"
-          [class.fa-pen-to-square]="!item.secondPartySignedAt"></i>
-      </button>
-      <!-- Collections against this contract, without leaving the list. -->
-      <button
-        *ngIf="canManagePayments"
-        [attr.aria-label]="'contract_payments' | translate"
-        [pTooltip]="'contract_payments' | translate"
-        tooltipPosition="top"
-        (click)="onManagePayments(item)"
-        class="payments-btn">
-        <i class="fa-solid fa-money-bill-wave"></i>
-      </button>
-      <button
-        *ngIf="item.reportUrl"
-        [attr.aria-label]="'share' | translate"
-        [pTooltip]="'share' | translate"
-        tooltipPosition="top"
-        (click)="onShare(item)"
-        class="share-btn">
-        <i class="fa-solid fa-share-nodes"></i>
-      </button>
-      <button
-        *ngIf="item.customer?.caseReportsFolderId"
-        [attr.aria-label]="'open_drive_folder' | translate"
-        (click)="onOpenDriveFolder(item)"
-        class="edit-btn">
-        <i class="fa-brands fa-google-drive"></i>
-      </button>
-      <button
-        *ngIf="!item.secondPartySignedAt"
-        [attr.aria-label]="'delete' | translate"
-        (click)="onDelete(item)"
-        class="delete-btn">
-        <i class="fa-solid fa-trash"></i>
-      </button>
+      @if (item.customer?.caseReportsFolderId) {<button type="button" [attr.aria-label]="'open_drive_folder' | translate" (click)="onOpenDriveFolder(item)"><img src="/assets/dashboard-v2/google-drive.svg" alt="" /></button>}
+      @if (item.reportUrl) {<button type="button" [attr.aria-label]="'share' | translate" (click)="onShare(item)"><app-dash-icon name="share-08" [size]="16" /></button>}
+      <button type="button" [attr.aria-label]="'actions' | translate" (click)="contractMenu.toggle($event)"><app-dash-icon name="more-vertical" [size]="16" /></button><p-popover #contractMenu appendTo="body"><div class="contract-action-menu">
+        <button type="button" (click)="contractMenu.hide(); onEdit(item)"><app-dash-icon [name]="item.secondPartySignedAt ? 'eye' : 'edit'" [size]="16" />{{ (item.secondPartySignedAt ? 'view' : 'edit') | translate }}</button>
+        @if (canManagePayments) {<button type="button" (click)="contractMenu.hide(); onManagePayments(item)"><app-dash-icon name="wallet-01" [size]="16" />{{ 'contract_payments' | translate }}</button>}
+        @if (!item.secondPartySignedAt) {<button type="button" class="delete-action" (click)="contractMenu.hide(); onDelete(item)"><app-dash-icon name="delete-02" [size]="16" />{{ 'delete' | translate }}</button>}
+      </div></p-popover>
     </div>
+  </ng-template>
+
+  <ng-template #mobileContract let-item let-onDelete="delete">
+    <article class="mobile-fee-contract"><header><span class="mobile-fee-icon"><img src="/assets/dashboard-v2/contract.png" alt="" /></span><h2>{{ 'contract_number' | translate }} {{ item.contractNumberDisplay }}</h2><span class="mobile-fee-status" [class.signed]="item.secondPartySignedAt">{{ item.statusLabel }}</span></header><div class="mobile-fee-client"><span>{{ 'client_name' | translate }}</span><span><app-dash-icon name="user-02" [size]="20" />{{ item.clientNameDisplay }}</span></div><details><summary><div><span>{{ 'total_fees' | translate }}</span><b>{{ item.totalFees != null ? (item.totalFees | number:'1.0-2') : '—' }} {{ item.currency }}</b></div><span>{{ 'dashboard_v2_contract_details' | translate }}<app-dash-icon name="arrow-down-01" [size]="16" /></span></summary><div class="mobile-fee-details"><dl><div><dt><app-dash-icon name="calendar-01" [size]="18" />{{ 'contract_date' | translate }}</dt><dd>{{ item.contractDateFormatted }}</dd></div><div><dt><app-dash-icon name="clock-01" [size]="18" />{{ 'created_at' | translate }}</dt><dd>{{ item.createdAtFormatted }}</dd></div></dl><footer><button type="button" class="view-contract" (click)="onEdit(item)"><app-dash-icon name="eye" [size]="18" />{{ 'dashboard_v2_view_full_contract' | translate }}</button><div>@if (!item.secondPartySignedAt) {<button type="button" (click)="onEdit(item)" [attr.aria-label]="'edit' | translate"><app-dash-icon name="pencil-edit-02" [size]="18" /></button>}@if (canManagePayments) {<button type="button" (click)="onManagePayments(item)" [attr.aria-label]="'contract_payments' | translate"><app-dash-icon name="money-01" [size]="18" /></button>}@if (!item.secondPartySignedAt) {<button type="button" class="delete-action" (click)="onDelete(item)" [attr.aria-label]="'delete' | translate"><app-dash-icon name="delete-02" [size]="18" /></button>}</div></footer></div></details></article>
   </ng-template>
 
   <app-dashboard-crud-page
     [endpoint]="endpoint()"
+    [showHeader]="false"
+    [mobileTemplate]="mobileContract"
+    [extraParams]="filters()"
+    [searchPlaceholder]="'dashboard_v2_fee_contract_search' | translate"
     deleteEndpoint="lawyer-fees-contracts"
     [columns]="columns"
     [searchFields]="searchFields"
@@ -59,16 +30,13 @@
     [dataMapper]="dataMapper"
     (addNew)="onAddNew()"
     (metaLoaded)="summary.set($event?.['summary'] ?? null)">
-    <div crudSummary>
-      @if (preview) {
-        <app-dashboard-metrics asset="contract" [loading]="summary() === null" [cards]="[
-          { label: 'dashboard_v2_contracts_total', value: summary()?.total ?? null },
-          { label: 'dashboard_v2_contracts_signed', value: summary()?.signed ?? null },
-          { label: 'dashboard_v2_contracts_sent', value: summary()?.sent ?? null },
-          { label: 'dashboard_v2_contracts_draft', value: summary()?.drafts ?? null }
-        ]" />
-      }
-    </div>
+    <section crudSummary class="fee-metrics" [attr.aria-busy]="summary() === null">
+      <article><div><span>{{ 'dashboard_v2_registered_fees' | translate }}</span><i><img src="/assets/dashboard-v2/contract.png" alt="" /></i></div><strong>@for (fee of feeTotals();track fee.currency) {<span>{{ fee.total | number:'1.0-2' }} {{ fee.currency }}</span>}@empty {—}</strong></article>
+      @for (card of metricCards(); track card.label) {<article><div><span>{{ card.label | translate }}</span><i><img src="/assets/dashboard-v2/contract.png" alt="" /></i></div><strong>{{ card.value ?? '—' }}</strong></article>}
+    </section>
+    <div crudFilters class="fee-filters"><label class="filter-pill"><select [value]="status()" (change)="status.set($any($event.target).value)" [attr.aria-label]="'status' | translate"><option value="">{{ 'status' | translate }}</option><option value="DRAFT">{{ 'draft' | translate }}</option><option value="SENT">{{ 'sent' | translate }}</option><option value="SIGNED">{{ 'signed' | translate }}</option></select><app-dash-icon class="chevron" name="arrow-down-01" [size]="18" /></label><details class="contract-date-filter"><summary>{{ 'contract_date' | translate }}<app-dash-icon name="arrow-down-01" [size]="18" /></summary><div><label>{{ 'from' | translate }}<input type="date" [value]="contractFrom()" (change)="contractFrom.set($any($event.target).value)" /></label><label>{{ 'to' | translate }}<input type="date" [value]="contractTo()" (change)="contractTo.set($any($event.target).value)" /></label></div></details></div>
+    <button crudFilters type="button" class="create-contract" (click)="onAddNew()"><app-dash-icon name="add-01" [size]="24" />{{ 'dashboard_v2_create_fee_contract' | translate }}</button>
+    <p crudAfterTable class="fee-note">{{ 'dashboard_v2_contract_data_note' | translate }}</p>
   </app-dashboard-crud-page>
 
   <app-contract-payments-dialog

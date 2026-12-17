@@ -1,5 +1,6 @@
 import { Component, EventEmitter, inject, OnInit, Output, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { Auth } from '../../core/Servies/auth';
 import { PwaInstallService } from '../pwa-install/pwa-install.service';
 
 @Component({
@@ -13,6 +14,7 @@ export class DrawerLeft implements OnInit {
    *  many poll attempts (~30ms each), removing any orphan as a safety net. */
   private static readonly MASK_WAIT_MAX_ATTEMPTS = 25;
 
+  readonly auth = inject(Auth);
   /** Backs the "install app" entry in the mobile drawer. */
   readonly pwa = inject(PwaInstallService);
 

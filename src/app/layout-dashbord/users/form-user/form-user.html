@@ -8,18 +8,15 @@
   [closeOnEscape]="true"
   [dismissableMask]="true"
   styleClass="user-form-dialog"
-  [style]="{ width: '600px' }"
+  maskStyleClass="user-form-mask"
+  [style]="{ width: '760px', maxWidth: 'calc(100vw - 32px)' }"
  >
 
   <!-- Custom Header -->
   <div class="dialog-header">
     <div class="header-main">
       <div class="header-avatar">
-        <img *ngIf="form?.get('picture')?.value as pic; else placeholderIcon"
-             [src]="pic" (error)="onImgError($event)" alt="" />
-        <ng-template #placeholderIcon>
-          <i class="fa-solid" [class.fa-pen-to-square]="isEdit" [class.fa-user-plus]="!isEdit"></i>
-        </ng-template>
+        <span class="user-illustration"><img src="/assets/dashboard/forms/customer-add.png" alt="" /></span>
       </div>
       <div class="header-text">
         <h3>{{ title }}</h3>
@@ -27,7 +24,7 @@
       </div>
     </div>
     <button type="button" class="close-btn" (click)="close()" aria-label="إغلاق">
-      <i class="fa-solid fa-xmark"></i>
+      <app-dash-icon name="cancel-01" [size]="24" />
     </button>
   </div>
 
@@ -43,24 +40,21 @@
         <img *ngIf="form.get('picture')?.value as pic; else avatarPlaceholder"
              [src]="pic" (error)="onImgError($event)" alt="" />
         <ng-template #avatarPlaceholder>
-          <i class="fa-solid fa-user"></i>
+          <span class="user-illustration user-illustration-large"><img src="/assets/dashboard/forms/customer-add.png" alt="" /></span>
         </ng-template>
-        <span class="avatar-cam">
-          <i class="fa-solid" [ngClass]="uploadingImage() ? 'fa-spinner fa-spin' : 'fa-camera'"></i>
-        </span>
       </div>
 
       <button type="button" class="avatar-remove"
               *ngIf="form.get('picture')?.value && !uploadingImage()" (click)="removeImage()">
         <i class="fa-solid fa-trash"></i>{{ 'dashboard_v2_remove_image' | translate }}</button>
-      <small class="avatar-hint" *ngIf="!form.get('picture')?.value && !uploadingImage()">{{ 'dashboard_v2_upload_a_png_or_jpg_image_up_to_5_mb' | translate }}</small>
+      <button type="button" class="avatar-hint" (click)="fileInput.click()" [disabled]="uploadingImage()">{{ 'dashboard_v2_upload_a_png_or_jpg_image_up_to_5_mb' | translate }}</button>
       <small class="err" *ngIf="imageError()">{{ imageError() }}</small>
     </div>
 
     <!-- Section: Identity -->
     <div class="form-section">
       <div class="section-title">
-        <i class="fa-solid fa-id-badge"></i>
+
         <span>{{ 'dashboard_v2_basic_information' | translate }}</span>
       </div>
 
@@ -81,7 +75,7 @@
     <!-- Section: Account -->
     <div class="form-section">
       <div class="section-title">
-        <i class="fa-solid fa-lock"></i>
+
         <span>{{ 'dashboard_v2_account_details' | translate }}</span>
       </div>
 
@@ -109,8 +103,9 @@
           <button type="button" *ngFor="let r of roleOptions"
                   class="role-chip"
                   [class.active]="form.get('role')?.value === r.value"
+                  [attr.aria-pressed]="form.get('role')?.value === r.value"
                   (click)="form.get('role')?.setValue(r.value)">
-            <i class="fa-solid" [ngClass]="roleIcon(r.value)"></i>
+
             <span>{{ r.label }}</span>
           </button>
         </div>
@@ -120,7 +115,7 @@
     <!-- Section: Contact -->
     <div class="form-section">
       <div class="section-title">
-        <i class="fa-solid fa-phone"></i>
+
         <span>{{ 'dashboard_v2_contact_and_location' | translate }}</span>
       </div>
 
@@ -139,7 +134,7 @@
               appendTo="body">
               <ng-template pTemplate="selectedItem">
                 <span class="country-selected">
-                  {{ selectedCountry.flag }} +{{ selectedCountry.code }}
+                  {{ selectedCountry.code === '966' ? 'SA' : selectedCountry.flag }} +{{ selectedCountry.code }}
                 </span>
               </ng-template>
               <ng-template pTemplate="item" let-country>
@@ -169,14 +164,9 @@
       <i class="fa-solid fa-circle-exclamation"></i> {{ error() }}
     </p>
 
-    <!-- Footer Actions -->
     <div class="form-actions">
-      <button pButton type="button" class="btn-cancel" label="إلغاء" (click)="close()"></button>
-      <button pButton type="submit" class="btn-save"
-              [label]="isEdit ? 'حفظ التغييرات' : 'إنشاء المستخدم'"
-              [loading]="saving()" (click)="submit()"
-              [disabled]="form.invalid || saving()">
-      </button>
+      <button type="submit" class="btn-save" [disabled]="saving() || uploadingImage()">{{ (isEdit ? 'dashboard_v2_save_changes' : 'dashboard_v2_create_user') | translate }}</button>
+      <button type="button" class="btn-cancel" (click)="close()">{{ 'cancel' | translate }}</button>
     </div>
 
   </form>

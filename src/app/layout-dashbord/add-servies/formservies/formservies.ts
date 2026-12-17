@@ -1,5 +1,7 @@
+import { Content } from '../../content/content';
+import { finalize } from 'rxjs';
 import { Data } from './../../../core/Servies/data';
-import { Component, EventEmitter, Input, model, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, inject, model, Output, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { IServiceCategory } from '../../../core/Models/service-category.model';
 
@@ -10,6 +12,9 @@ import { IServiceCategory } from '../../../core/Models/service-category.model';
   styleUrl: './formservies.scss',
 })
 export class Formservies {
+  private readonly shell = inject(Content,{optional:true});
+  readonly submitting = signal(false);
+  openMobileMenu() { this.closeDialog(); this.shell?.onToggelMenue(true); }
   constructor(
     private FB: FormBuilder,
     private Data: Data,
@@ -81,19 +86,16 @@ export class Formservies {
   }
 
   onSubmitData() {
+    if (this.submitting()) return;
     if (this.Form().invalid) {
       this.Form().markAllAsTouched();
       return;
     }
-    if (!this.objData()?.id) {
-      this.Data.post('services', this.Form().value).subscribe((res) => {
-        this.HandelResponseSuccess();
-      });
-    } else {
-      this.Data.put(`services/${this.objData().id}`, this.Form().value).subscribe((res) => {
-        this.HandelResponseSuccess();
-      });
-    }
+    this.submitting.set(true);
+    const request = this.objData()?.id
+      ? this.Data.put(`services/${this.objData().id}`,this.Form().value)
+      : this.Data.post('services',this.Form().value);
+    request.pipe(finalize(()=>this.submitting.set(false))).subscribe({next:()=>this.HandelResponseSuccess(),error:()=>{}});
   }
 
   HandelResponseSuccess() {

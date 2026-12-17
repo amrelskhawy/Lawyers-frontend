@@ -1,2 +1,29 @@
-@use "../glopalstyles.scss";
-
+@use '../dashboard-crud-page/figma-list' as list;
+@include list.figma-list-page;
+// Figma 775:18724: crumbs 18, title 20 below them, subtitle 4 below the title.
+:host ::ng-deep .page-title { gap: 0; }
+:host ::ng-deep .page-title .crumbs { line-height: 18px; margin: 0 0 20px; }
+:host ::ng-deep .crud-page .page-title .title-row h1 { line-height: 39px; }
+:host ::ng-deep .page-title .subtitle { line-height: 20px; margin-top: 4px; }
+:host ::ng-deep .p-datatable-table { table-layout: fixed; }
+:host ::ng-deep .table-card .p-datatable-tbody > tr > td { height: 50px !important; font-size: 12px; }
+:host ::ng-deep .table-card .p-datatable-thead > tr > th { height: 48px; font-size: 12px; }
+:host ::ng-deep .table-card th:nth-child(1) { width: 192px; }
+:host ::ng-deep .table-card th:nth-child(2), :host ::ng-deep .table-card th:nth-child(3) { width: 165px; }
+:host ::ng-deep .table-card th:nth-child(4) { width: 151px; }
+:host ::ng-deep .table-card th:nth-child(5) { width: 100px; }
+:host ::ng-deep .table-card th:nth-child(6) { width: 90px; }
+:host ::ng-deep .table-card th:nth-child(7) { width: 110px; }
+:host ::ng-deep .table-card th:last-child { width: 128px; min-width: 128px !important; }
+:host ::ng-deep .filters-card .filter-pill { width: 162px; }
+.description-preview { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.service-actions { display: inline-flex; align-items: center; gap: 4px; }
+.service-actions button { display: grid; place-items: center; width: 24px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #6b7280; cursor: pointer; }
+.service-actions button:hover { background: #f4f4f7; }
+@media(max-width:767px) { .description-preview { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
+// Figma 775:19214: filters are 170 (plan) and 150 (category) wide, search 549, 12px apart.
+:host ::ng-deep .crud-page .filters-card { gap: 12px; }
+@media(min-width:768px){ :host ::ng-deep .crud-page .filters-card { flex-wrap: nowrap; } }
+:host ::ng-deep .filters-card .filter-pill { width: 150px; }
+:host ::ng-deep .filters-card .filter-pill.installment { width: 170px; }
+:host ::ng-deep .filters-card .search-field { width: 549px; flex: 0 1 549px; min-width: 0; }

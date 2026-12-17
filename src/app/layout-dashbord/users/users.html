@@ -23,7 +23,7 @@
   <span class="login-status" [class.online]="row.isLoggedIn">
     <span class="status-dot" aria-hidden="true"></span>
     <span>{{ (row.isLoggedIn ? 'logged_in' : 'logged_out') | translate }}</span>
-    <small class="last-login">
+    <small class="last-login" [attr.title]="row.lastLoginAt">
       {{ 'last_login' | translate }}:
       <span dir="ltr">{{ row.lastLoginAt ? (row.lastLoginAt | date: 'yyyy-MM-dd HH:mm') : ('never_logged_in' | translate) }}</span>
     </small>
@@ -34,10 +34,10 @@
   <div class="action-btn">
     <button [pTooltip]="'edit' | translate" tooltipPosition="top"
       (click)="openEdit(item)" class="edit-btn">
-      <i class="fa-solid fa-pen-to-square"></i>
+      <app-dash-icon name="edit" [size]="18" />
     </button>
     <button [attr.aria-label]="'delete' | translate" (click)="onDelete(item)" class="delete-btn">
-      <i class="fa-solid fa-trash"></i>
+      <app-dash-icon name="delete-02" [size]="18" />
     </button>
   </div>
 </ng-template>
@@ -82,17 +82,6 @@
   </div>
 </ng-template>
 
-<!-- Role filter tabs -->
-<div class="role-tabs">
-  <button *ngFor="let r of roleOptions"
-    class="role-tab"
-    [class.active]="activeRoleFilter() === r.value"
-    (click)="setRoleFilter(r.value)">
-    {{ r.label | translate }}
-  </button>
-  <a class="history-link" [routerLink]="'/dashboard/content/broadcasts' | dashboardLink" [queryParams]="{ audience: 'USER' }">{{ 'dashboard_v2_message_history' | translate }}</a>
-</div>
-
 <app-dashboard-crud-page
   [endpoint]="endpoint"
   [mobileTemplate]="mobileUser"
@@ -105,11 +94,28 @@
   [dataMapper]="dataMapper"
   [extraParams]="userQueryParams()"
   [actionsTemplate]="actions"
-  [showAddButton]="true"
-  [showBroadcastButton]="true"
+  [showAddButton]="false"
+  [pageSubtitle]="'dashboard_v2_users_description' | translate"
+  [searchPlaceholder]="'dashboard_v2_user_search' | translate"
+  [showBroadcastButton]="false"
    [broadcastLabel]="'dashboard_v2_send_message' | translate"
   (broadcast)="openBroadcast()"
   (addNew)="openCreate()">
+
+  <ng-container crudFilters>
+    <div class="user-filter-actions"><button type="button" class="message-button" (click)="openBroadcast()"><app-dash-icon name="message-multiple-01" [size]="24" />{{ 'dashboard_v2_send_message' | translate }}</button><button type="button" class="add-button" (click)="openCreate()"><app-dash-icon name="add-01" [size]="24" />{{ 'add_user' | translate }}</button></div>
+  </ng-container>
+<!-- Role filter tabs -->
+<div class="role-tabs">
+  <button *ngFor="let r of roleOptions"
+    class="role-tab"
+    [class.active]="activeRoleFilter() === r.value"
+    (click)="setRoleFilter(r.value)">
+    {{ r.label | translate }}
+  </button>
+  <a class="history-tab" [routerLink]="'/dashboard/content/broadcasts' | dashboardLink" [queryParams]="{ audience: 'USER' }">{{ 'dashboard_v2_message_history' | translate }}</a>
+</div>
+
 
   <app-form-user
     [visible]="visibleForm"

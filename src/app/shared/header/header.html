@@ -77,8 +77,8 @@
         <span>{{ 'pwa_install_button' | translate }}</span>
       </button>
 
-      <button type="button" [routerLink]="['/auth/login']" class="btn-header">
-        {{ 'LOGIN' | translate }}
+      <button type="button" [routerLink]="auth.isAuthenticated() ? auth.dashboardUrl() : '/auth/login'" class="btn-header">
+        {{ (auth.isAuthenticated() ? 'dashboard_v2_dashboard_label' : 'LOGIN') | translate }}
       </button>
 
       <app-translation></app-translation>

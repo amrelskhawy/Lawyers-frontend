@@ -1,16 +1,16 @@
-<section class="content dashboard-shell" [class.dashboard-v2]="preview">
+<section class="content dashboard-shell" [class.dashboard-v2]="preview" [class.overview-shell]="isOverview()">
   @if (toggel()) {<button class="sidebar-backdrop"  [attr.aria-label]="'Close_Menu' | translate" (click)="onToggelMenue(false)"></button>}
   <aside class="menue" [class.collapsed]="toggel()"><app-menue [toggel]="toggel()" (toggelMenue)="onToggelMenue($event)"></app-menue></aside>
   <div class="content-dashbord" [class.collapsed]="toggel()">
     <header class="dashboard-topbar">
-      <button class="mobile-menu icon-button"  [attr.aria-label]="'dashboard_v2_open_navigation' | translate" (click)="onToggelMenue(!toggel())"><i class="fa-solid fa-bars"></i></button>
+      <button class="mobile-menu icon-button"  [attr.aria-label]="'dashboard_v2_open_navigation' | translate" (click)="onToggelMenue(!toggel())"><span class="mobile-menu-icon"><img src="/assets/dashboard/overview/675fe8d8577efa9c.svg" alt="" /></span></button>
       <form class="dashboard-search" (submit)="$event.preventDefault(); searchDashboard()">
         <app-dash-icon name="search-01" [size]="20" />
         <input [(ngModel)]="search" name="dashboardSearch"  [attr.aria-label]="'dashboard_v2_search' | translate"  [placeholder]="'dashboard_v2_search_for_a_customer_case_or_document' | translate" />
       </form>
       <div class="account-tools">
         <a class="notification-button" [routerLink]="'/dashboard/content/tasks' | dashboardLink"  [attr.aria-label]="'dashboard_v2_tasks_and_notifications' | translate">
-          <app-dash-icon name="notification-02" [size]="18" />
+          <app-dash-icon name="notification-01" [size]="18" />
           @if (taskCount.openCount() > 0) {<span class="count">{{ taskCount.openCount() }}</span>}
         </a>
         <div class="account-menu-anchor">
@@ -19,22 +19,23 @@
           <span class="account-name"><b>{{ auth.currentUser()?.name }}</b><small>{{ roleLabel() | translate }}</small></span>
           <app-dash-icon class="account-arrow" name="arrow-down-01" [size]="16" />
         </button>
-        @if (accountMenu()) {
-          <div id="dashboard-account-menu" class="account-popover" (click)="$event.stopPropagation()">
+          <div id="dashboard-account-menu" class="account-popover" [hidden]="!accountMenu()" (click)="$event.stopPropagation()">
             <b>{{ auth.currentUser()?.name }}</b><small>{{ auth.currentUser()?.email }}</small>
+            <app-translation />
             <button type="button" (click)="auth.handelLogOut()"><app-dash-icon name="logout-01" [size]="16" />{{ 'logout' | translate }}</button>
           </div>
-        }
         </div>
       </div>
       <img class="mobile-brand" src="/assets/Img/LOGO-GOLD.svg" alt="شركة سعد البقمي" />
     </header>
+    @if (!preview) {
     <div class="dashboard-version-bar" [class.preview]="preview">
       <span class="preview-badge">{{ 'dashboard_v2_preview' | translate }}</span>
       <span>{{ (preview ? 'dashboard_v2_description' : 'dashboard_v2_invitation') | translate }}</span>
       <a [routerLink]="versionLink()">{{ (preview ? 'dashboard_v2_return' : 'dashboard_v2_try') | translate }} <span aria-hidden="true">↗</span></a>
       <app-translation />
     </div>
+    }
     <main>
       @if (!isOverview()) {<header class="dashboard-page-title"><p>{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ pageTitle() | translate }}</p><h1>{{ pageTitle() | translate }}</h1></header>}
       <router-outlet></router-outlet>

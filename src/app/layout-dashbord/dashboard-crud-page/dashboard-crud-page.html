@@ -1,4 +1,5 @@
 <div class="crud-page">
+  @if (showHeader) {
   <header class="page-head">
     <div class="page-title">
       <p class="crumbs">{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ title() | translate }}</p>
@@ -13,6 +14,7 @@
       @if (showAddButton && page !== 'Admin') {<button class="btn-primary" (click)="addNew.emit()">{{ addLabel | translate }}<app-dash-icon name="add-01" [size]="24" /></button>}
     </div>
   </header>
+  }
 
   <ng-content select="[crudSummary]"></ng-content>
 
@@ -22,7 +24,7 @@
       <input #searchInput [value]="searchText()" (input)="onSearch(searchInput.value)" (keyup.enter)="onSearch(searchInput.value)" (search)="onSearch(searchInput.value)" type="search" [placeholder]="searchPlaceholder"  [attr.aria-label]="'dashboard_v2_search' | translate" />
     </label>
     <ng-content select="[crudFilters]"></ng-content>
-    @if (bulkDeleteEndpoint && selectable) {
+    @if (bulkDeleteEndpoint && selectable && selectedItems().length > 0) {
       <button class="bulk-delete" [disabled]="selectedItems().length === 0" (click)="onBulkDelete()" [attr.aria-label]="'dashboard_v2_delete_selected' | translate: { count: selectedItems().length }" [title]="'dashboard_v2_delete_selected' | translate: { count: selectedItems().length }"><app-dash-icon name="delete-02" [size]="24" /></button>
     }
   </div>
@@ -39,11 +41,16 @@
   } @else {
   <div class="table-card" [attr.aria-busy]="dataStatus() === 'loading'">
     <ng-template #mobileRow let-item><ng-container *ngTemplateOutlet="mobileTemplate; context: { $implicit: item, delete: deleteHandler }" /></ng-template>
+    @if (dataStatus() === 'no-data' && emptyTemplate) {
+      <ng-container *ngTemplateOutlet="emptyTemplate" />
+    } @else {
     <app-table [data]="data()" [bodyTable]="columns" [no_data]="dataStatus()" [selectable]="selectable" [mobileTemplate]="mobileTemplate ? mobileRow : null" [columnTemplates]="columnTemplates" [externalSort]="true" (sortChange)="onSort($event)" (selectionChange)="onSelectionChange($event)">
       <ng-template let-item>
         <ng-container *ngTemplateOutlet="actionsTemplate; context: {$implicit: item, delete: deleteHandler}"></ng-container>
       </ng-template>
     </app-table>
+    }
+    <ng-content select="[crudTableFooter]"></ng-content>
   </div>
   }
 
@@ -65,4 +72,5 @@
       </label>
     </nav>
   }
+  <ng-content select="[crudAfterTable]"></ng-content>
 </div>

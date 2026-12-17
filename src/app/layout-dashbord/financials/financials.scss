@@ -1,421 +1,54 @@
-// Brand tokens (shared with the dashboard dialogs)
-$primary-navy: #1a2b4b;
-$accent-gold: #c5a059;
-$error-red: #ef4444;
-$success-green: #16a34a;
-$gray-border: #e2e8f0;
-$gray-text: #64748b;
-$white: #ffffff;
+@use './finance-period';
+$font: 'IBM Plex Sans Arabic', sans-serif;
+.financials-page { display: flex; flex-direction: column; gap: 20px; padding: 0; margin-top: -4px; font-family: $font; color: #1f1f2d; }
+.finance-head { display: flex; flex-direction: column; gap: 3px; }
+.crumbs { margin: 0; color: #6b7280; font: 400 12px/20px $font; }
+.finance-head h1 { margin: 0; font: 600 26px/42px $font; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
+.kpi-card { min-height: 124px; padding: 16px 22px; box-sizing: border-box; background: #fff; border-radius: 12px; box-shadow: 0 4px 2px #ededed; display: flex; flex-direction: column; gap: 14px; }
+.kpi-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #6b7280; font: 600 16px/24px $font; }
+.kpi-icon { width: 36px; height: 36px; border-radius: 10.8px; background: #e6f4ec; display: grid; place-items: center; flex-shrink: 0; }
+.kpi-icon img { width: 34.909px; height: 33.06px; object-fit: cover; }
+.kpi-card strong { font: 700 24px/36px $font; }
+.kpi-value-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kpi-value-row small { color: #1f6b45; font: 400 12px/20px $font; }
+.scope-tabs { margin: 0; display: flex; gap: 8px; height: 42px; padding: 4px; box-sizing: border-box; background: #fff; border-radius: 8px; }
+.finance-tab { flex: 1; min-width: 0; border: 0; border-radius: 6px; background: transparent; color: #6b7280; font: 600 12px/20px $font; cursor: pointer; }
+.finance-tab.active { background: #f8f7f5; color: #8a7033; }
+.finance-filters { display: flex; align-items: center; gap: 8px; min-height: 84px; padding: 20px; box-sizing: border-box; border-radius: 12px; background: #fff; }
+.search-field { display: flex; align-items: center; gap: 10px; width: 330px; height: 44px; box-sizing: border-box; border: 1px solid #6b7280; border-radius: 12px; padding: 0 16px; color: #6b7280; }
+.search-field input { width: 100%; min-width: 0; padding: 0; background: transparent; border: 0; outline: none; color: #1f1f2d; font: 400 12px/20px $font; }
+.lawyer-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chip { display: inline-flex; gap: 8px; align-items: center; padding: 8px 16px; border: 1px solid #dde0e5; border-radius: 8px; background: #fff; color: #6b7280; font: 400 13px/20px $font; cursor: pointer; }
+.chip.active { background: #fbf7ed; color: #8a7033; border-color: #e7d592; }
+.chip-amount { font-weight: 600; }.chip-amount.owed { color: #a23b2c; }.chips-empty { margin: 0; color: #6b7280; font-size: 13px; }
+.table-card { border-radius: 14px; overflow: hidden; background: #fff; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font: 400 12px/20px $font; }
+th { height: 48px; background: #f4f4f7; color: #6b7280; font-weight: 600; padding: 0 10px; white-space: nowrap; text-align: center; }
+td { height: 50px; padding: 0 10px; text-align: center; }
+tr:nth-child(even) td { background: #f8f9fa; }
+tbody tr:hover td { background: #fbf7ed; }
+td:first-child, .strong { font-weight: 600; }
+.paid-cell { color: #1f6b45; font-weight: 700; }
+.remaining-cell.owed { color: #a23b2c; font-weight: 700; }
+.pay-btn { width: 28px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #6b7280; cursor: pointer; display: inline-grid; place-items: center; }
+.pay-btn:hover { background: #fbf7ed; }
+.empty-row { height: 220px; color: #6b7280; font-size: 14px; font-weight: 400; }
+.finance-note { margin: 0; color: #6b7280; font: 400 12px/20px $font; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; padding: 0 18px; box-sizing: border-box; border-radius: 16px; background: #fff; box-shadow: 0 3px 6px #3326140a; color: #737783; font: 400 12px/22px $font; }
+.pages { display: flex; align-items: center; gap: 12px; color: #a8843e; font-size: 15px; font-weight: 600; }
+.pages button { border: 0; background: transparent; color: inherit; padding: 4px; cursor: pointer; font: inherit; }
+.pager > select { width: 110px; height: 42px; border: 1px solid #e7e3db; border-radius: 9px; background: #fff; padding: 0 12px; font: 600 12px/22px $font; color: #1f1f2d; }
+@media(max-width:767px) { .financials-page { gap: 16px; } .finance-head h1 { font-size: 22px; line-height: 32px; } .kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } .kpi-card { padding: 16px; } .kpi-head { font-size: 12px; gap: 6px; } .kpi-card strong { font-size: 22px; } .finance-tab { font-size: 11px; padding: 0 4px; } .finance-filters { flex-wrap: wrap; padding: 16px; } .search-field { width: 100%; } .period-filter { width: calc(50% - 4px); } .period-filter summary { font-size: 12px; } .period-filter:last-child .period-popover { inset-inline-start: auto; inset-inline-end: 0; } table { min-width: 800px; } .pager { flex-wrap: wrap; height: auto; padding: 12px; } }
 
-.financials-page {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  padding: 1.25rem;
-}
-
-// ---------- Header ----------
-.page-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  justify-content: space-between;
-  align-items: flex-end;
-
-  .title-block {
-    h2 {
-      margin: 0;
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: $primary-navy;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-
-      i { color: $accent-gold; }
-    }
-
-    .subtitle {
-      margin: 0.25rem 0 0;
-      font-size: 0.85rem;
-      color: $gray-text;
-    }
-  }
-
-  .scope-tabs {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
-    background: #eef2f7;
-    padding: 0.3rem;
-    border-radius: 50px;
-    .scope-tab {
-      border: none;
-      background: transparent;
-      padding: 0.55rem 1.1rem;
-      border-radius: 50px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: $gray-text;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      transition: all 0.25s;
-
-      &.active {
-        background: $primary-navy;
-        color: $white;
-        box-shadow: 0 4px 12px rgba($primary-navy, 0.25);
-
-        i { color: $accent-gold; }
-      }
-    }
-  }
-}
-
-// ---------- Chips ----------
-.chip {
-  border: 1px solid $gray-border;
-  background: $white;
-  color: $primary-navy;
-  border-radius: 50px;
-  padding: 0.4rem 0.9rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  transition: all 0.2s;
-
-  &:hover:not(:disabled) { border-color: $accent-gold; }
-  &.active {
-    background: $accent-gold;
-    border-color: $accent-gold;
-    color: $white;
-  }
-  &:disabled { opacity: 0.45; cursor: not-allowed; }
-
-  .chip-amount {
-    font-size: 0.72rem;
-    font-weight: 800;
-    padding: 0.1rem 0.4rem;
-    border-radius: 50px;
-    background: rgba($gray-text, 0.12);
-
-    &.owed { background: rgba($error-red, 0.14); color: $error-red; }
-  }
-
-  &.active .chip-amount { background: rgba(255, 255, 255, 0.25); color: $white; }
-}
-
-.lawyer-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-
-  .chips-empty { margin: 0; font-size: 0.82rem; color: $gray-text; }
-}
-
-// ---------- Period ----------
-.period-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  align-items: center;
-  background: $white;
-  border: 1px solid $gray-border;
-  border-radius: 14px;
-  padding: 0.8rem 1rem;
-
-  .year-picker {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-
-    label { font-size: 0.82rem; font-weight: 700; color: $primary-navy; }
-
-    select {
-      border: 1px solid $gray-border;
-      border-radius: 10px;
-      padding: 0.4rem 0.7rem;
-      font-family: inherit;
-      font-size: 0.85rem;
-      color: $primary-navy;
-      background: $white;
-    }
-  }
-
-  .month-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    flex: 1;
-
-    &.disabled { opacity: 0.6; }
-  }
-
-  .search-box {
-    position: relative;
-    display: flex;
-    align-items: center;
-
-    i {
-      position: absolute;
-      inset-inline-start: 0.7rem;
-      color: $gray-text;
-      font-size: 0.8rem;
-    }
-
-    input {
-      border: 1px solid $gray-border;
-      border-radius: 50px;
-      padding: 0.45rem 0.9rem;
-      padding-inline-start: 2rem;
-      font-family: inherit;
-      font-size: 0.85rem;
-      color: $primary-navy;
-      min-width: 190px;
-
-      &:focus {
-        outline: none;
-        border-color: $accent-gold;
-        box-shadow: 0 0 0 3px rgba($accent-gold, 0.15);
-      }
-    }
-  }
-}
-
-// ---------- KPI cards ----------
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.9rem;
-
-  .kpi-card {
-    background: $white;
-    border: 1px solid $gray-border;
-    border-radius: 16px;
-    padding: 1rem 1.1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    position: relative;
-    overflow: hidden;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset-inline-start: 0;
-      top: 0;
-      bottom: 0;
-      width: 4px;
-      background: $accent-gold;
-    }
-
-    .kpi-head {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: $gray-text;
-
-      i { color: $accent-gold; }
-    }
-
-    .kpi-value {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: $primary-navy;
-      line-height: 1.2;
-    }
-
-    .kpi-note { font-size: 0.72rem; color: $gray-text; }
-
-    &.paid {
-      &::before { background: $success-green; }
-      .kpi-head i { color: $success-green; }
-      .kpi-value { color: $success-green; }
-    }
-
-    &.owed {
-      &::before { background: $error-red; }
-      background: rgba($error-red, 0.04);
-      .kpi-head i { color: $error-red; }
-      .kpi-value { color: $error-red; }
-    }
-  }
-}
-
-.collected-bar {
-  position: relative;
-  height: 26px;
-  border-radius: 50px;
-  background: $gray-border;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-
-  .collected-fill {
-    position: absolute;
-    inset-inline-start: 0;
-    top: 0;
-    bottom: 0;
-    background: linear-gradient(90deg, $accent-gold, $success-green);
-    transition: width 0.35s ease;
-  }
-
-  .collected-label {
-    position: relative;
-    width: 100%;
-    text-align: center;
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: $primary-navy;
-  }
-}
-
-// ---------- Table ----------
-.table-card {
-  background: $white;
-  border: 1px solid $gray-border;
-  border-radius: 16px;
-  overflow: hidden;
-
-  .table-scroll { overflow-x: auto; }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.85rem;
-    min-width: 860px;
-
-    thead th {
-      background: #f1f5f9;
-      color: $primary-navy;
-      font-weight: 700;
-      padding: 0.75rem 0.9rem;
-      text-align: start;
-      white-space: nowrap;
-    }
-
-    tbody td {
-      padding: 0.7rem 0.9rem;
-      border-top: 1px solid $gray-border;
-      color: $primary-navy;
-      white-space: nowrap;
-      vertical-align: middle;
-    }
-
-    tbody tr:hover td { background: #fafbfd; }
-
-    .strong { font-weight: 700; }
-
-    .paid-cell {
-      color: $success-green;
-      font-weight: 700;
-      min-width: 130px;
-
-      .row-progress {
-        margin-top: 0.3rem;
-        height: 5px;
-        border-radius: 50px;
-        background: $gray-border;
-        overflow: hidden;
-
-        .row-progress-fill {
-          height: 100%;
-          background: $success-green;
-        }
-      }
-    }
-
-    .remaining-cell {
-      font-weight: 800;
-
-      &.owed { color: $error-red; }
-    }
-
-    .empty-row {
-      text-align: center;
-      color: $gray-text;
-      padding: 1.5rem;
-      white-space: normal;
-    }
-
-    // Keep the header and the button on the same axis — a `start`-aligned
-    // header over a centred glyph reads as a misaligned column.
-    .actions-cell {
-      text-align: center;
-      width: 1%;
-    }
-
-    .pay-btn {
-      // The circle is fixed-size, so the glyph has to be centred by the box
-      // itself: a button's default padding/line-height pushes it off-centre.
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      line-height: 1;
-      border: none;
-      background: rgba($accent-gold, 0.15);
-      color: darken($accent-gold, 12%);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      cursor: pointer;
-      transition: all 0.2s;
-
-      i { font-size: 0.85rem; line-height: 1; }
-
-      &:hover {
-        background: $accent-gold;
-        color: $white;
-        transform: translateY(-1px);
-      }
-    }
-  }
-
-  .pager {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.9rem;
-    padding: 0.75rem;
-    border-top: 1px solid $gray-border;
-    font-size: 0.85rem;
-    color: $primary-navy;
-
-    // "1 / 7" is a numeric run around a neutral slash — in an RTL page bidi
-    // reorders it to "7 / 1". Isolate it so it always reads page-of-total.
-    span {
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
-
-    button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: 0 0 auto;
-      padding: 0;
-      line-height: 1;
-      border: 1px solid $gray-border;
-      background: $white;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      cursor: pointer;
-      color: $primary-navy;
-
-      i { font-size: 0.8rem; line-height: 1; }
-
-      &:hover:not(:disabled) { border-color: $accent-gold; color: $accent-gold; }
-      &:disabled { opacity: 0.4; cursor: not-allowed; }
-    }
-  }
+.retry-button { margin-inline-start: 12px; padding: 8px 16px; border: 1px solid #6b7280; border-radius: 8px; background: #fff; color: #6b7280; font: inherit; cursor: pointer; }
+.finance-mobile-list,.mobile-record-payment { display: none; }
+.payment-contract-choices { display: flex; flex-direction: column; gap: 12px; }.payment-contract-choices button { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border: 1px solid #dde0e5; border-radius: 12px; background: #fff; color: #1f1f2d; cursor: pointer; font: inherit; }.payment-contract-choices small { color: #6b7280; }
+@media(max-width:767px) {
+  .finance-head { order: 0; }.finance-head .crumbs { display: none; }.finance-tabs { order: 1; padding: 4px; height: 48px; border-radius: 12px; background: #f8f9fa; }.finance-tab { font-size: 13px; }.finance-tab.active { background: #b39945; color: #fff; border-radius: 12px; }.kpi-grid { order: 2; gap: 16px 12px; }.kpi-card { min-height: 100px; padding: 12px 14px; gap: 12px; border: 1px solid #dde0e5; border-radius: 12px; box-shadow: none; }.kpi-head { gap: 8px; font-size: 12px; line-height: 18px; }.kpi-icon { width: 36px; height: 36px; }.kpi-card strong { font-size: 22px; line-height: 28px; }.kpi-value-row small { font-size: 12px; }
+  app-consulting-list,.finance-filters { order: 3; }.finance-filters { padding: 0; min-height: 0; background: transparent; gap: 16px 12px; }.search-field { height: 48px; border-color: #dde0e5; border-radius: 12px; }.search-field input { font-size: 14px; }.period-filter { width: calc(50% - 6px); }.period-filter summary { height: 40px; font-size: 14px; }.mobile-record-payment { order: 4; display: flex; align-self: flex-start; align-items: center; gap: 8px; height: 44px; padding: 9px 20px; border: 0; border-radius: 12px; background: linear-gradient(127deg,#1f1f2d 7.8%,#7f4c00 125.6%); color: #fff; font: 700 15px/22px $font; cursor: pointer; }.finance-desktop-table { display: none; }
+  .finance-mobile-list { order: 5; display: flex; flex-direction: column; gap: 16px; }.finance-mobile-card { display: flex; flex-direction: column; gap: 24px; padding: 12px 14px; border: .7px solid #dde0e5; border-radius: 22px; background: #fff; }.finance-mobile-card > header { display: flex; gap: 12px; align-items: center; }.mobile-contract-icon { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; background: #f4f4f7; flex-shrink: 0; }.mobile-contract-icon img { width: 34.909px; height: 33.06px; }.finance-mobile-card h2 { flex: 1; margin: 0; min-width: 0; font-size: 18px; line-height: 28px; font-weight: 600; }.source-badge { min-width: 64px; padding: 3px 0; text-align: center; background: #ece0bb; color: #8a7033; border-radius: 13px; font-size: 12px; }.finance-mobile-card summary { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }.finance-mobile-card summary::-webkit-details-marker { display: none; }.mobile-contract-total { display: flex; flex-direction: column; gap: 16px; min-height: 56px; }.mobile-contract-total span { color: #6b7280; font-size: 12px; }.mobile-contract-total b { font-size: 16px; color: #8a7033; }.expand-label { display: flex; align-items: center; gap: 7px; color: #8a7033; font-size: 14px; font-weight: 600; }.when-open { display: none; }.finance-mobile-card details[open] .when-open { display: inline; }.finance-mobile-card details[open] .when-closed { display: none; }.finance-mobile-card details[open] summary app-dash-icon { transform: rotate(180deg); }
+  .mobile-contract-details { margin-top: 24px; padding: 10px 12px; border-radius: 6px; background: #f8f9fa; }.mobile-contract-details dl { margin: 0; display: flex; flex-direction: column; gap: 15px; }.mobile-contract-details dl > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; color: #6b7280; }.mobile-contract-details dt { display: flex; align-items: center; gap: 10px; font-size: 12px; flex-shrink: 0; }.mobile-contract-details dd { margin: 0; font-size: 13px; text-align: end; overflow-wrap: anywhere; }.mobile-contract-details footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 17px; margin-top: 17px; border-top: 1px solid #dde0e5; }.mobile-contract-details a { display: flex; align-items: center; justify-content: center; gap: 7px; width: 144px; min-height: 44px; border-radius: 12px; color: white; background: linear-gradient(126deg,#1f1f2d 7.8%,#7f4c00 125.6%); text-decoration: none; font-size: 13px; font-weight: 600; }.mobile-contract-details footer button { border: 0; background: none; padding: 8px; color: #6b7280; cursor: pointer; }
+  .finance-note { order: 6; font-size: 11px; }.pager { order: 7; }
 }

@@ -63,6 +63,7 @@ export class CaseFile implements OnInit {
   readonly remindersCount = signal(0);
 
   readonly remindersVisible = signal(false);
+  readonly meetingSummaryVisible = signal(false);
   readonly paymentsVisible = signal(false);
   readonly paymentsContractId = signal<string | null>(null);
   readonly confirmDelete = signal<{ kind: 'session' | 'visit'; id: string } | null>(null);
@@ -233,8 +234,18 @@ export class CaseFile implements OnInit {
 
   /** Prints just the document preview (see the print styles in case-file.scss). */
   print() {
-    document.body.classList.add('printing-case-file');
-    window.addEventListener('afterprint', () => document.body.classList.remove('printing-case-file'), { once: true });
+    this.printWithBodyClass('printing-case-file');
+  }
+
+  /** Prints the blank meeting-summary letterhead, preceded by the print cover. */
+  printMeetingSummary() {
+    this.printWithBodyClass('printing-meeting-summary');
+  }
+
+  /** The body class tells the print styles which block to show; it is removed after printing. */
+  private printWithBodyClass(bodyClass: string) {
+    document.body.classList.add(bodyClass);
+    window.addEventListener('afterprint', () => document.body.classList.remove(bodyClass), { once: true });
     window.print();
   }
 

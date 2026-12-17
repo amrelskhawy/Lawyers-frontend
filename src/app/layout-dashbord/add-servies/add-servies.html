@@ -1,25 +1,34 @@
-<ng-template #actions let-item let-onDelete="delete">
-  <div class="action-btn">
-    <button [attr.aria-label]="'edit'|translate" (click)="onEditData(item)" class="edit-btn">
-      <i class="fa-solid fa-pen-to-square"></i>
-    </button>
-    <button [attr.aria-label]="'delete'|translate" (click)="onDelete(item)" class="delete-btn"><i class="fa-solid fa-trash"></i></button>
-    <button [attr.aria-label]="'view'|translate" (click)="onViewData(item)" class="show_data"><i class="fa-solid fa-eye"></i></button>
-    <button [attr.aria-label]="'share'|translate" [pTooltip]="'share'|translate" tooltipPosition="top" (click)="onShare(item)" class="share-btn"><i class="fa-solid fa-share-nodes"></i></button>
-  </div>
-</ng-template>
-
+<ng-template #descriptionAr let-item><span class="description-preview" [title]="item.description_ar">{{ item.description_ar }}</span></ng-template>
+<ng-template #descriptionEn let-item><span class="description-preview" dir="ltr" [title]="item.description_en">{{ item.description_en }}</span></ng-template>
+<ng-template #created let-item>{{ item.createdAt | date:'dd / MM / yyyy' }}</ng-template>
+<ng-template #price let-item><b>{{ item.price | number:'1.0-0' }}</b></ng-template>
+<ng-template #actions let-item let-onDelete="delete"><div class="service-actions">
+  <button type="button" [attr.aria-label]="'edit' | translate" (click)="onEditData(item)"><app-dash-icon name="pencil-edit-02" [size]="18" /></button>
+  <button type="button" [attr.aria-label]="'delete' | translate" (click)="onDelete(item)"><app-dash-icon name="delete-02" [size]="18" /></button>
+  <button type="button" [attr.aria-label]="'view' | translate" (click)="onViewData(item)"><app-dash-icon name="eye" [size]="18" /></button>
+  <button type="button" [attr.aria-label]="'share' | translate" (click)="onShare(item)"><app-dash-icon name="share-08" [size]="18" /></button>
+</div></ng-template>
 <app-dashboard-crud-page
   endpoint="services"
   deleteEndpoint="services"
   bulkDeleteEndpoint="services/many"
   [columns]="columns"
   [searchFields]="searchFields"
-  [selectable]="true"
+  [selectable]="false"
+  [showAddButton]="false"
+  [pageSubtitle]="'dashboard_v2_services_description' | translate"
+  [searchPlaceholder]="'dashboard_v2_services_search' | translate"
+  [extraParams]="filters()"
+  [columnTemplates]="{ description_ar: descriptionAr, description_en: descriptionEn, createdAt: created, priceFormatted: price }"
   [dataMapper]="dataMapper"
   [actionsTemplate]="actions"
   (addNew)="visibelform.set(true)">
 
+  <ng-container crudFilters>
+    <label class="filter-pill"><select [value]="filters().categoryId || ''" (change)="setCategory($any($event.target).value)" [attr.aria-label]="'services' | translate"><option value="">{{ 'dashboard_v2_category_all' | translate }}</option>@for (category of categories(); track category.id) {<option [value]="category.id">{{ category.name_ar }}</option>}</select><app-dash-icon class="chevron" name="arrow-down-01" /></label>
+    <label class="filter-pill installment"><select [value]="filters().isInstallmentPlans || ''" (change)="setInstallmentPlan($any($event.target).value)" [attr.aria-label]="'is_installment_plans_label' | translate"><option value="">{{ 'dashboard_v2_installment_all' | translate }}</option><option value="true">{{ 'is_installment_plans_label' | translate }}</option><option value="false">{{ 'no' | translate }}</option></select><app-dash-icon class="chevron" name="arrow-down-01" /></label>
+    <button type="button" class="add-button" (click)="onAdd()">{{ 'add_service' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
+  </ng-container>
   <app-formservies (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"
     [(visible)]="visibelform"></app-formservies>
   <app-show-data-in-dilog (visibleChange)="ResetForm()" [(visible)]="visibelAllData" [objdata]="objdata()"></app-show-data-in-dilog>

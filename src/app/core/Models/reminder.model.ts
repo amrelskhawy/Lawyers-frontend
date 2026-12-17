@@ -29,6 +29,7 @@ export interface IReminder {
 }
 
 export interface IConsultantReminder extends IReminder {
+  channel?: 'WHATSAPP';
   case?: {
     id: string;
     agencyNumber: string | null;

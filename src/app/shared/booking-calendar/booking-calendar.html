@@ -1,15 +1,18 @@
 <section class="booking-calendar" [attr.aria-busy]="loading">
   <header class="calendar-toolbar">
     <div class="views" role="group" [attr.aria-label]="'dashboard_v2_calendar_view' | translate">
-      @for (option of views; track option) {<button type="button" [class.active]="view() === option" [attr.aria-pressed]="view() === option" (click)="setView(option)">{{ 'dashboard_v2_view_' + option | translate }}</button>}
+      @for (option of views; track option) {<button type="button" [class.active]="view() === option" [attr.aria-pressed]="view() === option" (click)="setView(option)"><span class="desktop-view-label">{{ 'dashboard_v2_view_' + option | translate }}</span><span class="mobile-view-label">{{ 'dashboard_v2_mobile_view_' + option | translate }}</span></button>}
     </div>
     <div class="period">
       <button (click)="step(-1)" [attr.aria-label]="'dashboard_v2_previous_period' | translate">‹</button>
-      <h2>{{ view() === 'day' ? label(anchor(), true) : view() === 'year' ? anchor().slice(0, 4) : label(anchor()) }}</h2>
+      <button class="today" type="button" (click)="today()" [attr.aria-label]="'today' | translate"><app-dash-icon name="calendar-01" [size]="18" /></button>
+      <div class="period-caption"><h2><span class="desktop-period">{{ view() === 'day' ? label(anchor(),true) : view() === 'year' ? yearLabel() : label(anchor()) }}</span><span class="mobile-period">{{ view() === 'year' ? yearLabel() : mobilePeriodLabel() }}</span></h2><button type="button" class="mobile-calendar-system" (click)="setSystem(system() === 'gregorian' ? 'islamic-umalqura' : 'gregorian')">{{ yearLabel() }} · {{ (system() === 'gregorian' ? 'dashboard_v2_gregorian' : 'dashboard_v2_hijri') | translate }}</button></div>
       <button (click)="step(1)" [attr.aria-label]="'dashboard_v2_next_period' | translate">›</button>
     </div>
-    <button class="today" (click)="today()">{{ 'today' | translate }}</button>
+    <div class="calendar-systems" role="group" [attr.aria-label]="'dashboard_v2_calendar_system' | translate"><button type="button" [class.active]="system() === 'gregorian'" [attr.aria-pressed]="system() === 'gregorian'" (click)="setSystem('gregorian')">{{ 'dashboard_v2_gregorian' | translate }}</button><button type="button" [class.active]="system() === 'islamic-umalqura'" [attr.aria-pressed]="system() === 'islamic-umalqura'" (click)="setSystem('islamic-umalqura')">{{ 'dashboard_v2_hijri' | translate }}</button></div>
   </header>
+  @if (view() === 'day' || view() === 'week') {<nav class="mobile-week-strip" [attr.aria-label]="'dashboard_v2_calendar_view' | translate">@for (day of weekDays();track day) {<button type="button" [class.active]="day === anchor()" [attr.aria-pressed]="day === anchor()" (click)="pickWeekDay(day)"><span>{{ weekdayLabel(day) }}</span><b>{{ dayNumber(day) }}</b></button>}</nav>}
+  <div class="calendar-legend"><span>{{ (kind === 'reminders' ? 'dashboard_v2_reminder_delivery_status' : 'dashboard_v2_booking_status') | translate }}</span>@for (status of statuses();track status) {<span><i [attr.data-status]="status"></i>{{ statusLabel(status) | translate }} ({{ statusCount(status) }})</span>}</div>
   @if (failed) {<div class="calendar-state" role="alert"><p>{{ 'dashboard_v2_load_error' | translate }}</p><button (click)="retry.emit()">{{ 'dashboard_v2_retry' | translate }}</button></div>}
   @else if (loading) {<div class="calendar-state loading">{{ 'loading' | translate }}</div>}
   @else {
@@ -17,37 +20,47 @@
       <div class="month-layout">
         <div class="month-grid">
           @for (day of weekdayKeys; track day) {<div class="weekday">{{ day | translate }}</div>}
-          @for (day of cells(); track $index) {
-            <div class="day-cell" [class.blank]="!day" [class.selected]="day === selectedDay()">
+          @for (cell of cells(); track cell.key) {
+            <div class="day-cell" [class.blank]="!cell.inMonth" [class.selected]="cell.key === selectedDay()">
+              @let day = cell.key;
               @if (day) {
-                <button class="day-number" (click)="selectedDay.set(day)" [attr.aria-label]="label(day, true)" [attr.aria-pressed]="day === selectedDay()">{{ dayNumber(day) }}</button>
-                @for (booking of events(day).slice(0, 3); track booking.id) {
-                  <button class="booking" [attr.data-status]="booking.status" (click)="bookingSelected.emit(booking)"><time>{{ booking.startTime | time12:language() }}</time><span>{{ booking.customer?.fullName }}</span></button>
+                <button class="day-number" (click)="selectDay(day)" [attr.aria-label]="label(day, true)" [attr.aria-pressed]="day === selectedDay()">{{ dayNumber(day) }}</button>
+                @for (booking of events(day).slice(0, 2); track booking.id) {
+                  <button class="booking" [attr.data-status]="booking.status" (click)="bookingSelected.emit(booking)"><time><span class="desktop-chip-time">{{ kind === 'reminders' ? booking.startTime : (booking.startTime | time12:language()) }}</span><span class="mobile-chip-time">{{ compactTime(booking) }}</span></time><span>{{ kind === 'reminders' ? (statusLabel(booking.status) | translate) : booking.customer?.fullName }}</span></button>
                 }
-                @if (events(day).length > 3) {<button class="more" (click)="selectedDay.set(day)">+{{ events(day).length - 3 }}</button>}
+                @if (events(day).length > 2) {<button class="more" (click)="selectDay(day)">+{{ events(day).length - 2 }}</button>}
               }
             </div>
           }
         </div>
         <aside class="day-agenda">
-          <h3>{{ label(selectedDay(), true) }}</h3>
+          <h3><span class="desktop-agenda-title">{{ (kind === 'reminders' ? 'dashboard_v2_selected_reminders' : 'dashboard_v2_selected_bookings') | translate }}</span><span class="mobile-agenda-title">{{ (kind === 'reminders' ? 'consultant_reminders' : 'reservations') | translate }}</span></h3><div class="agenda-date"><span>{{ label(selectedDay(), true) }}</span><small>{{ events(selectedDay()).length }} {{ (kind === 'reminders' ? 'consultant_reminders' : 'reservations') | translate }}</small></div>
           @for (booking of events(selectedDay()); track booking.id) {
-            <button class="agenda-booking" [attr.data-status]="booking.status" (click)="bookingSelected.emit(booking)"><b>{{ booking.customer?.fullName }}</b><span>{{ language() === 'ar' ? booking.service?.name_ar : booking.service?.name_en }}</span><small>{{ booking.startTime | time12:language() }} · {{ booking.status | translate }}</small></button>
-          } @empty {<p class="empty">{{ 'dashboard_v2_no_bookings_for_this_day' | translate }}</p>}
-          <button class="add" (click)="addBooking.emit(selectedDay())">+ {{ 'new_manual_booking' | translate }}</button>
+            <button class="agenda-booking" [attr.data-status]="booking.status" (click)="bookingSelected.emit(booking)"><div class="agenda-top"><b>{{ recordTitle(booking) }}</b><span class="status-badge">{{ statusLabel(booking.status) | translate }}</span></div><span class="agenda-person"><app-dash-icon name="user-02" [size]="16" />{{ booking.customer?.fullName }}</span><span class="agenda-description"><app-dash-icon name="calendar-01" [size]="16" />{{ booking.description || label(booking.date,true) }}</span><div class="agenda-footer"><time>{{ booking.startTime | time12:language() }}</time><span>{{ 'show' | translate }} ‹</span></div></button>
+          } @empty {<p class="empty">{{ (kind === 'reminders' ? 'no_memo_reminders' : 'dashboard_v2_no_bookings_for_this_day') | translate }}</p>}
+          @if (kind === 'bookings') {<button class="add" (click)="addBooking.emit(selectedDay())">+ {{ 'new_manual_booking' | translate }}</button>}
         </aside>
       </div>
     } @else if (view() === 'year') {
       <div class="year-grid">
-        @for (month of months(); track month) {<button class="month-tile" (click)="openMonth(month)"><b>{{ label(month) }}</b><span>{{ monthCount(month) }} {{ 'reservations' | translate }}</span></button>}
+        @for (month of months(); track month) {<button class="month-tile" (click)="openMonth(month)"><b>{{ label(month) }}</b><span>{{ monthCount(month) }} {{ (kind === 'reminders' ? 'consultant_reminders' : 'reservations') | translate }}</span></button>}
       </div>
     } @else {
+      <section class="mobile-timeline" [class.week]="view() === 'week'">
+        <h3>{{ (kind === 'reminders' ? 'consultant_reminders' : 'reservations') | translate }}</h3>
+        <div class="timeline-date"><b>{{ label(anchor(),true) }}</b><span>{{ events(anchor()).length }} {{ (kind === 'reminders' ? 'consultant_reminders' : 'reservations') | translate }}</span></div>
+        <div class="timeline-schedule">
+          @if (view() === 'week') {<div class="timeline-week-head"><span></span>@for (day of timelineDays();track day) {<button type="button" [class.active]="day === anchor()" (click)="pickWeekDay(day)"><span>{{ weekdayLabel(day) }}</span><b>{{ dayNumber(day) }}</b></button>}</div>}
+          @for (hour of timelineHours();track hour) {<div class="timeline-row"><time>{{ hourLabel(hour) }}</time>@for (day of timelineDays();track day) {<div class="timeline-slot">@for (booking of hourEvents(day,hour);track booking.id) {<button type="button" class="timeline-event" [attr.data-status]="booking.status" (click)="bookingSelected.emit(booking)"><div><b>{{ view() === 'week' ? (statusLabel(booking.status) | translate) : recordTitle(booking) }}</b><time>{{ booking.startTime | time12:language() }}</time></div>@if (view() === 'day') {<small>{{ booking.customer?.fullName }} · {{ booking.description || (statusLabel(booking.status) | translate) }}</small>}</button>}</div>}</div>}
+          @for (day of timelineDays();track day) {@for (booking of untimedEvents(day);track booking.id) {<button type="button" class="timeline-event untimed-event" [attr.data-status]="booking.status" (click)="bookingSelected.emit(booking)"><b>{{ recordTitle(booking) }}</b><small>{{ label(day,true) }} · {{ booking.customer?.fullName }}</small></button>}}
+        </div>
+      </section>
       <div class="agenda-grid" [class.week]="view() === 'week'">
         @for (day of days(); track day) {
           <section class="agenda-day"><h3>{{ label(day, true) }}</h3>
-            @for (booking of events(day); track booking.id) {<button class="agenda-booking" [attr.data-status]="booking.status" (click)="bookingSelected.emit(booking)"><time>{{ booking.startTime | time12:language() }}</time><b>{{ booking.customer?.fullName }}</b><small>{{ booking.status | translate }}</small></button>}
-            @empty {<p class="empty">{{ 'dashboard_v2_no_bookings_for_this_day' | translate }}</p>}
-            <button class="add" (click)="addBooking.emit(day)">+ {{ 'new_manual_booking' | translate }}</button>
+            @for (booking of events(day); track booking.id) {<button class="agenda-booking" [attr.data-status]="booking.status" (click)="bookingSelected.emit(booking)"><time>{{ booking.startTime | time12:language() }}</time><b>{{ booking.customer?.fullName }}</b><small>{{ statusLabel(booking.status) | translate }}</small></button>}
+            @empty {<p class="empty">{{ (kind === 'reminders' ? 'no_memo_reminders' : 'dashboard_v2_no_bookings_for_this_day') | translate }}</p>}
+            @if (kind === 'bookings') {<button class="add" (click)="addBooking.emit(day)">+ {{ 'new_manual_booking' | translate }}</button>}
           </section>
         }
       </div>

@@ -1,3 +1,4 @@
+import { PopoverModule } from 'primeng/popover';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LayoutDashbordRoutingModule } from './layout-dashbord-routing-module';
@@ -60,6 +61,7 @@ import { CasesCalendar } from './cases-calendar/cases-calendar';
 import { ConsultantReminders } from './consultant-reminders/consultant-reminders';
 import { SigningDocuments } from './signing-documents/signing-documents';
 import { SigningDocumentEditor } from './signing-documents/signing-document-editor/signing-document-editor';
+import { PaymentHistory } from './financials/payment-history/payment-history';
 import { Financials } from './financials/financials';
 import { ContractPaymentsDialog } from './contract-payments-dialog/contract-payments-dialog';
 import { ConsultingList } from './financials/consulting-list/consulting-list';
@@ -131,6 +133,7 @@ import { FollowUpReport } from './follow-up-report/follow-up-report';
     SigningDocuments,
     SigningDocumentEditor,
     Financials,
+    PaymentHistory,
     ContractPaymentsDialog,
     ConsultingList,
     FormConsulting,
@@ -145,6 +148,7 @@ import { FollowUpReport } from './follow-up-report/follow-up-report';
     BroadcastHistory,
   ],
   imports: [
+    PopoverModule,
     DashboardMetrics,
     MobileCaseCard,
     DashIcon,

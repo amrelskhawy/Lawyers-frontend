@@ -126,7 +126,7 @@ export class FormUser implements OnChanges {
       nameAr:   [u?.nameAr ?? '', Validators.required],
       nameEn:   [u?.nameEn ?? ''],
       email:    [u?.email ?? '', [Validators.required, Validators.email]],
-      password: ['', this.isEdit ? [] : [Validators.required, Validators.minLength(6)]],
+      password: ['', this.isEdit ? [Validators.minLength(6)] : [Validators.required, Validators.minLength(6)]],
       phone:    [detected.localNumber],
       location: [u?.location ?? ''],
       picture:  [u?.picture ?? ''],
@@ -140,7 +140,8 @@ export class FormUser implements OnChanges {
   }
 
   submit() {
-    if (this.form.invalid || this.saving()) return;
+    if (this.saving() || this.uploadingImage()) return;
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.saving.set(true);
     this.error.set('');
 

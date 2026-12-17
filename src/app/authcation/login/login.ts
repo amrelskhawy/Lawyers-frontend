@@ -2,6 +2,7 @@ import { Component, ElementRef, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Data } from '../../core/Servies/data';
 import { Router } from '@angular/router';
+import { Auth } from '../../core/Servies/auth';
 
 /** localStorage key for the "remember me" email convenience feature. */
 const REMEMBERED_EMAIL_KEY = 'login_remembered_email';
@@ -28,6 +29,7 @@ export class Login implements OnInit {
     private FB: FormBuilder,
     private Data: Data,
     private router: Router,
+    private auth: Auth,
     private host: ElementRef<HTMLElement>,
   ) {}
 
@@ -63,8 +65,7 @@ export class Login implements OnInit {
 
     this.Data.post('auth/login', { email, password }).subscribe((res: any) => {
       this.Form().reset();
-      sessionStorage.setItem('token', res.data.token);
-      sessionStorage.setItem('user', JSON.stringify(res.data.user));
+      this.auth.setSession(res.data.token, res.data.user);
 
       if (res.data.user.role === 'LAWYER' || res.data.user.role === 'CONSULTANT') {
         this.router.navigate(['/dashboard/content/client-cases']);

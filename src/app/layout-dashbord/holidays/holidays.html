@@ -1,6 +1,10 @@
+<ng-template #dateCell let-item>{{ item.date | date:'d MMMM y':'+0300':'ar' }}</ng-template>
+<ng-template #typeCell let-item><span class="holiday-badge" [class.partial]="!item.isFullDay">{{ (item.isFullDay ? 'dashboard_v2_holiday_full_day' : 'dashboard_v2_holiday_period') | translate }}</span></ng-template>
+<ng-template #periodCell let-item><span class="holiday-period">@if (item.isFullDay) { — } @else {{{ item.startTime | time12:'ar' }} – {{ item.endTime | time12:'ar' }}}</span></ng-template>
 <ng-template #actions let-item let-onDelete="delete">
   <div class="action-btn">
-    <button [attr.aria-label]="'delete'|translate" (click)="onDelete(item)" class="delete-btn"><i class="fa-solid fa-trash"></i></button>
+    <button type="button" [attr.aria-label]="'edit' | translate" (click)="onEdit(item)"><app-dash-icon name="edit" [size]="16" /></button>
+    <button [attr.aria-label]="'delete'|translate" (click)="onDelete(item)" class="delete-btn"><app-dash-icon name="delete-02" [size]="16" /></button>
   </div>
 </ng-template>
 
@@ -10,11 +14,17 @@
   bulkDeleteEndpoint="holidays/many"
   [columns]="columns"
   [searchFields]="searchFields"
-  [selectable]="true"
+  [selectable]="false"
+  [showAddButton]="false"
+  pageTitle="dashboard_v2_holidays_title"
+  [pageSubtitle]="'dashboard_v2_holidays_description' | translate"
+  [searchPlaceholder]="'dashboard_v2_holidays_search' | translate"
+  [extraParams]="filters()"
+  [columnTemplates]="{ date: dateCell, isFullDay: typeCell, period: periodCell }"
   [actionsTemplate]="actions"
-  (addNew)="visibelform.set(true)"
+  (addNew)="onAdd()"
   (metaLoaded)="summary.set($event?.['summary'] ?? null)">
-  <div crudSummary>
+  <ng-container crudSummary>
     @if (preview) {
       <app-dashboard-metrics asset="holiday" [loading]="summary() === null" [cards]="[
         { label: 'dashboard_v2_holidays_total', value: summary()?.total ?? null },
@@ -22,7 +32,11 @@
         { label: 'dashboard_v2_holidays_partial', value: summary()?.partialDay ?? null }
       ]" />
     }
-  </div>
-
-  <app-form-holdays (ResponseSuccess)="onHandelResponseSuccess()" [(visible)]="visibelform"></app-form-holdays>
+  </ng-container>
+  <ng-container crudFilters>
+    <label class="filter-pill"><input type="date" [attr.aria-label]="'Date' | translate" (change)="setDate($any($event.target).value)" /></label>
+    <label class="filter-pill"><select [attr.aria-label]="'dashboard_v2_holiday_type' | translate" [value]="activeTab()" (change)="setTab($any($event.target).value)"><option value="all">{{ 'dashboard_v2_holiday_type' | translate }}</option><option value="full">{{ 'dashboard_v2_holiday_full_day' | translate }}</option><option value="partial">{{ 'dashboard_v2_holiday_period' | translate }}</option></select><app-dash-icon class="chevron" name="arrow-down-01" [size]="18" /></label>
+    <button type="button" class="add-button" (click)="onAdd()">{{ 'dashboard_v2_add_holiday_title' | translate }}<app-dash-icon name="add-01" [size]="24" /></button></ng-container>
+  <p class="holiday-impact" crudTableFooter>{{ 'dashboard_v2_holiday_unspecified_hint' | translate }}</p>
+  <app-form-holdays [objdata]="selectedHoliday()" (ResponseSuccess)="onHandelResponseSuccess()" [visible]="visibelform()" (visibleChange)="visibelform.set($event); !$event && selectedHoliday.set(null)"></app-form-holdays>
 </app-dashboard-crud-page>

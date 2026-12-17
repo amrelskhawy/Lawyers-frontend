@@ -11,7 +11,7 @@ import {
 } from '../../core/Models/case.model';
 import { Data } from '../../core/Servies/data';
 import { format12h } from '../../core/utils/time-format';
-import { CalendarGrid, CalendarSystem, DayCell, MonthGrid, canonicalHijri } from './calendar-grid';
+import { CalendarGrid, CalendarSystem, DayCell, MonthGrid, canonicalHijri, popupPosition } from './calendar-grid';
 import { CalendarView, WEEKDAY_NAMES_AR } from './hijri-calendar';
 
 /** A case session, shaped for the calendar's chips, cards and details pop-up. */
@@ -236,10 +236,8 @@ export class CasesCalendar implements OnInit {
   // ── Session details pop-up ───────────────────────────────────────────────
   openSession(session: CalendarSession, event: MouseEvent): void {
     event.stopPropagation();
-    const at = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const left = at.left - POPUP_WIDTH - 8 >= 8 ? at.left - POPUP_WIDTH - 8 : Math.min(at.right + 8, innerWidth - POPUP_WIDTH - 8);
-    const top = Math.max(8, Math.min(at.top - 40, innerHeight - POPUP_HEIGHT - 8));
-    this.openedAt.set({ top, left });
+    const trigger = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.openedAt.set(popupPosition(trigger, POPUP_WIDTH, POPUP_HEIGHT));
     this.opened.set(session);
   }
 

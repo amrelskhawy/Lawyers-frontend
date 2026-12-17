@@ -12,6 +12,7 @@ import { ArticleCategory, ArticleStatus, IArticle } from '../../core/Models/arti
  */
 @Component({
   selector: 'app-articles',
+  host: { '[class.news-list]': "category === 'NEWS'" },
   standalone: false,
   templateUrl: './articles.html',
   styleUrl: './articles.scss',

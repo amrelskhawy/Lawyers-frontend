@@ -1,25 +1,23 @@
 <p-dialog
-  maskStyleClass="backdrop-blur-sm"
+  maskStyleClass="figma-modal-mask article-modal-mask"
   [(visible)]="visible"
   (onHide)="onClose()"
   [modal]="true"
   [baseZIndex]="10000"
-  styleClass="modern-modal"
-  [style]="{ width: '95vw', maxWidth: '900px' }"
+  styleClass="figma-modal article-modal"
+  [style]="{ width: '710px', maxWidth: 'calc(100vw - 32px)' }"
 >
   <ng-template pTemplate="headless">
-    <div class="Header-Popup-Task">
-      <div>
-        <h3>{{ section.manageTitle | translate }}</h3>
-        <p>{{ (editing() ? section.edit : section.add) | translate }}</p>
-      </div>
-
-      <img height="100" width="100" src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="header-logo" />
-    </div>
+    <header class="article-form-head">
+      <span class="article-head-icon"><span><img src="/assets/dashboard/forms/article-empty.png" alt="" /></span></span>
+      <div><h2>{{ (editing() ? section.edit : section.add) | translate }}</h2><p>{{ (category === 'NEWS' ? 'dashboard_v2_news_form_description' : 'dashboard_v2_article_form_description') | translate }}</p></div>
+      <button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button>
+    </header>
 
     <div class="content-form">
       <form [formGroup]="Form()" (ngSubmit)="onSubmit()">
 
+          <label class="Group"><span>{{ 'article_excerpt' | translate }}</span><textarea rows="2" formControlName="excerpt" class="task-textarea" [placeholder]="'article_excerpt_placeholder' | translate"></textarea></label>
         <!-- Cover image — the picture that fronts the article card and page -->
         <div class="Group">
           <label>{{ 'article_cover' | translate }}</label>
@@ -28,13 +26,14 @@
           <div class="cover-upload" [class.busy]="uploadingCover()" role="button" tabindex="0"
                [attr.aria-label]="'article_cover_upload' | translate"
                (click)="!uploadingCover() && coverInput.click()"
-               (keydown.enter)="!uploadingCover() && coverInput.click()">
+               (keydown.enter)="!uploadingCover() && coverInput.click()"
+               (keydown.space)="$event.preventDefault(); !uploadingCover() && coverInput.click()">
             @if (getControlName('coverImage')?.value) {
               <img [src]="getControlName('coverImage')?.value" alt="" />
             } @else {
               <div class="cover-placeholder">
-                <i class="fa-solid" [ngClass]="uploadingCover() ? 'fa-spinner fa-spin' : 'fa-image'"></i>
-                <span>{{ 'article_cover_upload' | translate }}</span>
+                <app-dash-icon name="upload-01" [size]="26" />
+                <span>{{ 'dashboard_v2_cover_upload' | translate }}</span><small>{{ 'dashboard_v2_cover_limit' | translate }}</small>
               </div>
             }
           </div>
@@ -46,30 +45,13 @@
           }
         </div>
 
-        <div class="Group">
-          <label>{{ 'article_title' | translate }}</label>
-          <input type="text" pInputText formControlName="title" [style]="{ width: '100%' }" />
-          <div class="wrapper-error">
-            <small class="error-message" *ngIf="getControlName('title')?.invalid && getControlName('title')?.touched">
-              {{ 'filed_reqierd' | translate }}
-            </small>
-          </div>
+        <div class="title-fields">
+          <label class="Group"><span>{{ 'article_title' | translate }}</span><input type="text" formControlName="title" [placeholder]="'article_title' | translate" />
+            @if (getControlName('title')?.invalid && getControlName('title')?.touched) {<small class="error-message">{{ 'filed_reqierd' | translate }}</small>}
+          </label>
+          <label class="Group"><span>{{ 'article_slug' | translate }}</span><input type="text" formControlName="slug" [placeholder]="'article_slug_placeholder' | translate" /></label>
         </div>
-
-        @if (section.advancedFields) {
-        <div class="Group">
-          <label>{{ 'article_slug' | translate }}</label>
-          <input type="text" pInputText formControlName="slug" [style]="{ width: '100%' }"
-                 placeholder="{{ 'article_slug_placeholder' | translate }}" />
-          <small class="hint">{{ 'article_slug_hint' | translate }}</small>
-        </div>
-
-        <div class="Group">
-          <label>{{ 'article_excerpt' | translate }}</label>
-          <textarea rows="2" formControlName="excerpt" class="task-textarea"
-                    placeholder="{{ 'article_excerpt_placeholder' | translate }}"></textarea>
-        </div>
-        }
+        <small class="hint slug-hint">{{ 'article_slug_hint' | translate }}</small>
 
         <!-- Body — fonts, sizes, colours, alignment and inline images -->
         <div class="Group">
@@ -80,7 +62,7 @@
           <input #bodyVideoInput type="file" accept="video/*" hidden (change)="onBodyVideoSelected($event)" />
 
           <div #richEditorWrap class="rich-editor-wrap" [class.busy]="uploadingBodyImage() || uploadingBodyVideo()">
-            <p-editor formControlName="content" [style]="{ height: '340px' }" (onEditorInit)="onEditorInit($event)">
+            <p-editor formControlName="content" [style]="{ height: '244px' }" (onEditorInit)="onEditorInit($event)">
               <ng-template pTemplate="header">
                 <span class="ql-formats">
                   <select class="ql-font"></select>
@@ -150,9 +132,7 @@
         -->
         <details class="Group seo-panel">
           <summary>
-            <i class="fa-solid fa-magnifying-glass-chart"></i>
-            {{ 'article_seo_section' | translate }}
-            <span class="seo-hint">{{ 'article_seo_optional' | translate }}</span>
+            <span class="seo-summary-copy"><span>{{ 'article_seo_section' | translate }}</span><span class="seo-hint">{{ 'article_seo_optional' | translate }}</span></span><app-dash-icon name="arrow-down-01" [size]="18" />
           </summary>
 
           <div class="Group">
@@ -192,21 +172,12 @@
         }
 
         <div class="Group form-actions">
-          <button class="btn-submit" type="submit" [disabled]="saving()">
-            {{ (getControlName('status')?.value === 'PUBLISHED' ? 'article_save_published' : 'article_save_draft') | translate }}
-          </button>
-
-          @if (getControlName('status')?.value !== 'PUBLISHED') {
-            <button class="btn-publish" type="button" [disabled]="saving()" (click)="onPublish()">
-              <i class="fa-solid fa-upload"></i> {{ 'article_publish' | translate }}
-            </button>
-          }
+          @if (getControlName('status')?.value !== 'PUBLISHED') {<button class="btn-publish" type="button" [disabled]="saving() || uploadingCover() || uploadingBodyImage() || uploadingBodyVideo()" (click)="onPublish()">{{ 'article_publish' | translate }}</button>}
+          <button class="btn-submit" [class.published]="getControlName('status')?.value === 'PUBLISHED'" type="submit" [disabled]="saving() || uploadingCover() || uploadingBodyImage() || uploadingBodyVideo()">{{ (getControlName('status')?.value === 'PUBLISHED' ? 'article_save_published' : 'article_save_draft') | translate }}</button>
         </div>
       </form>
 
-      <button type="button" class="btn-close-dilog" (click)="closeDialog()">
-        {{ 'close' | translate }}
-      </button>
+
     </div>
   </ng-template>
 </p-dialog>

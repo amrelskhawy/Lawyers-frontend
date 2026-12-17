@@ -1,264 +1,39 @@
-@use "../../glopalstyles.scss";
+@use '../../figma-dialog' as dialog;
+@include dialog.figma-dialog;
 
-// Variables
-$primary-navy: #1a2b4b;
-$accent-gold: #c5a059;
-$error-red: #ef4444;
-$gray-border: #e2e8f0;
-$gray-text: #64748b;
-$white: #ffffff;
-
-.modern-form-container {
-  display: flex;
-  flex-direction: column;
-  background-color: $white;
-  overflow: hidden;
-  font-family: inherit; // Match site font
-  max-height: 70vh;
-
-  .form-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: $primary-navy;
-    padding: 1.5rem;
-    color: $white;
-    position: relative;
-
-    .header-content {
-      h3 {
-        margin: 0;
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: $accent-gold;
-        margin-bottom: 0.25rem;
-      }
-
-      .subtitle {
-        margin: 0;
-        font-size: 0.85rem;
-        opacity: 0.8;
-      }
-    }
-
-    .header-logo {
-      height: 40px;
-      width: auto;
-    }
-
-    .close-icon-btn {
-      position: absolute;
-      top: 1rem;
-      right: 1rem; // Adjust for RTL if needed, usually looks good in corner
-      background: rgba(255, 255, 255, 0.1);
-      border: none;
-      color: $white;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s;
-
-      :host-context([dir="rtl"]) & {
-        right: auto;
-        left: 1rem;
-      }
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.2);
-        transform: rotate(90deg);
-      }
-    }
-  }
-
-  .form-body {
-    padding: 1.5rem; // comfortable padding
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    overflow-y: auto; // This makes it scrollable
-    flex: 1; // Takes remaining height
-    min-height: 0; // Fix for flexbox scrolling
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-
-    @media (max-width: 600px) {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .inputs-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding-bottom: 5rem;
-  }
-
-  .input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-
-    label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: $primary-navy;
-    }
-
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-
-      .input-icon {
-        position: absolute;
-        left: 1rem; // Valid for LTR, check RTL below
-        color: $accent-gold;
-        font-size: 1rem;
-        pointer-events: none;
-      }
-
-      // RTL Adjustment if the page is RTL
-      :host-context([dir="rtl"]) & .input-icon {
-        left: auto;
-        right: 1rem;
-      }
-
-      input,
-      textarea {
-        width: 100%;
-        padding: 0.75rem 1rem 0.75rem 2.8rem; // Left padding for icon
-        border: 1px solid $gray-border;
-        border-radius: 12px;
-        font-size: 0.95rem;
-        transition: all 0.3s ease;
-        background-color: #f8fafc;
-        font-family: inherit; // Match site font explicitly
-
-        &:focus {
-          outline: none;
-          border-color: $accent-gold;
-          box-shadow: 0 0 0 3px rgba($accent-gold, 0.1);
-          background-color: $white;
-        }
-
-        &::placeholder {
-          color: #cbd5e1;
-        }
-      }
-
-      // RTL padding adjustment
-      :host-context([dir="rtl"]) & input,
-      :host-context([dir="rtl"]) & textarea {
-        padding: 0.75rem 3rem 0.75rem 1rem;
-      }
-
-      &.textarea-wrapper {
-        align-items: flex-start;
-
-        .input-icon {
-          top: 1rem;
-        }
-      }
-
-      .currency-suffix {
-        position: absolute;
-        right: 1rem;
-        color: $gray-text;
-        font-weight: 600;
-        font-size: 0.85rem;
-        pointer-events: none;
-      }
-
-      :host-context([dir="rtl"]) & .currency-suffix {
-        right: auto;
-        left: 1rem;
-      }
-    }
-
-    .error-msg {
-      color: $error-red;
-      font-size: 0.8rem;
-    }
-
-    .hint-msg {
-      color: $gray-text;
-      font-size: 0.8rem;
-    }
-  }
-
-  .category-selected,
-  .category-option {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-
-
-  .form-actions {
-    margin-top: auto; // Push to bottom if content is short
-    display: flex;
-    justify-content: flex-end;
-    gap: 1rem;
-    padding: 1rem 1.5rem;
-    border-top: 1px solid $gray-border;
-    background: $white;
-    position: absolute;
-    bottom: 0;
-    z-index: 10;
-    width: 100%;
-    left: 0;
-
-    button {
-      padding: 0.75rem 2rem;
-      border-radius: 50px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: all 0.3s;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-
-      &.btn-secondary {
-        background: transparent;
-        border: 1px solid $primary-navy;
-        color: $primary-navy;
-
-        &:hover {
-          background: rgba($primary-navy, 0.05);
-        }
-      }
-
-      &.btn-primary {
-        background: linear-gradient(135deg, $accent-gold 0%, darken($accent-gold, 15%) 100%);
-        border: none;
-        color: $white;
-        box-shadow: 0 4px 15px rgba($accent-gold, 0.4);
-
-        &:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba($accent-gold, 0.6);
-        }
-      }
-    }
-  }
-}
-
-// Global override for dialog (needs ::ng-deep usually if encapsulation is engaged)
-::ng-deep .modern-modal .p-dialog-content {
-  padding: 0 !important;
-  border-radius: 16px;
-}
-
-::ng-deep .modern-modal .p-dialog-header {
-  display: none; // We used our own header
+.form-head { border-bottom: 0; }
+.head-icon { background: #e6f4ec; }
+.head-icon img { width: 42px; height: 38px; object-fit: cover; }
+.form-body { padding-top: 8px; padding-bottom: 24px; gap: 16px; }
+.field-row { gap: 24px; }
+.label { font-size: 14px; }
+.control { padding-inline: 14px; border-color: #6b7280; border-radius: 10px; }
+textarea.control { height: 100px; min-height: 100px; padding: 14px; resize: vertical; }
+:host ::ng-deep .service-modal .p-select.control { border-color: #6b7280; }
+.price-input { position: relative; }
+.price-input input { padding-inline-end: 48px; }
+.currency { position: absolute; inset-inline-end: 14px; top: 11px; color: #6b7280; font-size: 14px; }
+.category-hint { margin: 0; color: #6b7280; font-size: 12px; line-height: 18px; }
+.switch-cards { display: flex; gap: 16px; }
+.switch-card { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; height: 100px; padding: 12px; background: #f8f9fa; border-radius: 10px; cursor: pointer; }
+.switch-card > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.switch-card b { font-size: 14px; font-weight: 600; line-height: 21px; }
+.switch-card small { font-size: 11px; line-height: 16.5px; color: #6b7280; }
+.service-switch { appearance: none; width: 36px; height: 20px; flex-shrink: 0; position: relative; margin: 0; background: #c9ced4; border: 0; border-radius: 10px; cursor: pointer; }
+.service-switch::after { content: ''; position: absolute; width: 16px; height: 16px; top: 2px; right: 2px; border-radius: 50%; background: #fff; }
+.service-switch:checked { background: #1f6b45; }
+.service-switch:checked::after { right: 18px; }
+.form-actions { border-top: 0; }
+@media(max-width:600px) { .switch-cards { flex-direction: column; } .switch-card { flex: auto; } }
+.mobile-form-brand { display: none; }
+@media(max-width:767px) {
+  :host ::ng-deep .service-modal-mask { padding: 0; background: #f8f9fa; }
+  :host ::ng-deep .service-modal.p-dialog { position: fixed; inset: 0; width: 100vw !important; max-width: none !important; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; overflow: auto; box-shadow: none; background: #f8f9fa; }
+  .figma-form { display: block; height: auto; max-height: none; background: #f8f9fa; }
+  .mobile-form-brand { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 16px; height: 104px; padding: 16px; box-sizing: border-box; }
+  .mobile-form-brand button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; }.mobile-form-brand button img { display: block; }.mobile-form-logo { width: 72px; height: 60px; object-fit: contain; }
+  .form-head { min-height: 66px; padding: 0 16px 20px; }.form-head .head-icon,.form-head .close { display: none; }.head-text h2 { font-size: 22px; line-height: 32px; }.head-text p { color: #6b7280; font-size: 13px; line-height: 21px; }
+  .form-body { margin: 0 16px 24px; padding: 16px; gap: 24px; overflow: visible; border: 1px solid #dde0e5; border-radius: 16px; background: #fff; }.field-row { flex-direction: column; gap: 24px; }.control { border-color: #dde0e5; height: 44px; font-size: 14px; }.label { font-size: 14px; font-weight: 600; }:host ::ng-deep .service-modal .p-select.control { border-color: #dde0e5; }
+  .switch-cards { padding: 14px; flex-direction: column; gap: 20px; border-radius: 14px; background: #f8f9fa; }.switch-card { height: auto; flex: auto; padding: 0; border-radius: 0; background: transparent; }.switch-card b { font-size: 13px; }.switch-card small { font-size: 11px; line-height: 18px; }
+  .form-actions { padding: 16px; gap: 16px; min-height: 76px; border-top: 1px solid #dde0e5; background: #fff; }.form-actions .btn-primary { flex: 1; }.form-actions .btn-secondary { flex: 0 0 96px; }.form-actions button { font-size: 14px; height: 44px; }
 }

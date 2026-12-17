@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthGurade, roleGuard } from './auth-guard';
+import { Auth } from '../Servies/auth';
+import { AuthGurade, roleGuard, guestGuard } from './auth-guard';
 
 describe('dashboard route permissions', () => {
   let router: { navigate: jasmine.Spy };
@@ -35,5 +36,34 @@ describe('dashboard route permissions', () => {
   it('rejects malformed tokens without throwing', () => {
     sessionStorage.setItem('token', 'invalid');
     expect(new AuthGurade(router as any).canActivate()).toBeFalse();
+  });
+});
+
+describe('returning to login with an existing session', () => {
+  afterEach(() => sessionStorage.clear());
+
+  for (const role of ['ADMIN', 'LAWYER', 'CONSULTANT']) {
+    it(`restores ${role} and redirects to the appropriate dashboard`, () => {
+      sessionStorage.setItem('token', `e30.${btoa(JSON.stringify({ exp: Date.now() / 1000 + 3600 }))}.test`);
+      sessionStorage.setItem('user', JSON.stringify({ id: 'user-1', role }));
+      const router = { createUrlTree: jasmine.createSpy().and.returnValue('dashboard-tree') };
+      TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), { provide: Router, useValue: router }] });
+      expect(TestBed.inject(Auth).currentUser().id).toBe('user-1');
+      expect(TestBed.runInInjectionContext(() => guestGuard({} as any, {} as any))).toBe('dashboard-tree' as any);
+      expect(router.createUrlTree).toHaveBeenCalledWith([
+        role === 'ADMIN' ? '/dashboard/content' : '/dashboard/content/client-cases',
+      ]);
+      expect(sessionStorage.getItem('token')).not.toBeNull();
+    });
+  }
+
+  it('allows guests to open login and updates user state immediately after login', () => {
+    sessionStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), { provide: Router, useValue: {} }] });
+    expect(TestBed.runInInjectionContext(() => guestGuard({} as any, {} as any))).toBeTrue();
+    const auth = TestBed.inject(Auth);
+    auth.setSession('token', { id: 'new-user', role: 'ADMIN' });
+    expect(auth.currentUser().id).toBe('new-user');
+    expect(JSON.parse(sessionStorage.getItem('user')!).id).toBe('new-user');
   });
 });

@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Data } from '../../core/Servies/data';
 import {
   ICasePaymentContract,
+  IContractPayment,
   IContractPaymentsSummary,
 } from '../../core/Models/financials.model';
 import { toIsoCalendarDate } from '../../core/utils/date-format';
@@ -39,6 +40,7 @@ export class ContractPaymentsDialog implements OnChanges {
   /** Open on a case — its contracts are resolved, and picked between if several. */
   @Input() caseId: string | null = null;
   @Input() currency = 'SAR';
+  @Input() editingPayment: IContractPayment | null = null;
   /** Lists the recorded payments under the form; the case file has its own table, so it turns this off. */
   @Input() showHistory = true;
   /** Shown in the remaining-balance line ("القضية ٤٤٧١ · …"). */
@@ -69,7 +71,7 @@ export class ContractPaymentsDialog implements OnChanges {
     const s = this.summary();
     if (!s) return 0;
     const typed = Number(this.form.get('amount')?.value) || 0;
-    return Math.round((s.remaining - typed) * 100) / 100;
+    return Math.round((s.remaining + (this.editingPayment ? Number(this.editingPayment.amount) : 0) - typed) * 100) / 100;
   }
 
   /**
@@ -125,6 +127,7 @@ export class ContractPaymentsDialog implements OnChanges {
       .subscribe({
         next: (res) => {
           this.summary.set(res.data);
+          if (this.editingPayment) this.form.patchValue({ amount: Number(this.editingPayment.amount), paidAt: new Date(this.editingPayment.paidAt.slice(0,10) + 'T12:00:00'), note: this.editingPayment.note ?? '' });
           this.loading.set(false);
         },
         error: () => {
@@ -171,11 +174,10 @@ export class ContractPaymentsDialog implements OnChanges {
 
     this.saving.set(true);
     this.error.set('');
-    this.data
-      .post<{ data: IContractPaymentsSummary }>(
-        `lawyer-fees-contracts/${contractId}/payments`,
-        body,
-      )
+    const request = this.editingPayment
+      ? this.data.patch<{ data: IContractPaymentsSummary }>(`lawyer-fees-contracts/${contractId}/payments/${this.editingPayment.id}`, { amount: Number(v.amount), paidAt, note: v.note?.trim() || null })
+      : this.data.post<{ data: IContractPaymentsSummary }>(`lawyer-fees-contracts/${contractId}/payments`, body);
+    request
       .subscribe({
         next: (res) => {
           this.summary.set(res.data);

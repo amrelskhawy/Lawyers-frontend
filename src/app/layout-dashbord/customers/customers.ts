@@ -66,12 +66,12 @@ export class Customers implements OnInit {
   ngOnInit() {
     // Column widths from Figma 247:12720 (1101px table).
     this.columns = [
-      { key: 'الاسم الكامل', value: 'fullName', minWidth: '140px' },
-      { key: 'عدد القضايا', value: 'casesCount', sortable: false, minWidth: '175px' },
-      { key: 'رقم الهاتف', value: 'phone', minWidth: '175px' },
-      { key: 'البريد الإلكتروني', value: 'email', minWidth: '184px' },
+      { key: 'الاسم الكامل', value: 'fullName', minWidth: '150px' },
+      { key: 'عدد القضايا', value: 'casesCount', sortable: false, minWidth: '110px' },
+      { key: 'رقم الهاتف', value: 'phone', minWidth: '150px' },
+      { key: 'البريد الإلكتروني', value: 'email', minWidth: '140px' },
       { key: 'المدينة', value: 'location', minWidth: '75px' },
-      { key: 'تاريخ الإنشاء', value: 'createdAt', minWidth: '150px' },
+      { key: 'تاريخ الإنشاء', value: 'createdAt', minWidth: '130px' },
     ];
     this.api.get<{ data: string[] }>('customers/locations').subscribe({ next: res => this.cities.set(res.data ?? []) });
   }

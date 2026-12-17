@@ -1,115 +1,31 @@
-<p-dialog maskStyleClass="backdrop-blur-sm" [(visible)]="visible" (onHide)="onClose()" [modal]="true"
-  [baseZIndex]="10000" styleClass="modern-modal" [style]="{ width: '90vw', maxWidth: '550px' }">
-
+<p-dialog [(visible)]="visible" (onHide)="onClose()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
+  styleClass="figma-modal holiday-modal" maskStyleClass="figma-modal-mask holiday-modal-mask" [style]="{ width: '560px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
-    <div class="modern-form-container">
-
-      <!-- Header -->
-      <div class="form-header">
-        <div class="header-content">
-          <h3>{{ 'add_day_holiday' | translate }}</h3>
-          <p class="subtitle">{{"ADD_HOLIDAY_DESC"|translate}}</p>
-        </div>
-        <img src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="header-logo" />
-        <button class="close-icon-btn" (click)="closeDialog()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+    <form class="holiday-form" [formGroup]="Form()" (ngSubmit)="onSubmitData()" novalidate>
+      <header class="form-head"><h2>{{ (editing() ? 'dashboard_v2_edit_holiday_title' : 'dashboard_v2_add_holiday_title') | translate }}</h2><button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'Close_Menu' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button></header>
+      <p class="description">{{ 'dashboard_v2_holiday_description' | translate }}</p>
+      <label class="field"><span class="label">{{ 'dashboard_v2_holiday_name' | translate }} *</span><input class="control" formControlName="name" [placeholder]="'dashboard_v2_holiday_name' | translate" />
+        @if (getControlName('name')?.invalid && getControlName('name')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
+      </label>
+      <div class="field"><label class="label" for="holiday-date">{{ 'Date' | translate }} *</label><p-datepicker inputId="holiday-date" formControlName="date" appendTo="body" dateFormat="dd/mm/yy" [placeholder]="'dashboard_v2_choose_date' | translate" />
+        @if (getControlName('date')?.invalid && getControlName('date')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
       </div>
-
-      <!-- Form -->
-      <form [formGroup]="Form()" (ngSubmit)="onSubmitData()" class="form-body">
-        <div class="inputs-wrapper">
-
-          <div class="form-grid">
-            <!-- Date -->
-            <div class="input-group">
-              <label>{{ 'Date' | translate }}</label>
-              <div class="input-wrapper date-picker-modern">
-                <p-datepicker appendTo="body" formControlName="date" [style]="{ width: '100%' }"
-                  placeholder="{{ 'Date' | translate }}" showIcon iconDisplay="input" />
-              </div>
-              <small class="error-msg" *ngIf="getControlName('date')?.invalid && getControlName('date')?.touched">
-                {{ 'filed_reqierd' | translate }}
-              </small>
-            </div>
-
-            <!-- Name -->
-            <div class="input-group">
-              <label>{{ 'name' | translate }}</label>
-              <div class="input-wrapper">
-                <i class="fa-regular fa-signature input-icon"></i>
-                <input formControlName="name" placeholder="{{ 'name' | translate }}" type="text" />
-              </div>
-              <small class="error-msg" *ngIf="getControlName('name')?.invalid && getControlName('name')?.touched">
-                {{ 'filed_reqierd' | translate }}
-              </small>
-            </div>
+      <div class="field holiday-type"><span class="label" id="holiday-type-label">{{ 'dashboard_v2_holiday_type' | translate }} *</span><div class="type-options" role="group" aria-labelledby="holiday-type-label">
+        <button type="button" [class.active]="Form().get('isFullDay')?.value" [attr.aria-pressed]="!!Form().get('isFullDay')?.value" (click)="Form().get('isFullDay')?.setValue(true)">{{ 'dashboard_v2_holiday_full_day' | translate }}</button>
+        <button type="button" [class.active]="!Form().get('isFullDay')?.value" [attr.aria-pressed]="!Form().get('isFullDay')?.value" (click)="Form().get('isFullDay')?.setValue(false)">{{ 'dashboard_v2_holiday_period' | translate }}</button>
+      </div></div>
+      @if (Form().get('isFullDay')?.value) {<p class="full-day-hint">{{ 'dashboard_v2_holiday_full_day_hint' | translate }}</p>} @else {
+        <div class="field-row dates">
+          <div class="field"><label class="label" for="holiday-start">{{ 'from' | translate }} *</label><p-datepicker inputId="holiday-start" formControlName="startTime" appendTo="body" [timeOnly]="true" hourFormat="12" placeholder="00:00" />
+            @if (getControlName('startTime')?.invalid && getControlName('startTime')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
           </div>
-
-          <!-- Full Day Toggle -->
-          <div class="input-group full-day-toggle-card">
-            <div class="toggle-content">
-              <div class="toggle-icon-bg">
-                <i class="fa-regular fa-clock"></i>
-              </div>
-              <div class="toggle-text">
-                <label>{{ 'full_day' | translate }}</label>
-                <span>{{ 'full_day_desc' | translate }}</span>
-              </div>
-            </div>
-            <p-toggleswitch formControlName="isFullDay" [ariaLabel]="'dashboard_v2_holidays_full' | translate"></p-toggleswitch>
+          <div class="field"><label class="label" for="holiday-end">{{ 'to' | translate }} *</label><p-datepicker inputId="holiday-end" formControlName="endTime" appendTo="body" [timeOnly]="true" hourFormat="12" placeholder="00:00" />
+            @if (getControlName('endTime')?.invalid && getControlName('endTime')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
           </div>
-
-          <div class="input-group full-day-toggle-card">
-            <div class="toggle-text"><label>{{ 'dashboard_v2_block_bookings' | translate }}</label><span>{{ 'dashboard_v2_holiday_conflict_hint' | translate }}</span></div>
-            <p-toggleswitch formControlName="blocksBookings" [ariaLabel]="'dashboard_v2_block_bookings' | translate" />
-          </div>
-          <!-- Time pickers -->
-          <ng-container *ngIf="!Form().get('isFullDay')?.value">
-            <div class="form-grid slide-down">
-              <!-- From Time -->
-              <div class="input-group">
-                <label>{{"from"|translate}}</label>
-                <div class="input-wrapper date-picker-modern">
-                  <p-datepicker formControlName="startTime" placeholder="00:00" appendTo="body"
-                    [style]="{ width: '100%' }" [timeOnly]="true" hourFormat="12">
-                  </p-datepicker>
-                </div>
-                <small class="error-msg"
-                  *ngIf="getControlName('startTime')?.invalid && getControlName('startTime')?.touched">
-                  {{ 'filed_reqierd' | translate }}
-                </small>
-              </div>
-
-              <!-- To Time -->
-              <div class="input-group">
-                <label>{{"to"|translate}}</label>
-                <div class="input-wrapper date-picker-modern">
-                  <p-datepicker placeholder="00:00" appendTo="body" [style]="{ width: '100%' }"
-                    formControlName="endTime" [timeOnly]="true" hourFormat="12">
-                  </p-datepicker>
-                </div>
-                <small class="error-msg"
-                  *ngIf="getControlName('endTime')?.invalid && getControlName('endTime')?.touched">
-                  {{ 'filed_reqierd' | translate }}
-                </small>
-              </div>
-            </div>
-          </ng-container>
-
         </div>
-
-        <!-- Actions -->
-        <div class="form-actions">
-          <button type="button" class="btn-secondary" (click)="closeDialog()">
-            {{ 'close' | translate }}
-          </button>
-          <button type="submit" class="btn-primary">
-            {{ 'submit' | translate }} <i class="fa-solid fa-share"></i>
-          </button>
-        </div>
-
-      </form>
-    </div>
+      }
+      <section class="booking-impact"><h3>{{ 'dashboard_v2_holiday_booking_impact' | translate }}</h3><label><span>{{ 'dashboard_v2_block_bookings' | translate }}</span><input class="booking-switch" type="checkbox" formControlName="blocksBookings" /></label><p>{{ 'dashboard_v2_holiday_conflict_hint' | translate }}</p></section>
+      <footer class="form-actions"><button type="submit" class="btn-primary" [disabled]="submitting()">{{ 'dashboard_v2_save_holiday' | translate }}</button><button type="button" class="btn-secondary" (click)="closeDialog()">{{ 'cancel' | translate }}</button></footer>
+    </form>
   </ng-template>
 </p-dialog>
