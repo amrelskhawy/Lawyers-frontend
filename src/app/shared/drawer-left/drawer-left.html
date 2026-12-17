@@ -78,9 +78,9 @@
 
         <!-- Footer -->
         <div class="drawer-footer">
-          <button type="button" class="drawer-login-btn" (click)="closeThenNavigate('/auth/login')">
+          <button type="button" class="drawer-login-btn" (click)="closeThenNavigate(auth.isAuthenticated() ? auth.dashboardUrl() : '/auth/login')">
             <i class="fa-solid fa-right-to-bracket"></i>
-            <span>{{ 'LOGIN' | translate }}</span>
+            <span>{{ (auth.isAuthenticated() ? 'dashboard_v2_dashboard_label' : 'LOGIN') | translate }}</span>
           </button>
           <!-- <div class="user-profile">
             <div class="user-avatar">

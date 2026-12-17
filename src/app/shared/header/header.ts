@@ -1,5 +1,6 @@
 import { Component, EventEmitter, inject, OnInit, Output, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { Auth } from '../../core/Servies/auth';
 import { PwaInstallService } from '../pwa-install/pwa-install.service';
 import { Data } from '../../core/Servies/data';
 import { IServiceCategory } from '../../core/Models/service-category.model';
@@ -13,6 +14,7 @@ import { IServiceCategory } from '../../core/Models/service-category.model';
 export class Header implements OnInit {
   @Output() EventRoute = new EventEmitter<string>();
 
+  readonly auth = inject(Auth);
   /** Backs the always-available "install app" button in the header. */
   readonly pwa = inject(PwaInstallService);
   readonly categories = signal<IServiceCategory[]>([]);
