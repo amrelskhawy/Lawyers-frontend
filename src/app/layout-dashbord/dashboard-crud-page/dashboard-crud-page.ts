@@ -78,6 +78,7 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   @Output() loaded = new EventEmitter<any[]>();
   /** Emits the pagination metadata (incl. any endpoint extras) after each load. */
   @Output() metaLoaded = new EventEmitter<PageMeta | null>();
+  @Input() emptyTemplate: TemplateRef<unknown> | null = null;
   @Input() mobileTemplate: TemplateRef<any> | null = null;
   readonly failed = signal(false);
   private request?: Subscription;

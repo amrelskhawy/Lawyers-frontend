@@ -1,14 +1,14 @@
 // Figma 253:30368 — add-client modal.
 :host { display: contents; }
 :host ::ng-deep .client-modal-mask { background: rgba(31, 31, 45, .28); }
-:host ::ng-deep .client-modal.p-dialog { border: 0; border-radius: 20px; background: #fff; box-shadow: 0 24px 64px rgba(31, 31, 45, .16); overflow: hidden; }
+:host ::ng-deep .client-modal.p-dialog { border: 0; border-radius: 20px; background: #fff; box-shadow: none; overflow: hidden; }
 
 .client-form {
   display: flex; flex-direction: column; gap: 18px; padding: 28px 24px; box-sizing: border-box; max-height: calc(100vh - 48px); overflow-y: auto;
   font-family: 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d;
 }
 .form-head { display: flex; align-items: center; gap: 12px; min-height: 48px; }
-.head-icon { width: 43px; height: 42px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; color: #fff; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%); }
+.head-icon { width: 43px; height: 42px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; color: #fff; background: #e6f4ec; }
 .head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .head-text h2 { margin: 0; font: 700 20px/22px 'IBM Plex Sans Arabic', sans-serif; }
 .head-text p { margin: 0; font: 400 14px/22px 'IBM Plex Sans Arabic', sans-serif; color: #737783; }
@@ -30,8 +30,8 @@
 .phone-row { display: flex; gap: 8px; }
 .phone-row .phone { flex: 1; }
 :host ::ng-deep .country-select.p-select {
-  width: 118px; height: 44px; flex-shrink: 0; border: 1px solid #dde0e5; border-radius: 9px; box-shadow: none; align-items: center;
-  .p-select-label { padding: 0 0 0 0; display: flex; align-items: center; justify-content: flex-end; font: 600 13px/22px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
+  direction: ltr; width: 118px; height: 44px; flex-shrink: 0; border: 1px solid #dde0e5; border-radius: 9px; box-shadow: none; align-items: center;
+  .p-select-label { padding: 0 0 0 0; display: flex; align-items: center; justify-content: center; font: 600 13px/22px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
   .p-select-dropdown { width: 36px; color: #6b7280; }
 }
 .country-selected { display: inline-flex; align-items: center; gap: 7px; }
@@ -46,7 +46,13 @@
 
 .form-actions { display: flex; gap: 24px; }
 .form-actions button { flex: 1; height: 42px; padding: 9px 20px; border-radius: 12px; font: 700 15px/23px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
-.btn-primary { border: 0; color: #fff; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%); }
+.btn-primary { border: 0; color: #fff; background: linear-gradient(143.5143deg, #1f1f2d 7.8188%, #7f4c00 125.61%); }
 .btn-secondary { border: 1px solid #6b7280; background: #fff; color: #6b7280; }
 
 @media (max-width: 600px) { .field-row { flex-direction: column; } .client-form { padding: 20px 16px; } }
+
+.customer-icon { position: relative; display: block; width: 26px; height: 29px; overflow: hidden; }
+.customer-icon img { position: absolute; width: 200%; height: 162.47%; max-width: none; left: -50%; top: -31.23%; }
+.saudi-flag { position: relative; display: block; width: 16px; height: 12px; background: #006923; overflow: hidden; }
+.saudi-flag img { position: absolute; left: 3px; top: 3.003px; }
+:host-context([dir=ltr]) .select-wrap app-dash-icon { left: auto; right: 13px; }

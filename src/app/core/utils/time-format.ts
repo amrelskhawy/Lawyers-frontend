@@ -9,6 +9,8 @@ export function format12h(value: string | null | undefined, locale: 'en' | 'ar' 
   if (!m) return String(value);
   let h = parseInt(m[1], 10);
   if (Number.isNaN(h)) return String(value);
+  const suffix = String(value).match(/\s*(AM|PM)\s*$/i)?.[1]?.toUpperCase();
+  if (suffix) h = h % 12 + (suffix === 'PM' ? 12 : 0);
   const period = locale === 'ar' ? (h >= 12 ? 'م' : 'ص') : (h >= 12 ? 'PM' : 'AM');
   h = h % 12 || 12;
   return `${h}:${m[2]} ${period}`;

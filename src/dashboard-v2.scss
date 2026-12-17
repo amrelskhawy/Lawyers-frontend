@@ -27,7 +27,7 @@
   .role-tabs { display: flex; flex-wrap: wrap; gap: 8px; border: 0; background: #fff; border-radius: 10px; padding: 4px; }
   .role-tab { border: 0; background: transparent; color: #6b7280; border-radius: 8px; padding: 10px 18px; }
   .role-tab.active { background: #f8f7f4; color: #8a7033; box-shadow: none; }
-  .scope-tabs { margin-top: 0; }
+  .financials-page .scope-tabs { margin-top: 0; }
   .financials-page .scope-tabs { order: 1; }
   .calendar-wrapper { background: #fff; padding: 22px; border: 0; border-radius: 12px; box-shadow: none; }
   .calendar-grid { border: 1px solid #dde0e5; border-radius: 12px; overflow: hidden; gap: 0; background: #fff; }
@@ -60,7 +60,7 @@
 
 // PrimeNG appends overlays to body. Scope their V2 appearance to an active V2 shell.
 body:has(.dashboard-v2) {
-  .modern-modal, .modern-dialog, .p-dialog {
+  .modern-modal, .modern-dialog, .p-dialog:not(.client-modal):not(.figma-modal):not(.payment-modal):not(.task-details-modal):not(.user-form-dialog):not(.broadcast-dialog) {
     --p-dialog-border-radius: 20px;
     --p-dialog-background: #fff;
     --p-dialog-color: #1f1f2d;
@@ -104,3 +104,7 @@ body:has(.dashboard-v2) {
   html:has(.dashboard-v2) { scrollbar-width: none; }
   html:has(.dashboard-v2)::-webkit-scrollbar { width: 0; }
 }
+
+@media(min-width:768px) and (min-height:1260px) { body:has(.dashboard-v2) .article-modal-mask { align-items: flex-start !important; justify-content: center; padding-top: 82px; } }
+@media(min-width:768px) and (min-height:920px) { body:has(.dashboard-v2) .service-modal-mask { align-items: flex-start !important; justify-content: center; padding-top: 80px; } }
+@media(min-width:768px) and (min-height:900px) { body:has(.dashboard-v2) .holiday-modal-mask { align-items: flex-start !important; justify-content: center; padding-top: 140px; } }

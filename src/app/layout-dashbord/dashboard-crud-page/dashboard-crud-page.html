@@ -39,11 +39,16 @@
   } @else {
   <div class="table-card" [attr.aria-busy]="dataStatus() === 'loading'">
     <ng-template #mobileRow let-item><ng-container *ngTemplateOutlet="mobileTemplate; context: { $implicit: item, delete: deleteHandler }" /></ng-template>
+    @if (dataStatus() === 'no-data' && emptyTemplate) {
+      <ng-container *ngTemplateOutlet="emptyTemplate" />
+    } @else {
     <app-table [data]="data()" [bodyTable]="columns" [no_data]="dataStatus()" [selectable]="selectable" [mobileTemplate]="mobileTemplate ? mobileRow : null" [columnTemplates]="columnTemplates" [externalSort]="true" (sortChange)="onSort($event)" (selectionChange)="onSelectionChange($event)">
       <ng-template let-item>
         <ng-container *ngTemplateOutlet="actionsTemplate; context: {$implicit: item, delete: deleteHandler}"></ng-container>
       </ng-template>
     </app-table>
+    }
+    <ng-content select="[crudTableFooter]"></ng-content>
   </div>
   }
 
@@ -65,4 +70,5 @@
       </label>
     </nav>
   }
+  <ng-content select="[crudAfterTable]"></ng-content>
 </div>
