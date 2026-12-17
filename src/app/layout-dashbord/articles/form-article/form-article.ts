@@ -329,6 +329,7 @@ export class FormArticle implements OnInit, OnDestroy {
   }
 
   private save(status: ArticleStatus) {
+    if (this.saving() || this.uploadingCover() || this.uploadingBodyImage() || this.uploadingBodyVideo()) return;
     if (this.Form().invalid) {
       this.Form().markAllAsTouched();
       return;

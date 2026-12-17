@@ -1,27 +1,5 @@
-@use "../glopalstyles.scss";
-
-.scope-tabs {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-
-  button {
-    border: 1px solid var(--accent-gold);
-    background: transparent;
-    color: var(--primary-navy);
-    border-radius: 999px;
-    padding: 0.35rem 1.1rem;
-    cursor: pointer;
-    font-size: 0.9rem;
-
-    &.active {
-      background: var(--accent-gold);
-      color: var(--white-color);
-    }
-  }
-}
+@use '../dashboard-crud-page/figma-list' as list;
+@include list.figma-list-page;
 
 .action-btn {
   display: flex;
@@ -57,3 +35,17 @@
 
   &:hover { filter: brightness(0.95); }
 }
+
+.scope-tabs { display: flex; gap: 8px; height: 42px; padding: 4px; box-sizing: border-box; background: #fff; border-radius: 8px; margin-top: 20px; }
+.scope-tabs button { flex: 1; border: 0; padding: 0 8px; border-radius: 6px; background: transparent; color: #6b7280; font: 600 12px/20px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+.scope-tabs button.active { background: #f8f7f5; color: #8a7033; }
+.article-empty { min-height: 626px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #fff; border-radius: 16px; text-align: center; }
+.empty-illustration { position: relative; width: 62px; height: 71px; overflow: hidden; }
+.empty-illustration img { position: absolute; width: 252.38%; height: 201.81%; left: -76.19%; top: -42.57%; max-width: none; }
+.empty-copy { display: flex; flex-direction: column; gap: 14px; }
+.empty-copy h2, .empty-copy p { margin: 0; }
+.empty-copy h2 { font-size: 24px; font-weight: 600; color: #1f1f2d; }
+.empty-copy p { font-size: 15px; color: #6b7280; }
+.article-empty .add-button { width: 170px; justify-content: center; margin: 0; }
+.action-btn button { width: 24px; height: 32px; padding: 0; border: 0; background: transparent; color: #6b7280; display: grid; place-items: center; cursor: pointer; }
+@media(max-width:767px) { .article-empty { min-height: 430px; padding: 20px; } .empty-copy p { font-size: 13px; } }

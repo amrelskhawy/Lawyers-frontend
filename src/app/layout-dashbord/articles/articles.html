@@ -1,3 +1,10 @@
+<ng-template #emptyState>
+  <section class="article-empty">
+    <div class="empty-illustration"><img src="/assets/dashboard/forms/article-empty.png" alt="" /></div>
+    <div class="empty-copy"><h2>{{ 'dashboard_v2_empty_title' | translate }}</h2><p>{{ 'dashboard_v2_empty_description' | translate }}</p></div>
+    <button type="button" class="add-button" (click)="onAdd()"><app-dash-icon name="add-01" [size]="24" />{{ (category === 'NEWS' ? 'dashboard_v2_add_news' : 'dashboard_v2_add_article') | translate }}</button>
+  </section>
+</ng-template>
 <ng-template #coverCell let-item>
   @if (item.coverImage) {
     <img class="cover-thumb" [src]="item.coverImage" [alt]="item.title" loading="lazy" />
@@ -21,16 +28,36 @@
 <ng-template #actions let-item let-onDelete="delete">
   <div class="action-btn">
     <button [attr.aria-label]="'show' | translate" (click)="onView(item)" class="show-btn">
-      <i class="fa-solid fa-eye"></i>
+      <app-dash-icon name="eye" [size]="18" />
     </button>
     <button [attr.aria-label]="'edit' | translate" (click)="onEdit(item)" class="edit-btn">
-      <i class="fa-solid fa-pen"></i>
+      <app-dash-icon name="edit" [size]="18" />
     </button>
     <button [attr.aria-label]="'delete' | translate" (click)="onDelete(item)" class="delete-btn">
-      <i class="fa-solid fa-trash"></i>
+      <app-dash-icon name="delete-02" [size]="18" />
     </button>
   </div>
 </ng-template>
+
+<app-dashboard-crud-page
+  endpoint="articles"
+  deleteEndpoint="articles"
+  bulkDeleteEndpoint="articles/many"
+  [columns]="columns"
+  [searchFields]="searchFields"
+  [selectable]="false"
+  [showAddButton]="false"
+  [emptyTemplate]="emptyState"
+  [pageSubtitle]="(category === 'NEWS' ? 'dashboard_v2_news_description' : 'dashboard_v2_articles_description') | translate"
+  [searchPlaceholder]="'dashboard_v2_article_search' | translate"
+  [dataMapper]="dataMapper"
+  [actionsTemplate]="actions"
+  [extraParams]="extraParams()"
+  [columnTemplates]="{
+    coverImage: coverCell,
+    statusLabel: statusCell
+  }"
+  (addNew)="onAdd()">
 
 <div class="scope-tabs">
   <button [class.active]="activeScope() === 'all'" (click)="setScope('all')">
@@ -44,21 +71,8 @@
   </button>
 </div>
 
-<app-dashboard-crud-page
-  endpoint="articles"
-  deleteEndpoint="articles"
-  bulkDeleteEndpoint="articles/many"
-  [columns]="columns"
-  [searchFields]="searchFields"
-  [selectable]="true"
-  [dataMapper]="dataMapper"
-  [actionsTemplate]="actions"
-  [extraParams]="extraParams()"
-  [columnTemplates]="{
-    coverImage: coverCell,
-    statusLabel: statusCell
-  }"
-  (addNew)="onAdd()">
+
+  <ng-container crudFilters><button type="button" class="add-button" (click)="onAdd()"><app-dash-icon name="add-01" [size]="24" />{{ (category === 'NEWS' ? 'dashboard_v2_add_news' : 'dashboard_v2_add_article') | translate }}</button></ng-container>
 
   <app-form-article
     [category]="category"
