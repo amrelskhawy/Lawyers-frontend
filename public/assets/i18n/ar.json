@@ -1401,6 +1401,8 @@
   "dashboard_v2_save_holiday": "حفظ الإجازة",
   "dashboard_v2_services_description": "إدارة الخدمات القانونية وأوصافها وأسعارها وتصنيفها ضمن أقسام الموقع.",
   "dashboard_v2_services_search": "ابحث باسم الخدمة…",
+  "dashboard_v2_category_all": "التصنيف: الكل",
+  "dashboard_v2_installment_all": "خطة التقسيط: الكل",
   "dashboard_v2_holidays_title": "أيام الإجازة",
   "dashboard_v2_holidays_description": "نظّم الإجازات الكاملة والفترات المحددة وتأثيرها على الحجوزات.",
   "dashboard_v2_holidays_search": "ابحث باسم الإجازة…",
