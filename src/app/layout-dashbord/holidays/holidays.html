@@ -28,8 +28,8 @@
     @if (preview) {
       <app-dashboard-metrics asset="holiday" [loading]="summary() === null" [cards]="[
         { label: 'dashboard_v2_holidays_total', value: summary()?.total ?? null },
-        { label: 'dashboard_v2_holidays_full', value: summary()?.fullDay ?? null },
-        { label: 'dashboard_v2_holidays_partial', value: summary()?.partialDay ?? null }
+        { label: 'dashboard_v2_holidays_unspecified', value: summary()?.unspecified ?? null },
+        { label: 'dashboard_v2_holidays_unspecified', value: summary()?.unspecified ?? null }
       ]" />
     }
   </ng-container>
