@@ -1,8 +1,8 @@
 @use "../glopalstyles.scss";
 // Clients list cells — Figma 247:12720.
-.name-cell { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.name-cell { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
 .initials { width: 30px; height: 30px; flex-shrink: 0; border-radius: 15px; background: #fbf6eb; color: #a8843e; display: grid; place-items: center; font: 600 11px/1 'IBM Plex Sans Arabic', sans-serif; }
-.name { max-width: 94px; font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.name { min-width: 0; font-weight: 600; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
 .phone-cell { display: inline-flex; align-items: center; gap: 6px; }
 .whatsapp-link { display: inline-flex; color: #25d366; }
 .muted, .date-cell { color: #737783; }
