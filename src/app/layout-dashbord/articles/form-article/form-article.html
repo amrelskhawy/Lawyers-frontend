@@ -49,7 +49,7 @@
           <label class="Group"><span>{{ 'article_title' | translate }}</span><input type="text" formControlName="title" [placeholder]="'article_title' | translate" />
             @if (getControlName('title')?.invalid && getControlName('title')?.touched) {<small class="error-message">{{ 'filed_reqierd' | translate }}</small>}
           </label>
-          <label class="Group"><span>{{ 'article_slug' | translate }}</span><input type="text" formControlName="slug" [placeholder]="'article_slug_placeholder' | translate" /></label>}
+          <label class="Group"><span>{{ 'article_slug' | translate }}</span><input type="text" formControlName="slug" [placeholder]="'article_slug_placeholder' | translate" /></label>
         </div>
         <small class="hint slug-hint">{{ 'article_slug_hint' | translate }}</small>
 
