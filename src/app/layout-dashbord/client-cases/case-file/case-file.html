@@ -36,6 +36,7 @@
       <span>{{ 'dashboard_v2_case_documents_and_actions' | translate }}</span>
       <div class="related-actions">
         @if (canReadReports) {<button type="button" (click)="feeContract()">{{ 'dashboard_v2_lawyer_fee_contract' | translate }}<app-dash-icon name="agreement-03" [size]="18" /></button>}
+        @if (canReadReports) {<button type="button" (click)="meetingSummaryVisible.set(true)">ملخص الاجتماع<app-dash-icon name="printer" [size]="18" /></button>}
         @if (canReadReports) {<button type="button" (click)="remindersVisible.set(true)">التذكيرات ({{ remindersCount() }})<app-dash-icon name="notification-01" [size]="18" /></button>}
         @if (driveUrl(); as url) {
           <a [href]="url" target="_blank" rel="noopener noreferrer">{{ 'dashboard_v2_customer_files' | translate }}<app-dash-icon name="folder-details" [size]="18" /></a>
@@ -287,6 +288,13 @@
   }
 </ng-template>
 
+<p-dialog [visible]="meetingSummaryVisible()" (visibleChange)="meetingSummaryVisible.set($event)" [modal]="true" [draggable]="false" header="ملخص الاجتماع" [style]="{ width: '720px' }">
+  <div class="meeting-doc">
+    <img class="print-cover" src="/assets/Img/case-cover.jpg" alt="" />
+    <img class="letterhead" src="/assets/Img/meeting-summary-bg.jpg" alt="" />
+  </div>
+  <div class="dialog-actions"><button type="button" (click)="printMeetingSummary()">{{ 'print' | translate }}<app-dash-icon name="printer" [size]="18" /></button></div>
+</p-dialog>
 <app-reminders-dialog [visible]="remindersVisible()" (visibleChange)="remindersVisible.set($event); onRemindersUpdated()" [objCase]="caseData()" (caseUpdated)="onRemindersUpdated()"></app-reminders-dialog>
 <app-contract-payments-dialog [showHistory]="false" [caseRef]="caseData()?.caseNumber ?? null" [visible]="paymentsVisible()" (visibleChange)="onPaymentsClosed($event)" [caseId]="paymentsContractId() ? null : caseId" [contractId]="paymentsContractId()" (paymentsChanged)="loadContracts()"></app-contract-payments-dialog>
 <app-confirmation-delete [visibelConfirme]="!!confirmDelete()" (handelstatusConfirmation)="onDeleteConfirmed($event)"></app-confirmation-delete>

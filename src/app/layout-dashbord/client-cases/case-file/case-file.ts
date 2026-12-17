@@ -63,6 +63,7 @@ export class CaseFile implements OnInit {
   readonly remindersCount = signal(0);
 
   readonly remindersVisible = signal(false);
+  readonly meetingSummaryVisible = signal(false);
   readonly paymentsVisible = signal(false);
   readonly paymentsContractId = signal<string | null>(null);
   readonly confirmDelete = signal<{ kind: 'session' | 'visit'; id: string } | null>(null);
@@ -235,6 +236,13 @@ export class CaseFile implements OnInit {
   print() {
     document.body.classList.add('printing-case-file');
     window.addEventListener('afterprint', () => document.body.classList.remove('printing-case-file'), { once: true });
+    window.print();
+  }
+
+  /** Prints the blank meeting-summary letterhead, preceded by the print cover. */
+  printMeetingSummary() {
+    document.body.classList.add('printing-meeting-summary');
+    window.addEventListener('afterprint', () => document.body.classList.remove('printing-meeting-summary'), { once: true });
     window.print();
   }
 

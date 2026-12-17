@@ -159,3 +159,10 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
   .pager { height: auto; padding: 12px; flex-wrap: wrap; gap: 8px; }
 }
 
+
+.meeting-doc img { display: block; width: 100%; height: auto; }
+.meeting-doc .print-cover { display: none; }
+.dialog-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+@media print {
+  .meeting-doc .print-cover { display: block; page-break-after: always; }
+}
