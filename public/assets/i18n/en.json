@@ -1440,5 +1440,20 @@
   "dashboard_v2_finance_consulting": "Consulting value",
   "dashboard_v2_finance_access_title": "Financial accounts access",
   "dashboard_v2_finance_access_prompt": "Enter the financial accounts passcode",
-  "dashboard_v2_finance_access_incorrect": "Incorrect passcode"
+  "dashboard_v2_finance_access_incorrect": "Incorrect passcode",
+  "dashboard_v2_contract_payments_description": "Payments for the client fee contract",
+  "dashboard_v2_payment_search": "Search by date…",
+  "dashboard_v2_edit_payment": "Edit payment",
+  "dashboard_v2_payments_title": "Payments",
+  "dashboard_v2_calendar_system": "Calendar system",
+  "dashboard_v2_gregorian": "Gregorian",
+  "dashboard_v2_hijri": "Hijri",
+  "dashboard_v2_reminder_delivery_status": "Delivery status",
+  "dashboard_v2_selected_reminders": "Selected day reminders",
+  "dashboard_v2_selected_bookings": "Selected day bookings",
+  "dashboard_v2_reminders_description": "Reminders automatically created and sent around work schedules.",
+  "dashboard_v2_reminder_search": "Search by consultant or case number…",
+  "dashboard_v2_bookings_description": "Track bookings and their status, and add manual bookings in one place.",
+  "dashboard_v2_all_channels": "All channels",
+  "dashboard_v2_reminder_channel": "Delivery channel"
 }

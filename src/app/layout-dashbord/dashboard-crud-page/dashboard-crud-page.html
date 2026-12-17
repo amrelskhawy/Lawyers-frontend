@@ -1,4 +1,5 @@
 <div class="crud-page">
+  @if (showHeader) {
   <header class="page-head">
     <div class="page-title">
       <p class="crumbs">{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ title() | translate }}</p>
@@ -13,6 +14,7 @@
       @if (showAddButton && page !== 'Admin') {<button class="btn-primary" (click)="addNew.emit()">{{ addLabel | translate }}<app-dash-icon name="add-01" [size]="24" /></button>}
     </div>
   </header>
+  }
 
   <ng-content select="[crudSummary]"></ng-content>
 

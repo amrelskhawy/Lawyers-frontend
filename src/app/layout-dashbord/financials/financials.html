@@ -1,150 +1,26 @@
 <div class="financials-page">
-
-  <!-- ── Header: scope + period ─────────────────────────────────────────── -->
-  <header class="page-head">
-    <div class="title-block">
-      <h2>
-        <i class="fa-solid fa-sack-dollar"></i>
-        {{ (selfScoped ? 'my_financials' : 'financials') | translate }}
-      </h2>
-      <p class="subtitle">
-        {{ (selfScoped ? 'my_financials_subtitle' : 'financials_subtitle') | translate }}
-      </p>
-    </div>
-
-    <div class="scope-tabs" role="tablist" *ngIf="!selfScoped">
-      <button type="button" role="tab" class="scope-tab" [class.active]="scope() === 'COMPANY'"
-        [attr.aria-selected]="scope() === 'COMPANY'" (click)="setScope('COMPANY')">
-        <i class="fa-solid fa-building-columns"></i> {{ 'company_contracts' | translate }}
-      </button>
-      <button type="button" role="tab" class="scope-tab" [class.active]="scope() === 'LAWYER'"
-        [attr.aria-selected]="scope() === 'LAWYER'" (click)="setScope('LAWYER')">
-        <i class="fa-solid fa-user-tie"></i> {{ 'lawyer_contracts' | translate }}
-      </button>
-      <button type="button" role="tab" class="scope-tab" [class.active]="activeTab() === 'CONSULTING'"
-        [attr.aria-selected]="activeTab() === 'CONSULTING'" (click)="setConsultingTab()">
-        <i class="fa-solid fa-comments-dollar"></i> {{ 'consulting' | translate }}
-      </button>
-    </div>
-  </header>
-
-  <app-consulting-list *ngIf="activeTab() === 'CONSULTING'"></app-consulting-list>
-
-  <ng-container *ngIf="activeTab() !== 'CONSULTING'">
-  <!-- Lawyer chips — each carries its own outstanding amount -->
-  <div class="lawyer-chips" *ngIf="showSourceLawyer()">
-    <button type="button" class="chip" [class.active]="!sourceLawyerId()" (click)="setLawyer(null)">
-      {{ 'all_lawyers' | translate }}
-    </button>
-    <button type="button" class="chip" *ngFor="let l of lawyerTotals()"
-      [class.active]="sourceLawyerId() === l.lawyerId" (click)="setLawyer(l.lawyerId)">
-      {{ l.name }}
-      <span class="chip-amount" [class.owed]="l.remainingTotal > 0">
-        {{ l.remainingTotal | number: '1.0-0' }}
-      </span>
-    </button>
-    <p class="chips-empty" *ngIf="!lawyerTotals().length">
-      {{ 'no_lawyer_contracts' | translate }}
-    </p>
-  </div>
-
-  <!-- Contract-date period bar -->
-  <div class="period-bar">
-    <div class="year-picker">
-      <label>{{ 'contract_date_filter' | translate }}</label>
-      <select [value]="contractYear() ?? ''"
-        (change)="setContractYear($any($event.target).value ? +$any($event.target).value : null)">
-        <option value="">{{ 'all_years' | translate }}</option>
-        <option *ngFor="let y of contractYears()" [value]="y">{{ y }}</option>
-      </select>
-    </div>
-
-    <div class="month-chips" [class.disabled]="!contractYear()">
-      <button type="button" class="chip" [class.active]="!contractMonth()" (click)="setContractMonth(null)">
-        {{ 'whole_year' | translate }}
-      </button>
-      <button type="button" class="chip" *ngFor="let m of months" [class.active]="contractMonth() === m"
-        [disabled]="!contractYear()" (click)="setContractMonth(m)">
-        {{ m }}
-      </button>
-    </div>
-  </div>
-
-  <!-- Payment-date period bar -->
-  <div class="period-bar">
-    <div class="year-picker">
-      <label>{{ 'payment_date_filter' | translate }}</label>
-      <select [value]="paymentYear() ?? ''"
-        (change)="setPaymentYear($any($event.target).value ? +$any($event.target).value : null)">
-        <option value="">{{ 'all_years' | translate }}</option>
-        <option *ngFor="let y of paymentYears()" [value]="y">{{ y }}</option>
-      </select>
-    </div>
-
-    <div class="month-chips" [class.disabled]="!paymentYear()">
-      <button type="button" class="chip" [class.active]="!paymentMonth()" (click)="setPaymentMonth(null)">
-        {{ 'whole_year' | translate }}
-      </button>
-      <button type="button" class="chip" *ngFor="let m of months" [class.active]="paymentMonth() === m"
-        [disabled]="!paymentYear()" (click)="setPaymentMonth(m)">
-        {{ m }}
-      </button>
-    </div>
-
-    <div class="search-box">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" [placeholder]="'search' | translate"
-        (change)="onSearch($any($event.target).value)" />
-    </div>
-  </div>
-
-  <!-- ── KPI cards ──────────────────────────────────────────────────────── -->
-  <section class="kpi-grid" *ngIf="summary() as s">
-    <article class="kpi-card">
-      <div class="kpi-head">
-        <i class="fa-solid fa-file-signature"></i>
-        <span>{{ 'contracts_total' | translate }}</span>
-      </div>
-      <strong class="kpi-value">{{ s.contractsTotal | number: '1.0-2' }}</strong>
-      <span class="kpi-note">{{ 'contracts_total_note' | translate }}</span>
-    </article>
-
-    <article class="kpi-card paid">
-      <div class="kpi-head">
-        <i class="fa-solid fa-hand-holding-dollar"></i>
-        <span>{{ 'collected_total' | translate }}</span>
-      </div>
-      <strong class="kpi-value">{{ s.paidInPeriod | number: '1.0-2' }}</strong>
-      <span class="kpi-note">{{ 'collected_total_note' | translate }}</span>
-    </article>
-
-    <article class="kpi-card" [class.owed]="s.remainingTotal > 0">
-      <div class="kpi-head">
-        <i class="fa-solid fa-circle-exclamation"></i>
-        <span>{{ 'remaining_total' | translate }}</span>
-      </div>
-      <strong class="kpi-value">{{ s.remainingTotal | number: '1.0-2' }}</strong>
-      <span class="kpi-note">{{ 'remaining_total_note' | translate }}</span>
-    </article>
-
-    <article class="kpi-card">
-      <div class="kpi-head">
-        <i class="fa-solid fa-folder-open"></i>
-        <span>{{ 'contracts_count' | translate }}</span>
-      </div>
-      <strong class="kpi-value">{{ s.contractsCount }}</strong>
-      <span class="kpi-note">{{ 'contracts_count_note' | translate }}</span>
-    </article>
+  <header class="finance-head"><p class="crumbs">{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ 'financials' | translate }}</p><h1>{{ (selfScoped ? 'my_financials' : 'financials') | translate }}</h1></header>
+  <section class="kpi-grid" [attr.aria-busy]="!summary()">
+    <article class="kpi-card"><div class="kpi-head"><span>{{ 'dashboard_v2_finance_revenue' | translate }}</span><span class="kpi-icon"><img src="/assets/dashboard/forms/finance.png" alt="" /></span></div><strong>{{ summary() ? (summary()!.contractsTotal | number:'1.0-2') : '—' }}</strong></article>
+    <article class="kpi-card"><div class="kpi-head"><span>{{ 'dashboard_v2_finance_collected' | translate }}</span><span class="kpi-icon"><img src="/assets/dashboard/forms/finance.png" alt="" /></span></div><div class="kpi-value-row"><strong>{{ summary() ? (summary()!.paidInPeriod | number:'1.0-2') : '—' }}</strong><small>{{ collectedRatio() | number:'1.0-0' }}%</small></div></article>
+    <article class="kpi-card"><div class="kpi-head"><span>{{ 'dashboard_v2_finance_remaining' | translate }}</span><span class="kpi-icon"><img src="/assets/dashboard/forms/finance.png" alt="" /></span></div><strong>{{ summary() ? (summary()!.remainingTotal | number:'1.0-2') : '—' }}</strong></article>
+    @if (!selfScoped) {<article class="kpi-card"><div class="kpi-head"><span>{{ 'dashboard_v2_finance_consulting' | translate }}</span><span class="kpi-icon"><img src="/assets/dashboard/forms/finance.png" alt="" /></span></div><strong>{{ consultingSummary() ? (consultingSummary()!.total | number:'1.0-2') : '—' }}</strong></article>}
   </section>
-
-  <div class="collected-bar" *ngIf="summary() as s">
-    <div class="collected-fill" [style.width.%]="collectedRatio()"></div>
-    <span class="collected-label">
-      {{ 'collected_of_contracts' | translate }}: {{ collectedRatio() | number: '1.0-0' }}%
-    </span>
-  </div>
-
-  <!-- ── Contracts table ───────────────────────────────────────────────── -->
+  @if (!selfScoped) {
+    <div class="scope-tabs finance-tabs" role="tablist" [attr.aria-label]="'financials' | translate">
+      <button type="button" role="tab" class="finance-tab" [class.active]="activeTab() === 'COMPANY'" [attr.aria-selected]="activeTab() === 'COMPANY'" (click)="setScope('COMPANY')">{{ 'company_contracts' | translate }} ({{ scopeCounts().COMPANY ?? '—' }})</button>
+      <button type="button" role="tab" class="finance-tab" [class.active]="activeTab() === 'LAWYER'" [attr.aria-selected]="activeTab() === 'LAWYER'" (click)="setScope('LAWYER')">{{ 'dashboard_v2_employee_contracts' | translate }} ({{ scopeCounts().LAWYER ?? '—' }})</button>
+      <button type="button" role="tab" class="finance-tab" [class.active]="activeTab() === 'CONSULTING'" [attr.aria-selected]="activeTab() === 'CONSULTING'" (click)="setConsultingTab()">{{ 'consulting' | translate }} ({{ consultingSummary()?.count ?? '—' }})</button>
+    </div>
+  }
+  <app-consulting-list *ngIf="activeTab() === 'CONSULTING'" (summaryLoaded)="consultingSummary.set($event)"></app-consulting-list>
+  <ng-container *ngIf="activeTab() !== 'CONSULTING'">
+  <section class="finance-filters">
+    <label class="search-field"><app-dash-icon name="search-01" [size]="20" /><input type="search" [placeholder]="'dashboard_v2_finance_search' | translate" [attr.aria-label]="'search' | translate" [value]="search()" (change)="onSearch($any($event.target).value)" /></label>
+    @if (showSourceLawyer()) {<label class="staff-filter"><select [attr.aria-label]="'all_lawyers' | translate" [value]="sourceLawyerId() ?? ''" (change)="setLawyer($any($event.target).value || null)"><option value="">{{ 'all_lawyers' | translate }}</option>@for (staff of lawyerTotals(); track staff.lawyerId) {<option [value]="staff.lawyerId">{{ staff.name }} — {{ staff.remainingTotal | number:'1.0-0' }}</option>}</select><app-dash-icon name="arrow-down-01" [size]="18" /></label>}
+    <details class="period-filter"><summary>{{ 'payment_date_filter' | translate }}<app-dash-icon name="arrow-down-01" [size]="18" /></summary><div class="period-popover"><label>{{ 'year' | translate }}<select [ngModel]="paymentYear() ?? ''" (change)="setPaymentYear($any($event.target).value ? +$any($event.target).value : null)"><option value="">{{ 'all_years' | translate }}</option>@for (y of paymentYears(); track y) {<option [value]="y">{{ y }}</option>}</select></label><label>{{ 'month' | translate }}<select [disabled]="!paymentYear()" [value]="paymentMonth() ?? ''" (change)="setPaymentMonth($any($event.target).value ? +$any($event.target).value : null)"><option value="">{{ 'whole_year' | translate }}</option>@for (m of months; track m) {<option [value]="m">{{ m }}</option>}</select></label></div></details>
+    <details class="period-filter"><summary>{{ 'contract_date_filter' | translate }}<app-dash-icon name="arrow-down-01" [size]="18" /></summary><div class="period-popover"><label>{{ 'year' | translate }}<select [ngModel]="contractYear() ?? ''" (change)="setContractYear($any($event.target).value ? +$any($event.target).value : null)"><option value="">{{ 'all_years' | translate }}</option>@for (y of contractYears(); track y) {<option [value]="y">{{ y }}</option>}</select></label><label>{{ 'month' | translate }}<select [disabled]="!contractYear()" [value]="contractMonth() ?? ''" (change)="setContractMonth($any($event.target).value ? +$any($event.target).value : null)"><option value="">{{ 'whole_year' | translate }}</option>@for (m of months; track m) {<option [value]="m">{{ m }}</option>}</select></label></div></details>
+  </section>
   <section class="table-card">
     <div class="table-scroll">
       <table>
@@ -152,12 +28,12 @@
           <tr>
             <th>{{ 'contract_number' | translate }}</th>
             <th>{{ 'case_customer' | translate }}</th>
-            <th>{{ 'case_type' | translate }}</th>
+            <th>{{ 'dashboard_v2_income_source' | translate }}</th>
             <th *ngIf="showSourceLawyer()">{{ 'source_lawyer' | translate }}</th>
+            <th>{{ 'case_type' | translate }}</th>
             <th>{{ 'contract_date' | translate }}</th>
             <th>{{ 'contract_total' | translate }}</th>
             <th>{{ 'paid_in_period' | translate }}</th>
-            <th>{{ 'paid_all_time' | translate }}</th>
             <th>{{ 'remaining' | translate }}</th>
             <th class="actions-cell" *ngIf="!selfScoped">{{ 'actions' | translate }}</th>
           </tr>
@@ -166,18 +42,12 @@
           <tr *ngFor="let r of rows()">
             <td>{{ r.contractNumber || '—' }}</td>
             <td class="strong">{{ r.clientName || '—' }}</td>
-            <td>{{ caseTypeLabel(r) }}</td>
+            <td>{{ (scope() === 'COMPANY' ? 'dashboard_v2_company' : 'dashboard_v2_employee') | translate }}</td>
             <td *ngIf="showSourceLawyer()">{{ r.sourceLawyerName || '—' }}</td>
-            <td>{{ r.contractDate ? (r.contractDate | date: 'yyyy-MM-dd') : '—' }}</td>
+            <td>{{ caseTypeLabel(r) }}</td>
+            <td dir="ltr">{{ r.contractDate ? (r.contractDate | date: 'dd / MM / yyyy') : '—' }}</td>
             <td>{{ r.totalFees | number: '1.0-2' }}</td>
-            <td>{{ r.paidInPeriod | number: '1.0-2' }}</td>
-            <td class="paid-cell">
-              {{ r.paidTotal | number: '1.0-2' }}
-              <div class="row-progress">
-                <div class="row-progress-fill"
-                  [style.width.%]="r.totalFees > 0 ? (r.paidTotal / r.totalFees) * 100 : 0"></div>
-              </div>
-            </td>
+            <td class="paid-cell" [attr.title]="('paid_all_time' | translate) + ': ' + r.paidTotal">{{ r.paidInPeriod | number: '1.0-2' }}</td>
             <td class="remaining-cell" [class.owed]="r.remaining > 0">
               {{ r.remaining | number: '1.0-2' }}
             </td>
@@ -186,12 +56,13 @@
             <td class="actions-cell" *ngIf="!selfScoped">
               <button type="button" class="pay-btn" [attr.aria-label]="'contract_payments' | translate" (click)="openPayments(r)"
                 [pTooltip]="'contract_payments' | translate" tooltipPosition="top">
-                <i class="fa-solid fa-money-bill-wave"></i>
+                <app-dash-icon name="wallet-01" [size]="18" />
               </button>
             </td>
           </tr>
 
-          <tr *ngIf="!loading() && !rows().length">
+          <tr *ngIf="failed()"><td [attr.colspan]="tableColumns()" class="empty-row" role="alert">{{ 'dashboard_v2_load_error' | translate }} <button type="button" class="retry-button" (click)="reload()">{{ 'dashboard_v2_retry' | translate }}</button></td></tr>
+          <tr *ngIf="!loading() && !failed() && !rows().length">
             <td [attr.colspan]="tableColumns()" class="empty-row">
               {{ 'no_contracts_in_period' | translate }}
             </td>
@@ -205,20 +76,14 @@
       </table>
     </div>
 
-    <div class="pager" *ngIf="totalPages > 1">
-      <button type="button" [disabled]="page() === 1" (click)="goToPage(page() - 1)">
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-      <span>{{ page() }} / {{ totalPages }}</span>
-      <button type="button" [disabled]="page() === totalPages" (click)="goToPage(page() + 1)">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-    </div>
   </section>
-
-  <app-contract-payments-dialog [visible]="paymentsVisible()"
+  <p class="finance-note">{{ 'dashboard_v2_finance_note' | translate }}</p>
+  @if (totalRows() > 0) {
+    <nav class="pager" [attr.aria-label]="'dashboard_v2_pagination' | translate"><span>{{ 'dashboard_v2_page_range' | translate: { start: (page() - 1) * limit + 1, end: rangeEnd(), total: totalRows() } }}</span><div class="pages"><button type="button" [disabled]="page() === 1" (click)="goToPage(page() - 1)" [attr.aria-label]="'dashboard_v2_previous_page' | translate">‹</button><span>{{ page() }}</span><button type="button" [disabled]="page() === totalPages" (click)="goToPage(page() + 1)" [attr.aria-label]="'dashboard_v2_next_page' | translate">›</button></div><select [value]="limit" (change)="setPageSize(+$any($event.target).value)" [attr.aria-label]="'dashboard_v2_rows_per_page' | translate">@for (n of [10,25,50]; track n) {<option [value]="n">{{ 'dashboard_v2_page_size' | translate: { count: n } }}</option>}</select></nav>
+  }
+  <app-payment-history [visible]="paymentsVisible()"
     (visibleChange)="paymentsVisible.set($event)" [contractId]="activeContractId()"
     [currency]="currency()" (paymentsChanged)="onPaymentsChanged()">
-  </app-contract-payments-dialog>
+  </app-payment-history>
   </ng-container>
 </div>

@@ -8,6 +8,7 @@ import {
   IFinancialsRow,
   IFinancialsSummary,
 } from '../../core/Models/financials.model';
+import { IConsultingSummary } from '../../core/Models/consulting.model';
 import { CASE_TYPE_OPTIONS } from '../../core/Models/case.model';
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -65,10 +66,15 @@ export class Financials implements OnInit {
   lawyerTotals = signal<IFinancialsLawyerTotals[]>([]);
   rows = signal<IFinancialsRow[]>([]);
   loading = signal<boolean>(false);
+  readonly failed = signal(false);
 
   page = signal<number>(1);
   totalRows = signal<number>(0);
-  readonly limit = 20;
+  limit = 10;
+  readonly consultingSummary = signal<IConsultingSummary | null>(null);
+  readonly scopeCounts = signal<{ COMPANY: number | null; LAWYER: number | null }>({ COMPANY: null, LAWYER: null });
+  rangeEnd() { return Math.min(this.page() * this.limit, this.totalRows()); }
+  setPageSize(size: number) { this.limit = size; this.page.set(1); this.reload(); }
 
   paymentsVisible = signal<boolean>(false);
   activeContractId = signal<string | null>(null);
@@ -92,6 +98,9 @@ export class Financials implements OnInit {
 
   ngOnInit() {
     this.loadYears();
+    if (!this.selfScoped) {
+      this.data.get<{ data: IConsultingSummary }>('consulting/summary').subscribe({ next: res => this.consultingSummary.set(res.data), error: () => this.consultingSummary.set(null) });
+    }
   }
 
   /** Defaults the payment-year filter to the newest year that collected money, then loads. */
@@ -127,11 +136,20 @@ export class Financials implements OnInit {
 
   reload() {
     this.loading.set(true);
+    this.failed.set(false);
+    this.rows.set([]);
+    this.summary.set(null);
     const params = this.params();
+    const scope = this.scope();
+    if (!this.selfScoped) {
+      const otherScope = scope === 'COMPANY' ? 'LAWYER' : 'COMPANY';
+      this.data.get<{ data: IFinancialsSummary }>('financials/summary', { ...params, scope: otherScope, sourceLawyerId: undefined }).subscribe({ next: res => this.scopeCounts.update(counts => ({ ...counts, [otherScope]: res.data.contractsCount })), error: () => {} });
+    }
 
     this.data.get<{ data: IFinancialsSummary }>('financials/summary', params).subscribe({
       next: (res) => {
         this.summary.set(res.data);
+        this.scopeCounts.update(counts => ({ ...counts, [scope]: res.data.contractsCount }));
         // Chips come from the unnarrowed call below; only adopt these when
         // no lawyer is selected, so a single request covers the common case.
         if (this.scope() === 'LAWYER' && !this.selfScoped && !this.sourceLawyerId()) {
@@ -164,6 +182,7 @@ export class Financials implements OnInit {
         },
         error: () => {
           this.rows.set([]);
+          this.failed.set(true);
           this.loading.set(false);
         },
       });

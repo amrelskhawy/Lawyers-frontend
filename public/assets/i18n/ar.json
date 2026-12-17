@@ -1440,5 +1440,20 @@
   "dashboard_v2_finance_consulting": "قيمة الاستشارات",
   "dashboard_v2_finance_access_title": "الدخول للشؤون المالية",
   "dashboard_v2_finance_access_prompt": "الرجاء إدخال رمز الدخول للشؤون المالية",
-  "dashboard_v2_finance_access_incorrect": "رمز الدخول غير صحيح"
+  "dashboard_v2_finance_access_incorrect": "رمز الدخول غير صحيح",
+  "dashboard_v2_contract_payments_description": "مدفوعات عقد أتعاب العميل",
+  "dashboard_v2_payment_search": "ابحث بتاريخ…",
+  "dashboard_v2_edit_payment": "تعديل دفعة",
+  "dashboard_v2_payments_title": "المدفوعات",
+  "dashboard_v2_calendar_system": "نوع التقويم",
+  "dashboard_v2_gregorian": "ميلادي",
+  "dashboard_v2_hijri": "هجري",
+  "dashboard_v2_reminder_delivery_status": "حالة الإرسال",
+  "dashboard_v2_selected_reminders": "تذكيرات اليوم المختار",
+  "dashboard_v2_selected_bookings": "حجوزات اليوم المختار",
+  "dashboard_v2_reminders_description": "تذكيرات ينشئها النظام ويرسلها تلقائياً بحسب مواعيد العمل.",
+  "dashboard_v2_reminder_search": "ابحث بالمستشار أو رقم القضية…",
+  "dashboard_v2_bookings_description": "تابع مواعيد الحجوزات وحالتها، وأضف الحجوزات اليدوية من مكان واحد.",
+  "dashboard_v2_all_channels": "كل القنوات",
+  "dashboard_v2_reminder_channel": "قناة الإرسال"
 }

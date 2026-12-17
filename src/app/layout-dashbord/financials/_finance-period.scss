@@ -1,0 +1,11 @@
+$font: 'IBM Plex Sans Arabic', sans-serif;
+.period-filter { position: relative; width: 162px; flex-shrink: 0; }
+.period-filter summary { height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 8px; box-sizing: border-box; border: 1px solid #6b7280; border-radius: 12px; padding: 0 12px; font: 400 14px/22px $font; color: #6b7280; cursor: pointer; list-style: none; }
+.period-filter summary::-webkit-details-marker { display: none; }
+.period-filter[open] summary { border-color: #8a7033; }
+.period-popover { position: absolute; z-index: 30; inset-inline-start: 0; top: calc(100% + 8px); width: 230px; max-width: calc(100vw - 48px); padding: 16px; box-sizing: border-box; border: 1px solid #dde0e5; border-radius: 12px; box-shadow: 0 8px 24px #1f1f2d18; background: #fff; display: flex; gap: 12px; flex-direction: column; }
+.period-popover label { display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+.period-popover select { height: 40px; padding: 0 10px; border: 1px solid #dde0e5; border-radius: 8px; background: #fff; color: #1f1f2d; font: inherit; }
+.staff-filter { display: flex; gap: 8px; align-items: center; width: 162px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #6b7280; border-radius: 12px; color: #6b7280; }
+.staff-filter select { flex: 1; min-width: 0; appearance: none; border: 0; background: transparent; color: inherit; font: 400 14px/22px $font; }
+@media(max-width:767px) { .period-filter, .staff-filter { width: calc(50% - 4px); } .period-filter summary { font-size: 12px; } .period-filter:last-child .period-popover { inset-inline-start: auto; inset-inline-end: 0; } }

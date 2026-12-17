@@ -6,7 +6,7 @@
       <header class="form-head">
         <span class="head-icon"><img src="/assets/dashboard-v2/payment-wallet.png" alt="" width="32" height="32" /></span>
         <div class="head-text">
-          <h2>تسجيل دفعة</h2>
+          <h2>{{ (editingPayment ? 'dashboard_v2_edit_payment' : 'record_payment') | translate }}</h2>
           <p>أضف مبلغ الدفعة وتاريخها وملاحظاتها.</p>
         </div>
         <button type="button" class="close" (click)="close()" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button>
@@ -33,7 +33,7 @@
             <button type="button" class="link" (click)="backToChoices()"><app-dash-icon name="arrow-right-01" [size]="16" />{{ 'contract_payments_pick_contract' | translate }}</button>
           }
 
-          @if (s.remaining > 0) {
+          @if (editingPayment || s.remaining > 0) {
             <form id="record-payment" class="fields" [formGroup]="form" (ngSubmit)="submit()">
               <div class="field">
                 <span class="label">المبلغ *</span>
@@ -54,6 +54,7 @@
                 <span class="label">ملاحظة · اختياري</span>
                 <textarea class="control note" formControlName="note" placeholder="طريقة الدفع أو أي تفاصيل إضافية"></textarea>
               </div>
+              @if (!editingPayment) {
               <div class="field attach">
               <span class="label strong">ارفاق ملف</span>
               <label class="dropzone" [class.over]="dragOver()" (dragover)="$event.preventDefault(); dragOver.set(true)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
@@ -63,6 +64,7 @@
                 <small>{{ attachments.length ? attachmentNames() : 'صور أو PDF — حتى 15 ميجابايت للملف' }}</small>
               </label>
             </div>
+              }
             </form>
           } @else if (s.totalFees > 0) {
             <p class="state settled">{{ 'contract_fully_paid' | translate }}</p>
@@ -98,7 +100,7 @@
       </div>
 
       <footer class="form-actions">
-        <button type="submit" form="record-payment" class="btn-primary" [disabled]="saving() || !summary() || summary()!.remaining <= 0">تسجيل الدفعة</button>
+        <button type="submit" form="record-payment" class="btn-primary" [disabled]="saving() || !summary() || (summary()!.remaining <= 0 && !editingPayment)">{{ (editingPayment ? 'dashboard_v2_save_changes' : 'record_payment') | translate }}</button>
         <button type="button" class="btn-secondary" (click)="close()">إلغاء</button>
       </footer>
     </div>

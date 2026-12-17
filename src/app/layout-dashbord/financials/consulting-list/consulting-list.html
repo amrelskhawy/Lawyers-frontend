@@ -1,68 +1,34 @@
 <ng-template #actions let-item let-onDelete="delete">
   <div class="action-btn">
     <button [attr.aria-label]="'edit'|translate" (click)="onEditData(item)" class="edit-btn">
-      <i class="fa-solid fa-pen-to-square"></i>
+      <app-dash-icon name="edit" [size]="16" />
     </button>
-    <button [attr.aria-label]="'delete'|translate" (click)="onDelete(item)" class="delete-btn"><i class="fa-solid fa-trash"></i></button>
+    <button [attr.aria-label]="'delete'|translate" (click)="onDelete(item)" class="delete-btn"><app-dash-icon name="delete-02" [size]="16" /></button>
   </div>
 </ng-template>
 
 <div class="consulting-page">
-  <!-- Period bar -->
-  <div class="period-bar">
-    <div class="year-picker">
-      <label>{{ 'year' | translate }}</label>
-      <select [value]="year() ?? ''" (change)="setYear($any($event.target).value ? +$any($event.target).value : null)">
-        <option value="">{{ 'all_years' | translate }}</option>
-        <option *ngFor="let y of years()" [value]="y">{{ y }}</option>
-      </select>
-    </div>
-
-    <div class="month-chips" [class.disabled]="!year()">
-      <button type="button" class="chip" [class.active]="!month()" (click)="setMonth(null)">
-        {{ 'whole_year' | translate }}
-      </button>
-      <button type="button" class="chip" *ngFor="let m of months" [class.active]="month() === m"
-        [disabled]="!year()" (click)="setMonth(m)">
-        {{ m }}
-      </button>
-    </div>
-  </div>
-
-  <!-- KPI cards -->
-  <section class="kpi-grid" *ngIf="summary() as s">
-    <article class="kpi-card">
-      <div class="kpi-head">
-        <i class="fa-solid fa-folder-open"></i>
-        <span>{{ 'consulting_count' | translate }}</span>
-      </div>
-      <strong class="kpi-value">{{ s.count }}</strong>
-      <span class="kpi-note">{{ 'consulting_count_note' | translate }}</span>
-    </article>
-
-    <article class="kpi-card paid">
-      <div class="kpi-head">
-        <i class="fa-solid fa-sack-dollar"></i>
-        <span>{{ 'consulting_total' | translate }}</span>
-      </div>
-      <strong class="kpi-value">{{ s.total | number: '1.0-2' }}</strong>
-      <span class="kpi-note">{{ 'consulting_total_note' | translate }}</span>
-    </article>
-  </section>
-
   <app-dashboard-crud-page
     endpoint="consulting"
     deleteEndpoint="consulting"
     bulkDeleteEndpoint="consulting/many"
     [columns]="columns"
     [searchFields]="searchFields"
-    [selectable]="true"
+    [selectable]="false"
+    [showHeader]="false"
+    [showAddButton]="false"
+    [searchPlaceholder]="'dashboard_v2_finance_search' | translate"
     [dataMapper]="dataMapper"
     [actionsTemplate]="actions"
     [extraParams]="extraParams()"
     (addNew)="onAddNew()"
     (loaded)="loadSummary()">
 
+    <ng-container crudFilters>
+      <details class="period-filter"><summary>{{ 'consulting_date' | translate }}<app-dash-icon name="arrow-down-01" [size]="18" /></summary><div class="period-popover"><label>{{ 'year' | translate }}<select [ngModel]="year() ?? ''" (change)="setYear($any($event.target).value ? +$any($event.target).value : null)"><option value="">{{ 'all_years' | translate }}</option>@for (y of years(); track y) {<option [value]="y">{{ y }}</option>}</select></label><label>{{ 'month' | translate }}<select [disabled]="!year()" [value]="month() ?? ''" (change)="setMonth($any($event.target).value ? +$any($event.target).value : null)"><option value="">{{ 'whole_year' | translate }}</option>@for (m of months; track m) {<option [value]="m">{{ m }}</option>}</select></label></div></details>
+      <button type="button" class="add-button" (click)="onAddNew()">{{ 'add_consulting' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
+    </ng-container>
+    <p class="consulting-note" crudAfterTable>{{ 'dashboard_v2_consulting_note' | translate }}</p>
     <app-form-consulting (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"
       [(visible)]="visibelform"></app-form-consulting>
   </app-dashboard-crud-page>
