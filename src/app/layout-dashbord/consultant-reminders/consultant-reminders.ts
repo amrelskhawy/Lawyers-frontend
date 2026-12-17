@@ -1,5 +1,7 @@
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Content } from '../content/content';
+import { CalendarBooking } from '../../shared/booking-calendar/booking-calendar';
 import { Router } from '@angular/router';
 import moment from 'moment-hijri';
 import { Data } from '../../core/Servies/data';
@@ -51,6 +53,24 @@ const MAX_CHIPS = 3;
   styleUrl: './consultant-reminders.scss',
 })
 export class ConsultantReminders implements OnInit {
+  readonly preview = inject(Content).preview;
+  readonly search = signal('');
+  readonly status = signal('');
+  readonly channel = signal('');
+  readonly mobileFiltersVisible = signal(false);
+  filterDraft = { consultant:'', status:'', channel:'' };
+  openMobileFilters() { this.filterDraft={consultant:this.selectedConsultantId(),status:this.status(),channel:this.channel()}; this.mobileFiltersVisible.set(true); }
+  applyMobileFilters() { this.selectedConsultantId.set(this.filterDraft.consultant); this.status.set(this.filterDraft.status); this.channel.set(this.filterDraft.channel); this.mobileFiltersVisible.set(false); }
+  resetMobileFilters() { this.filterDraft={consultant:'',status:'',channel:''}; }
+  readonly channels = computed(() => [...new Set(this.allReminders().map(reminder=>reminder.channel).filter((channel): channel is 'WHATSAPP'=>!!channel))]);
+  readonly failed = signal(false);
+  readonly calendarReminders = computed<CalendarBooking[]>(() => this.filteredReminders().flatMap(reminder => {
+    const date = new Date(reminder.scheduledAt);
+    if (isNaN(date.getTime())) return [];
+    const memo = this.decorate(reminder);
+    return [{ id: reminder.id, date: date.toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'}), startTime: date.toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'}), status: reminder.status, title: reminder.title || (memo.memoType !== '—' ? memo.memoType : memo.caseNumber), description: memo.caseNumber + ' · ' + memo.clientName, customer: {fullName:memo.consultantName} }];
+  }));
+  openCalendarReminder(event:CalendarBooking) { const reminder=this.allReminders().find(item=>item.id===event.id); if (reminder) this.openMemo(this.decorate(reminder)); }
   readonly weekdays = WEEKDAY_NAMES_AR;
   readonly maxChips = MAX_CHIPS;
   readonly views: CalendarView[] = ['day', 'week', 'month', 'year'];
@@ -87,6 +107,7 @@ export class ConsultantReminders implements OnInit {
 
   load(): void {
     this.loading.set(true);
+    this.failed.set(false);
     this.data.get<{ data: IConsultantReminder[] }>('reminders/consultant').subscribe({
       next: (res) => {
         this.allReminders.set(res?.data ?? []);
@@ -94,6 +115,7 @@ export class ConsultantReminders implements OnInit {
       },
       error: () => {
         this.allReminders.set([]);
+        this.failed.set(true);
         this.loading.set(false);
       },
     });
@@ -142,8 +164,8 @@ export class ConsultantReminders implements OnInit {
   // ── Bucketing ─────────────────────────────────────────────────────────────
   private filteredReminders = computed<IConsultantReminder[]>(() => {
     const id = this.selectedConsultantId();
-    if (!id) return this.allReminders();
-    return this.allReminders().filter((r) => r.case?.consultantId === id);
+    const query=this.search().trim().toLowerCase();
+    return this.allReminders().filter(r => (!id || r.case?.consultantId === id) && (!this.status() || r.status === this.status()) && (!this.channel() || r.channel === this.channel()) && (!query || [r.title,r.content,r.case?.caseNumber,r.case?.agencyNumber,r.case?.consultant?.name,r.case?.consultant?.nameAr].some(value=>value?.toLowerCase().includes(query))));
   });
 
   private buckets = computed(() =>

@@ -1,3 +1,14 @@
+@if (preview) {
+  <div class="operational-calendar-page">
+  <header class="reminder-page-head"><p>{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ 'consultant_reminders' | translate }}</p><h1>{{ 'consultant_reminders' | translate }}</h1><small>{{ 'dashboard_v2_reminders_description' | translate }}</small></header>
+  <section class="reminder-filters"><button type="button" class="mobile-filter-button" (click)="openMobileFilters()" [attr.aria-label]="'dashboard_v2_filters' | translate"><app-dash-icon name="filter-horizontal" [size]="22" /></button><label class="reminder-search"><app-dash-icon name="search-01" [size]="20" /><input type="search" [value]="search()" (input)="search.set($any($event.target).value)" [placeholder]="'dashboard_v2_reminder_search' | translate" [attr.aria-label]="'search' | translate" /></label>
+    @if (canFilterByConsultant) {<label class="reminder-select"><select [ngModel]="selectedConsultantId()" (ngModelChange)="selectedConsultantId.set($event)" [attr.aria-label]="'all_consultants' | translate"><option value="">{{ 'all_consultants' | translate }}</option>@for (consultant of consultantOptions();track consultant.id) {<option [value]="consultant.id">{{ consultant.name }}</option>}</select><app-dash-icon name="arrow-down-01" [size]="18" /></label>}
+    <label class="reminder-select"><select [value]="channel()" (change)="channel.set($any($event.target).value)" [attr.aria-label]="'dashboard_v2_reminder_channel' | translate"><option value="">{{ 'dashboard_v2_all_channels' | translate }}</option>@for (value of channels();track value) {<option [value]="value">{{ value | translate }}</option>}</select><app-dash-icon name="arrow-down-01" [size]="18" /></label>
+    <label class="reminder-select"><select [value]="status()" (change)="status.set($any($event.target).value)" [attr.aria-label]="'status' | translate"><option value="">{{ 'all' | translate }}</option>@for (value of ['PENDING','SENT','FAILED','CANCELLED'];track value) {<option [value]="value">{{ 'reminder_status_' + value.toLowerCase() | translate }}</option>}</select><app-dash-icon name="arrow-down-01" [size]="18" /></label>
+  </section>
+  <app-booking-calendar kind="reminders" [bookings]="calendarReminders()" [loading]="loading()" [failed]="failed()" (bookingSelected)="openCalendarReminder($event)" (retry)="load()" />
+  </div>
+} @else {
 <div class="consultant-reminders">
   <!-- ── Toolbar ─────────────────────────────────────────────────────── -->
   <div class="cal-toolbar">
@@ -161,6 +172,8 @@
   </div>
 </div>
 
+}
+
 <!-- ── Memo dialog ─────────────────────────────────────────────────── -->
 <p-dialog
   [visible]="showDialog()"
@@ -203,4 +216,12 @@
       {{ 'open_case' | translate }}
     </button>
   </div>
+</p-dialog>
+
+<p-dialog [visible]="mobileFiltersVisible()" (onHide)="mobileFiltersVisible.set(false)" [modal]="true" [draggable]="false" [baseZIndex]="10000" styleClass="figma-modal mobile-calendar-filter-sheet" maskStyleClass="mobile-calendar-sheet-mask">
+  <ng-template pTemplate="headless"><form class="mobile-calendar-filter-form" (ngSubmit)="applyMobileFilters()"><span class="sheet-handle"></span><header><div><h2>{{ 'dashboard_v2_filter_reminders' | translate }}</h2><p>{{ 'dashboard_v2_choose_filters' | translate }}</p></div><button type="button" (click)="mobileFiltersVisible.set(false)" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button></header><div class="sheet-fields">
+    <label><span>{{ 'dashboard_v2_reminder_delivery_status' | translate }}</span><select name="reminderStatus" [(ngModel)]="filterDraft.status"><option value="">{{ 'all' | translate }}</option>@for (value of ['PENDING','SENT','FAILED','CANCELLED'];track value) {<option [value]="value">{{ 'reminder_status_' + value.toLowerCase() | translate }}</option>}</select><app-dash-icon name="arrow-left-01" [size]="18" /></label>
+    @if (canFilterByConsultant) {<label><span>{{ 'consultant_name' | translate }}</span><select name="reminderConsultant" [(ngModel)]="filterDraft.consultant"><option value="">{{ 'all_consultants' | translate }}</option>@for (consultant of consultantOptions();track consultant.id) {<option [value]="consultant.id">{{ consultant.name }}</option>}</select><app-dash-icon name="arrow-left-01" [size]="18" /></label>}
+    <label><span>{{ 'dashboard_v2_reminder_channel' | translate }}</span><select name="reminderChannel" [(ngModel)]="filterDraft.channel"><option value="">{{ 'dashboard_v2_all_channels' | translate }}</option>@for (value of channels();track value) {<option [value]="value">{{ value | translate }}</option>}</select><app-dash-icon name="arrow-left-01" [size]="18" /></label>
+  </div><footer><button type="submit">{{ 'dashboard_v2_apply_filters' | translate }}</button><button type="button" (click)="resetMobileFilters()">{{ 'dashboard_v2_reset' | translate }}</button></footer></form></ng-template>
 </p-dialog>

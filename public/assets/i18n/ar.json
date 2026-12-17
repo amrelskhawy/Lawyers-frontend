@@ -1455,5 +1455,17 @@
   "dashboard_v2_reminder_search": "ابحث بالمستشار أو رقم القضية…",
   "dashboard_v2_bookings_description": "تابع مواعيد الحجوزات وحالتها، وأضف الحجوزات اليدوية من مكان واحد.",
   "dashboard_v2_all_channels": "كل القنوات",
-  "dashboard_v2_reminder_channel": "قناة الإرسال"
+  "dashboard_v2_reminder_channel": "قناة الإرسال",
+  "dashboard_v2_more_details": "تفاصيل أكثر",
+  "dashboard_v2_fewer_details": "تفاصيل أقل",
+  "dashboard_v2_view_full_contract": "عرض العقد الكامل",
+  "dashboard_v2_mobile_view_day": "يومي",
+  "dashboard_v2_mobile_view_week": "أسبوعي",
+  "dashboard_v2_mobile_view_month": "شهري",
+  "dashboard_v2_mobile_view_year": "سنوي",
+  "dashboard_v2_filter_reminders": "تصفية التذكيرات",
+  "dashboard_v2_choose_filters": "اختر الفلاتر التي تريد تحديدها",
+  "dashboard_v2_apply_filters": "تطبيق الفلاتر",
+  "dashboard_v2_reset": "إعادة تعيين",
+  "dashboard_v2_filters": "الفلاتر"
 }

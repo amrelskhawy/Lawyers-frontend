@@ -8,7 +8,7 @@ import {
   Add01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, Delete02Icon, Edit02Icon, MessageMultiple01Icon,
   MoreVerticalIcon, WhatsappIcon, CourtLawIcon, LocationCheck01Icon, Agreement03Icon, Money01Icon, Money02Icon,
   FolderDetailsIcon, User02Icon, Briefcase01Icon, Clock01Icon, PencilEdit02Icon, PrinterIcon, Pdf01Icon, UserRemove01Icon, Upload01Icon,
-  Mail01Icon, ViewIcon, Share08Icon,
+  Mail01Icon, ViewIcon, Share08Icon, FilterHorizontalIcon,
 } from '@hugeicons/core-free-icons';
 
 type IconSvgObject = typeof Search01Icon;
@@ -22,6 +22,7 @@ const ICONS: Record<string, IconSvgObject> = {
   'megaphone-01': Megaphone01Icon, news: NewsIcon, 'notification-01': Notification01Icon,
   'notification-02': Notification02Icon, 'search-01': Search01Icon, 'settings-03': Settings03Icon,
   signature: SignatureIcon, 'sun-01': Sun01Icon, 'task-add-01': TaskAdd01Icon, 'tick-01': Tick01Icon,
+  'filter-horizontal': FilterHorizontalIcon,
   'user-add-01': UserAdd01Icon, 'user-group': UserGroupIcon, 'user-settings-01': UserSettings01Icon,
   'wallet-01': Wallet01Icon, 'add-01': Add01Icon, 'arrow-left-01': ArrowLeft01Icon, 'arrow-right-01': ArrowRight01Icon,
   'cancel-01': Cancel01Icon, 'delete-02': Delete02Icon, edit: Edit02Icon, eye: ViewIcon, 'share-08': Share08Icon,
