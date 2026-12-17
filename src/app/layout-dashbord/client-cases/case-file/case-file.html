@@ -290,8 +290,8 @@
 
 <p-dialog [visible]="meetingSummaryVisible()" (visibleChange)="meetingSummaryVisible.set($event)" [modal]="true" [draggable]="false" header="ملخص الاجتماع" [style]="{ width: '720px' }">
   <div class="meeting-doc">
-    <img class="print-cover" src="/assets/Img/case-cover.jpg" alt="" />
-    <img class="letterhead" src="/assets/Img/meeting-summary-bg.jpg" alt="" />
+    <img class="print-cover" src="/assets/dashboard-v2/letterhead/case-cover.jpg" alt="" />
+    <img class="letterhead" src="/assets/dashboard-v2/letterhead/meeting-summary.jpg" alt="" />
   </div>
   <div class="dialog-actions"><button type="button" (click)="printMeetingSummary()">{{ 'print' | translate }}<app-dash-icon name="printer" [size]="18" /></button></div>
 </p-dialog>
