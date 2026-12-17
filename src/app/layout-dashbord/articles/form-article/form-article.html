@@ -17,9 +17,7 @@
     <div class="content-form">
       <form [formGroup]="Form()" (ngSubmit)="onSubmit()">
 
-        @if (section.advancedFields) {
           <label class="Group"><span>{{ 'article_excerpt' | translate }}</span><textarea rows="2" formControlName="excerpt" class="task-textarea" [placeholder]="'article_excerpt_placeholder' | translate"></textarea></label>
-        }
         <!-- Cover image — the picture that fronts the article card and page -->
         <div class="Group">
           <label>{{ 'article_cover' | translate }}</label>
@@ -51,9 +49,9 @@
           <label class="Group"><span>{{ 'article_title' | translate }}</span><input type="text" formControlName="title" [placeholder]="'article_title' | translate" />
             @if (getControlName('title')?.invalid && getControlName('title')?.touched) {<small class="error-message">{{ 'filed_reqierd' | translate }}</small>}
           </label>
-          @if (section.advancedFields) {<label class="Group"><span>{{ 'article_slug' | translate }}</span><input type="text" formControlName="slug" [placeholder]="'article_slug_placeholder' | translate" /></label>}
+          <label class="Group"><span>{{ 'article_slug' | translate }}</span><input type="text" formControlName="slug" [placeholder]="'article_slug_placeholder' | translate" /></label>}
         </div>
-        @if (section.advancedFields) {<small class="hint slug-hint">{{ 'article_slug_hint' | translate }}</small>}
+        <small class="hint slug-hint">{{ 'article_slug_hint' | translate }}</small>
 
         <!-- Body — fonts, sizes, colours, alignment and inline images -->
         <div class="Group">
