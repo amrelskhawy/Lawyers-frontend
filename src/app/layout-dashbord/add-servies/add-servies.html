@@ -25,7 +25,8 @@
   (addNew)="visibelform.set(true)">
 
   <ng-container crudFilters>
-    <label class="filter-pill"><select [value]="filters().categoryId || ''" (change)="setCategory($any($event.target).value)" [attr.aria-label]="'services' | translate"><option value="">{{ 'services' | translate }}</option>@for (category of categories(); track category.id) {<option [value]="category.id">{{ category.name_ar }}</option>}</select><app-dash-icon class="chevron" name="arrow-down-01" /></label>
+    <label class="filter-pill"><select [value]="filters().categoryId || ''" (change)="setCategory($any($event.target).value)" [attr.aria-label]="'services' | translate"><option value="">{{ 'dashboard_v2_category_all' | translate }}</option>@for (category of categories(); track category.id) {<option [value]="category.id">{{ category.name_ar }}</option>}</select><app-dash-icon class="chevron" name="arrow-down-01" /></label>
+    <label class="filter-pill installment"><select [value]="filters().isInstallmentPlans || ''" (change)="setInstallmentPlan($any($event.target).value)" [attr.aria-label]="'is_installment_plans_label' | translate"><option value="">{{ 'dashboard_v2_installment_all' | translate }}</option><option value="true">{{ 'is_installment_plans_label' | translate }}</option><option value="false">{{ 'no' | translate }}</option></select><app-dash-icon class="chevron" name="arrow-down-01" /></label>
     <button type="button" class="add-button" (click)="onAdd()">{{ 'add_service' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
   </ng-container>
   <app-formservies (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"
