@@ -76,6 +76,11 @@ export class Financials implements OnInit {
   rangeEnd() { return Math.min(this.page() * this.limit, this.totalRows()); }
   setPageSize(size: number) { this.limit = size; this.page.set(1); this.reload(); }
 
+  readonly paymentPickerVisible = signal(false);
+  readonly directPaymentVisible = signal(false);
+  readonly directPaymentId = signal<string | null>(null);
+  openPaymentEntry() { if (this.rows().length === 1) this.choosePaymentContract(this.rows()[0].id); else this.paymentPickerVisible.set(true); }
+  choosePaymentContract(id:string) { this.directPaymentId.set(id); this.paymentPickerVisible.set(false); this.directPaymentVisible.set(true); }
   paymentsVisible = signal<boolean>(false);
   activeContractId = signal<string | null>(null);
 
