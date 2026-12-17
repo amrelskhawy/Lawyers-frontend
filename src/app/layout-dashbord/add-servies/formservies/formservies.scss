@@ -25,3 +25,15 @@ textarea.control { height: 100px; min-height: 100px; padding: 14px; resize: vert
 .service-switch:checked::after { right: 18px; }
 .form-actions { border-top: 0; }
 @media(max-width:600px) { .switch-cards { flex-direction: column; } .switch-card { flex: auto; } }
+.mobile-form-brand { display: none; }
+@media(max-width:767px) {
+  :host ::ng-deep .service-modal-mask { padding: 0; background: #f8f9fa; }
+  :host ::ng-deep .service-modal.p-dialog { position: fixed; inset: 0; width: 100vw !important; max-width: none !important; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; overflow: auto; box-shadow: none; background: #f8f9fa; }
+  .figma-form { display: block; height: auto; max-height: none; background: #f8f9fa; }
+  .mobile-form-brand { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 16px; height: 104px; padding: 16px; box-sizing: border-box; }
+  .mobile-form-brand button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; }.mobile-form-brand button img { display: block; }.mobile-form-logo { width: 72px; height: 60px; object-fit: contain; }
+  .form-head { min-height: 66px; padding: 0 16px 20px; }.form-head .head-icon,.form-head .close { display: none; }.head-text h2 { font-size: 22px; line-height: 32px; }.head-text p { color: #6b7280; font-size: 13px; line-height: 21px; }
+  .form-body { margin: 0 16px 24px; padding: 16px; gap: 24px; overflow: visible; border: 1px solid #dde0e5; border-radius: 16px; background: #fff; }.field-row { flex-direction: column; gap: 24px; }.control { border-color: #dde0e5; height: 44px; font-size: 14px; }.label { font-size: 14px; font-weight: 600; }:host ::ng-deep .service-modal .p-select.control { border-color: #dde0e5; }
+  .switch-cards { padding: 14px; flex-direction: column; gap: 20px; border-radius: 14px; background: #f8f9fa; }.switch-card { height: auto; flex: auto; padding: 0; border-radius: 0; background: transparent; }.switch-card b { font-size: 13px; }.switch-card small { font-size: 11px; line-height: 18px; }
+  .form-actions { padding: 16px; gap: 16px; min-height: 76px; border-top: 1px solid #dde0e5; background: #fff; }.form-actions .btn-primary { flex: 1; }.form-actions .btn-secondary { flex: 0 0 96px; }.form-actions button { font-size: 14px; height: 44px; }
+}
