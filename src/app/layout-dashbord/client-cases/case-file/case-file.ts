@@ -234,15 +234,18 @@ export class CaseFile implements OnInit {
 
   /** Prints just the document preview (see the print styles in case-file.scss). */
   print() {
-    document.body.classList.add('printing-case-file');
-    window.addEventListener('afterprint', () => document.body.classList.remove('printing-case-file'), { once: true });
-    window.print();
+    this.printWithBodyClass('printing-case-file');
   }
 
   /** Prints the blank meeting-summary letterhead, preceded by the print cover. */
   printMeetingSummary() {
-    document.body.classList.add('printing-meeting-summary');
-    window.addEventListener('afterprint', () => document.body.classList.remove('printing-meeting-summary'), { once: true });
+    this.printWithBodyClass('printing-meeting-summary');
+  }
+
+  /** The body class tells the print styles which block to show; it is removed after printing. */
+  private printWithBodyClass(bodyClass: string) {
+    document.body.classList.add(bodyClass);
+    window.addEventListener('afterprint', () => document.body.classList.remove(bodyClass), { once: true });
     window.print();
   }
 
