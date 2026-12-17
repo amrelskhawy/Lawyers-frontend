@@ -179,3 +179,10 @@ export class CalendarGrid {
     return (system === 'hijri' ? 'iYear' : 'year') as moment.unitOfTime.StartOf & moment.unitOfTime.DurationConstructor;
   }
 }
+
+/** Places a pop-up beside its trigger, kept inside the viewport. */
+export function popupPosition(trigger: DOMRect, width: number, height: number): { top: number; left: number } {
+  const left = trigger.left - width - 8 >= 8 ? trigger.left - width - 8 : Math.min(trigger.right + 8, innerWidth - width - 8);
+  const top = Math.max(8, Math.min(trigger.top - 40, innerHeight - height - 8));
+  return { top, left };
+}
