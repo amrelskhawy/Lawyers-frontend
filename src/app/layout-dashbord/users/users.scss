@@ -1,25 +1,5 @@
-.role-tabs {
-  display: flex;
-  gap: .5rem;
-  padding: 1rem 1.5rem .25rem;
-  flex-wrap: wrap;
-}
-
-.role-tab {
-  padding: .35rem 1rem;
-  border-radius: 20px;
-  border: 1.5px solid #e5e7eb;
-  background: #fff;
-  font-size: .82rem;
-  font-weight: 500;
-  color: #6b7280;
-  cursor: pointer;
-  transition: all .15s;
-
-  &:hover { border-color: #6366f1; color: #6366f1; }
-  &.active { background: #6366f1; color: #fff; border-color: #6366f1; }
-}
-.history-link { padding: .35rem 1rem; border-radius: 20px; background: #dcfce7; color: #166534; text-decoration: none; font-size: .82rem; }
+@use '../dashboard-crud-page/figma-list' as list;
+@include list.figma-list-page;
 
 /* The shared table clips every cell at max-width:200px with an ellipsis. The role
    column holds the role name + a variable number of case-count badges, so that cap
@@ -192,6 +172,23 @@
 }
 
 .user-mobile-card { border: 1px solid #dde0e5; border-radius: 18px; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 20px; }
-.user-mobile-card header { display: flex; align-items: center; gap: 12px; }.user-mobile-avatar { flex-shrink: 0; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: #eaf1fb; color: #3766a2; overflow: hidden; }.user-mobile-avatar img { width: 50px; height: 50px; object-fit: cover; }.user-mobile-name { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; }.user-mobile-name b { font-size: 18px; overflow-wrap: anywhere; }.user-mobile-name small { font-size: 12px; color: #6b7280; }.user-role-chip { background: #fbf7ed; color: #8a7033; padding: 5px 10px; border-radius: 12px; font-size: 11px; }
+.user-mobile-card header { display: flex; align-items: center; gap: 12px; }.user-mobile-avatar { flex-shrink: 0; display: grid; place-items: center; width: 50px; height: 50px !important; border-radius: 14px; background: #eaf1fb; color: #3766a2; overflow: hidden; }.user-mobile-avatar img { width: 50px; height: 50px !important; object-fit: cover; }.user-mobile-name { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; }.user-mobile-name b { font-size: 18px; overflow-wrap: anywhere; }.user-mobile-name small { font-size: 12px; color: #6b7280; }.user-role-chip { background: #fbf7ed; color: #8a7033; padding: 5px 10px; border-radius: 12px; font-size: 11px; }
 .user-mobile-card dl { margin: 0; display: flex; flex-direction: column; gap: 14px; }.user-mobile-card dl > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; }.user-mobile-card dt { color: #6b7280; }.user-mobile-card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }.user-mobile-card dd.online { color: #1f6b45; }
 .user-mobile-card footer { display: flex; gap: 12px; align-items: center; }.user-mobile-card footer button { cursor: pointer; font: inherit; background: transparent; padding: 4px; border: 0; border-radius: 8px; color: #6b7280; }.user-mobile-card footer .user-view-cases { display: flex; align-items: center; gap: 8px; padding: 10px 18px; font-size: 12px; margin-inline-end: auto; background: linear-gradient(110deg,#1f1f2d,#69410d); color: #fff; border-radius: 10px; }.user-mobile-card footer .user-delete { color: #a23b2c; }
+
+.role-tabs { display: flex; justify-content: flex-start; gap: 4px; min-height: 48px; margin-top: 24px; align-items: center; flex-wrap: wrap; }
+:host ::ng-deep .role-tabs { background: transparent !important; padding: 0 !important; }
+.role-tab, .history-tab { padding: 0 16px; height: 38px; display: inline-flex; align-items: center; border: 0; border-radius: 8px; background: transparent; color: #6b7280; font: 400 13px/20px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; text-decoration: none; }
+.role-tab.active { background: #fbf7ed !important; color: #8a7033; font-weight: 600; }
+.user-filter-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 12px; }
+.message-button { height: 44px; padding: 9px 20px; display: flex; align-items: center; gap: 8px; border: 1px solid #6b7280; border-radius: 12px; background: transparent; color: #6b7280; font: 500 15px/23px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+:host ::ng-deep .search-field { width: 430px; }
+:host ::ng-deep .table-card .p-datatable-tbody > tr > td { height: 50px !important; font-size: 12px; padding: 10px; }
+:host ::ng-deep .table-card .p-datatable-thead > tr > th { height: 48px; font-size: 12px; }
+:host ::ng-deep .table-card th:last-child { width: 84px; min-width: 84px !important; }
+.action-btn { display: flex; gap: 4px; justify-content: center; }
+.action-btn button { display: grid; place-items: center; width: 24px; height: 32px; border: 0; border-radius: 6px; padding: 0; background: transparent; color: #6b7280; cursor: pointer; }
+.action-btn button:hover { background: #f4f4f7; }
+.login-status { font-size: 12px; }
+.login-status .last-login { display: none; }
+@media(max-width:767px) { .user-filter-actions { width: 100%; margin: 0; } .user-filter-actions button { flex: 1; justify-content: center; padding: 9px; font-size: 13px; } .role-tabs { flex-wrap: nowrap !important; overflow: auto; } .role-tab, .history-tab { flex-shrink: 0; } }
