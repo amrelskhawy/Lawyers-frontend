@@ -1455,5 +1455,17 @@
   "dashboard_v2_reminder_search": "Search by consultant or case number…",
   "dashboard_v2_bookings_description": "Track bookings and their status, and add manual bookings in one place.",
   "dashboard_v2_all_channels": "All channels",
-  "dashboard_v2_reminder_channel": "Delivery channel"
+  "dashboard_v2_reminder_channel": "Delivery channel",
+  "dashboard_v2_more_details": "More details",
+  "dashboard_v2_fewer_details": "Fewer details",
+  "dashboard_v2_view_full_contract": "View full contract",
+  "dashboard_v2_mobile_view_day": "Daily",
+  "dashboard_v2_mobile_view_week": "Weekly",
+  "dashboard_v2_mobile_view_month": "Monthly",
+  "dashboard_v2_mobile_view_year": "Yearly",
+  "dashboard_v2_filter_reminders": "Filter reminders",
+  "dashboard_v2_choose_filters": "Choose the filters to apply",
+  "dashboard_v2_apply_filters": "Apply filters",
+  "dashboard_v2_reset": "Reset",
+  "dashboard_v2_filters": "Filters"
 }
