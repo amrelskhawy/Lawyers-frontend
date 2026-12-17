@@ -34,16 +34,8 @@ export class AddServies implements OnInit {
     'priceFormatted',
   ];
   readonly categories = signal<IServiceCategory[]>([]);
-  readonly filters = signal<{ categoryId?: string; isInstallmentPlans?: string }>({});
-  setCategory(categoryId: string) { this.setFilter('categoryId', categoryId); }
-  setInstallmentPlan(value: string) { this.setFilter('isInstallmentPlans', value); }
-  private setFilter(key: 'categoryId' | 'isInstallmentPlans', value: string) {
-    this.filters.update(filters => {
-      const next = { ...filters };
-      if (value) next[key] = value; else delete next[key];
-      return next;
-    });
-  }
+  readonly filters = signal<{ categoryId?: string }>({});
+  setCategory(categoryId: string) { this.filters.set(categoryId ? { categoryId } : {}); }
   onAdd() { this.objdata.set(null); this.visibelform.set(true); }
   objdata = signal<IDataServies | null>(null);
   visibelform = signal<boolean>(false);

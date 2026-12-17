@@ -2,7 +2,6 @@
   styleClass="figma-modal service-modal" maskStyleClass="figma-modal-mask service-modal-mask" [style]="{ width: '584px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
     <form class="figma-form" [formGroup]="Form()" (ngSubmit)="onSubmitData()" novalidate>
-      <div class="mobile-form-brand"><button type="button" (click)="openMobileMenu()" [attr.aria-label]="'dashboard_v2_open_navigation' | translate"><img src="/assets/dashboard/overview/675fe8d8577efa9c.svg" alt="" /></button><img class="mobile-form-logo" src="/assets/Img/LOGO-GOLD.svg" alt="شركة سعد البقمي" /></div>
       <header class="form-head">
         <span class="head-icon"><img src="/assets/dashboard/forms/service.png" alt="" /></span>
         <div class="head-text"><h2>{{ (objData() ? 'edit_servies' : 'add_service') | translate }}</h2><p>{{ 'details_servies' | translate }}</p></div>
@@ -39,7 +38,7 @@
           <label class="switch-card"><span><b>{{ 'is_free_label' | translate }}</b><small>{{ 'is_free_hint' | translate }}</small></span><input class="service-switch" type="checkbox" formControlName="isFree" /></label>
         </div>
       </div>
-      <footer class="form-actions"><button type="submit" class="btn-primary" [disabled]="submitting()">{{ 'submit' | translate }}</button><button type="button" class="btn-secondary" (click)="closeDialog()">{{ 'close' | translate }}</button></footer>
+      <footer class="form-actions"><button type="submit" class="btn-primary">{{ 'submit' | translate }}</button><button type="button" class="btn-secondary" (click)="closeDialog()">{{ 'close' | translate }}</button></footer>
     </form>
   </ng-template>
 </p-dialog>
