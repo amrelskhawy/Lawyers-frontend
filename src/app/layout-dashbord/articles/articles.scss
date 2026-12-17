@@ -49,3 +49,9 @@
 .article-empty .add-button { width: 170px; justify-content: center; margin: 0; }
 .action-btn button { width: 24px; height: 32px; padding: 0; border: 0; background: transparent; color: #6b7280; display: grid; place-items: center; cursor: pointer; }
 @media(max-width:767px) { .article-empty { min-height: 430px; padding: 20px; } .empty-copy p { font-size: 13px; } }
+// Figma 846:20355 / 838:92925: 28px title, crumbs 18 + 19 above it, subtitle 6 below, filters 19 below.
+:host ::ng-deep .page-title { gap: 0; }
+:host ::ng-deep .page-title .crumbs { line-height: 18px; margin: 0 0 19px; }
+:host ::ng-deep .crud-page .page-title .title-row h1 { font: 600 28px/42px 'IBM Plex Sans Arabic', sans-serif; }
+:host ::ng-deep .page-title .subtitle { line-height: 21px; margin-top: 6px; }
+:host ::ng-deep .crud-page .filters-card { margin-top: 19px; }
