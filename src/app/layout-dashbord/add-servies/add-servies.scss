@@ -1,5 +1,10 @@
 @use '../dashboard-crud-page/figma-list' as list;
 @include list.figma-list-page;
+// Figma 775:18724: crumbs 18, title 20 below them, subtitle 4 below the title.
+:host ::ng-deep .page-title { gap: 0; }
+:host ::ng-deep .page-title .crumbs { line-height: 18px; margin: 0 0 20px; }
+:host ::ng-deep .crud-page .page-title .title-row h1 { line-height: 39px; }
+:host ::ng-deep .page-title .subtitle { line-height: 20px; margin-top: 4px; }
 :host ::ng-deep .p-datatable-table { table-layout: fixed; }
 :host ::ng-deep .table-card .p-datatable-tbody > tr > td { height: 50px !important; font-size: 12px; }
 :host ::ng-deep .table-card .p-datatable-thead > tr > th { height: 48px; font-size: 12px; }
