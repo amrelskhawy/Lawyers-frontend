@@ -55,3 +55,6 @@
 :host ::ng-deep .crud-page .page-title .title-row h1 { font: 600 28px/42px 'IBM Plex Sans Arabic', sans-serif; }
 :host ::ng-deep .page-title .subtitle { line-height: 21px; margin-top: 6px; }
 :host ::ng-deep .crud-page .filters-card { margin-top: 19px; }
+// News (same component, Figma 848:95166): crumbs 20 above the title and filters 20 below.
+:host(.news-list) ::ng-deep .page-title .crumbs { margin-bottom: 20px; }
+:host(.news-list) ::ng-deep .crud-page .filters-card { margin-top: 20px; }
