@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
 import { Auth } from '../Servies/auth';
+import { FinancialAccess } from '../financial-access/financial-access';
 
 /** True when a token exists and its `exp` is still in the future.
  *  Sessions last 1 hour — an expired token is cleared so stale tabs
@@ -73,6 +74,13 @@ export const passcodeGuard: CanActivateFn = (route, state) => {
 
   if (sessionStorage.getItem(FINANCIALS_PASSCODE_KEY) === 'true') {
     return true;
+  }
+
+  if (state.url.startsWith('/dashboard/v2')) {
+    return inject(FinancialAccess).request().then(allowed => {
+      if (allowed) { sessionStorage.setItem(FINANCIALS_PASSCODE_KEY, 'true'); return true; }
+      return router.parseUrl('/dashboard/v2');
+    });
   }
 
   const entered = window.prompt('الرجاء إدخال رمز الدخول للشؤون المالية');

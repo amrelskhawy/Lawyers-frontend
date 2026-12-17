@@ -1429,5 +1429,16 @@
   "dashboard_v2_finance_search": "ابحث بالعميل أو رقم العقد…",
   "dashboard_v2_income_source": "مصدر الإيراد",
   "dashboard_v2_company": "الشركة",
-  "dashboard_v2_finance_note": "المحصّل خلال الفترة يتبع تاريخ الدفع، وإجمالي المحصّل والمتبقي يتبعان كامل العقد."
+  "dashboard_v2_finance_note": "المحصّل خلال الفترة يتبع تاريخ الدفع، وإجمالي المحصّل والمتبقي يتبعان كامل العقد.",
+  "month": "الشهر",
+  "dashboard_v2_save_changes": "حفظ التغييرات",
+  "dashboard_v2_employee": "موظف",
+  "dashboard_v2_consulting_note": "قيمة الاستشارة لا تُضاف إلى المحصّل المؤكد قبل تأكيد التحصيل.",
+  "dashboard_v2_employee_contracts": "عقود الموظفين",
+  "dashboard_v2_finance_collected": "المحصّل من العقود",
+  "dashboard_v2_finance_remaining": "المتبقي من العقود",
+  "dashboard_v2_finance_consulting": "قيمة الاستشارات",
+  "dashboard_v2_finance_access_title": "الدخول للشؤون المالية",
+  "dashboard_v2_finance_access_prompt": "الرجاء إدخال رمز الدخول للشؤون المالية",
+  "dashboard_v2_finance_access_incorrect": "رمز الدخول غير صحيح"
 }

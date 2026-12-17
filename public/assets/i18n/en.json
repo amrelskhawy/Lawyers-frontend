@@ -1429,5 +1429,16 @@
   "dashboard_v2_finance_search": "Search by customer or contract number…",
   "dashboard_v2_income_source": "Revenue source",
   "dashboard_v2_company": "Company",
-  "dashboard_v2_finance_note": "Collections for the period follow the payment date. Lifetime collections and outstanding amounts cover the full contract."
+  "dashboard_v2_finance_note": "Collections for the period follow the payment date. Lifetime collections and outstanding amounts cover the full contract.",
+  "month": "Month",
+  "dashboard_v2_save_changes": "Save changes",
+  "dashboard_v2_employee": "Employee",
+  "dashboard_v2_consulting_note": "Consulting amounts are excluded from confirmed collections until collection is confirmed.",
+  "dashboard_v2_employee_contracts": "Employee contracts",
+  "dashboard_v2_finance_collected": "Collected from contracts",
+  "dashboard_v2_finance_remaining": "Outstanding contract value",
+  "dashboard_v2_finance_consulting": "Consulting value",
+  "dashboard_v2_finance_access_title": "Financial accounts access",
+  "dashboard_v2_finance_access_prompt": "Enter the financial accounts passcode",
+  "dashboard_v2_finance_access_incorrect": "Incorrect passcode"
 }
