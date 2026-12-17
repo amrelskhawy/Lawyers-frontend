@@ -10,6 +10,10 @@ To start a local development server, run:
 ng serve
 ```
 
+The local frontend uses `/api/v1/`, proxied to `http://127.0.0.1:8001` by
+`proxy.dashboard.json`. Start this project’s backend with `PORT=8001 npm run dev`
+from `../backend` before signing in. Restart `ng serve` after changing proxy settings.
+
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
 ## Code scaffolding
