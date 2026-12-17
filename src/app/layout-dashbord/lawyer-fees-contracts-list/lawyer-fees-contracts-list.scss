@@ -1,33 +1,8 @@
-.lawyer-fees-contracts-list-page {
-  padding: 1rem;
+:host{display:block;color:#1f1f2d}.lawyer-fees-contracts-list-page{padding:0;font-family:'IBM Plex Sans Arabic',sans-serif}.fee-page-head{margin-bottom:20px}.fee-page-head p{font-size:12px;line-height:16px;color:#6b7280;margin:0 0 20px}.fee-page-head h1{font-size:26px;font-weight:600;line-height:34px;margin:0 0 4px}.fee-page-head small{display:block;font-size:13px;line-height:17px;color:#6b7280}.fee-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.fee-metrics article{box-sizing:border-box;min-height:124px;background:white;border-radius:14px;padding:16px 22px 22px}.fee-metrics article>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:#6b7280;min-height:36px}.fee-metrics i{width:36px;height:36px;flex-shrink:0;background:#e6f4ec;border-radius:10.8px;display:grid;place-items:center}.fee-metrics img{width:34.909px;height:33.06px;object-fit:cover}.fee-metrics strong{display:block;font-size:24px;line-height:36px;font-weight:600;margin-top:14px}.fee-metrics strong span{display:block}.fee-filters{display:flex;align-items:center;gap:8px}.contract-date-filter{position:relative;width:162px}.contract-date-filter summary{height:44px;border:1px solid #6b7280;border-radius:12px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;color:#6b7280;font-size:14px;box-sizing:border-box;cursor:pointer;list-style:none}.contract-date-filter summary::-webkit-details-marker{display:none}.contract-date-filter>div{position:absolute;top:50px;inset-inline-start:0;background:white;border:1px solid #dde0e5;border-radius:12px;padding:16px;z-index:10;box-shadow:0 6px 20px #33261416;display:grid;gap:12px}.contract-date-filter label{display:grid;gap:6px;font-size:13px}.contract-date-filter input{height:40px;border:1px solid #dde0e5;border-radius:8px;padding:0 8px;font:inherit}.create-contract{margin-inline-start:auto;height:44px;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;color:white;font:700 15px 'IBM Plex Sans Arabic',sans-serif;background:linear-gradient(130.71deg,#1f1f2d 7.8%,#7f4c00 125.6%);cursor:pointer}.fee-note{order:1;color:#6b7280;font-size:11px;line-height:18px;margin:16px 0 0}.action-btn{display:flex;align-items:center;justify-content:center;gap:8px}.action-btn>button,.contract-actions>summary{border:0;background:transparent;color:#6b7280;width:24px;height:28px;padding:0;display:grid;place-items:center;cursor:pointer;list-style:none}.action-btn>button:has(img){width:28px}.action-btn img{width:28px;height:28px;object-fit:contain}.contract-actions{position:relative}.contract-actions>summary::-webkit-details-marker{display:none}.contract-action-menu{width:180px;background:white}.contract-action-menu button{display:flex;align-items:center;gap:8px;width:100%;background:white;border:0;color:#1f1f2d;padding:10px;font:inherit;font-size:12px;text-align:start;border-radius:6px;cursor:pointer}.contract-action-menu button:hover{background:#f8f9fa}.contract-action-menu .delete-action{color:#b42318}
+:host ::ng-deep{.filters-card,.table-card,.pager{margin-top:20px!important}.filter-pill{width:162px}.crud-page>.fee-note{order:1}.crud-page>.pager{order:2}.table-card{overflow:visible}.p-datatable-thead>tr>th{height:48px;font-size:12px!important}.p-datatable-tbody>tr>td{height:50px;font-size:12px!important}.p-datatable-thead>tr>th:nth-child(1){width:96px}.p-datatable-thead>tr>th:nth-child(2){width:120px}.p-datatable-thead>tr>th:nth-child(3){width:150px}.p-datatable-thead>tr>th:nth-child(4),.p-datatable-thead>tr>th:nth-child(5){width:130px}.p-datatable-thead>tr>th:nth-child(6){width:100px}.p-datatable-thead>tr>th:nth-child(7){width:179px}.p-datatable-thead>tr>th:last-child{width:196px}}
+@media(max-width:767px){.fee-page-head p{display:none}.fee-page-head h1{font-size:20px;line-height:30px}.fee-page-head small{font-size:10px;line-height:15px}.fee-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fee-metrics article{min-height:112px;padding:16px}.fee-metrics article>div{font-size:12px;gap:6px}.fee-metrics strong{font-size:22px}.fee-filters{width:100%}.fee-filters>*{flex:1;min-width:0}.create-contract{width:100%;margin:4px 0 0}:host ::ng-deep .filters-card{padding:0;background:transparent}.fee-note{font-size:10px}}
 
-  .page-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
+.mobile-fee-contract{background:white;border:.7px solid #dde0e5;border-radius:22px;padding:12px 14px;display:flex;flex-direction:column;gap:24px}.mobile-fee-contract header{display:flex;align-items:center;gap:12px}.mobile-fee-icon{width:50px;height:50px;background:#f4f4f7;border-radius:16px;display:grid;place-items:center;flex-shrink:0}.mobile-fee-icon img{width:34.909px;height:33.06px;object-fit:cover}.mobile-fee-contract h2{font-size:18px;line-height:28px;font-weight:600;margin:0;flex:1;min-width:0}.mobile-fee-status{padding:3px 8px;min-width:48px;text-align:center;background:#ece0bb;border-radius:13px;font-size:12px;color:#8a7033}.mobile-fee-status.signed{background:#e6f4ec;color:#137a3a}.mobile-fee-client{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#696c73}.mobile-fee-client>span:last-child{display:flex;align-items:center;gap:6px}.mobile-fee-contract summary{display:flex;justify-content:space-between;align-items:flex-end;cursor:pointer;list-style:none;gap:12px}.mobile-fee-contract summary::-webkit-details-marker{display:none}.mobile-fee-contract summary>div{display:grid;gap:11px;font-size:12px;color:#6b7280}.mobile-fee-contract summary b{font-size:16px;color:#8a7033}.mobile-fee-contract summary>span{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:#8a7033}.mobile-fee-contract details[open] summary app-dash-icon{transform:rotate(180deg)}.mobile-fee-details{background:#f8f9fa;padding:10px 12px;border-radius:6px;margin-top:20px}.mobile-fee-details dl{display:grid;gap:15px;margin:0 0 17px}.mobile-fee-details dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#6b7280;font-size:12px}.mobile-fee-details dt{display:flex;align-items:center;gap:10px}.mobile-fee-details dd{margin:0;text-align:end}.mobile-fee-details footer{border-top:1px solid #dde0e5;padding-top:17px;display:flex;justify-content:space-between;align-items:center;gap:12px}.mobile-fee-details footer>div{display:flex;gap:14px}.mobile-fee-details button{display:flex;gap:7px;align-items:center;justify-content:center;border:0;background:transparent;color:#6b7280;cursor:pointer;font:inherit;padding:0}.mobile-fee-details .view-contract{height:44px;background:linear-gradient(130deg,#1f1f2d,#7f4c00);color:white;border-radius:11px;padding:0 16px;font-size:12px}.mobile-fee-details .delete-action{color:#b42318}
+@media(max-width:767px){:host ::ng-deep .mobile-row{padding:0!important;border:0!important;background:transparent!important}:host ::ng-deep .table-card{background:transparent!important}}
 
-    h2 {
-      margin: 0;
-      color: #140c39;
-    }
-  }
-
-  .action-btn {
-    display: inline-flex;
-    gap: 0.4rem;
-
-    button {
-      border: none;
-      border-radius: 6px;
-      padding: 0.4rem 0.55rem;
-      cursor: pointer;
-      color: #fff;
-
-      &.edit-btn { background: #2563eb; }
-      &.delete-btn { background: #dc2626; }
-      &.payments-btn { background: #16a34a; }
-      &.share-btn { background: #0ea5e9; }
-    }
-  }
-}
+@media(max-width:767px){:host ::ng-deep .crud-page>.filters-card{padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}.fee-page-head h1{line-height:30px}}

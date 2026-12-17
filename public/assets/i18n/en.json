@@ -1469,5 +1469,10 @@
   "dashboard_v2_choose_filters": "Choose the filters to apply",
   "dashboard_v2_apply_filters": "Apply filters",
   "dashboard_v2_reset": "Reset",
-  "dashboard_v2_filters": "Filters"
+  "dashboard_v2_filters": "Filters",
+  "dashboard_v2_fee_contracts_description": "Manage fee contracts, link each contract to its client and case, and track signatures and payments.",
+  "dashboard_v2_fee_contract_search": "Search by contract number or client name…",
+  "dashboard_v2_registered_fees": "Total registered fees",
+  "dashboard_v2_contract_data_note": "Amounts use each contract’s currency. A dash (—) indicates information not recorded in the source.",
+  "dashboard_v2_contract_details": "Details"
 }

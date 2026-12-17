@@ -1,7 +1,7 @@
 import { Content } from '../content/content';
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { formatDate } from '@angular/common';
-import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
@@ -9,6 +9,18 @@ import { ILawyerFeesContract } from '../../core/Models/lawyer-fees-contract.mode
 import { IColumn } from '../types/shared';
 import { Core } from '../../core/Servies/core';
 import { shareLink } from '../../core/utils/share-link';
+
+/** Per-currency fee totals returned with the list summary. */
+interface FeeCurrencyTotal { currency: string; total: number }
+
+/** Summary returned with the contract list. */
+interface ContractSummary {
+  total: number;
+  signed: number;
+  sent: number;
+  drafts: number;
+  feesByCurrency?: FeeCurrencyTotal[];
+}
 
 @Component({
   selector: 'app-lawyer-fees-contracts-list',
@@ -18,11 +30,25 @@ import { shareLink } from '../../core/utils/share-link';
 })
 export class LawyerFeesContractsList implements OnInit {
   readonly preview = inject(Content).preview;
-  readonly summary = signal<{ total: number; signed: number; sent: number; drafts: number } | null>(null);
+  readonly summary = signal<ContractSummary | null>(null);
   @ViewChild(DashboardCrudPage) crudPage!: DashboardCrudPage;
 
   constructor(private router: Router, private translate: TranslateService, private core: Core) { }
 
+  readonly status = signal('');
+  readonly contractFrom = signal('');
+  readonly contractTo = signal('');
+  readonly filters = computed(() => ({ status: this.status(), contractFrom: this.contractFrom(), contractTo: this.contractTo() }));
+  readonly feeTotals = computed(() => this.summary()?.feesByCurrency ?? []);
+  /** The count cards under the fee total, in display order. */
+  readonly metricCards = computed(() => {
+    const summary = this.summary();
+    return [
+      { label: 'dashboard_v2_contracts_total', value: summary?.total },
+      { label: 'dashboard_v2_contracts_draft', value: summary?.drafts },
+      { label: 'dashboard_v2_contracts_signed', value: summary?.signed },
+    ];
+  });
   endpoint = signal<string>('lawyer-fees-contracts');
   columns: IColumn[] = [];
   searchFields = ['contractNumber', 'clientName', 'clientIdNumber'];

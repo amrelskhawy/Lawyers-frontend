@@ -1,3 +1,4 @@
+import { PopoverModule } from 'primeng/popover';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LayoutDashbordRoutingModule } from './layout-dashbord-routing-module';
@@ -147,6 +148,7 @@ import { FollowUpReport } from './follow-up-report/follow-up-report';
     BroadcastHistory,
   ],
   imports: [
+    PopoverModule,
     DashboardMetrics,
     MobileCaseCard,
     DashIcon,

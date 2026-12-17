@@ -1469,5 +1469,10 @@
   "dashboard_v2_choose_filters": "اختر الفلاتر التي تريد تحديدها",
   "dashboard_v2_apply_filters": "تطبيق الفلاتر",
   "dashboard_v2_reset": "إعادة تعيين",
-  "dashboard_v2_filters": "الفلاتر"
+  "dashboard_v2_filters": "الفلاتر",
+  "dashboard_v2_fee_contracts_description": "إدارة عقود الأتعاب وربط كل عقد بالعميل والقضية ومتابعة توقيعه ودفعاته.",
+  "dashboard_v2_fee_contract_search": "ابحث برقم العقد أو اسم العميل…",
+  "dashboard_v2_registered_fees": "إجمالي الأتعاب المسجّلة",
+  "dashboard_v2_contract_data_note": "المبالغ بعملة كل عقد. الشرطة (—) تعني أن البيانات غير مسجّلة في المصدر.",
+  "dashboard_v2_contract_details": "تفاصيل"
 }
