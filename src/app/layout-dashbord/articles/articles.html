@@ -1,3 +1,18 @@
+<ng-template #mobileArticle let-row let-onDelete="delete">
+  <article class="article-mobile-card">
+    <header class="article-mobile-head">
+      <span class="article-mobile-status" [ngClass]="'status-' + row.status">{{ 'article_status_' + row.status | translate }}</span>
+      <span class="article-mobile-date">{{ row.createdAt | date:'dd / MM / yyyy':'+0300' }}</span>
+    </header>
+    <h3>{{ row.title }}</h3>
+    @if (row.excerpt) { <p class="article-mobile-excerpt">{{ row.excerpt }}</p> }
+    <footer class="article-mobile-actions">
+      <button type="button" class="article-mobile-view" (click)="onView(row)">{{ (category === 'NEWS' ? 'dashboard_v2_view_news' : 'dashboard_v2_view_article') | translate }}</button>
+      <button type="button" [attr.aria-label]="'edit' | translate" (click)="onEdit(row)"><app-dash-icon name="edit" [size]="18" /></button>
+      <button type="button" class="delete-btn" [attr.aria-label]="'delete' | translate" (click)="onDelete(row)"><app-dash-icon name="delete-02" [size]="18" /></button>
+    </footer>
+  </article>
+</ng-template>
 <ng-template #emptyState>
   <section class="article-empty">
     <div class="empty-illustration"><img src="/assets/dashboard/forms/article-empty.png" alt="" /></div>
@@ -48,6 +63,7 @@
   [selectable]="false"
   [showAddButton]="false"
   [emptyTemplate]="emptyState"
+  [mobileTemplate]="mobileArticle"
   [pageSubtitle]="(category === 'NEWS' ? 'dashboard_v2_news_description' : 'dashboard_v2_articles_description') | translate"
   [searchPlaceholder]="'dashboard_v2_article_search' | translate"
   [dataMapper]="dataMapper"
