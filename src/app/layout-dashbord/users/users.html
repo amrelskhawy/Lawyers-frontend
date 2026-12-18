@@ -1,7 +1,8 @@
 <ng-template #mobileUser let-row>
   <article class="user-mobile-card">
-    <header><span class="user-mobile-avatar">@if (row.picture) {<img [src]="row.picture" alt="" />} @else {<app-dash-icon name="user-settings-01" [size]="24" />}</span><span class="user-mobile-name"><b>{{ row.displayName }}</b><small>{{ row.nameEn || '—' }}</small></span><span class="user-role-chip">{{ row.roleLabel }}</span></header>
-    <dl><div><dt>{{ 'login_status' | translate }}</dt><dd [class.online]="row.isLoggedIn">{{ (row.isLoggedIn ? 'logged_in' : 'logged_out') | translate }}</dd></div><div><dt>{{ 'email' | translate }}</dt><dd dir="ltr">{{ row.email }}</dd></div><div><dt>{{ 'phone' | translate }}</dt><dd dir="ltr">{{ row.phone || '—' }}</dd></div></dl>
+    <span class="user-status-chip" [class.online]="row.isLoggedIn">{{ (row.isLoggedIn ? 'logged_in' : 'logged_out') | translate }}</span>
+    <header><span class="user-mobile-avatar">@if (row.picture) {<img [src]="row.picture" alt="" />} @else {<app-dash-icon name="user-settings-01" [size]="24" />}</span><span class="user-mobile-name"><b>{{ row.displayName }}</b><small>{{ row.roleLabel }}</small></span></header>
+    <dl><div><dt>{{ 'user_name_en' | translate }}</dt><dd dir="ltr">{{ row.nameEn || '—' }}</dd></div><div><dt>{{ 'email' | translate }}</dt><dd dir="ltr">{{ row.email }}</dd></div><div><dt>{{ 'phone' | translate }}</dt><dd dir="ltr">{{ row.phone || '—' }}</dd></div></dl>
     <footer><button class="user-view-cases" (click)="goToUserCases(row)">{{ 'view_user_cases' | translate }} <app-dash-icon name="arrow-down-01" [size]="14" /></button><button class="user-edit" (click)="openEdit(row)" [attr.aria-label]="'edit' | translate"><app-dash-icon name="edit" [size]="18" /></button><button class="user-delete" (click)="crudPage.deleteHandler(row)" [attr.aria-label]="'delete' | translate"><app-dash-icon name="delete-02" [size]="18" /></button></footer>
   </article>
 </ng-template>
