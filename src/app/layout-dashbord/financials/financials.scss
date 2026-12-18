@@ -52,3 +52,21 @@ td:first-child, .strong { font-weight: 600; }
   .mobile-contract-details { margin-top: 24px; padding: 10px 12px; border-radius: 6px; background: #f8f9fa; }.mobile-contract-details dl { margin: 0; display: flex; flex-direction: column; gap: 15px; }.mobile-contract-details dl > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; color: #6b7280; }.mobile-contract-details dt { display: flex; align-items: center; gap: 10px; font-size: 12px; flex-shrink: 0; }.mobile-contract-details dd { margin: 0; font-size: 13px; text-align: end; overflow-wrap: anywhere; }.mobile-contract-details footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 17px; margin-top: 17px; border-top: 1px solid #dde0e5; }.mobile-contract-details a { display: flex; align-items: center; justify-content: center; gap: 7px; width: 144px; min-height: 44px; border-radius: 12px; color: white; background: linear-gradient(126deg,#1f1f2d 7.8%,#7f4c00 125.6%); text-decoration: none; font-size: 13px; font-weight: 600; }.mobile-contract-details footer button { border: 0; background: none; padding: 8px; color: #6b7280; cursor: pointer; }
   .finance-note { order: 6; font-size: 11px; }.pager { order: 7; }
 }
+
+// Phone: period filters open as a bottom sheet from the filter button (Figma mobile filter sheet).
+.filter-toggle, .period-filters .sheet-head, .period-filters .sheet-actions { display: none; }
+.period-filters { display: contents; }
+@media(max-width:767px) {
+  .filter-toggle { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1px solid #6b7280; border-radius: 12px; background: #fff; color: #1f1f2d; cursor: pointer; }
+  .period-filters { display: none; }
+  .period-filters.open { display: flex; flex-direction: column; gap: 12px; position: fixed; inset-inline: 0; bottom: 0; z-index: 1000; padding: 20px 20px 24px; background: #fff; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 24px rgba(31, 31, 45, .12); max-height: 80dvh; overflow-y: auto; }
+  .period-filters.open .period-filter { width: 100%; }
+  .period-filters .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+  .period-filters .sheet-head h2 { margin: 0; font: 700 18px/27px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
+  .period-filters .sheet-close { border: 0; background: transparent; color: #1f1f2d; cursor: pointer; padding: 0; }
+  .period-filters .sheet-actions { display: flex; gap: 12px; margin-top: 8px; }
+  .period-filters .sheet-actions button { flex: 1; height: 46px; border-radius: 12px; font: 700 14px/22px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+  .period-filters .sheet-reset { border: 1px solid #dde0e5; background: #fff; color: #1f1f2d; }
+  .period-filters .sheet-apply { border: 0; background: linear-gradient(126deg, #1f1f2d 7.8%, #7f4c00 125.6%); color: #fff; }
+}
+@media(max-width:767px) { .finance-filters .search-field { flex: 1 1 0; min-width: 0; width: auto; } .finance-filters .filter-toggle { order: -1; } }
