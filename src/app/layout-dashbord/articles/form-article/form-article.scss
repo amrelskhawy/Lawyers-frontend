@@ -46,7 +46,7 @@
 .form-actions button { height: 44px; border-radius: 12px; padding: 9px 20px; flex: 1; cursor: pointer; font: 700 15px/22px 'IBM Plex Sans Arabic', sans-serif; }
 .btn-submit { border: 1px solid #6b7280; background: transparent; color: #6b7280; }
 .btn-publish, .btn-submit.published { border: 0; background: linear-gradient(147.821deg,#1f1f2d 7.8188%,#7f4c00 125.61%); color: #fff; }
-@media(max-width:767px) { :host ::ng-deep .article-modal { padding: 16px; } .article-form-head { padding: 8px 0 16px; gap: 10px; } .article-form-head p { font-size: 12px; } .article-form-head h2 { font-size: 18px; } .title-fields { flex-direction: column; gap: 12px; } .seo-summary-copy { font-size: 13px; } .seo-hint { font-size: 11px; } }
+@media(max-width:767px) { :host ::ng-deep .article-modal.p-dialog { width: 100vw !important; max-width: 100vw !important; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; } :host ::ng-deep .article-modal { padding: 16px; } .article-form-head { padding: 8px 0 16px; gap: 10px; } .article-form-head p { font-size: 12px; } .article-form-head h2 { font-size: 18px; } .title-fields { flex-direction: column; gap: 12px; } .seo-summary-copy { font-size: 13px; } .seo-hint { font-size: 11px; } }
 .media-placement-toolbar {
   position: absolute;
   z-index: 20;
