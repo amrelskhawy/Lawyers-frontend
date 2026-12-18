@@ -81,7 +81,30 @@
           <button class="btn-primary" type="button" (click)="createCaseVisible.set(true)">{{ 'dashboard_v2_add_case' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
         </div>
 
-        <div class="table-card">
+    <ng-template #caseActions let-c>
+          <div class="row-actions">
+            <button class="act" (click)="openCase(c)" aria-label="عرض القضية"  [attr.title]="'view' | translate"><app-dash-icon name="eye" /></button>
+            <button class="act" (click)="openCase(c)"  [attr.aria-label]="'edit_case' | translate"  [attr.title]="'edit' | translate"><app-dash-icon name="edit" /></button>
+            <div class="menu-anchor">
+              <button class="act" (click)="toggleRowMenu(c.id, $event)" aria-label="المزيد" title="المزيد" [attr.aria-expanded]="rowMenu() === c.id"><app-dash-icon name="more-vertical" /></button>
+              @if (rowMenu() === c.id) {
+                <div class="menu" role="menu" (click)="$event.stopPropagation()">
+                  @if (canReadReports) {<button role="menuitem" (click)="sessionReports(c)"><span>{{ 'create_session_report' | translate }}</span><app-dash-icon name="court-law" [size]="13" /></button>
+                  <button role="menuitem" (click)="fieldVisits(c)"><span>{{ 'field_visit_report' | translate }}</span><app-dash-icon name="location-check-01" [size]="13" /></button>
+                  <button role="menuitem" (click)="caseFees(c)"><span>{{ 'lawyer_fees_contract' | translate }}</span><app-dash-icon name="agreement-03" [size]="13" /></button>}
+                  <hr />
+                  <button role="menuitem" (click)="casePayments(c)"><span>{{ 'contract_payments' | translate }}</span><app-dash-icon name="money-02" [size]="13" /></button>
+                  <button role="menuitem" (click)="caseReminders(c)"><span>{{ 'reminders_title' | translate }}</span><app-dash-icon name="notification-01" [size]="13" /></button>
+                  @if (driveFolder(); as folder) {
+                    <a role="menuitem" [href]="folder" target="_blank" rel="noopener noreferrer"><span>{{ 'drive_folder' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></a>
+                  }
+                  <button role="menuitem" class="danger" (click)="askDelete('case', c.id)"><span>{{ 'delete' | translate }}</span><app-dash-icon name="delete-02" [size]="13" /></button>
+                </div>
+              }
+            </div>
+          </div>
+    </ng-template>
+        <div class="table-card cases-card">
           <table class="grid cases">
             <thead><tr>
               <th class="c-type">{{ 'case_type' | translate }}</th><th class="c-lawyer">{{ 'dashboard_v2_assigned_lawyer' | translate }}</th><th class="c-consultant">{{ 'assigned_consultant' | translate }}</th>
@@ -98,35 +121,33 @@
                   <td>{{ sourceLabel(c) }}</td>
                   <td><span class="pill" [attr.data-status]="caseStatusKey(c)">{{ caseStatusLabel(c) }}</span></td>
                   <td class="nowrap">{{ sessionLabel(c) }}</td>
-                  <td>
-                    <div class="row-actions">
-                      <button class="act" (click)="openCase(c)" aria-label="عرض القضية"  [attr.title]="'view' | translate"><app-dash-icon name="eye" /></button>
-                      <button class="act" (click)="openCase(c)"  [attr.aria-label]="'edit_case' | translate"  [attr.title]="'edit' | translate"><app-dash-icon name="edit" /></button>
-                      <div class="menu-anchor">
-                        <button class="act" (click)="toggleRowMenu(c.id, $event)" aria-label="المزيد" title="المزيد" [attr.aria-expanded]="rowMenu() === c.id"><app-dash-icon name="more-vertical" /></button>
-                        @if (rowMenu() === c.id) {
-                          <div class="menu" role="menu" (click)="$event.stopPropagation()">
-                            @if (canReadReports) {<button role="menuitem" (click)="sessionReports(c)"><span>{{ 'create_session_report' | translate }}</span><app-dash-icon name="court-law" [size]="13" /></button>
-                            <button role="menuitem" (click)="fieldVisits(c)"><span>{{ 'field_visit_report' | translate }}</span><app-dash-icon name="location-check-01" [size]="13" /></button>
-                            <button role="menuitem" (click)="caseFees(c)"><span>{{ 'lawyer_fees_contract' | translate }}</span><app-dash-icon name="agreement-03" [size]="13" /></button>}
-                            <hr />
-                            <button role="menuitem" (click)="casePayments(c)"><span>{{ 'contract_payments' | translate }}</span><app-dash-icon name="money-02" [size]="13" /></button>
-                            <button role="menuitem" (click)="caseReminders(c)"><span>{{ 'reminders_title' | translate }}</span><app-dash-icon name="notification-01" [size]="13" /></button>
-                            @if (driveFolder(); as folder) {
-                              <a role="menuitem" [href]="folder" target="_blank" rel="noopener noreferrer"><span>{{ 'drive_folder' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></a>
-                            }
-                            <button role="menuitem" class="danger" (click)="askDelete('case', c.id)"><span>{{ 'delete' | translate }}</span><app-dash-icon name="delete-02" [size]="13" /></button>
-                          </div>
-                        }
-                      </div>
-                    </div>
-                  </td>
+                  <td><ng-container *ngTemplateOutlet="caseActions; context: { $implicit: c }" /></td>
                 </tr>
               } @empty {
                 <tr class="empty"><td colspan="8">{{ 'dashboard_v2_no_cases_for_this_customer' | translate }}</td></tr>
               }
             </tbody>
           </table>
+        </div>
+        <div class="case-cards">
+          @for (c of pagedCases(); track c.id) {
+            <article class="case-card">
+              <header class="case-head">
+                <h3>{{ caseTypeLabel(c) }}</h3>
+                <span class="pill" [attr.data-status]="caseStatusKey(c)">{{ caseStatusLabel(c) }}</span>
+              </header>
+              <dl>
+                <div><dt>{{ 'dashboard_v2_assigned_lawyer' | translate }}</dt><dd>{{ lawyerName(c) }}</dd></div>
+                <div><dt>{{ 'assigned_consultant' | translate }}</dt><dd>{{ consultantName(c) }}</dd></div>
+                <div><dt>{{ 'case_degree' | translate }}</dt><dd>{{ caseDegreeLabel(c) }}</dd></div>
+                <div><dt>{{ 'source_lawyer' | translate }}</dt><dd>{{ sourceLabel(c) }}</dd></div>
+                <div><dt>{{ 'dashboard_v2_session_time' | translate }}</dt><dd>{{ sessionLabel(c) }}</dd></div>
+              </dl>
+              <footer><ng-container *ngTemplateOutlet="caseActions; context: { $implicit: c }" /></footer>
+            </article>
+          } @empty {
+            <p class="no-cases">{{ 'dashboard_v2_no_cases_for_this_customer' | translate }}</p>
+          }
         </div>
         <ng-container *ngTemplateOutlet="pager; context: { total: filteredCases().length, page: casePage(), set: casePage }" />
       }
