@@ -1415,6 +1415,7 @@
   "dashboard_v2_article_search": "Search by title…",
   "dashboard_v2_add_article": "Add article",
   "dashboard_v2_add_news": "Add news",
+  "dashboard_v2_news_scope_all": "News",
   "dashboard_v2_empty_title": "No data available",
   "dashboard_v2_empty_description": "No records were found at this time.",
   "dashboard_v2_users_description": "Manage user accounts, roles, and visibility.",
