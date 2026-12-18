@@ -61,7 +61,7 @@
 
 <div class="scope-tabs article-tabs">
   <button [class.active]="activeScope() === 'all'" (click)="setScope('all')">
-    {{ 'article_scope_all' | translate }}
+    {{ (category === 'NEWS' ? 'dashboard_v2_news_scope_all' : 'article_scope_all') | translate }}
   </button>
   <button [class.active]="activeScope() === 'PUBLISHED'" (click)="setScope('PUBLISHED')">
     {{ 'article_scope_published' | translate }}
