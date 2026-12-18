@@ -57,17 +57,21 @@
     coverImage: coverCell,
     statusLabel: statusCell
   }"
-  (addNew)="onAdd()">
+  (addNew)="onAdd()"
+  (loaded)="refreshScopeCounts()">
 
 <div class="scope-tabs article-tabs">
   <button [class.active]="activeScope() === 'all'" (click)="setScope('all')">
     {{ (category === 'NEWS' ? 'dashboard_v2_news_scope_all' : 'article_scope_all') | translate }}
+    @if (scopeCounts().all !== undefined) { <span class="scope-count">({{ scopeCounts().all }})</span> }
   </button>
   <button [class.active]="activeScope() === 'PUBLISHED'" (click)="setScope('PUBLISHED')">
     {{ 'article_scope_published' | translate }}
+    @if (scopeCounts().PUBLISHED !== undefined) { <span class="scope-count">({{ scopeCounts().PUBLISHED }})</span> }
   </button>
   <button [class.active]="activeScope() === 'DRAFT'" (click)="setScope('DRAFT')">
     {{ 'article_scope_drafts' | translate }}
+    @if (scopeCounts().DRAFT !== undefined) { <span class="scope-count">({{ scopeCounts().DRAFT }})</span> }
   </button>
 </div>
 

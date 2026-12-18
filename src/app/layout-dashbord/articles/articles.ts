@@ -32,6 +32,8 @@ export class Articles implements OnInit {
   /** Server-side category + status filter handed to the crud page. */
   extraParams = signal<{ [key: string]: any }>({ category: this.category });
   activeScope = signal<'all' | ArticleStatus>('all');
+  /** Tab totals, read from each list's `meta.total` so they track the current category. */
+  scopeCounts = signal<Partial<Record<'all' | ArticleStatus, number>>>({});
 
   constructor(
     private translate: TranslateService,
@@ -69,6 +71,21 @@ export class Articles implements OnInit {
     this.extraParams.set(
       scope === 'all' ? { category: this.category } : { category: this.category, status: scope },
     );
+  }
+
+  /** Refresh the tab totals; the crud page calls this after every list load. */
+  refreshScopeCounts() {
+    const scopes: ('all' | ArticleStatus)[] = ['all', 'PUBLISHED', 'DRAFT'];
+    for (const scope of scopes) {
+      const status = scope === 'all' ? {} : { status: scope };
+      this.Data.get<{ meta: { total: number } }>('articles', {
+        category: this.category,
+        limit: 1,
+        ...status,
+      }).subscribe((res) =>
+        this.scopeCounts.update((counts) => ({ ...counts, [scope]: res.meta.total })),
+      );
+    }
   }
 
   onAdd() {
