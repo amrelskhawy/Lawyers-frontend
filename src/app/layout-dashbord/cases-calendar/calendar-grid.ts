@@ -58,6 +58,11 @@ export class CalendarGrid {
     return isoOf(moment());
   }
 
+  /** Today as a canonical Hijri date, the format the calendar's `day` query param expects. */
+  todayHijri(): string {
+    return hijriOf(moment());
+  }
+
   /** The Gregorian day for a canonical Hijri date, or null when it isn't one. */
   fromHijri(hijri: string): string | null {
     const m = moment(hijri, 'iYYYY-iMM-iDD');
