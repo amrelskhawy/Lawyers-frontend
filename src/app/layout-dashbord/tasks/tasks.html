@@ -54,34 +54,39 @@
   </ng-container>
 
   <ng-container crudFilters>
-    <label class="filter-pill">
-      <select [disabled]="activeScope() === 'completed'" [value]="selectedStatus()" (change)="setFilter('status', $any($event.target).value)" aria-label="الحالة">
-        <option value="">الحالة</option>
-        @for (s of statusOptions; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
-      </select>
-      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
-    </label>
-    <label class="filter-pill">
-      <select [value]="selectedPriority()" (change)="setFilter('priority', $any($event.target).value)" aria-label="الأولوية">
-        <option value="">الأولوية</option>
-        @for (p of priorityOptions; track p.value) { <option [value]="p.value">{{ p.label }}</option> }
-      </select>
-      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
-    </label>
-    <label class="filter-pill">
-      <select (change)="onUserChange($any($event.target).value)" aria-label="المسؤول">
-        <option value="">المسؤول</option>
-        @for (u of users(); track u.value) { <option [value]="u.value">{{ u.label }}</option> }
-      </select>
-      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
-    </label>
-    <label class="filter-pill">
-      <select (change)="setFilter('creator', $any($event.target).value)" aria-label="أنشأها">
-        <option value="">أنشأها</option>
-        @for (u of users(); track u.value) { <option [value]="u.value">{{ u.label }}</option> }
-      </select>
-      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
-    </label>
+    <button type="button" class="filter-toggle" (click)="filterSheetOpen.set(true)" [attr.aria-label]="'filter' | translate"><app-dash-icon name="filter-horizontal" [size]="20" /></button>
+    <div class="task-filter-items" [class.open]="filterSheetOpen()">
+      <header class="sheet-head"><h2>{{ 'dashboard_v2_tasks_filter_title' | translate }}</h2><button type="button" class="sheet-close" (click)="filterSheetOpen.set(false)" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="22" /></button></header>
+      <label class="filter-pill">
+        <select [disabled]="activeScope() === 'completed'" [value]="selectedStatus()" (change)="setFilter('status', $any($event.target).value)" aria-label="الحالة">
+          <option value="">الحالة</option>
+          @for (s of statusOptions; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+        </select>
+        <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+      </label>
+      <label class="filter-pill">
+        <select [value]="selectedPriority()" (change)="setFilter('priority', $any($event.target).value)" aria-label="الأولوية">
+          <option value="">الأولوية</option>
+          @for (p of priorityOptions; track p.value) { <option [value]="p.value">{{ p.label }}</option> }
+        </select>
+        <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+      </label>
+      <label class="filter-pill">
+        <select (change)="onUserChange($any($event.target).value)" aria-label="المسؤول">
+          <option value="">المسؤول</option>
+          @for (u of users(); track u.value) { <option [value]="u.value">{{ u.label }}</option> }
+        </select>
+        <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+      </label>
+      <label class="filter-pill">
+        <select (change)="setFilter('creator', $any($event.target).value)" aria-label="أنشأها">
+          <option value="">أنشأها</option>
+          @for (u of users(); track u.value) { <option [value]="u.value">{{ u.label }}</option> }
+        </select>
+        <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+      </label>
+      <footer class="sheet-actions"><button type="button" class="sheet-reset" (click)="resetFilters()">{{ 'dashboard_v2_reset_filters' | translate }}</button><button type="button" class="sheet-apply" (click)="filterSheetOpen.set(false)">{{ 'dashboard_v2_apply_filters' | translate }}</button></footer>
+    </div>
   </ng-container>
 
   <app-form-task [visible]="visibelform()" [objdata]="selectedTask()" (visibleChange)="visibelform.set($event)" (success)="HandelResponseSuccess()" />
