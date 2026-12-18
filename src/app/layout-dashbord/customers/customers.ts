@@ -1,7 +1,7 @@
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { Component, OnInit, computed, inject, signal, ViewChild } from '@angular/core';
 import { Data } from '../../core/Servies/data';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { IDataCustomer } from '../../core/Models/customers.model';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { IColumn } from '../types/shared';
@@ -16,7 +16,7 @@ import { Auth } from '../../core/Servies/auth';
 export class Customers implements OnInit {
   @ViewChild(DashboardCrudPage) crudPage!: DashboardCrudPage;
 
-  constructor(private auth: Auth, private router: Router) { }
+  constructor(private auth: Auth, private router: Router, private route: ActivatedRoute) { }
 
   columns: IColumn[] = [];
   searchFields = ['fullName', 'email', 'phone', 'location'];
@@ -64,6 +64,9 @@ export class Customers implements OnInit {
   }
 
   ngOnInit() {
+    // Deep links from the overview: ?createdFrom=YYYY-MM-DD&createdTo=YYYY-MM-DD.
+    this.createdFrom.set(this.route.snapshot.queryParamMap.get('createdFrom') ?? '');
+    this.createdTo.set(this.route.snapshot.queryParamMap.get('createdTo') ?? '');
     // Column widths from Figma 247:12720 (1101px table).
     this.columns = [
       { key: 'الاسم الكامل', value: 'fullName', minWidth: '150px' },
