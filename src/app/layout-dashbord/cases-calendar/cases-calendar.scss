@@ -21,3 +21,9 @@
   .filters-card { flex-direction: row; align-items: center; gap: 8px; }
   .filters-card .search-field { flex: 1; min-width: 0; }
 }
+
+
+/* Report state on a session row: gold when sent, red when still unsent. Opens the session report. */
+.report-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font: 600 11px/16px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; white-space: nowrap; }
+.report-pill[data-state='sent'] { background: #f7efd9; color: #7f4c00; border: 1px solid #c9a24a; }
+.report-pill[data-state='unsent'] { background: #fdecec; color: #b42318; border: 1px solid #f0b4ae; }

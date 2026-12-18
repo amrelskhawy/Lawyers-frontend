@@ -81,6 +81,8 @@ export interface IDataCase {
   sessionHijriDate: string | null;
   sessionTime: string | null;
   sessionDate: string | null;
+  /** Session reports of this case (non-deleted); used for the calendar's report state. */
+  sessionReports?: { id: string; sessionDate: string | null; sentToClientAt: string | null }[];
   // Court (المحكمة) + case number (رقم القضية), edited from the reminders dialog.
   courtName: string | null;
   caseNumber: string | null;

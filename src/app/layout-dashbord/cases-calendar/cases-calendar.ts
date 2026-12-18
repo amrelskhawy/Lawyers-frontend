@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 import {
   CASE_DEGREE_OPTIONS,
@@ -10,6 +10,7 @@ import {
   caseTypeLabel,
 } from '../../core/Models/case.model';
 import { Data } from '../../core/Servies/data';
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { format12h } from '../../core/utils/time-format';
 import { CalendarGrid, CalendarSystem, DayCell, MonthGrid, canonicalHijri, popupPosition } from './calendar-grid';
 import { CalendarView, WEEKDAY_NAMES_AR } from './hijri-calendar';
@@ -31,6 +32,10 @@ interface CalendarSession {
   courtName: string;
   degree: { label: string; color: string };
   status: ReturnType<typeof caseStatus>;
+  /** The session report for this session, if one exists. */
+  reportId: string | null;
+  /** sent: report sent to the client · unsent: a report exists unsent, or the session passed with none · pending: session not yet held. */
+  reportState: 'sent' | 'unsent' | 'pending';
 }
 
 const NEUTRAL_DEGREE = { label: 'غير محددة', color: '#6b7280' };
@@ -52,6 +57,7 @@ export class CasesCalendar implements OnInit {
   private readonly data = inject(Data);
   private readonly grid = inject(CalendarGrid);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly weekdays = WEEKDAY_NAMES_AR;
   readonly weekdayInitials = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
@@ -268,6 +274,11 @@ export class CasesCalendar implements OnInit {
     if (!hijri) return null;
     const degree = CASE_DEGREE_OPTIONS.find((o) => o.value === c.caseDegree) ?? NEUTRAL_DEGREE;
     const time = c.sessionTime ?? '';
+    const report = this.reportFor(c);
+    const sessionPassed = !!c.sessionDate && new Date(c.sessionDate).getTime() < startOfToday();
+    const reportState: CalendarSession['reportState'] = report?.sentToClientAt
+      ? 'sent'
+      : report || sessionPassed ? 'unsent' : 'pending';
     return {
       id: c.id,
       hijri,
@@ -283,6 +294,33 @@ export class CasesCalendar implements OnInit {
       courtName: c.courtName ?? '',
       degree: { label: degree.label, color: degree.color },
       status: caseStatus(c),
+      reportId: report?.id ?? null,
+      reportState,
     };
   }
+
+  /** The session report for this case's session day; a sent report wins over a draft. */
+  private reportFor(c: IDataCase): { id: string; sentToClientAt: string | null } | null {
+    if (!c.sessionDate) return null;
+    const day = new Date(c.sessionDate).toDateString();
+    const sameDay = (c.sessionReports ?? []).filter(
+      (r) => !!r.sessionDate && new Date(r.sessionDate).toDateString() === day,
+    );
+    return sameDay.find((r) => r.sentToClientAt) ?? sameDay[0] ?? null;
+  }
+
+  /** Opens the session's report, or starts one when none exists yet. */
+  openReport(session: CalendarSession, event: Event): void {
+    event.stopPropagation();
+    const commands = session.reportId
+      ? ['/dashboard/content/session-report', session.id, session.reportId]
+      : ['/dashboard/content/session-report', session.id];
+    navigateDashboard(this.router, commands);
+  }
+}
+
+function startOfToday(): number {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
 }
