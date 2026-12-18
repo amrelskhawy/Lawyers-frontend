@@ -58,3 +58,17 @@
 // News (same component, Figma 848:95166): crumbs 20 above the title and filters 20 below.
 :host(.news-list) ::ng-deep .page-title .crumbs { margin-bottom: 20px; }
 :host(.news-list) ::ng-deep .crud-page .filters-card { margin-top: 20px; }
+
+// ── Phone cards for news and articles (Figma mobile list) ──
+.article-mobile-card { border: 1px solid #dde0e5; border-radius: 16px; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.article-mobile-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.article-mobile-status { padding: 4px 10px; border-radius: 20px; font: 600 11px/16px 'IBM Plex Sans Arabic', sans-serif; background: #e5e7eb; color: #374151; }
+.article-mobile-status.status-PUBLISHED { background: #dcfce7; color: #15803d; }
+.article-mobile-date { font: 400 12px/18px 'IBM Plex Sans Arabic', sans-serif; color: #6b7280; direction: ltr; }
+.article-mobile-card h3 { margin: 0; font: 700 16px/24px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; overflow-wrap: anywhere; }
+.article-mobile-excerpt { margin: 0; font: 400 13px/20px 'IBM Plex Sans Arabic', sans-serif; color: #6b7280; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.article-mobile-actions { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #ededf0; }
+.article-mobile-actions button { height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #dde0e5; border-radius: 10px; background: #fff; color: #1f1f2d; cursor: pointer; }
+.article-mobile-actions .article-mobile-view { flex: 1; padding: 0 12px; font: 600 13px/20px 'IBM Plex Sans Arabic', sans-serif; background: #1f1f2d; color: #fff; border-color: #1f1f2d; }
+.article-mobile-actions button:not(.article-mobile-view) { width: 36px; }
+.article-mobile-actions .delete-btn { color: #c0392b; }
