@@ -45,3 +45,11 @@ dd { font: 500 14px/21px $font; color: #263047; }
   .head { flex-wrap: wrap; gap: 12px; }
   .meta-row { flex-wrap: wrap; }
 }
+
+// Phone: the task details take the full screen with a back arrow, as in the Figma mobile page.
+.icon-back { display: none; }
+@media (max-width: 767px) {
+  :host ::ng-deep .task-details-modal.p-dialog { width: 100vw !important; max-width: 100vw !important; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  .icon-close { display: none; }
+  .icon-back { display: inline-block; }
+}
