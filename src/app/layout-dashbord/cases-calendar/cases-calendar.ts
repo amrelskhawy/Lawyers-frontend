@@ -126,11 +126,12 @@ export class CasesCalendar implements OnInit {
 
   ngOnInit(): void {
     // Deep link to one day: ?day=iYYYY-iMM-iDD.
+    // Deep link to a day (?day=iYYYY-iMM-iDD), optionally with a view (?view=week).
     const day = this.grid.fromHijri(this.route.snapshot.queryParamMap.get('day') ?? '');
-    if (day) {
-      this.anchor.set(day);
-      this.view.set('day');
-    }
+    const requestedView = this.route.snapshot.queryParamMap.get('view') as CalendarView | null;
+    if (day) this.anchor.set(day);
+    if (requestedView && this.views.some(option => option.value === requestedView)) this.view.set(requestedView);
+    else if (day) this.view.set('day');
     if (this.canFilterByStaff) {
       this.data.get<{ data: ILawyerOption[] }>('cases/lawyers').subscribe((res) => this.staff.set(res?.data ?? []));
     }
