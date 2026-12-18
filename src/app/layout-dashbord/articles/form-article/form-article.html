@@ -11,7 +11,7 @@
     <header class="article-form-head">
       <span class="article-head-icon"><span><img src="/assets/dashboard/forms/article-empty.png" alt="" /></span></span>
       <div><h2>{{ (editing() ? section.edit : section.add) | translate }}</h2><p>{{ (category === 'NEWS' ? 'dashboard_v2_news_form_description' : 'dashboard_v2_article_form_description') | translate }}</p></div>
-      <button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button>
+      <button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'close' | translate"><app-dash-icon class="icon-close" name="cancel-01" [size]="24" /><app-dash-icon class="icon-back" name="arrow-right-01" [size]="24" /></button>
     </header>
 
     <div class="content-form">

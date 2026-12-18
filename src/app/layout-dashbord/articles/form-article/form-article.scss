@@ -90,3 +90,5 @@
   border: 2px solid var(--white-color, #fff);
   cursor: nwse-resize;
 }
+.article-form-head .icon-back { display: none; }
+@media(max-width:767px) { .article-form-head .icon-close { display: none; } .article-form-head .icon-back { display: inline-block; } }
