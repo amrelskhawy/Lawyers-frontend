@@ -517,3 +517,11 @@ $gold: #c9a84c;
   justify-content: center;
   gap: 10px;
 }
+// Phone: the form and the preview take turns on one screen (Figma mobile preview page).
+.phone-preview-toggle { display: none; }
+@media (max-width: 767px) {
+  .phone-preview-toggle { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid #dde0e5; border-radius: 10px; background: #fff; color: #1f1f2d; font: 600 13px/20px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+  .form-card.phone-hidden { display: none; }
+  .preview-card { display: none; }
+  .preview-card.phone-open { display: block; }
+}

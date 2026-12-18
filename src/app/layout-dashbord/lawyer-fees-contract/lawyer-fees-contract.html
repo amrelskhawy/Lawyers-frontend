@@ -27,6 +27,11 @@
     </div>
 
     <div class="right">
+      <!-- Phone: the Figma mobile page shows the document preview on its own screen. -->
+      <button type="button" class="phone-preview-toggle" (click)="mobilePreview.set(!mobilePreview())">
+        <i class="fa-solid" [class.fa-eye]="!mobilePreview()" [class.fa-arrow-right]="mobilePreview()"></i>
+        {{ (mobilePreview() ? 'dashboard_v2_back_to_contract' : 'dashboard_v2_preview') | translate }}
+      </button>
       <!-- Collections stay available after signing — that is when they happen. -->
       <button class="btn-secondary" *ngIf="contractId()" (click)="paymentsVisible.set(true)">
         <i class="fa-solid fa-money-bill-wave"></i>
@@ -93,7 +98,7 @@
 
   <div class="grid" *ngIf="!loading(); else loadingTpl">
 
-    <section class="card form-card">
+    <section class="card form-card" [class.phone-hidden]="mobilePreview()">
       <form [formGroup]="Form" class="form-body">
 
         <h3 class="section-title">{{ 'contract_metadata' | translate }}</h3>
@@ -279,7 +284,7 @@
       </form>
     </section>
 
-    <aside class="preview-card">
+    <aside class="preview-card" [class.phone-open]="mobilePreview()">
       <div class="preview-sticky">
         <h3 class="preview-title">{{ 'live_preview' | translate }}</h3>
         <app-lawyer-fees-contract-preview [value]="previewData()"></app-lawyer-fees-contract-preview>
