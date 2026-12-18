@@ -103,6 +103,14 @@ export class LawyerFeesContractsList implements OnInit {
     navigateDashboard(this.router, ['/dashboard/content/lawyer-fees-contract', item.id]);
   }
 
+  onOpenClient(item: ILawyerFeesContract) {
+    if (item.customerId) navigateDashboard(this.router, ['/dashboard/content/customers', item.customerId]);
+  }
+
+  onOpenCase(item: ILawyerFeesContract) {
+    if (item.caseId) navigateDashboard(this.router, ['/dashboard/content/client-cases', item.caseId]);
+  }
+
   onAddNew() {
     navigateDashboard(this.router, ['/dashboard/content/lawyer-fees-contract', 'new']);
   }

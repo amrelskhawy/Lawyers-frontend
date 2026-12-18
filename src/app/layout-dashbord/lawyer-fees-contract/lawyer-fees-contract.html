@@ -6,6 +6,12 @@
         <i class="fa-solid fa-arrow-right"></i>
       </button>
       <h2>{{ 'lawyer_fees_contract' | translate }}</h2>
+      @if (Form.get('customerId')?.value; as customerId) {
+        <a class="link-chip" [routerLink]="['/dashboard/content/customers', customerId] | dashboardLink">{{ 'dashboard_v2_customer_file' | translate }}</a>
+      }
+      @if (Form.get('caseId')?.value; as linkedCaseId) {
+        <a class="link-chip" [routerLink]="['/dashboard/content/client-cases', linkedCaseId] | dashboardLink">{{ 'open_case' | translate }}</a>
+      }
 
       <span class="save-pill" [class.unsaved]="saveStatus() === 'unsaved'" [class.saving]="saveStatus() === 'saving'"
         [class.saved]="saveStatus() === 'saved'" [class.error]="saveStatus() === 'error'">
