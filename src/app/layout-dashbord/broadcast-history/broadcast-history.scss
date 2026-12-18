@@ -63,3 +63,20 @@ td:has(.campaign) { height: 50px; line-height: 1; }
   .page-head { flex-direction: column; align-items: stretch; } .title-row h1 { font-size: 22px; line-height: 32px; }
   .search-field { width: 100%; } .pager { height: auto; padding: 12px; flex-wrap: wrap; gap: 8px; }
 }
+
+/* Phone: rows become cards (design "سجل رسائل الحملات" mobile). */
+.delivery-cards { display: none; flex-direction: column; gap: 14px; }
+.delivery-card { border: 1px solid #dde0e5; border-radius: 18px; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.delivery-card header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.delivery-card .recipient { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.delivery-card .recipient b { font-size: 15px; overflow-wrap: anywhere; }
+.delivery-card dl { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.delivery-card dl > div { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+.delivery-card dt { color: #6b7280; flex-shrink: 0; }
+.delivery-card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: end; }
+.delivery-error { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fdecea; color: #a23b2c; font-size: 12px; overflow-wrap: anywhere; }
+.delivery-card .date { font-size: 11px; }
+@media (max-width: 600px) {
+  .table-card { display: none; }
+  .delivery-cards { display: flex; }
+}
