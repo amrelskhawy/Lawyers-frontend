@@ -168,3 +168,6 @@ $font: 'IBM Plex Sans Arabic', sans-serif;
   .day { height: 80px; } .chip { display: none; }
   .cases-card { display: none; } .case-cards { display: flex; }
 }
+
+/* Case type opens the case file. */
+.case-link { color: inherit; text-decoration: underline; text-decoration-color: #c9a24a; text-underline-offset: 3px; }

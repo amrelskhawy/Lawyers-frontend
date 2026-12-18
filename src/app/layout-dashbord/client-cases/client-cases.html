@@ -47,6 +47,9 @@
             }
             <button role="menuitem" (click)="onManageReminders(item)"><span>{{ 'reminders_title' | translate }}</span><app-dash-icon name="notification-01" [size]="13" /></button>
           }
+          @if (item.customerId) {
+            <a role="menuitem" [routerLink]="['/dashboard/content/customers', item.customerId] | dashboardLink"><span>{{ 'dashboard_v2_customer_file' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></a>
+          }
           @if (item.customer?.caseReportsFolderId) {
             <a role="menuitem" [href]="'https://drive.google.com/drive/folders/' + item.customer.caseReportsFolderId" target="_blank" rel="noopener noreferrer"><span>{{ 'drive_folder' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></a>
           }
