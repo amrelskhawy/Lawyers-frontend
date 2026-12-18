@@ -37,3 +37,5 @@ textarea.control { height: 100px; min-height: 100px; padding: 14px; resize: vert
   .switch-cards { padding: 14px; flex-direction: column; gap: 20px; border-radius: 14px; background: #f8f9fa; }.switch-card { height: auto; flex: auto; padding: 0; border-radius: 0; background: transparent; }.switch-card b { font-size: 13px; }.switch-card small { font-size: 11px; line-height: 18px; }
   .form-actions { padding: 16px; gap: 16px; min-height: 76px; border-top: 1px solid #dde0e5; background: #fff; }.form-actions .btn-primary { flex: 1; }.form-actions .btn-secondary { flex: 0 0 96px; }.form-actions button { font-size: 14px; height: 44px; }
 }
+.icon-back { display: none; }
+@media(max-width:767px) { .icon-close { display: none; } .icon-back { display: inline-block; } }
