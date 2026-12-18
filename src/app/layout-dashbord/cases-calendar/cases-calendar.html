@@ -203,9 +203,14 @@
                   <span class="badge">{{ s.degree.label }}</span>
                 </div>
                 <p><span class="tile"><app-dash-icon name="user-02" [size]="16" /></span>{{ s.clientName }}</p>
-                <p><span class="tile"><app-dash-icon name="briefcase-01" [size]="16" /></span>{{ s.lawyerName }} · {{ s.status.label }}</p>
+                <p><span class="tile"><app-dash-icon name="briefcase-01" [size]="16" /></span>المحامي: {{ s.lawyerName }} &nbsp;•&nbsp; المستشار: {{ s.consultantName }}</p>
                 <div class="card-foot">
                   <span class="time"><span class="tile"><app-dash-icon name="clock-01" [size]="16" /></span>{{ s.time || '—' }}</span>
+                  @if (s.reportState !== 'pending') {
+                    <span class="report-pill" role="link" tabindex="0" [attr.data-state]="s.reportState" (click)="openReport(s, $event)" (keydown.enter)="openReport(s, $event)">
+                      {{ s.reportState === 'sent' ? 'تم إرسال التقرير' : 'لم يتم إرسال التقرير' }}
+                    </span>
+                  }
                   <button type="button" class="details" (click)="openSession(s, $event)">عرض التفاصيل &nbsp;›</button>
                 </div>
               </article>
@@ -235,7 +240,12 @@
         <span class="pill" [attr.data-tone]="s.status.tone">{{ s.status.label }}</span>
         <time>{{ s.time }}</time>
       </span>
-      <span class="entry-meta">المستشار : {{ s.consultantName }} &nbsp;•&nbsp; المحامي: {{ s.lawyerName }}@if (s.caseNumber) { &nbsp;•&nbsp; القضية: {{ s.caseNumber }} }</span>
+      @if (s.reportState !== 'pending') {
+        <span class="report-pill" role="link" tabindex="0" [attr.data-state]="s.reportState" (click)="openReport(s, $event)" (keydown.enter)="openReport(s, $event)">
+          {{ s.reportState === 'sent' ? 'تم إرسال التقرير' : 'لم يتم إرسال التقرير' }}
+        </span>
+      }
+      <span class="entry-meta">المحامي: {{ s.lawyerName }} &nbsp;•&nbsp; المستشار: {{ s.consultantName }}@if (s.caseNumber) { &nbsp;•&nbsp; القضية: {{ s.caseNumber }} }</span>
       <i></i>
     </button>
   }
@@ -256,10 +266,11 @@
     <hr />
     <p>رقم القضية: {{ s.caseNumber || '—' }}</p>
     <p>العميل: {{ s.clientName }}</p>
-    <p>المحامي: {{ s.lawyerName }}</p>
+    <p>المحامي: {{ s.lawyerName }} &nbsp;•&nbsp; المستشار: {{ s.consultantName }}</p>
     @if (s.courtName) { <p class="muted">{{ s.courtName }}</p> }
     <div class="pop-actions">
       <a class="primary" [routerLink]="['/dashboard/content/client-cases', s.id] | dashboardLink">عرض القضية</a>
+      @if (s.reportState !== 'pending') { <button type="button" (click)="openReport(s, $event)">التقرير</button> }
       <a class="secondary" [routerLink]="['/dashboard/content/client-cases', s.id, 'edit'] | dashboardLink">تعديل</a>
     </div>
   </div>
