@@ -43,3 +43,12 @@
 .service-mobile-actions button { cursor: pointer; font: inherit; border: 0; background: transparent; color: #6b7280; padding: 4px; border-radius: 8px; }
 .service-mobile-actions .service-delete { color: #a23b2c; }
 .service-mobile-actions .service-view { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; padding: 10px 18px; font-size: 12px; color: #fff; background: linear-gradient(110deg,#1f1f2d,#69410d); border-radius: 10px; }
+
+// Phone: the Figma "الخدمات" heading sits with the add button; the desktop add button is hidden.
+.service-section-head { display: none; }
+@media(max-width:767px) {
+  .desktop-add { display: none; }
+  .service-section-head { order: -1; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .service-section-head h2 { margin: 0; font: 700 18px/27px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
+  .service-section-head .add-button { width: auto; }
+}
