@@ -250,3 +250,7 @@ $white: #ffffff;
 ::ng-deep .modern-modal .p-dialog-header {
   display: none; // We used our own header
 }
+// Phone: the consultation form takes the full screen, as in the Figma mobile forms.
+@media (max-width: 767px) {
+  :host ::ng-deep .modern-modal.p-dialog { width: 100vw !important; max-width: 100vw !important; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+}
