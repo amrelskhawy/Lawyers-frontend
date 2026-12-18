@@ -6,7 +6,7 @@
       <header class="form-head">
         <span class="head-icon"><img src="/assets/dashboard/forms/service.png" alt="" /></span>
         <div class="head-text"><h2>{{ (objData() ? 'edit_servies' : 'add_service') | translate }}</h2><p>{{ 'details_servies' | translate }}</p></div>
-        <button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'Close_Menu' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button>
+        <button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'Close_Menu' | translate"><app-dash-icon class="icon-close" name="cancel-01" [size]="24" /><app-dash-icon class="icon-back" name="arrow-right-01" [size]="24" /></button>
       </header>
       <div class="form-body">
         <div class="field-row">
