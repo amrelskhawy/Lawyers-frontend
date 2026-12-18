@@ -21,8 +21,10 @@ $gold: #c9a84c;
 
   .left {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 14px;
+    min-width: 0;
 
     h2 {
       margin: 0;
@@ -527,5 +529,5 @@ $gold: #c9a84c;
 }
 
 /* Links from the contract to the client folder and case it belongs to. */
-.link-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px solid #c9a24a; border-radius: 999px; color: #7f4c00; font: 600 13px/20px 'IBM Plex Sans Arabic', sans-serif; text-decoration: none; white-space: nowrap; }
+.link-chip { flex-shrink: 0; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px solid #c9a24a; border-radius: 999px; color: #7f4c00; font: 600 13px/20px 'IBM Plex Sans Arabic', sans-serif; text-decoration: none; white-space: nowrap; }
 .link-chip:hover { background: #fbf6ea; }
