@@ -1426,6 +1426,7 @@
   "dashboard_v2_apply_filters": "Apply filters",
   "dashboard_v2_tasks_filter_title": "Filter tasks",
   "dashboard_v2_reminders_filter_title": "Filter reminders",
+  "dashboard_v2_cases_filter_title": "Filter cases",
   "dashboard_v2_view_service": "View service",
   "dashboard_v2_created_on": "Created on",
   "dashboard_v2_empty_title": "No data available",
