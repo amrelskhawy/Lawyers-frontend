@@ -64,6 +64,8 @@ export class Tasks implements OnInit, OnDestroy {
   readonly selectedCreatorId = signal('');
   readonly selectedStatus = signal('');
   readonly selectedPriority = signal('');
+  /** Phone only: the filters open as a bottom sheet. */
+  filterSheetOpen = signal<boolean>(false);
 
   readonly tabs = computed(() => {
     const counts = this.taskCount.scopeCounts();
@@ -154,6 +156,16 @@ export class Tasks implements OnInit, OnDestroy {
   setFilter(filter: 'status' | 'priority' | 'creator', value: string) {
     const target = { status: this.selectedStatus, priority: this.selectedPriority, creator: this.selectedCreatorId }[filter];
     target.set(value);
+    this.applyFilters();
+  }
+
+  /** Clears every filter in one pass, so the list refetches once. */
+  resetFilters() {
+    this.selectedStatus.set('');
+    this.selectedPriority.set('');
+    this.selectedCreatorId.set('');
+    this.selectedUserId.set(null);
+    this.taskCount.userFilter.set(null);
     this.applyFilters();
   }
 
