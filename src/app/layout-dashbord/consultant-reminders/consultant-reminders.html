@@ -11,21 +11,26 @@
       <app-dash-icon name="search-01" [size]="20" />
       <input type="search" placeholder="ابحث بالمستشار أو رقم القضية…" [value]="search()" (input)="search.set($any($event.target).value)" aria-label="بحث" />
     </label>
-    @if (canFilterByConsultant) {
+    <button type="button" class="filter-toggle" (click)="filterSheetOpen.set(true)" [attr.aria-label]="'dashboard_v2_reminders_filter_title' | translate"><app-dash-icon name="filter-horizontal" [size]="20" /></button>
+    <div class="filter-items" [class.open]="filterSheetOpen()">
+      <header class="sheet-head"><h2>{{ 'dashboard_v2_reminders_filter_title' | translate }}</h2><button type="button" class="sheet-close" (click)="filterSheetOpen.set(false)" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="22" /></button></header>
+      @if (canFilterByConsultant) {
+        <label class="filter-pill">
+          <select [value]="consultantId()" (change)="consultantId.set($any($event.target).value)" aria-label="المستشار">
+            <option value="">كل المستشارين</option>
+            @for (u of consultants(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
+          </select>
+          <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+        </label>
+      }
       <label class="filter-pill">
-        <select [value]="consultantId()" (change)="consultantId.set($any($event.target).value)" aria-label="المستشار">
-          <option value="">كل المستشارين</option>
-          @for (u of consultants(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
+        <select [value]="status()" (change)="status.set($any($event.target).value)" aria-label="الحالة">
+          @for (o of statusOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
         </select>
         <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
       </label>
-    }
-    <label class="filter-pill">
-      <select [value]="status()" (change)="status.set($any($event.target).value)" aria-label="الحالة">
-        @for (o of statusOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
-      </select>
-      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
-    </label>
+      <footer class="sheet-actions"><button type="button" class="sheet-reset" (click)="resetFilters()">{{ 'dashboard_v2_reset_filters' | translate }}</button><button type="button" class="sheet-apply" (click)="filterSheetOpen.set(false)">{{ 'dashboard_v2_apply_filters' | translate }}</button></footer>
+    </div>
   </section>
 
   <section class="calendar-card" [attr.aria-busy]="loading()">
@@ -104,6 +109,9 @@
                 </div>
               }
             </div>
+            <div class="phone-agenda">
+              <ng-container *ngTemplateOutlet="dayAgenda" />
+            </div>
           }
           @case ('week') {
             <div class="timeline">
@@ -130,29 +138,7 @@
             </div>
           }
           @case ('day') {
-            <div class="timeline day-line">
-              <div class="d-head">
-                <h3>{{ selectedFullLabel() }}</h3>
-                <span class="count">{{ selectedReminders().length }} تذكيرات</span>
-              </div>
-              <div class="t-row">
-                <span class="t-time">تاريخ المذكرة</span>
-                <div class="t-cell">
-                  @for (r of selectedReminders(); track r.id) {
-                    <button type="button" class="entry" [style.--deg]="r.status.color" (click)="openReminder(r, $event)">
-                      <span class="entry-top">
-                        <b>{{ r.consultantName }}</b>
-                        <span class="pill" [attr.data-tone]="r.status.tone">{{ r.status.label }}</span>
-                      </span>
-                      <span class="entry-meta">القضية: {{ r.caseNumber || '—' }} &nbsp;•&nbsp; العميل: {{ r.clientName }}</span>
-                      <i></i>
-                    </button>
-                  } @empty {
-                    <p class="empty">لا توجد تذكيرات في هذا اليوم</p>
-                  }
-                </div>
-              </div>
-            </div>
+            <ng-container *ngTemplateOutlet="dayAgenda" />
           }
         }
 
@@ -225,3 +211,29 @@
     </div>
   </div>
 }
+
+<ng-template #dayAgenda>
+    <div class="timeline day-line">
+      <div class="d-head">
+        <h3>{{ selectedFullLabel() }}</h3>
+        <span class="count">{{ selectedReminders().length }} تذكيرات</span>
+      </div>
+      <div class="t-row">
+        <span class="t-time">تاريخ المذكرة</span>
+        <div class="t-cell">
+          @for (r of selectedReminders(); track r.id) {
+            <button type="button" class="entry" [style.--deg]="r.status.color" (click)="openReminder(r, $event)">
+              <span class="entry-top">
+                <b>{{ r.consultantName }}</b>
+                <span class="pill" [attr.data-tone]="r.status.tone">{{ r.status.label }}</span>
+              </span>
+              <span class="entry-meta">القضية: {{ r.caseNumber || '—' }} &nbsp;•&nbsp; العميل: {{ r.clientName }}</span>
+              <i></i>
+            </button>
+          } @empty {
+            <p class="empty">لا توجد تذكيرات في هذا اليوم</p>
+          }
+        </div>
+      </div>
+    </div>
+</ng-template>
