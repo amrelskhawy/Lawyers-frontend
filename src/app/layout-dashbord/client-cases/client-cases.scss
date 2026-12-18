@@ -164,3 +164,6 @@ $font: 'IBM Plex Sans Arabic', sans-serif;
   hr { margin: 0; border: 0; border-top: 1px solid #dde0e5; }
 }
 
+
+/* Client name in the cases table opens the client folder. */
+.client-link { color: inherit; text-decoration: underline; text-decoration-color: #c9a24a; text-underline-offset: 3px; }
