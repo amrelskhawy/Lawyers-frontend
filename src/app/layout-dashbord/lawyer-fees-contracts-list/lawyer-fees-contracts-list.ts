@@ -68,7 +68,7 @@ export class LawyerFeesContractsList implements OnInit {
     index: index + 1,
     contractNumberDisplay:
       item.contractNumber ?? (item.id ? item.id.slice(0, 4).toUpperCase() : ''),
-    clientNameDisplay: item.clientName ?? item.customer?.fullName ?? '—',
+    clientNameDisplay: item.clientName ?? item.customer?.fullName ?? this.translate.instant('dashboard_v2_not_linked_to_client'),
     contractDateFormatted: item.contractDate ? this.formatDate(item.contractDate) : '—',
     totalFeesFormatted: item.totalFees != null ? `${item.totalFees}` : '—',
     statusLabel: item.secondPartySignedAt
