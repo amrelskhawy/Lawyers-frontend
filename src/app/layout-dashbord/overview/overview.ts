@@ -37,6 +37,12 @@ interface OverviewPayload {
   finance: OverviewFinance | null;
 }
 
+/** The 1st of the current month as YYYY-MM-DD in local time, matching the "new customers this month" count. */
+function firstOfMonthIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+}
+
 /** Controls inside a card keep their own click behavior instead of opening the card's page. */
 const CARD_CONTROLS = 'a, button, input, label, select, textarea';
 
@@ -76,13 +82,18 @@ export class Overview implements OnInit, OnDestroy {
     navigateDashboard(this.router, commands, queryParams ? { queryParams } : undefined);
   }
 
-  /** Sessions cards open today's calendar day, even when it has no sessions. Receptionists have no calendar, so they get the case list. */
+  /** Sessions cards open this week's calendar, starting from today. Receptionists have no calendar, so they get the case list. */
   openSessions(event: Event) {
     if (this.auth.currentUser()?.role === 'RECEPTIONIST') {
       this.openCard(event, ['/dashboard/content/client-cases']);
       return;
     }
-    this.openCard(event, ['/dashboard/content/cases-calendar'], { day: this.calendar.todayHijri() });
+    this.openCard(event, ['/dashboard/content/cases-calendar'], { day: this.calendar.todayHijri(), view: 'week' });
+  }
+
+  /** The new-customers card counts customers created since the 1st of this month. */
+  openNewCustomers(event: Event) {
+    this.openCard(event, ['/dashboard/content/customers'], { createdFrom: firstOfMonthIso() });
   }
   closeSections() { this.sectionsDialog.nativeElement.close(); }
   toggleSection(section: OverviewSection) {
