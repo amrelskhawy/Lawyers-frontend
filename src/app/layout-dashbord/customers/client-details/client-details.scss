@@ -146,6 +146,18 @@ $font: 'IBM Plex Sans Arabic', sans-serif;
 .details { padding: 4px 12px; border: 0; border-radius: 100px; background: #ece0bb; color: #7f4c00; font: 600 10px/15px $font; cursor: pointer; white-space: pre; }
 .no-bookings { margin: 0; padding: 24px 0; text-align: center; font: 400 13px/20px $font; color: #737783; }
 
+// ── Phone cards for cases (table is hidden below 768px) ──
+.case-cards { display: none; flex-direction: column; gap: 12px; }
+.case-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #fff; border: 1px solid #e8e6e2; border-radius: 14px; box-shadow: 0 3px 12px rgba(51, 38, 20, .04); }
+.case-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.case-head h3 { margin: 0; min-width: 0; font: 700 15px/24px $font; color: #1f1f2d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.case-card dl { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.case-card dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.case-card dt { font: 400 12px/18px $font; color: #777e88; }
+.case-card dd { margin: 0; min-width: 0; font: 600 13px/20px $font; color: #292933; text-align: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.case-card footer { padding-top: 10px; border-top: 1px solid #ededf0; display: flex; justify-content: flex-end; }
+.no-cases { margin: 0; padding: 24px 0; text-align: center; font: 400 13px/20px $font; color: #737783; }
+
 @media (max-width: 1100px) {
   .calendar-body { flex-direction: column-reverse; } .day-list { max-width: none; width: 100%; } .month-grid { width: 100%; }
 }
@@ -154,4 +166,5 @@ $font: 'IBM Plex Sans Arabic', sans-serif;
   .tabs { overflow-x: auto; } .tabs button { flex: 1 0 auto; width: auto !important; padding: 0 12px; }
   .search-field { width: 100%; } .btn-primary, .btn-navy { margin-inline-start: 0; }
   .day { height: 80px; } .chip { display: none; }
+  .cases-card { display: none; } .case-cards { display: flex; }
 }
