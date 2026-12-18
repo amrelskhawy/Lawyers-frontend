@@ -10,6 +10,7 @@ import { TaskCount } from '../../core/Servies/task-count';
 import { IDataCase, CASE_TYPE_OPTIONS } from '../../core/Models/case.model';
 import { activityActionLabel, activityResourceLabel } from '../../core/utils/activity-labels';
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
+import { CalendarGrid } from '../cases-calendar/calendar-grid';
 import { registerLocaleData } from '@angular/common';
 import arabicLocale from '@angular/common/locales/ar';
 
@@ -43,6 +44,7 @@ const CARD_CONTROLS = 'a, button, input, label, select, textarea';
 export class Overview implements OnInit, OnDestroy {
   readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  private readonly calendar = inject(CalendarGrid);
   private readonly translate = inject(TranslateService);
   readonly language = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), { initialValue: this.translate.currentLang || 'ar' });
   text(key: string) { return this.translate.instant(key); }
@@ -68,15 +70,19 @@ export class Overview implements OnInit, OnDestroy {
   openSections() { this.sectionsDialog.nativeElement.showModal(); }
 
   /** Opens a card's results page, unless the click came from a control inside the card. */
-  openCard(event: Event, commands: unknown[]) {
+  openCard(event: Event, commands: unknown[], queryParams?: Record<string, string>) {
     const target = event.target as HTMLElement;
     if (target !== event.currentTarget && target.closest(CARD_CONTROLS)) return;
-    navigateDashboard(this.router, commands);
+    navigateDashboard(this.router, commands, queryParams ? { queryParams } : undefined);
   }
 
-  /** Receptionists have no calendar, so their sessions card opens the case list. */
-  sessionsRoute(): string[] {
-    return this.auth.currentUser()?.role === 'RECEPTIONIST' ? ['/dashboard/content/client-cases'] : ['/dashboard/content/cases-calendar'];
+  /** Sessions cards open today's calendar day, even when it has no sessions. Receptionists have no calendar, so they get the case list. */
+  openSessions(event: Event) {
+    if (this.auth.currentUser()?.role === 'RECEPTIONIST') {
+      this.openCard(event, ['/dashboard/content/client-cases']);
+      return;
+    }
+    this.openCard(event, ['/dashboard/content/cases-calendar'], { day: this.calendar.todayHijri() });
   }
   closeSections() { this.sectionsDialog.nativeElement.close(); }
   toggleSection(section: OverviewSection) {
