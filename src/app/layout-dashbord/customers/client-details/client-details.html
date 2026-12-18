@@ -114,7 +114,7 @@
             <tbody>
               @for (c of pagedCases(); track c.id) {
                 <tr>
-                  <td>{{ caseTypeLabel(c) }}</td>
+                  <td><a class="case-link" [routerLink]="['/dashboard/content/client-cases', c.id] | dashboardLink">{{ caseTypeLabel(c) }}</a></td>
                   <td>{{ lawyerName(c) }}</td>
                   <td>{{ consultantName(c) }}</td>
                   <td>{{ caseDegreeLabel(c) }}</td>

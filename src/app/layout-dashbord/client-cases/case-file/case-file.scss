@@ -166,3 +166,6 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
 @media print {
   .meeting-doc .print-cover { display: block; page-break-after: always; }
 }
+
+/* Client and assignee names jump to the related list. */
+.client-link { color: inherit; text-decoration: underline; text-decoration-color: #c9a24a; text-underline-offset: 3px; }

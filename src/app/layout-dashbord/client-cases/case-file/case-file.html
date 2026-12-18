@@ -1,5 +1,5 @@
 <div class="case-file">
-  <p class="crumbs">{{ 'dashboard_v2_dashboard' | translate }}<a [routerLink]="'/dashboard/content/client-cases' | dashboardLink">{{ 'dashboard_v2_cases' | translate }}</a> ‹ {{ caseRef() }} ‹ {{ tab() === 'data' ? 'بيانات القضية' : tab() === 'sessions' ? 'تقارير الجلسات القضائية' : tab() === 'visits' ? 'تقارير الزيارات الميدانية' : tab() === 'follow-ups' ? ('dashboard_v2_follow_up_reports' | translate) : ('contract_payments' | translate) }}</p>
+  <p class="crumbs">{{ 'dashboard_v2_dashboard' | translate }}<a [routerLink]="'/dashboard/content/client-cases' | dashboardLink">{{ 'dashboard_v2_cases' | translate }}</a> ‹ @if (caseData(); as c) {<a [routerLink]="['/dashboard/content/customers', c.customerId] | dashboardLink">{{ c.customer?.fullName || caseRef() }}</a>} ‹ {{ tab() === 'data' ? 'بيانات القضية' : tab() === 'sessions' ? 'تقارير الجلسات القضائية' : tab() === 'visits' ? 'تقارير الزيارات الميدانية' : tab() === 'follow-ups' ? ('dashboard_v2_follow_up_reports' | translate) : ('contract_payments' | translate) }}</p>
 
   <header class="page-head">
     <div>
@@ -19,14 +19,14 @@
       <div class="summary-top">
         <div>
           <p class="ref">قضية رقم {{ caseRef() }}</p>
-          <h2>قضية {{ typeLabel() }} · {{ caseData()!.customer?.fullName }}</h2>
+          <h2>قضية {{ typeLabel() }} · <a class="client-link" [routerLink]="['/dashboard/content/customers', caseData()!.customerId] | dashboardLink">{{ caseData()!.customer?.fullName }}</a></h2>
         </div>
         <span class="status" [attr.data-tone]="status().tone">{{ status().label }}<i></i></span>
       </div>
       <dl class="facts">
         <div><dt>{{ 'case_type' | translate }}</dt><dd>{{ typeLabel() }}</dd></div>
         <div><dt>{{ 'case_customer' | translate }}</dt><dd>{{ caseData()!.customer?.fullName || '—' }}</dd></div>
-        <div><dt>{{ 'dashboard_v2_assigned_lawyer' | translate }}</dt><dd>{{ lawyer() }}</dd></div>
+        <div><dt>{{ 'dashboard_v2_assigned_lawyer' | translate }}</dt><dd>@if (caseData()!.preferredLawyerId; as lawyerId) {<a class="client-link" [routerLink]="['/dashboard/content/client-cases'] | dashboardLink" [queryParams]="{ lawyerId: lawyerId }">{{ lawyer() }}</a>} @else {{{ lawyer() }}}</dd></div>
         <div><dt>{{ 'created_at' | translate }}</dt><dd>{{ date(caseData()!.createdAt) }}</dd></div>
       </dl>
     </section>
@@ -35,6 +35,7 @@
     <div class="related">
       <span>{{ 'dashboard_v2_case_documents_and_actions' | translate }}</span>
       <div class="related-actions">
+        <a [routerLink]="['/dashboard/content/customers', caseData()!.customerId] | dashboardLink">{{ 'dashboard_v2_customer_file' | translate }}<app-dash-icon name="folder-details" [size]="18" /></a>
         @if (canReadReports) {<button type="button" (click)="feeContract()">{{ 'dashboard_v2_lawyer_fee_contract' | translate }}<app-dash-icon name="agreement-03" [size]="18" /></button>}
         @if (canReadReports) {<button type="button" (click)="meetingSummaryVisible.set(true)">ملخص الاجتماع<app-dash-icon name="printer" [size]="18" /></button>}
         @if (canReadReports) {<button type="button" (click)="remindersVisible.set(true)">التذكيرات ({{ remindersCount() }})<app-dash-icon name="notification-01" [size]="18" /></button>}
