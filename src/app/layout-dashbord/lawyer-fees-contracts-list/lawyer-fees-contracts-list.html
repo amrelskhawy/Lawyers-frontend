@@ -6,6 +6,8 @@
       @if (item.customer?.caseReportsFolderId) {<button type="button" [attr.aria-label]="'open_drive_folder' | translate" (click)="onOpenDriveFolder(item)"><img src="/assets/dashboard-v2/google-drive.svg" alt="" /></button>}
       @if (item.reportUrl) {<button type="button" [attr.aria-label]="'share' | translate" (click)="onShare(item)"><app-dash-icon name="share-08" [size]="16" /></button>}
       <button type="button" [attr.aria-label]="'actions' | translate" (click)="contractMenu.toggle($event)"><app-dash-icon name="more-vertical" [size]="16" /></button><p-popover #contractMenu appendTo="body"><div class="contract-action-menu">
+        @if (item.customerId) {<button type="button" (click)="contractMenu.hide(); onOpenClient(item)"><app-dash-icon name="folder-details" [size]="16" />{{ 'dashboard_v2_customer_file' | translate }}</button>}
+        @if (item.caseId) {<button type="button" (click)="contractMenu.hide(); onOpenCase(item)"><app-dash-icon name="briefcase-01" [size]="16" />{{ 'open_case' | translate }}</button>}
         <button type="button" (click)="contractMenu.hide(); onEdit(item)"><app-dash-icon [name]="item.secondPartySignedAt ? 'eye' : 'edit'" [size]="16" />{{ (item.secondPartySignedAt ? 'view' : 'edit') | translate }}</button>
         @if (canManagePayments) {<button type="button" (click)="contractMenu.hide(); onManagePayments(item)"><app-dash-icon name="wallet-01" [size]="16" />{{ 'contract_payments' | translate }}</button>}
         @if (!item.secondPartySignedAt) {<button type="button" class="delete-action" (click)="contractMenu.hide(); onDelete(item)"><app-dash-icon name="delete-02" [size]="16" />{{ 'delete' | translate }}</button>}
