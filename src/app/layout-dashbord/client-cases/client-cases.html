@@ -1,5 +1,9 @@
 <ng-template #mobileCase let-item let-onDelete="delete"><app-mobile-case-card [item]="item"><ng-container *ngTemplateOutlet="actions; context: { $implicit: item, delete: onDelete }" /></app-mobile-case-card></ng-template>
 <!-- Figma 471:51371 row cells -->
+<!-- Client name opens the client folder. -->
+<ng-template #customerCell let-item>
+  @if (item.customerId) {<a class="client-link" [routerLink]="['/dashboard/content/customers', item.customerId] | dashboardLink" (click)="$event.stopPropagation()">{{ item.customerName }}</a>} @else {—}
+</ng-template>
 <ng-template #degreeCell let-item>
   @if (item.caseDegreeLabel) {<span class="pill">{{ item.caseDegreeLabel }}</span>} @else {—}
 </ng-template>

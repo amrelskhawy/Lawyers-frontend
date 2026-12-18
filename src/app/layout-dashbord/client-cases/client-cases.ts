@@ -25,6 +25,7 @@ export class ClientCases implements OnInit {
   @ViewChild('consultantCell', { static: true }) consultantCell!: TemplateRef<any>;
   @ViewChild('lawyerCell', { static: true }) lawyerCell!: TemplateRef<any>;
   @ViewChild('degreeCell', { static: true }) degreeCell!: TemplateRef<any>;
+  @ViewChild('customerCell', { static: true }) customerCell!: TemplateRef<any>;
   @ViewChild('pillCell', { static: true }) pillCell!: TemplateRef<any>;
 
   columnTemplates: { [columnValue: string]: TemplateRef<any> } = {};
@@ -190,6 +191,7 @@ export class ClientCases implements OnInit {
       this.searchFields = this.searchFields.filter((f) => f !== 'sourceLawyerName');
     }
     this.columnTemplates = {
+      customerName: this.customerCell,
       assignedConsultantName: this.consultantCell,
       assignedLawyerName: this.lawyerCell,
       caseDegreeLabel: this.degreeCell,
