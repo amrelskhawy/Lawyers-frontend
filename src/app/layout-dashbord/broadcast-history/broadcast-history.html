@@ -63,6 +63,27 @@
     </table>
   </div>
 
+  <!-- Phone layout: the same rows as cards (the table is hidden below 600px) -->
+  <div class="delivery-cards">
+    @for (row of rows(); track row.id) {
+      <article class="delivery-card">
+        <header>
+          <span class="status" [class.failed]="row.status === 'FAILED'" [class.pending]="row.status === 'PENDING'" [class.read]="row.status === 'SUBMITTED' && row.providerStatus === 'read'">{{ statusLabel(row) }}</span>
+          <span class="recipient"><b>{{ row.recipientName }}</b><small class="muted">{{ row.broadcast.audience === 'USER' ? 'مستخدم' : 'عميل' }}</small></span>
+        </header>
+        <dl>
+          <div><dt>{{ 'dashboard_v2_mobile' | translate }}</dt><dd dir="ltr">{{ row.phone }}</dd></div>
+          <div><dt>{{ 'dashboard_v2_campaign' | translate }}</dt><dd>{{ row.broadcast.label }}</dd></div>
+          <div><dt>{{ 'dashboard_v2_message_id' | translate }}</dt><dd dir="ltr">{{ row.messageId || '—' }}</dd></div>
+        </dl>
+        @if (row.failureReason) {<p class="delivery-error">{{ row.failureReason }}</p>}
+        <footer class="muted date">{{ row.createdAt | date:'dd/MM/yyyy' }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</footer>
+      </article>
+    } @empty {
+      <p class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا توجد رسائل مسجلة' }}</p>
+    }
+  </div>
+
   @if (total() > 0) {
     <nav class="pager"  [attr.aria-label]="'dashboard_v2_pagination' | translate">
       <span class="range">عرض {{ (page - 1) * limit + 1 }}–{{ min(page * limit, total()) }} من {{ total() }}</span>
