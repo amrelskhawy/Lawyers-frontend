@@ -83,6 +83,8 @@ export class ConsultantReminders implements OnInit {
 
   readonly search = signal('');
   readonly consultantId = signal('');
+  /** Phone only: the filters open as a bottom sheet. */
+  readonly filterSheetOpen = signal<boolean>(false);
   readonly status = signal<'' | ReminderStatus>('');
   readonly consultants = signal<ILawyerOption[]>([]);
   readonly loading = signal(false);
@@ -202,6 +204,12 @@ export class ConsultantReminders implements OnInit {
 
   move(delta: number): void {
     this.anchor.set(this.grid.step(this.system(), this.view(), this.anchor(), delta));
+  }
+
+  /** Clears the sheet's filters; the search box keeps its text. */
+  resetFilters(): void {
+    this.consultantId.set('');
+    this.status.set('');
   }
 
   selectDay(cell: DayCell): void {
