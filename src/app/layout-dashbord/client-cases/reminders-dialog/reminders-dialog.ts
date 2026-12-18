@@ -7,7 +7,9 @@ import { Data } from '../../../core/Servies/data';
 import { Core } from '../../../core/Servies/core';
 import {
   CASE_DEGREE_OPTIONS,
+  CASE_STAGE_OPTIONS,
   CaseDegree,
+  CaseStage,
   ICaseBalanceNotification,
   IDataCase,
 } from '../../../core/Models/case.model';
@@ -80,6 +82,10 @@ export class RemindersDialog {
   otherDegreeText = signal<string>('');
   degreeSaving = signal<boolean>(false);
   degreeSaved = signal<boolean>(false);
+  stageOptions = CASE_STAGE_OPTIONS;
+  selectedStage = signal<CaseStage | ''>('');
+  stageSaving = signal<boolean>(false);
+  stageSaved = signal<boolean>(false);
   // Memo-request section (LAWYER / ADMIN / MODERATOR send to assigned consultant).
   needsMemo = signal<boolean>(false);
   memoDeadline = signal<string>('');
@@ -167,6 +173,8 @@ export class RemindersDialog {
     this.sessionSaved.set(false);
     this.noSessionDateReported.set(false);
     this.selectedDegree.set(value?.caseDegree ?? '');
+    this.selectedStage.set(value?.caseStage ?? '');
+    this.stageSaved.set(false);
     this.otherDegreeText.set(value?.otherDegreeText ?? '');
     this.degreeSaved.set(false);
     this.courtName.set(value?.courtName ?? '');
@@ -316,6 +324,24 @@ export class RemindersDialog {
   }
 
   /** Persist the litigation degree to the case and notify the parent table. */
+  /** Saves the case stage (مرحلة القضية) on its own, like the degree. */
+  saveStage() {
+    const caseId = this.caseItem()?.id;
+    const caseStage = this.selectedStage();
+    if (!caseId || !caseStage) return;
+
+    this.stageSaving.set(true);
+    this.data.patch<{ data: IDataCase }>(`cases/${caseId}/stage`, { caseStage }).subscribe({
+      next: (res) => {
+        this.caseItem.set(res.data);
+        this.stageSaving.set(false);
+        this.stageSaved.set(true);
+        this.caseUpdated.emit(res.data);
+      },
+      error: () => this.stageSaving.set(false),
+    });
+  }
+
   saveDegree() {
     const caseId = this.caseItem()?.id;
     const caseDegree = this.selectedDegree();

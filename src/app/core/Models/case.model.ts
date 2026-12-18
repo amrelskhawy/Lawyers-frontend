@@ -15,6 +15,19 @@ export type CaseType =
 /** Litigation degree (درجة التقاضي) — each degree has a fixed display color. */
 export type CaseDegree = 'FIRST_INSTANCE' | 'APPEAL' | 'CASSATION' | 'PETITION' | 'OTHER';
 
+/** Where the case stands in its proceedings (مرحلة القضية). */
+export type CaseStage =
+  | 'FILE_REVIEW'
+  | 'FILED'
+  | 'UNDER_REVIEW'
+  | 'ACCEPTED'
+  | 'FIRST_INSTANCE'
+  | 'APPEAL'
+  | 'CASSATION'
+  | 'RETRIAL'
+  | 'ENFORCEMENT'
+  | 'ENFORCEMENT_ACCEPTED';
+
 /**
  * Outcome of the automatic "you still owe X" WhatsApp message the backend sends
  * when a case is closed. Returned only by `PATCH cases/:id/completion` with
@@ -40,6 +53,7 @@ export interface IDataCase {
   otherCaseType: string | null;
   caseDegree: CaseDegree | null;
   otherDegreeText: string | null;
+  caseStage?: CaseStage | null;
   caseDate: string;
   hijriDate: string | null;
   agencyNumber: string | null;
@@ -165,6 +179,19 @@ export function caseStatus(c: Pick<IDataCase, 'completedAt' | 'sessionDate'> | n
  * الابتدائية = أخضر، الاستئناف = أصفر، النقض = أزرق، الالتماس = برتقالي.
  * `colorLight` is the gradient end used by the dashboard stat cards.
  */
+export const CASE_STAGE_OPTIONS: { value: CaseStage; label: string }[] = [
+  { value: 'FILE_REVIEW', label: 'جاري دراسة الملفات' },
+  { value: 'FILED', label: 'تم رفع الدعوى' },
+  { value: 'UNDER_REVIEW', label: 'الدعوى تحت المراجعة' },
+  { value: 'ACCEPTED', label: 'تم قبول الدعوى' },
+  { value: 'FIRST_INSTANCE', label: 'المرحلة الابتدائية' },
+  { value: 'APPEAL', label: 'مرحلة الاستئناف' },
+  { value: 'CASSATION', label: 'مرحلة النقض' },
+  { value: 'RETRIAL', label: 'التماس إعادة النظر' },
+  { value: 'ENFORCEMENT', label: 'التنفيذ' },
+  { value: 'ENFORCEMENT_ACCEPTED', label: 'قبول التنفيذ' },
+];
+
 export const CASE_DEGREE_OPTIONS: {
   value: CaseDegree;
   label: string;
