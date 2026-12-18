@@ -1,3 +1,27 @@
+<!-- Mobile card: name + category chip, gold price, collapsible details, and the row actions -->
+<ng-template #mobileService let-row let-onDelete="delete">
+  <article class="service-mobile-card">
+    <header class="service-mobile-head">
+      <b>{{ row.name_ar }}</b>
+      <span class="service-category-chip">{{ row.categoryName }}</span>
+    </header>
+    <details class="service-mobile-details">
+      <summary><b class="service-mobile-price">{{ row.priceFormatted }}</b><span>{{ 'dashboard_v2_full_details' | translate }}</span></summary>
+      <dl>
+        <div><dt>{{ 'description_ar' | translate }}</dt><dd>{{ row.description_ar || '—' }}</dd></div>
+        <div><dt>{{ 'description_en' | translate }}</dt><dd dir="ltr">{{ row.description_en || '—' }}</dd></div>
+        <div><dt>{{ 'dashboard_v2_created_on' | translate }}</dt><dd>{{ row.createdAt | date:'dd / MM / yyyy' }}</dd></div>
+        <div><dt>{{ 'is_installment_plans_label' | translate }}</dt><dd>{{ row.isInstallmentPlansFormatted }}</dd></div>
+      </dl>
+    </details>
+    <footer class="service-mobile-actions">
+      <button type="button" class="service-edit" [attr.aria-label]="'edit' | translate" (click)="onEditData(row)"><app-dash-icon name="pencil-edit-02" [size]="18" /></button>
+      <button type="button" class="service-delete" [attr.aria-label]="'delete' | translate" (click)="onDelete(row)"><app-dash-icon name="delete-02" [size]="18" /></button>
+      <button type="button" class="service-share" [attr.aria-label]="'share' | translate" (click)="onShare(row)"><app-dash-icon name="share-08" [size]="18" /></button>
+      <button type="button" class="service-view" (click)="onViewData(row)">{{ 'dashboard_v2_view_service' | translate }}<app-dash-icon name="eye" [size]="18" /></button>
+    </footer>
+  </article>
+</ng-template>
 <ng-template #descriptionAr let-item><span class="description-preview" [title]="item.description_ar">{{ item.description_ar }}</span></ng-template>
 <ng-template #descriptionEn let-item><span class="description-preview" dir="ltr" [title]="item.description_en">{{ item.description_en }}</span></ng-template>
 <ng-template #created let-item>{{ item.createdAt | date:'dd / MM / yyyy' }}</ng-template>
@@ -22,6 +46,7 @@
   [columnTemplates]="{ description_ar: descriptionAr, description_en: descriptionEn, createdAt: created, priceFormatted: price }"
   [dataMapper]="dataMapper"
   [actionsTemplate]="actions"
+  [mobileTemplate]="mobileService"
   (addNew)="visibelform.set(true)">
 
   <ng-container crudFilters>
