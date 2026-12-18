@@ -2,12 +2,14 @@ import { TranslateService } from '@ngx-translate/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Auth } from '../../core/Servies/auth';
 import { Data } from '../../core/Servies/data';
 import { TaskCount } from '../../core/Servies/task-count';
 import { IDataCase, CASE_TYPE_OPTIONS } from '../../core/Models/case.model';
 import { activityActionLabel, activityResourceLabel } from '../../core/utils/activity-labels';
+import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { registerLocaleData } from '@angular/common';
 import arabicLocale from '@angular/common/locales/ar';
 
@@ -34,9 +36,13 @@ interface OverviewPayload {
   finance: OverviewFinance | null;
 }
 
+/** Controls inside a card keep their own click behavior instead of opening the card's page. */
+const CARD_CONTROLS = 'a, button, input, label, select, textarea';
+
 @Component({ selector: 'app-overview', standalone: false, templateUrl: './overview.html', styleUrl: './overview.scss' })
 export class Overview implements OnInit, OnDestroy {
   readonly auth = inject(Auth);
+  private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
   readonly language = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), { initialValue: this.translate.currentLang || 'ar' });
   text(key: string) { return this.translate.instant(key); }
@@ -60,6 +66,18 @@ export class Overview implements OnInit, OnDestroy {
 
   sectionVisible(section: OverviewSection): boolean { return !this.hiddenSections().has(section); }
   openSections() { this.sectionsDialog.nativeElement.showModal(); }
+
+  /** Opens a card's results page, unless the click came from a control inside the card. */
+  openCard(event: Event, commands: unknown[]) {
+    const target = event.target as HTMLElement;
+    if (target !== event.currentTarget && target.closest(CARD_CONTROLS)) return;
+    navigateDashboard(this.router, commands);
+  }
+
+  /** Receptionists have no calendar, so their sessions card opens the case list. */
+  sessionsRoute(): string[] {
+    return this.auth.currentUser()?.role === 'RECEPTIONIST' ? ['/dashboard/content/client-cases'] : ['/dashboard/content/cases-calendar'];
+  }
   closeSections() { this.sectionsDialog.nativeElement.close(); }
   toggleSection(section: OverviewSection) {
     if (!this.availableSections().some(item => item.id === section)) return;
