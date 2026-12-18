@@ -38,6 +38,8 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
   generating = signal<boolean>(false);
   loaded = signal<ILawyerFeesContract | null>(null);
   paymentsVisible = signal<boolean>(false);
+  /** Phone only: swaps the contract form for the document preview. */
+  mobilePreview = signal<boolean>(false);
   loadedCase = signal<IDataCase | null>(null);
   customers = signal<IDataCustomer[]>([]);
   /** Cases of the currently linked customer — options for the case picker. */
