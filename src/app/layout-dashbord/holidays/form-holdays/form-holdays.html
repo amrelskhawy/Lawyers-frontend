@@ -2,7 +2,7 @@
   styleClass="figma-modal holiday-modal" maskStyleClass="figma-modal-mask holiday-modal-mask" [style]="{ width: '560px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
     <form class="holiday-form" [formGroup]="Form()" (ngSubmit)="onSubmitData()" novalidate>
-      <header class="form-head"><h2>{{ (editing() ? 'dashboard_v2_edit_holiday_title' : 'dashboard_v2_add_holiday_title') | translate }}</h2><button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'Close_Menu' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button></header>
+      <header class="form-head"><h2>{{ (editing() ? 'dashboard_v2_edit_holiday_title' : 'dashboard_v2_add_holiday_title') | translate }}</h2><button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'Close_Menu' | translate"><app-dash-icon class="icon-close" name="cancel-01" [size]="24" /><app-dash-icon class="icon-back" name="arrow-right-01" [size]="24" /></button></header>
       <p class="description">{{ 'dashboard_v2_holiday_description' | translate }}</p>
       <label class="field"><span class="label">{{ 'dashboard_v2_holiday_name' | translate }} *</span><input class="control" formControlName="name" [placeholder]="'dashboard_v2_holiday_name' | translate" />
         @if (getControlName('name')?.invalid && getControlName('name')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
