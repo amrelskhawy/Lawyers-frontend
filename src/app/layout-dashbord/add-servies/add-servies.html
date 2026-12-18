@@ -6,7 +6,7 @@
       <span class="service-category-chip">{{ row.categoryName }}</span>
     </header>
     <details class="service-mobile-details">
-      <summary><b class="service-mobile-price">{{ row.priceFormatted }}</b><span>{{ 'dashboard_v2_full_details' | translate }}</span></summary>
+      <summary><b class="service-mobile-price">{{ row.price | number:'1.0-0' }} ﷼</b><span>{{ 'dashboard_v2_full_details' | translate }}</span></summary>
       <dl>
         <div><dt>{{ 'description_ar' | translate }}</dt><dd>{{ row.description_ar || '—' }}</dd></div>
         <div><dt>{{ 'description_en' | translate }}</dt><dd dir="ltr">{{ row.description_en || '—' }}</dd></div>
@@ -52,7 +52,8 @@
   <ng-container crudFilters>
     <label class="filter-pill"><select [value]="filters().categoryId || ''" (change)="setCategory($any($event.target).value)" [attr.aria-label]="'services' | translate"><option value="">{{ 'dashboard_v2_category_all' | translate }}</option>@for (category of categories(); track category.id) {<option [value]="category.id">{{ category.name_ar }}</option>}</select><app-dash-icon class="chevron" name="arrow-down-01" /></label>
     <label class="filter-pill installment"><select [value]="filters().isInstallmentPlans || ''" (change)="setInstallmentPlan($any($event.target).value)" [attr.aria-label]="'is_installment_plans_label' | translate"><option value="">{{ 'dashboard_v2_installment_all' | translate }}</option><option value="true">{{ 'is_installment_plans_label' | translate }}</option><option value="false">{{ 'no' | translate }}</option></select><app-dash-icon class="chevron" name="arrow-down-01" /></label>
-    <button type="button" class="add-button" (click)="onAdd()">{{ 'add_service' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
+    <button type="button" class="add-button desktop-add" (click)="onAdd()">{{ 'add_service' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
+    <div class="service-section-head"><h2>{{ 'services' | translate }}</h2><button type="button" class="add-button" (click)="onAdd()">{{ 'add_service' | translate }}<app-dash-icon name="add-01" [size]="24" /></button></div>
   </ng-container>
   <app-formservies (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"
     [(visible)]="visibelform"></app-formservies>
