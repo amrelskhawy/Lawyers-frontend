@@ -51,6 +51,8 @@ export class Financials implements OnInit {
   contractYear = signal<number | null>(null);
   paymentMonth = signal<number | null>(null);
   paymentYear = signal<number | null>(null);
+  /** Phone only: the period filters open as a bottom sheet. */
+  filterSheetOpen = signal<boolean>(false);
   /** null = every lawyer in the lawyer scope. */
   sourceLawyerId = signal<string | null>(null);
   search = signal<string>('');
@@ -235,6 +237,14 @@ export class Financials implements OnInit {
 
   setPaymentMonth(month: number | null) {
     this.paymentMonth.set(this.paymentMonth() === month ? null : month);
+    this.refilter();
+  }
+
+  resetPeriodFilters() {
+    this.contractYear.set(null);
+    this.contractMonth.set(null);
+    this.paymentYear.set(null);
+    this.paymentMonth.set(null);
     this.refilter();
   }
 
