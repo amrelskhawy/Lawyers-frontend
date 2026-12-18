@@ -1,3 +1,20 @@
+<!-- Mobile card: name + type badge, period and date rows, and the edit/delete footer -->
+<ng-template #mobileHoliday let-row let-onDelete="delete">
+  <article class="holiday-mobile-card">
+    <header class="holiday-mobile-head">
+      <b>{{ row.name }}</b>
+      <span class="holiday-badge" [class.partial]="!row.isFullDay">{{ (row.isFullDay ? 'dashboard_v2_holiday_full_day' : 'dashboard_v2_holiday_period') | translate }}</span>
+    </header>
+    <dl>
+      <div><dt>{{ 'dashboard_v2_holiday_time_range' | translate }}</dt><dd>@if (row.isFullDay) { — } @else { {{ row.startTime | time12:'ar' }} – {{ row.endTime | time12:'ar' }} }</dd></div>
+      <div><dt>{{ 'Date' | translate }}</dt><dd>{{ row.date | date:'d MMMM y':'+0300':'ar' }}</dd></div>
+    </dl>
+    <footer class="holiday-mobile-actions">
+      <button type="button" class="holiday-delete" [attr.aria-label]="'delete' | translate" (click)="onDelete(row)"><app-dash-icon name="delete-02" [size]="18" /></button>
+      <button type="button" class="holiday-edit" (click)="onEdit(row)">{{ 'dashboard_v2_edit_holiday' | translate }}<app-dash-icon name="edit" [size]="18" /></button>
+    </footer>
+  </article>
+</ng-template>
 <ng-template #dateCell let-item>{{ item.date | date:'d MMMM y':'+0300':'ar' }}</ng-template>
 <ng-template #typeCell let-item><span class="holiday-badge" [class.partial]="!item.isFullDay">{{ (item.isFullDay ? 'dashboard_v2_holiday_full_day' : 'dashboard_v2_holiday_period') | translate }}</span></ng-template>
 <ng-template #periodCell let-item><span class="holiday-period">@if (item.isFullDay) { — } @else {{{ item.startTime | time12:'ar' }} – {{ item.endTime | time12:'ar' }}}</span></ng-template>
@@ -22,6 +39,7 @@
   [extraParams]="filters()"
   [columnTemplates]="{ date: dateCell, isFullDay: typeCell, period: periodCell }"
   [actionsTemplate]="actions"
+  [mobileTemplate]="mobileHoliday"
   (addNew)="onAdd()"
   (metaLoaded)="summary.set($event?.['summary'] ?? null)">
   <ng-container crudSummary>
