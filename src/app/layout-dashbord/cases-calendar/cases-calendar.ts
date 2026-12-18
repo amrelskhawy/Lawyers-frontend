@@ -82,6 +82,8 @@ export class CasesCalendar implements OnInit {
   readonly lawyerId = signal('');
   readonly consultantId = signal('');
   readonly status = signal('');
+  /** Phone only: the filters open as a bottom sheet. */
+  readonly filterSheetOpen = signal<boolean>(false);
   readonly staff = signal<ILawyerOption[]>([]);
   readonly lawyers = computed(() => this.staff().filter((u) => u.role !== 'CONSULTANT'));
   readonly consultants = computed(() => this.staff().filter((u) => u.role === 'CONSULTANT'));
@@ -92,6 +94,13 @@ export class CasesCalendar implements OnInit {
   private readonly sessions = signal<CalendarSession[]>([]);
 
   readonly opened = signal<CalendarSession | null>(null);
+
+  /** Clears the sheet's filters; the search box keeps its text. */
+  resetFilters(): void {
+    this.lawyerId.set('');
+    this.consultantId.set('');
+    this.status.set('');
+  }
   readonly openedAt = signal({ top: 0, left: 0 });
   readonly openedDate = computed(() => {
     const iso = this.grid.fromHijri(this.opened()?.hijri ?? '');

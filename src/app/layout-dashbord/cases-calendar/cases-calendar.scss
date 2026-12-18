@@ -2,3 +2,22 @@
 @use "calendar-board" as board;
 
 @include board.calendar-board;
+
+// Phone: the filters open as a bottom sheet beside the search (Figma mobile case calendar).
+.filter-toggle, .filter-items .sheet-head, .filter-items .sheet-actions { display: none; }
+.filter-items { display: contents; }
+@media (max-width: 767px) {
+  .filter-toggle { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1px solid #6b7280; border-radius: 12px; background: #fff; color: #1f1f2d; cursor: pointer; }
+  .filter-items { display: none; }
+  .filter-items.open { display: flex; flex-direction: column; gap: 12px; position: fixed; inset-inline: 0; bottom: 0; z-index: 1000; padding: 20px 20px 24px; background: #fff; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 24px rgba(31, 31, 45, .12); max-height: 80dvh; overflow-y: auto; }
+  .filter-items.open .filter-pill { width: 100%; }
+  .filter-items .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+  .filter-items .sheet-head h2 { margin: 0; font: 700 18px/27px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
+  .filter-items .sheet-close { border: 0; background: transparent; color: #1f1f2d; cursor: pointer; padding: 0; }
+  .filter-items .sheet-actions { display: flex; gap: 12px; margin-top: 8px; }
+  .filter-items .sheet-actions button { flex: 1; height: 46px; border-radius: 12px; font: 700 14px/22px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+  .filter-items .sheet-reset { border: 1px solid #dde0e5; background: #fff; color: #1f1f2d; }
+  .filter-items .sheet-apply { border: 0; background: linear-gradient(126deg, #1f1f2d 7.8%, #7f4c00 125.6%); color: #fff; }
+  .filters-card { flex-direction: row; align-items: center; gap: 8px; }
+  .filters-card .search-field { flex: 1; min-width: 0; }
+}

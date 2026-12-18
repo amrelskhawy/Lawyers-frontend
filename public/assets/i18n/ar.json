@@ -1426,6 +1426,7 @@
   "dashboard_v2_apply_filters": "تطبيق الفلاتر",
   "dashboard_v2_tasks_filter_title": "تصفية المهام",
   "dashboard_v2_reminders_filter_title": "تصفية التذكيرات",
+  "dashboard_v2_cases_filter_title": "تصفية القضايا",
   "dashboard_v2_view_service": "عرض الخدمة",
   "dashboard_v2_created_on": "تاريخ الإنشاء",
   "dashboard_v2_empty_title": "لا توجد بيانات",

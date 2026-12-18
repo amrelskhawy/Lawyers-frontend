@@ -13,28 +13,33 @@
       <app-dash-icon name="search-01" [size]="20" />
       <input type="search" placeholder="ابحث برقم القضية أو اسم العميل..." [value]="search()" (input)="search.set($any($event.target).value)" aria-label="بحث" />
     </label>
-    @if (canFilterByStaff) {
+    <button type="button" class="filter-toggle" (click)="filterSheetOpen.set(true)" [attr.aria-label]="'dashboard_v2_cases_filter_title' | translate"><app-dash-icon name="filter-horizontal" [size]="20" /></button>
+    <div class="filter-items" [class.open]="filterSheetOpen()">
+      <header class="sheet-head"><h2>{{ 'dashboard_v2_cases_filter_title' | translate }}</h2><button type="button" class="sheet-close" (click)="filterSheetOpen.set(false)" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="22" /></button></header>
+      @if (canFilterByStaff) {
+        <label class="filter-pill">
+          <select [value]="lawyerId()" (change)="lawyerId.set($any($event.target).value)" aria-label="المحامي">
+            <option value="">كل المحامين</option>
+            @for (u of lawyers(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
+          </select>
+          <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+        </label>
+        <label class="filter-pill">
+          <select [value]="consultantId()" (change)="consultantId.set($any($event.target).value)" aria-label="المسؤول">
+            <option value="">المسؤول</option>
+            @for (u of consultants(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
+          </select>
+          <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
+        </label>
+      }
       <label class="filter-pill">
-        <select [value]="lawyerId()" (change)="lawyerId.set($any($event.target).value)" aria-label="المحامي">
-          <option value="">كل المحامين</option>
-          @for (u of lawyers(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
+        <select [value]="status()" (change)="status.set($any($event.target).value)" aria-label="الحالة">
+          @for (o of statusOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
         </select>
         <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
       </label>
-      <label class="filter-pill">
-        <select [value]="consultantId()" (change)="consultantId.set($any($event.target).value)" aria-label="المسؤول">
-          <option value="">المسؤول</option>
-          @for (u of consultants(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
-        </select>
-        <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
-      </label>
-    }
-    <label class="filter-pill">
-      <select [value]="status()" (change)="status.set($any($event.target).value)" aria-label="الحالة">
-        @for (o of statusOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
-      </select>
-      <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
-    </label>
+      <footer class="sheet-actions"><button type="button" class="sheet-reset" (click)="resetFilters()">{{ 'dashboard_v2_reset_filters' | translate }}</button><button type="button" class="sheet-apply" (click)="filterSheetOpen.set(false)">{{ 'dashboard_v2_apply_filters' | translate }}</button></footer>
+    </div>
     <a class="add-session" [routerLink]="'/dashboard/content/unscheduled-cases' | dashboardLink">
       <app-dash-icon name="add-01" [size]="24" /> إضافة جلسة
     </a>
