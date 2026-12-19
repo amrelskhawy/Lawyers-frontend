@@ -1492,5 +1492,8 @@
   "dashboard_v2_contract_details": "Details",
   "case_status_customer_sent": "Change saved and the customer was notified on WhatsApp.",
   "case_status_customer_no_phone": "Change saved. The customer could not be notified because no phone number is available.",
-  "case_status_customer_failed": "Change saved, but the customer status notification could not be sent on WhatsApp."
+  "case_status_customer_failed": "Change saved, but the customer status notification could not be sent on WhatsApp.",
+  "payment_details_title": "Payment details",
+  "payment_recorded_by": "Recorded by",
+  "attachment_preview_unavailable": "Preview is unavailable for this attachment. You can open or download it."
 }

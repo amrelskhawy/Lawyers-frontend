@@ -23,6 +23,30 @@ describe('Financial account filters and permissions', () => {
     form.setContractYear(2025); form.setContractMonth(7); form.setPaymentMonth(9);
     expect(get).toHaveBeenCalledWith('financials/contracts', jasmine.objectContaining({ contractYear: 2025, contractMonth: 7, paymentYear: 2026, paymentMonth: 9 }));
   });
+  it('opens only one date menu and toggles the active menu closed', () => {
+    create();
+    form.togglePeriodFilter('payment');
+    expect(form.openPeriodFilter()).toBe('payment');
+    form.togglePeriodFilter('contract');
+    expect(form.openPeriodFilter()).toBe('contract');
+    form.togglePeriodFilter('contract');
+    expect(form.openPeriodFilter()).toBeNull();
+  });
+  it('keeps the menu open for its controls and closes it for outside clicks or Escape', () => {
+    create();
+    const filter = document.createElement('details');
+    filter.className = 'period-filter';
+    const select = document.createElement('select');
+    filter.append(select);
+    form.togglePeriodFilter('payment');
+    form.onOutsidePeriodClick({ target: select } as unknown as MouseEvent);
+    expect(form.openPeriodFilter()).toBe('payment');
+    form.onOutsidePeriodClick({ target: document.body } as unknown as MouseEvent);
+    expect(form.openPeriodFilter()).toBeNull();
+    form.togglePeriodFilter('contract');
+    form.closePeriodFilter();
+    expect(form.openPeriodFilter()).toBeNull();
+  });
   it('resets pagination when the page size changes', () => {
     create(); form.goToPage(3); form.setPageSize(25);
     expect(form.page()).toBe(1);

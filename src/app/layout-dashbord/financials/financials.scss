@@ -70,3 +70,9 @@ td:first-child, .strong { font-weight: 600; }
   .period-filters .sheet-apply { border: 0; background: linear-gradient(126deg, #1f1f2d 7.8%, #7f4c00 125.6%); color: #fff; }
 }
 @media(max-width:767px) { .finance-filters .search-field { flex: 1 1 0; min-width: 0; width: auto; } .finance-filters .filter-toggle { order: -1; } }
+
+.period-filter[open] summary { background: #fbf7ed; color: #8a7033; box-shadow: 0 0 0 2px #8a703314; }
+.period-filter[open] summary app-dash-icon { transform: rotate(180deg); }
+.period-filter summary:focus-visible { outline: 2px solid #8a7033; outline-offset: 3px; }
+.period-popover label { color: #737783; }
+.period-popover select:focus-visible { outline: 2px solid #8a7033; outline-offset: 2px; }

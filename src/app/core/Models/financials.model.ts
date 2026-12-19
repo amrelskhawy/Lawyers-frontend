@@ -18,6 +18,7 @@ export interface IContractPayment {
 
 export interface IContractPaymentAttachment {
   id: string;
+  driveFileId?: string;
   fileName: string;
   mimeType: string;
   sizeBytes: number;

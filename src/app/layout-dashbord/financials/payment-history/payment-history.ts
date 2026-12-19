@@ -1,11 +1,12 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, computed, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Data } from '../../../core/Servies/data';
-import { IContractPayment, IContractPaymentsSummary } from '../../../core/Models/financials.model';
+import { IContractPayment, IContractPaymentAttachment, IContractPaymentsSummary } from '../../../core/Models/financials.model';
 
 @Component({ selector: 'app-payment-history', standalone: false, templateUrl: './payment-history.html', styleUrl: './payment-history.scss' })
 export class PaymentHistory implements OnChanges, OnDestroy {
-  constructor(private data: Data) {}
+  constructor(private data: Data, private sanitizer: DomSanitizer) {}
   @Input() visible = false;
   @Input() contractId: string | null = null;
   @Input() currency = 'SAR';
@@ -17,6 +18,8 @@ export class PaymentHistory implements OnChanges, OnDestroy {
   readonly recordVisible = signal(false);
   readonly editing = signal<IContractPayment | null>(null);
   readonly viewing = signal<IContractPayment | null>(null);
+  readonly attachment = signal<IContractPaymentAttachment | null>(null);
+  readonly attachmentUrl = signal<SafeResourceUrl | null>(null);
   readonly search = signal('');
   readonly year = signal('');
   readonly page = signal(1);
@@ -37,7 +40,7 @@ export class PaymentHistory implements OnChanges, OnDestroy {
   readonly pageRows = computed(() => this.rows().slice((this.page()-1)*this.pageSize(),this.page()*this.pageSize()));
   readonly pages = computed(() => Math.max(1,Math.ceil(this.rows().length/this.pageSize())));
   readonly rangeEnd = computed(() => Math.min(this.page()*this.pageSize(),this.rows().length));
-  ngOnChanges() { if (this.visible && this.contractId) { this.search.set(''); this.year.set(''); this.page.set(1); this.reload(); } else if (!this.visible) { this.request?.unsubscribe(); this.recordVisible.set(false); this.viewing.set(null); } }
+  ngOnChanges() { if (this.visible && this.contractId) { this.search.set(''); this.year.set(''); this.page.set(1); this.reload(); } else if (!this.visible) { this.request?.unsubscribe(); this.recordVisible.set(false); this.closeDetails(); } }
   reload() {
     if (!this.contractId) return;
     this.request?.unsubscribe(); this.loading.set(true); this.failed.set(false);
@@ -48,6 +51,20 @@ export class PaymentHistory implements OnChanges, OnDestroy {
   setSize(value:number) { this.pageSize.set(value); this.page.set(1); }
   openRecord(payment: IContractPayment | null = null) { this.editing.set(payment); this.recordVisible.set(true); }
   onSaved() { this.reload(); this.paymentsChanged.emit(); }
+  openAttachment(file: IContractPaymentAttachment) {
+    // Only web URLs may be embedded as documents.
+    let url: URL;
+    try { url = new URL(file.url); if (!['https:', 'http:'].includes(url.protocol)) return; } catch { return; }
+    const driveHost = ['drive.google.com', 'docs.google.com'].includes(url.hostname);
+    const driveId = file.driveFileId || (driveHost ? url.pathname.match(/\/file\/d\/([\w-]+)/)?.[1] || url.searchParams.get('id') : null);
+    const previewUrl = driveId && /^[\w-]+$/.test(driveId)
+      ? `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview`
+      : file.mimeType === 'application/pdf' ? file.url : null;
+    this.attachmentUrl.set(previewUrl ? this.sanitizer.bypassSecurityTrustResourceUrl(previewUrl) : null);
+    this.attachment.set(file);
+  }
+  closeAttachment() { this.attachment.set(null); this.attachmentUrl.set(null); }
+  closeDetails() { this.closeAttachment(); this.viewing.set(null); }
   close() { this.visibleChange.emit(false); }
   ngOnDestroy() { this.request?.unsubscribe(); }
 }

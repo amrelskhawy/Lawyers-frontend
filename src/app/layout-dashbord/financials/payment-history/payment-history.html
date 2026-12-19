@@ -16,6 +16,41 @@
   </ng-template>
 </p-dialog>
 <app-contract-payments-dialog [visible]="recordVisible()" (visibleChange)="recordVisible.set($event)" [editingPayment]="editing()" [contractId]="contractId" [currency]="currency" [showHistory]="false" (paymentsChanged)="onSaved()" />
-<p-dialog [visible]="!!viewing()" (onHide)="viewing.set(null)" [modal]="true" [draggable]="false" [baseZIndex]="12000" [header]="'dashboard_v2_payments_title' | translate" [style]="{width:'480px',maxWidth:'calc(100vw - 32px)'}">
-  @if (viewing(); as payment) {<div class="payment-details"><b>{{ payment.amount | number:'1.0-2' }} {{ currency }}</b><span>{{ payment.paidAt | date:'dd / MM / yyyy' }}</span><p>{{ payment.note || '—' }}</p><small>{{ payment.recordedBy?.name }}</small>@for (file of payment.attachments;track file.id) {<a [href]="file.url" target="_blank" rel="noopener">{{ file.fileName }}</a>}</div>}
+<p-dialog [visible]="!!viewing()" (visibleChange)="!$event && closeDetails()" [modal]="true" [draggable]="false" [baseZIndex]="12000" styleClass="payment-detail-modal" [style]="{width:'480px',maxWidth:'calc(100vw - 32px)'}">
+  <ng-template pTemplate="headless">
+    @if (viewing(); as payment) {
+      <section class="payment-details">
+        <header class="detail-head">
+          <h2>{{ 'payment_details_title' | translate }}</h2>
+          <button type="button" class="detail-close" (click)="closeDetails()" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="20" /></button>
+        </header>
+        <div class="detail-body">
+          <div class="detail-amount"><span>{{ 'payment_amount' | translate }}</span><strong><bdi>{{ payment.amount | number:'1.0-2' }} <small>{{ currency }}</small></bdi></strong></div>
+          <dl class="detail-fields">
+            <div><dt>{{ 'payment_date' | translate }}</dt><dd><bdi>{{ payment.paidAt | date:'dd / MM / yyyy' }}</bdi></dd></div>
+            <div><dt>{{ 'payment_recorded_by' | translate }}</dt><dd>{{ payment.recordedBy?.name || '—' }}</dd></div>
+            <div class="detail-note"><dt>{{ 'payment_note' | translate }}</dt><dd>{{ payment.note || '—' }}</dd></div>
+          </dl>
+          @if (payment.attachments.length) {
+            <div class="detail-attachments"><h3>{{ 'attachments' | translate }}</h3>@for (file of payment.attachments; track file.id) {<button type="button" (click)="openAttachment(file)"><app-dash-icon name="eye" [size]="18" /><span>{{ file.fileName }}</span></button>}</div>
+          }
+        </div>
+        <footer class="detail-footer"><button type="button" (click)="closeDetails()">{{ 'close' | translate }}</button></footer>
+      </section>
+    }
+  </ng-template>
+</p-dialog>
+
+<p-dialog [visible]="!!attachment()" (visibleChange)="!$event && closeAttachment()" [modal]="true" [draggable]="false" [baseZIndex]="14000" [header]="attachment()?.fileName || ''" [style]="{width:'900px',maxWidth:'calc(100vw - 32px)'}">
+  @if (attachment(); as file) {
+    <div class="attachment-preview">
+      @if (attachmentUrl()) {
+        <iframe [src]="attachmentUrl()" [title]="file.fileName"></iframe>
+      } @else if (file.mimeType.startsWith('image/')) {
+        <img [src]="file.url" [alt]="file.fileName" (error)="attachmentFailed.hidden = false" />
+        <p #attachmentFailed hidden>{{ 'attachment_preview_unavailable' | translate }}</p>
+      } @else { <p>{{ 'attachment_preview_unavailable' | translate }}</p> }
+      <footer><a [href]="file.url" target="_blank" rel="noopener">{{ 'download' | translate }}</a><button type="button" (click)="closeAttachment()">{{ 'close' | translate }}</button></footer>
+    </div>
+  }
 </p-dialog>

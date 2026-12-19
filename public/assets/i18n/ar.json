@@ -1491,5 +1491,8 @@
   "dashboard_v2_contract_details": "تفاصيل",
   "case_status_customer_sent": "تم حفظ التغيير وإرسال إشعار الحالة إلى العميل عبر واتساب",
   "case_status_customer_no_phone": "تم حفظ التغيير، وتعذر إشعار العميل لعدم وجود رقم جوال",
-  "case_status_customer_failed": "تم حفظ التغيير، لكن تعذر إرسال إشعار الحالة إلى العميل عبر واتساب"
+  "case_status_customer_failed": "تم حفظ التغيير، لكن تعذر إرسال إشعار الحالة إلى العميل عبر واتساب",
+  "payment_details_title": "تفاصيل الدفعة",
+  "payment_recorded_by": "سجّلها",
+  "attachment_preview_unavailable": "المعاينة غير متاحة لهذا المرفق. يمكنك فتحه أو تنزيله."
 }

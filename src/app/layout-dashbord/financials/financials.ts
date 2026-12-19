@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { Data } from '../../core/Servies/data';
 import { Auth } from '../../core/Servies/auth';
 import {
@@ -34,6 +34,22 @@ export class Financials implements OnInit {
   constructor(private data: Data) {}
 
   readonly months = MONTHS;
+  readonly openPeriodFilter = signal<'payment' | 'contract' | null>(null);
+
+  togglePeriodFilter(filter: 'payment' | 'contract') {
+    this.openPeriodFilter.set(this.openPeriodFilter() === filter ? null : filter);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onOutsidePeriodClick(event: MouseEvent) {
+    if (!(event.target instanceof Element) || !event.target.closest('.period-filter')) {
+      this.openPeriodFilter.set(null);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  closePeriodFilter() { this.openPeriodFilter.set(null); }
+
 
   /**
    * A self-scoped role (anyone but ADMIN/MODERATOR) only ever sees the clients
