@@ -1,3 +1,4 @@
+import { printReportPreview } from '../../core/utils/report-print';
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
@@ -209,6 +210,10 @@ export class FieldVisitReport implements OnInit, OnDestroy {
         next: (res) => { this.loadedReport.set(res.data); this.sending.set(null); },
         error: () => this.sending.set(null),
       });
+  }
+
+  print() {
+    printReportPreview();
   }
 
   back() {

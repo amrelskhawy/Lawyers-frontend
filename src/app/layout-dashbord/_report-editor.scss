@@ -1,0 +1,33 @@
+@mixin layout {
+  .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .title-row { display: flex; align-items: center; gap: 12px; }
+  .title-row h2 { margin: 0; font: 700 24px/36px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
+  .crumbs { margin: 0 0 4px; font: 400 12px/20px 'IBM Plex Sans Arabic', sans-serif; color: #6b7280; }
+  .subtitle { margin: 0; font: 400 13px/20px 'IBM Plex Sans Arabic', sans-serif; color: #6b7280; }
+  .head-actions, .page-foot { display: flex; align-items: center; gap: 12px; }
+  .page-foot { margin-top: 16px; }
+  .back-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #dde0e5; border-radius: 8px; background: #fff; color: #1f1f2d; cursor: pointer; }
+  .btn-save { height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%); color: #fff; font: 700 13px/20px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+  .btn-save:disabled { background: #9ca3af; cursor: default; }
+  .btn-cancel { height: 40px; padding: 0 16px; border: 1px solid #dde0e5; border-radius: 8px; background: #fff; color: #1f1f2d; font: 700 13px/20px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+  .save-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: #f3f4f6; color: #6b7280; font: 500 12px/18px 'IBM Plex Sans Arabic', sans-serif; }
+  .save-pill.unsaved { background: #fff1dc; color: #7f4c00; }
+  .save-pill.saved { background: #e6f4ec; color: #1f6b45; }
+  .save-pill.error { background: #fdecea; color: #b42318; }
+  .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .preview-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preview-tools button { height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dde0e5; border-radius: 8px; background: #fff; color: #1f1f2d; font: 600 12px/18px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+  .preview-tools button:disabled { color: #9ca3af; cursor: default; }
+  .about-card { margin-top: 16px; padding: 16px; border-radius: 16px; background: #fff; }
+  .about-card h3 { margin: 0 0 8px; font: 700 16px/24px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; }
+  .about-card p { margin: 0; font: 400 13px/22px 'IBM Plex Sans Arabic', sans-serif; color: #6b7280; }
+  @media print {
+    ::ng-deep body.printing-report-preview * { visibility: hidden; }
+    ::ng-deep body.printing-report-preview .preview-sticky,
+    ::ng-deep body.printing-report-preview .preview-sticky * { visibility: visible; }
+    ::ng-deep body.printing-report-preview .preview-sticky {
+      position: absolute; inset: 0; width: 210mm; max-height: none; overflow: visible;
+    }
+    ::ng-deep body.printing-report-preview .preview-head { display: none; }
+  }
+}
