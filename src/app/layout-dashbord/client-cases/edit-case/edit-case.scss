@@ -160,8 +160,8 @@ textarea.control.notes { height: auto; min-height: 48px; padding: 12px; resize: 
 
 // ── Preview ──
 .preview-tools { display: flex; align-items: center; gap: 10px; }
-.preview-tools .pages { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; font: 400 11px/19px $font; color: $muted; }
-.preview-tools .pages .page-step { min-width: 0; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; color: $muted; background: none; }
+.preview-tools .pages { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font: 400 13px/21px $font; color: $muted; }
+.preview-tools .pages .page-step { min-width: 0; width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: 0; border-radius: 6px; color: $muted; background: none; }
 .preview-tools .pages .page-step:first-of-type { margin-inline-start: 4px; }
 .preview-tools .pages .page-step:hover:not(:disabled) { background: #f8f9fa; color: $gold; }
 .preview-tools button {
