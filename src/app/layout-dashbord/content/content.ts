@@ -1,4 +1,3 @@
-import { Location } from '@angular/common';
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, NavigationEnd } from '@angular/router';
@@ -20,7 +19,6 @@ export class Content implements OnInit {
 
   constructor(private data: Data, public auth: Auth) { }
   readonly router = inject(Router);
-  private readonly location = inject(Location);
   readonly preview = inject(ActivatedRoute).snapshot.data['dashboardV2'] === true;
   readonly accountMenu = signal(false);
   @HostListener('document:click') closeAccountMenu() { this.accountMenu.set(false); }
@@ -46,14 +44,6 @@ export class Content implements OnInit {
     if (primary?.segments[1]) primary.segments[1].path = this.preview ? 'content' : 'v2';
     return tree;
   });
-
-  goBack(): void {
-    if (window.history.length > 1) {
-      this.location.back();
-      return;
-    }
-    navigateDashboard(this.router, ['/dashboard/content']);
-  }
 
   searchDashboard() {
     const query = this.search.trim();

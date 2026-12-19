@@ -60,6 +60,7 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   @Input() actionsTemplate!: TemplateRef<any>;
   @Input() columnTemplates: { [columnValue: string]: TemplateRef<any> } = {};
   @Input() showHeader = true;
+  @Input() showBackButton = true;
   @Input() showAddButton = true;
   @Input() showBroadcastButton = false;
   @Input() broadcastLabel = 'dashboard_v2_send_message';

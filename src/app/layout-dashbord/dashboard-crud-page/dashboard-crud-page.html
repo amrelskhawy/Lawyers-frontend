@@ -4,7 +4,7 @@
     <div class="page-title">
       <p class="crumbs">{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ title() | translate }}</p>
       <div class="title-row">
-        <h1>{{ title() | translate }}</h1>
+        <div class="page-heading-with-back">@if (showBackButton) {<app-history-back />}<h1>{{ title() | translate }}</h1></div>
         @if (dataStatus() !== 'loading') {<span class="count">({{ total() }})</span>}
       </div>
       @if (pageSubtitle) {<p class="subtitle">{{ pageSubtitle }}</p>}

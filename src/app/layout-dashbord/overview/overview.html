@@ -1,7 +1,7 @@
 <section class="overview" [attr.aria-busy]="loading()">
   <header class="greeting">
     <button type="button" class="manage-sections" (click)="openSections()" aria-haspopup="dialog">{{ 'dashboard_v2_customize_hint' | translate }}</button>
-    <div><h1>{{ greeting() }}، {{ auth.currentUser()?.name }}</h1>
+    <div><div class="page-heading-with-back"><app-history-back /><h1>{{ greeting() }}، {{ auth.currentUser()?.name }}</h1></div>
     <p>{{ today | date:'EEEE d MMMM y':'+0300':language() }} · لديك {{ overview()?.counts?.todaySessions ?? '—' }} جلسات و{{ overview()?.counts?.tasks ?? '—' }} مهام اليوم</p></div>
   </header>
   @if (failed()) {

@@ -1,7 +1,7 @@
 <div class="client-page" (click)="closeMenus()">
   <header class="page-head">
     <p class="crumbs">{{ 'dashboard_v2_dashboard' | translate }}<a [routerLink]="'/dashboard/content/customers' | dashboardLink">{{ 'customers' | translate }}</a>@if (customer()) { ‹ {{ customer()!.fullName }}}</p>
-    <h1>{{ 'details_customer' | translate }}</h1>
+    <div class="page-heading-with-back"><app-history-back /><h1>{{ 'details_customer' | translate }}</h1></div>
   </header>
 
   @if (loading()) {

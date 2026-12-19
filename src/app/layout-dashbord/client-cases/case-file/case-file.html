@@ -3,7 +3,7 @@
 
   <header class="page-head">
     <div>
-      <h1>{{ 'dashboard_v2_case_file' | translate }}</h1>
+      <div class="page-heading-with-back"><app-history-back /><h1>{{ 'dashboard_v2_case_file' | translate }}</h1></div>
       <p>{{ 'dashboard_v2_case_details_reports_and_payments_in_one_place' | translate }}</p>
     </div>
     <button type="button" class="btn-edit" (click)="editCase()">{{ 'edit_case' | translate }}<app-dash-icon name="edit" [size]="18" /></button>
@@ -64,7 +64,7 @@
             @if (canEditFollowUp(row)) {<button class="act danger" (click)="remove(row)" [attr.aria-label]="'delete' | translate"><app-dash-icon name="delete-02" /></button>}
           </div>
         </ng-template>
-        <app-dashboard-crud-page [endpoint]="'follow-up-reports/by-case/' + caseId" deleteEndpoint="follow-up-reports" [columns]="followUpColumns" [searchFields]="['content']" [dataMapper]="followUpMapper" [pageTitle]="'dashboard_v2_follow_up_reports' | translate" [actionsTemplate]="followUpActions" (addNew)="newFollowUp()" />
+        <app-dashboard-crud-page [showBackButton]="false" [endpoint]="'follow-up-reports/by-case/' + caseId" deleteEndpoint="follow-up-reports" [columns]="followUpColumns" [searchFields]="['content']" [dataMapper]="followUpMapper" [pageTitle]="'dashboard_v2_follow_up_reports' | translate" [actionsTemplate]="followUpActions" (addNew)="newFollowUp()" />
       }
 
       <!-- ── Case data ─────────────────────────────────── -->

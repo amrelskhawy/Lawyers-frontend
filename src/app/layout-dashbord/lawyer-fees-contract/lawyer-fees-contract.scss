@@ -33,22 +33,6 @@ $gold: #c9a84c;
     }
   }
 
-  .back-btn {
-    background: transparent;
-    border: 1px solid #ddd;
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    color: $navy;
-    cursor: pointer;
-    transition: 0.2s ease;
-
-    &:hover {
-      background: $navy;
-      color: #fff;
-    }
-  }
-
   .save-pill {
     display: inline-flex;
     align-items: center;

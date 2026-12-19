@@ -1,5 +1,5 @@
 <div class="financials-page">
-  <header class="finance-head"><p class="crumbs">{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ 'financials' | translate }}</p><h1>{{ (selfScoped ? 'my_financials' : 'financials') | translate }}</h1></header>
+  <header class="finance-head"><p class="crumbs">{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ 'financials' | translate }}</p><div class="page-heading-with-back"><app-history-back /><h1>{{ (selfScoped ? 'my_financials' : 'financials') | translate }}</h1></div></header>
   <section class="kpi-grid" [attr.aria-busy]="!summary()">
     <article class="kpi-card"><div class="kpi-head"><span>{{ 'dashboard_v2_finance_revenue' | translate }}</span><span class="kpi-icon"><img src="/assets/dashboard/forms/finance.png" alt="" /></span></div><strong>{{ summary() ? (summary()!.contractsTotal | number:'1.0-2') : '—' }}</strong></article>
     <article class="kpi-card"><div class="kpi-head"><span>{{ 'dashboard_v2_finance_collected' | translate }}</span><span class="kpi-icon"><img src="/assets/dashboard/forms/finance.png" alt="" /></span></div><div class="kpi-value-row"><strong>{{ summary() ? (summary()!.paidInPeriod | number:'1.0-2') : '—' }}</strong><small>{{ collectedRatio() | number:'1.0-0' }}%</small></div></article>

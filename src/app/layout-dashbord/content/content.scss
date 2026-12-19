@@ -83,15 +83,8 @@ main { min-width: 0; }
   .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 1090; border: 0; background: #1f1f2d66; }
   .dashboard-page-title { margin-bottom: 20px; } .dashboard-page-title h1 { font-size: 22px; }
 }
-.content-dashbord:has(app-dashboard-crud-page, app-client-details, app-broadcast-history, app-activity-logs, app-case-file, app-edit-case, app-cases-calendar, app-signing-document-editor, app-financials, app-consultant-reminders, app-reservations) .dashboard-page-title { display: none; }
+.content-dashbord:has(app-dashboard-crud-page, app-client-details, app-broadcast-history, app-activity-logs, app-case-file, app-edit-case, app-cases-calendar, app-signing-document-editor, app-financials, app-consultant-reminders, app-reservations, app-session-report, app-field-visit-report, app-lawyer-fees-contract, app-follow-up-report) .dashboard-page-title { display: none; }
 
-.dashboard-back {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
-  margin-bottom: 16px; padding: 0 16px; border: 1px solid var(--dash-border);
-  border-radius: 10px; background: #fff; color: var(--dash-ink);
-  font: 600 14px/22px var(--font-body); cursor: pointer;
-  &:hover { background: var(--dash-gold-soft); border-color: var(--dash-gold); }
-  &:focus-visible { outline: 2px solid var(--dash-gold); outline-offset: 3px; }
-}
-:host-context([dir='ltr']) .back-arrow { transform: rotate(180deg); }
-@media print { .dashboard-back { display: none; } }
+.dashboard-mobile-overview-back { display: none; }
+@media (max-width: 767px) { .dashboard-mobile-overview-back { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; } }
+@media print { .dashboard-mobile-overview-back { display: none; } }

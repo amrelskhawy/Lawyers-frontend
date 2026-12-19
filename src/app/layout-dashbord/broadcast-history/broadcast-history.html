@@ -4,7 +4,7 @@
     <div class="page-title">
       <p class="crumbs">{{ 'dashboard_v2_dashboard_customers_campaign_history' | translate }}</p>
       <div class="title-row">
-        <h1>{{ 'dashboard_v2_campaign_message_history' | translate }}</h1>
+        <div class="page-heading-with-back"><app-history-back /><h1>{{ 'dashboard_v2_campaign_message_history' | translate }}</h1></div>
         @if (!loading()) {<span class="count">({{ total() }})</span>}
       </div>
       <p class="subtitle">{{ 'dashboard_v2_delivery_status_and_whatsapp_message_id_for_each_recipient_message_text_and_images_are_not_stored' | translate }}</p>

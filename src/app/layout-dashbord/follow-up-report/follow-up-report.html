@@ -1,5 +1,5 @@
 <section class="follow-up-page" [attr.aria-busy]="loading()">
-  <header class="report-heading"><div><h1>{{ 'dashboard_v2_follow_up_report' | translate }}</h1><p>{{ caseData()?.customer?.fullName }} · {{ caseData()?.caseNumber }}</p></div><div class="buttons"><button class="primary" (click)="save()" [disabled]="!editable() || saving() || uploading() || loading()">{{ (saving() ? 'saving' : 'save') | translate }}</button><button (click)="back()">{{ 'cancel' | translate }}</button></div></header>
+  <header class="report-heading"><div><div class="page-heading-with-back"><app-history-back /><h1>{{ 'dashboard_v2_follow_up_report' | translate }}</h1></div><p>{{ caseData()?.customer?.fullName }} · {{ caseData()?.caseNumber }}</p></div><div class="buttons"><button class="primary" (click)="save()" [disabled]="!editable() || saving() || uploading() || loading()">{{ (saving() ? 'saving' : 'save') | translate }}</button><button (click)="back()">{{ 'cancel' | translate }}</button></div></header>
   @if (failed()) {<p class="state error" role="alert">{{ 'dashboard_v2_load_error' | translate }}</p>}
   @if (saved()) {<p class="state success" role="status">{{ 'saved' | translate }}</p>}
   @if (loading()) {<div class="state">{{ 'loading' | translate }}</div>} @else {

@@ -6,7 +6,6 @@
   .subtitle { margin: 0; font: 400 13px/20px 'IBM Plex Sans Arabic', sans-serif; color: #6b7280; }
   .head-actions, .page-foot { display: flex; align-items: center; gap: 12px; }
   .page-foot { margin-top: 16px; }
-  .back-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #dde0e5; border-radius: 8px; background: #fff; color: #1f1f2d; cursor: pointer; }
   .btn-save { height: 40px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%); color: #fff; font: 700 13px/20px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
   .btn-save:disabled { background: #9ca3af; cursor: default; }
   .btn-cancel { height: 40px; padding: 0 16px; border: 1px solid #dde0e5; border-radius: 8px; background: #fff; color: #1f1f2d; font: 700 13px/20px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }

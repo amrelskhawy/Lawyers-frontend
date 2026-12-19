@@ -1,7 +1,7 @@
 <div class="doc-page">
   <header class="page-head">
     <p class="crumbs">لوحة التحكم ‹ <a [routerLink]="'/dashboard/content/document-signer' | dashboardLink">توقيع المستندات</a> ‹ تجهيز مستند</p>
-    <h1>{{ isNew() ? 'رفع مستند جديد' : 'إرسال المستند للتوقيع' }}</h1>
+    <div class="page-heading-with-back"><app-history-back /><h1>{{ isNew() ? 'رفع مستند جديد' : 'إرسال المستند للتوقيع' }}</h1></div>
     <p class="subtitle">{{ isNew() ? 'ابدأ برفع المستند الأصلي، ثم اختر العميل وطريقة الإرسال' : 'ارفع الأصل وأرسله للعميل، ثم أرفق النسخة الموقّعة عند استلامها' }}</p>
   </header>
 

@@ -15,7 +15,7 @@
 
   <header class="page-head">
     <div class="titles">
-      <h1>{{ isNew() ? 'إضافة قضية جديدة' : 'تعديل القضية' }}</h1>
+      <div class="page-heading-with-back"><app-history-back /><h1>{{ isNew() ? 'إضافة قضية جديدة' : 'تعديل القضية' }}</h1></div>
       <p>{{ isNew() ? 'أدخل بيانات العميل والقضية لبدء ملف جديد' : subtitle() }}</p>
     </div>
     @if (canSave && !loading()) {<ng-container [ngTemplateOutlet]="actions" />}

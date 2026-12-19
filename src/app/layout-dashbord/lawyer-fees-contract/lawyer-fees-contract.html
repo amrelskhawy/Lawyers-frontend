@@ -2,9 +2,7 @@
 
   <div class="action-bar">
     <div class="left">
-      <button class="back-btn" (click)="back()" [attr.aria-label]="'back' | translate">
-        <i class="fa-solid fa-arrow-right"></i>
-      </button>
+      <app-history-back />
       <h2>{{ 'lawyer_fees_contract' | translate }}</h2>
       @if (Form.get('customerId')?.value; as customerId) {
         <a class="link-chip" [routerLink]="['/dashboard/content/customers', customerId] | dashboardLink">{{ 'dashboard_v2_customer_file' | translate }}</a>
