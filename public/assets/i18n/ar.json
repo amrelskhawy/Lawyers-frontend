@@ -1488,5 +1488,8 @@
   "dashboard_v2_fee_contract_search": "ابحث برقم العقد أو اسم العميل…",
   "dashboard_v2_registered_fees": "إجمالي الأتعاب المسجّلة",
   "dashboard_v2_contract_data_note": "المبالغ بعملة كل عقد. الشرطة (—) تعني أن البيانات غير مسجّلة في المصدر.",
-  "dashboard_v2_contract_details": "تفاصيل"
+  "dashboard_v2_contract_details": "تفاصيل",
+  "case_status_customer_sent": "تم حفظ التغيير وإرسال إشعار الحالة إلى العميل عبر واتساب",
+  "case_status_customer_no_phone": "تم حفظ التغيير، وتعذر إشعار العميل لعدم وجود رقم جوال",
+  "case_status_customer_failed": "تم حفظ التغيير، لكن تعذر إرسال إشعار الحالة إلى العميل عبر واتساب"
 }

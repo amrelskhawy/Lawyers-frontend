@@ -4,7 +4,6 @@ import {
   HttpRequest,
   HttpHandler,
   HttpEvent,
-  HttpErrorResponse,
   HttpResponse,
 } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -26,9 +25,19 @@ export class SuccessInterceptor implements HttpInterceptor {
           // make sure that the request is not for chat and not GET requests
           if (req.method !== 'GET' && !req.url.includes('/chat')) {
             this.core._Sussess.next(this.translate.instant(`API_MESSAGES.${event.body.message}`));
+            this.announceCustomerNotification(event.body?.data?.customerNotification?.status);
           }
         }
       }),
     );
   }
+  private announceCustomerNotification(status: unknown): void {
+    if (status === 'sent') {
+      this.core._Sussess.next(this.translate.instant('case_status_customer_sent'));
+    } else if (status === 'no_phone' || status === 'failed') {
+      const key = status === 'no_phone' ? 'case_status_customer_no_phone' : 'case_status_customer_failed';
+      this.core._Error.next(this.translate.instant(key));
+    }
+  }
+
 }

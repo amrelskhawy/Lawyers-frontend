@@ -1489,5 +1489,8 @@
   "dashboard_v2_fee_contract_search": "Search by contract number or client name…",
   "dashboard_v2_registered_fees": "Total registered fees",
   "dashboard_v2_contract_data_note": "Amounts use each contract’s currency. A dash (—) indicates information not recorded in the source.",
-  "dashboard_v2_contract_details": "Details"
+  "dashboard_v2_contract_details": "Details",
+  "case_status_customer_sent": "Change saved and the customer was notified on WhatsApp.",
+  "case_status_customer_no_phone": "Change saved. The customer could not be notified because no phone number is available.",
+  "case_status_customer_failed": "Change saved, but the customer status notification could not be sent on WhatsApp."
 }
