@@ -44,9 +44,9 @@ export class LawyerFeesContractsList implements OnInit {
   readonly metricCards = computed(() => {
     const summary = this.summary();
     return [
-      { label: 'dashboard_v2_contracts_total', value: summary?.total },
-      { label: 'dashboard_v2_contracts_draft', value: summary?.drafts },
-      { label: 'dashboard_v2_contracts_signed', value: summary?.signed },
+      { label: 'dashboard_v2_contracts_total', value: summary?.total, status: '' },
+      { label: 'dashboard_v2_contracts_draft', value: summary?.drafts, status: 'DRAFT' },
+      { label: 'dashboard_v2_contracts_signed', value: summary?.signed, status: 'SIGNED' },
     ];
   });
   endpoint = signal<string>('lawyer-fees-contracts');
