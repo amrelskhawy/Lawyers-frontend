@@ -1,16 +1,23 @@
-
-import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler } from '@angular/common/http';
+import { environment } from '../../environments/environment';
+
+/** Keep credentials limited to our API origin and path. */
+export function isApiRequest(url: string): boolean {
+  const api = new URL(environment.baseApi, window.location.origin);
+  const target = new URL(url, window.location.origin);
+  return target.origin === api.origin && target.pathname.startsWith(api.pathname);
+}
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
-
   intercept(req: HttpRequest<any>, next: HttpHandler) {
-    const authReq = req.clone({
-    withCredentials: true
-  });
-
-    return next.handle(authReq);
+    if (!isApiRequest(req.url)) return next.handle(req);
+    const token = sessionStorage.getItem('token');
+    return next.handle(req.clone({
+      withCredentials: true,
+      ...(token && !req.headers.has('Authorization')
+        ? { setHeaders: { Authorization: `Bearer ${token}` } } : {}),
+    }));
   }
 }

@@ -11,6 +11,7 @@ import { catchError } from 'rxjs/operators';
 import { Core } from '../Servies/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Auth } from '../Servies/auth';
+import { isApiRequest } from './authcathion.interceptor';
 
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
@@ -22,6 +23,8 @@ export class ErrorInterceptor implements HttpInterceptor {
   ) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    const requestToken = sessionStorage.getItem('token');
+    const isLogin = new URL(req.url, window.location.origin).pathname.endsWith('/auth/login');
     return next.handle(req).pipe(
       catchError((error: HttpErrorResponse) => {
         // The sidebar task badge polls in the background — a failed poll must
@@ -35,9 +38,9 @@ export class ErrorInterceptor implements HttpInterceptor {
         }
         if (!isSilent) this.core._Error.next(apiMessage);
 
-        // Session expired or token invalid — force a logout, but not for a
-        // failed login attempt (the user is already on the login page).
-        if (error.status === 401 && sessionStorage.getItem('token')) {
+        // Late responses and unrelated requests must not clear the current login.
+        if (error.status === 401 && isApiRequest(req.url) && !isLogin &&
+            requestToken && sessionStorage.getItem('token') === requestToken) {
           this.auth.forceLogout();
         }
         return throwError(() => error);
