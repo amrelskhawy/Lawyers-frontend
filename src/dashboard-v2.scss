@@ -18,8 +18,8 @@
     .card { border: 0; background: #fff; border-radius: 12px; box-shadow: none; }
     .section-title { color: #1f1f2d; font-size: 14px; font-weight: 600; border: 0; border-inline-start: 2px solid #d7ba6c; padding-inline-start: 8px; }
     .form-body { padding: 22px; }
-    input:not([type=checkbox]), textarea, select { border: 1px solid #9ba0ae; border-radius: 9px; background: #fff; color: #1f1f2d; font-size: 13px; box-shadow: none; }
-    input:not([type=checkbox]), select { min-height: 44px; }
+    input:not([type=checkbox]):not(.hijri-input), textarea, select { border: 1px solid #9ba0ae; border-radius: 9px; background: #fff; color: #1f1f2d; font-size: 13px; box-shadow: none; }
+    input:not([type=checkbox]):not(.hijri-input), select { min-height: 44px; }
     textarea { min-height: 116px; padding: 12px; background: #f8f9fa; }
     label { font-size: 12px; color: #1f1f2d; }
     .btn-save, .btn-primary { background: linear-gradient(110deg, #1f1f2d, #69410d); border: 0; border-radius: 10px; box-shadow: none; }
@@ -69,8 +69,8 @@ body:has(.dashboard-v2) {
     .Header-Popup-Task h3, .form-header h3 { color: #1f1f2d; font-size: 22px; font-weight: 700; }
     .header-logo { display: none; }
     .form-header::before, .form-header::after { display: none; }
-    input:not([type=checkbox]), select, textarea, .p-inputtext, .p-select, .p-multiselect { border-radius: 10px; border-color: #9ba0ae; background: #fff; box-shadow: none; font-family: inherit; font-size: 13px; color: #1f1f2d; }
-    input:not([type=checkbox]), .p-select, .p-multiselect { min-height: 44px; }
+    input:not([type=checkbox]):not(.hijri-input), select, textarea, .p-inputtext, .p-select, .p-multiselect { border-radius: 10px; border-color: #9ba0ae; background: #fff; box-shadow: none; font-family: inherit; font-size: 13px; color: #1f1f2d; }
+    input:not([type=checkbox]):not(.hijri-input), .p-select, .p-multiselect { min-height: 44px; }
     label { color: #1f1f2d; font-size: 13px; }
     .btn-submit, .btn-save, button[type=submit] { background: linear-gradient(110deg, #1f1f2d, #69410d); color: #fff; border: 0; border-radius: 10px; box-shadow: none; }
     .btn-cancel, .btn-close { background: #fff; color: #6b7280; border: 1px solid #dde0e5; border-radius: 10px; box-shadow: none; }
