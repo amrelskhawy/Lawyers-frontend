@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { IDataCustomer } from '../../../core/Models/customers.model';
@@ -14,8 +14,24 @@ import {
 import { Data } from '../../../core/Servies/data';
 import { navigateDashboard } from '../../../core/utils/dashboard-navigation';
 import { PreviewPage, renderPdfPages } from '../../../core/utils/pdf-preview';
+import {
+  PlacedSignature,
+  groupSignaturesByPage,
+  loadHtmlImage,
+  readAsDataUrl,
+  dataUrlToBlob,
+  stampImage,
+  stampPdf,
+} from '../../../core/utils/signature-stamp';
 
 type Version = 'original' | 'signed';
+
+/** A signature saved on the server, reusable across documents. */
+interface SavedSignature {
+  id: string;
+  dataUrl: string;
+  fileName: string;
+}
 
 const SEND_COPY: Record<SigningChannel, { action: string; hint: string; caption: string }> = {
   WHATSAPP: { action: 'إرسال عبر واتساب', hint: 'سيتم إرسال المستند إلى رقم العميل المسجل', caption: 'إرسال مباشرة إلى العميل' },
@@ -34,7 +50,7 @@ const SEND_COPY: Record<SigningChannel, { action: string; hint: string; caption:
   templateUrl: './signing-document-editor.html',
   styleUrl: './signing-document-editor.scss',
 })
-export class SigningDocumentEditor implements OnInit {
+export class SigningDocumentEditor implements OnInit, OnDestroy {
   private readonly data = inject(Data);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -52,10 +68,27 @@ export class SigningDocumentEditor implements OnInit {
   readonly signedDialog = signal(false);
   readonly signedFile = signal<File | null>(null);
 
+  // ── Signatures placed on the pages ─────────────────────────────────────
+  readonly savedSignatures = signal<SavedSignature[]>([]);
+  readonly activeSignature = signal<string>('');
+  readonly placed = signal<PlacedSignature[]>([]);
+  readonly selectedId = signal<number | null>(null);
+  readonly signaturesByPage = computed(() => groupSignaturesByPage(this.placed()));
+  readonly signError = signal<string>('');
+  private activeAspect = 1;
+  private nextSignatureId = 1;
+  /** Original PDF bytes, kept for stamping when the document is saved as signed. */
+  private originalBytes: Uint8Array | null = null;
+  private dragCleanup: (() => void) | null = null;
+  /** One object URL per signature image, so the browser decodes each image once, not once per page. */
+  private readonly displayUrls = new Map<string, string>();
+
   /** The original picked on the "new" page before a client is chosen. */
   private readonly draft = signal<File | null>(null);
 
   readonly isNew = computed(() => !this.doc());
+  /** A document can be sent only once it has a client. */
+  readonly canSend = computed(() => !!this.doc()?.customer);
   readonly status = computed(() => (this.doc() ? signingStatus(this.doc()!) : null));
   readonly sendCopy = computed(() => SEND_COPY[this.channel()]);
   readonly fileType = computed(() => fileTypeLabel(this.doc()?.originalName ?? ''));
@@ -70,14 +103,29 @@ export class SigningDocumentEditor implements OnInit {
     this.data.get<{ data: IDataCustomer[] }>('customers').subscribe((res) =>
       this.customers.set((res.data ?? []).map((c) => ({ id: c.id, label: c.phone ? `${c.fullName} — ${c.phone}` : c.fullName }))),
     );
+    this.loadSignatures();
     const id = this.route.snapshot.paramMap.get('id');
     if (id) this.load(id);
+  }
+
+  ngOnDestroy(): void {
+    this.dragCleanup?.();
+    this.displayUrls.forEach((url) => URL.revokeObjectURL(url));
+  }
+
+  signatureUrl(src: string): string {
+    let url = this.displayUrls.get(src);
+    if (!url) {
+      url = URL.createObjectURL(dataUrlToBlob(src));
+      this.displayUrls.set(src, url);
+    }
+    return url;
   }
 
   private load(id: string): void {
     this.data.get<{ data: ISigningDocument }>(`signing-documents/${id}`).subscribe((res) => {
       this.doc.set(res.data);
-      this.customerId.set(res.data.customer.id);
+      this.customerId.set(res.data.customer?.id ?? null);
       this.previewStored(res.data);
     });
   }
@@ -96,19 +144,27 @@ export class SigningDocumentEditor implements OnInit {
     }
   }
 
-  onCustomerChosen(id: string | null): void {
+  /** Chooses the client: a saved document is assigned to them; otherwise the choice waits for the file. */
+  async onCustomerChosen(id: string | null): Promise<void> {
     this.customerId.set(id);
-    this.createWhenReady();
+    const doc = this.doc();
+    if (!doc) {
+      this.createWhenReady();
+      return;
+    }
+    if (!id || doc.customer?.id === id) return;
+    const res = await this.run(() => this.data.patch<{ data: ISigningDocument }>(`signing-documents/${doc.id}/customer`, { customerId: id }));
+    if (res) this.doc.set(res.data);
   }
 
-  /** A new document is saved as soon as it has both a file and a client. */
+  /** A new document is saved as soon as it has a file; the client can be chosen before or after. */
   private async createWhenReady(): Promise<void> {
     const file = this.draft();
     const customerId = this.customerId();
-    if (!file || !customerId || this.busy()) return;
+    if (!file || this.busy()) return;
     const form = new FormData();
     form.append('file', file, file.name);
-    form.append('customerId', customerId);
+    if (customerId) form.append('customerId', customerId);
     const created = await this.run(() => this.data.post<{ data: ISigningDocument }>('signing-documents', form));
     if (!created) return;
     this.draft.set(null);
@@ -133,10 +189,180 @@ export class SigningDocumentEditor implements OnInit {
     this.sendFile(`signing-documents/${doc.id}/signed`, file, 'post').then((updated) => updated && this.signedDialog.set(false));
   }
 
+  // ── Signatures: saved list, placement, drag and resize ───────────────────
+  private loadSignatures(): void {
+    this.data.get<{ data: SavedSignature[] }>('signatures').subscribe((res) => this.savedSignatures.set(res.data ?? []));
+  }
+
+  /** Uploads a new signature image, keeps it on the server for reuse and makes it the active one. */
+  async onSignatureSelected(event: Event): Promise<void> {
+    const file = this.takeFile(event);
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      this.signError.set('ملف التوقيع يجب أن يكون صورة');
+      return;
+    }
+    const src = await readAsDataUrl(file);
+    await this.activateSignature(src);
+    const form = new FormData();
+    form.append('file', file, file.name);
+    const res = await this.run(() => this.data.post<{ data: SavedSignature }>('signatures', form));
+    if (res?.data?.id) {
+      this.savedSignatures.update((list) => [{ id: res.data.id, dataUrl: src, fileName: file.name }, ...list]);
+    }
+  }
+
+  async selectSavedSignature(sig: SavedSignature): Promise<void> {
+    await this.activateSignature(sig.dataUrl);
+  }
+
+  deleteSavedSignature(sig: SavedSignature, event: Event): void {
+    event.stopPropagation();
+    this.data.delete(`signatures/${sig.id}`).subscribe({
+      next: () => this.savedSignatures.update((list) => list.filter((s) => s.id !== sig.id)),
+      error: () => {},
+    });
+  }
+
+  private async activateSignature(src: string): Promise<void> {
+    const img = await loadHtmlImage(src);
+    this.activeAspect = img.naturalHeight / img.naturalWidth || 1;
+    this.activeSignature.set(src);
+  }
+
+  /** Places the active signature centred on the clicked point of a page. */
+  addSignatureAt(event: MouseEvent, pageIndex: number, wrapper: HTMLElement): void {
+    const src = this.activeSignature();
+    if (!src) return;
+    const rect = wrapper.getBoundingClientRect();
+    const wFrac = 0.25;
+    const hFrac = wFrac * this.activeAspect * (rect.width / rect.height);
+    const sig: PlacedSignature = {
+      id: this.nextSignatureId++,
+      pageIndex,
+      src,
+      wFrac,
+      xFrac: clamp((event.clientX - rect.left) / rect.width - wFrac / 2, 0, 1 - wFrac),
+      yFrac: clamp((event.clientY - rect.top) / rect.height - hFrac / 2, 0, 1 - hFrac),
+      aspect: this.activeAspect,
+    };
+    this.placed.update((list) => [...list, sig]);
+    this.selectedId.set(sig.id);
+  }
+
+  /** Copies a placed signature to every other page at the same spot, skipping pages that already have it. */
+  applyToAllPages(sig: PlacedSignature): void {
+    const taken = new Set(this.placed().map((s) => `${s.pageIndex}|${s.src}|${s.xFrac}|${s.yFrac}`));
+    const additions: PlacedSignature[] = [];
+    for (let page = 0; page < this.pages().length; page++) {
+      if (taken.has(`${page}|${sig.src}|${sig.xFrac}|${sig.yFrac}`)) continue;
+      additions.push({ ...sig, id: this.nextSignatureId++, pageIndex: page });
+    }
+    this.placed.update((list) => [...list, ...additions]);
+  }
+
+  removeSignature(id: number): void {
+    this.placed.update((list) => list.filter((s) => s.id !== id));
+    if (this.selectedId() === id) this.selectedId.set(null);
+  }
+
+  select(id: number | null): void {
+    this.selectedId.set(id);
+  }
+
+  /** Signature height as a fraction of its page height. */
+  heightFrac(sig: PlacedSignature, page: PreviewPage): number {
+    return page.height ? (sig.wFrac * page.width * sig.aspect) / page.height : 0;
+  }
+
+  startDrag(event: PointerEvent, sig: PlacedSignature, wrapper: HTMLElement): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.selectedId.set(sig.id);
+    const rect = wrapper.getBoundingClientRect();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const { xFrac: startXFrac, yFrac: startYFrac } = sig;
+    this.trackPointer((e) => {
+      const dx = (e.clientX - startX) / rect.width;
+      const dy = (e.clientY - startY) / rect.height;
+      this.updateSignature(sig.id, (s) => ({
+        ...s,
+        xFrac: clamp(startXFrac + dx, 0, 1 - s.wFrac),
+        yFrac: clamp(startYFrac + dy, 0, 1),
+      }));
+    });
+  }
+
+  startResize(event: PointerEvent, sig: PlacedSignature, wrapper: HTMLElement): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.selectedId.set(sig.id);
+    const rect = wrapper.getBoundingClientRect();
+    const startX = event.clientX;
+    const startW = sig.wFrac;
+    this.trackPointer((e) => {
+      const dw = (e.clientX - startX) / rect.width;
+      this.updateSignature(sig.id, (s) => ({ ...s, wFrac: clamp(startW + dw, 0.05, 1 - s.xFrac) }));
+    });
+  }
+
+  private trackPointer(move: (e: PointerEvent) => void): void {
+    this.dragCleanup?.();
+    const up = () => this.dragCleanup?.();
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    this.dragCleanup = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      this.dragCleanup = null;
+    };
+  }
+
+  private updateSignature(id: number, change: (s: PlacedSignature) => PlacedSignature): void {
+    this.placed.update((list) => list.map((s) => (s.id === id ? change(s) : s)));
+  }
+
+  /** Stamps the placed signatures onto the original and uploads the result as the signed copy. */
+  async saveSignedCopy(): Promise<void> {
+    const doc = this.doc();
+    if (!doc || !this.placed().length || this.busy()) return;
+    this.signError.set('');
+    this.busy.set(true);
+    let file: File;
+    try {
+      file = await this.buildSignedFile(doc);
+    } catch (err) {
+      console.error('[signing] stamping failed', err);
+      this.signError.set('تعذّر تجهيز النسخة الموقّعة');
+      this.busy.set(false);
+      return;
+    }
+    await this.sendFile(`signing-documents/${doc.id}/signed`, file, 'post');
+  }
+
+  private async buildSignedFile(doc: ISigningDocument): Promise<File> {
+    const base = doc.originalName.replace(/\.[^.]+$/, '') || 'document';
+    if (doc.originalMime === 'application/pdf') {
+      const stamped = await stampPdf(await this.originalPdfBytes(doc), this.placed());
+      return new File([stamped as BlobPart], `${base}-signed.pdf`, { type: 'application/pdf' });
+    }
+    const png = await stampImage(this.pages()[0].src, this.placed());
+    return new File([png], `${base}-signed.png`, { type: 'image/png' });
+  }
+
+  private async originalPdfBytes(doc: ISigningDocument): Promise<Uint8Array> {
+    if (this.originalBytes) return this.originalBytes;
+    const blob = await firstValueFrom(this.data.getFile(this.fileUrl(doc.id, 'original')));
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+
   // ── Send / download ──────────────────────────────────────────────────────
   async send(): Promise<void> {
     const doc = this.doc();
-    if (!doc) return;
+    if (!doc || !this.canSend()) return;
     if (this.channel() === 'DOWNLOAD') await this.download('original');
     const channel = this.channel().toLowerCase();
     const res = await this.run(() => this.data.post<{ data: ISigningDocument }>(`signing-documents/${doc.id}/send`, { channel }));
@@ -190,16 +416,21 @@ export class SigningDocumentEditor implements OnInit {
 
   private async preview(blob: Blob, mime: string): Promise<void> {
     this.pages.set([]);
+    this.originalBytes = null;
     if (mime === 'application/pdf') {
       this.previewState.set('loading');
       try {
-        this.pages.set(await renderPdfPages(await blob.arrayBuffer()));
+        const bytes = await blob.arrayBuffer();
+        this.originalBytes = new Uint8Array(bytes.slice(0));
+        this.pages.set(await renderPdfPages(bytes));
         this.previewState.set('ready');
       } catch {
         this.previewState.set('failed');
       }
     } else if (mime.startsWith('image/')) {
-      this.pages.set([{ src: URL.createObjectURL(blob), width: 0, height: 0 }]);
+      const src = URL.createObjectURL(blob);
+      const img = await loadHtmlImage(src);
+      this.pages.set([{ src, width: img.naturalWidth, height: img.naturalHeight }]);
       this.previewState.set('ready');
     } else {
       this.previewState.set('unsupported');
@@ -216,4 +447,8 @@ export class SigningDocumentEditor implements OnInit {
     input.value = '';
     return file;
   }
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }

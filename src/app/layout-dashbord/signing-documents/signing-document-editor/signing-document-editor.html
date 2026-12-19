@@ -20,7 +20,25 @@
       </div>
       <div class="preview-pane">
         @switch (previewState()) {
-          @case ('ready') { @for (p of pages(); track $index) { <img [src]="p.src" alt="معاينة المستند" /> } }
+          @case ('ready') {
+            @for (p of pages(); track $index; let i = $index) {
+              <div class="page-wrap" #wrapper [class.armed]="!!activeSignature()" (pointerdown)="select(null)" (click)="addSignatureAt($event, i, wrapper)">
+                <img class="page-img" [src]="p.src" alt="معاينة المستند" draggable="false" />
+                @for (sig of signaturesByPage().get(i) ?? []; track sig.id) {
+                    <div class="sig" [class.on]="selectedId() === sig.id" [style.left.%]="sig.xFrac * 100" [style.top.%]="sig.yFrac * 100"
+                      [style.width.%]="sig.wFrac * 100" [style.height.%]="heightFrac(sig, p) * 100"
+                      (pointerdown)="startDrag($event, sig, wrapper)" (click)="$event.stopPropagation()">
+                      <img [src]="signatureUrl(sig.src)" alt="توقيع" draggable="false" />
+                      <button type="button" class="sig-x" aria-label="حذف التوقيع" (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation(); removeSignature(sig.id)">×</button>
+                      @if (pages().length > 1) {
+                        <button type="button" class="sig-all" (pointerdown)="$event.stopPropagation()" (click)="$event.stopPropagation(); applyToAllPages(sig)">كل الصفحات</button>
+                      }
+                      <span class="sig-grip" (pointerdown)="startResize($event, sig, wrapper)"></span>
+                    </div>
+                }
+              </div>
+            }
+          }
           @case ('loading') { <p class="state">جاري تحميل المعاينة…</p> }
           @case ('unsupported') { <p class="state">لا تتوفر معاينة لهذا النوع من الملفات.</p> }
           @case ('failed') { <p class="state">تعذّر عرض المستند.</p> }
@@ -42,7 +60,7 @@
       <label class="field">
         <span>العميل</span>
         <p-select [options]="customers()" optionLabel="label" optionValue="id" [ngModel]="customerId()" (ngModelChange)="onCustomerChosen($event)"
-          [filter]="true" filterBy="label" placeholder="اختر العميل" [disabled]="!isNew()" appendTo="body" styleClass="client-select" />
+          [filter]="true" filterBy="label" placeholder="اختر العميل" appendTo="body" styleClass="client-select" />
       </label>
 
       @if (isNew()) {
@@ -63,6 +81,22 @@
         <label class="btn-outline wide"><app-dash-icon name="upload-01" [size]="18" /> استبدال الأصل<input type="file" [accept]="accept" (change)="onOriginalPicked($event)" hidden /></label>
         <div class="file-row"><b>{{ doc()!.originalName }}</b><small>النسخة الأصلية · {{ original()?.meta }}</small></div>
         <hr />
+        <h4>التوقيع</h4>
+        <label class="btn-outline wide"><app-dash-icon name="signature" [size]="18" /> رفع توقيع<input type="file" accept="image/*" (change)="onSignatureSelected($event)" hidden /></label>
+        @if (savedSignatures().length) {
+          <div class="saved">
+            @for (sig of savedSignatures(); track sig.id) {
+              <div class="saved-item" role="button" tabindex="0" [class.on]="activeSignature() === sig.dataUrl" (click)="selectSavedSignature(sig)" (keydown.enter)="selectSavedSignature(sig)">
+                <img [src]="sig.dataUrl" alt="توقيع محفوظ" draggable="false" />
+                <button type="button" class="saved-del" aria-label="حذف التوقيع المحفوظ" (click)="deleteSavedSignature(sig, $event)">×</button>
+              </div>
+            }
+          </div>
+        }
+        <p class="muted">{{ activeSignature() ? 'اضغط على المستند لوضع التوقيع، ثم اسحبه لمكانه' : 'اختر توقيعاً محفوظاً أو ارفع توقيعاً جديداً' }}</p>
+        @if (signError()) { <p class="error">{{ signError() }}</p> }
+        <button type="button" class="btn-dark wide" [disabled]="!placed().length || busy()" (click)="saveSignedCopy()">@if (busy()) { <span class="spin"></span> } @else { <app-dash-icon name="upload-01" [size]="18" /> } حفظ التوقيع على المستند</button>
+        <hr />
         <h4>النسخة الموقّعة</h4>
         @if (doc()!.signedName) {
           <button type="button" class="file-row signed" (click)="download('signed')"><b>{{ doc()!.signedName }}</b><small>النسخة الموقّعة · اضغط للتنزيل</small></button>
@@ -71,13 +105,13 @@
           <p class="muted">بعد استلام المستند موقّعاً من العميل، ارفع النسخة هنا على نفس السجل.</p>
           <button type="button" class="drop small" (click)="openSignedDialog()">
             <app-dash-icon name="signature" [size]="24" />
-            <b>رفع النسخة الموقّعة</b>
-            <small>ملف PDF أو صورة المستند الموقّع</small>
+            <b>رفع التوقيع</b>
+            <small>ملف PDF أو صورة المستند الموقَّع</small>
           </button>
         }
         <div class="status" [attr.data-tone]="status()!.tone">
           <small>حالة التوقيع</small>
-          <b>{{ status()!.tone === 'signed' ? 'تم استلام النسخة الموقّعة' : 'بانتظار النسخة الموقّعة' }}</b>
+          <b>{{ status()!.tone === 'signed' ? 'موقّع · محفوظ على نفس السجل' : 'بانتظار التوقيع' }}</b>
         </div>
         <p class="muted">سيتم الاحتفاظ بالمستند الأصلي والنسخة الموقّعة معاً على نفس السجل.</p>
       }
@@ -100,9 +134,9 @@
       }
     </div>
     <div class="send-foot">
-      <p>{{ sendCopy().hint }}</p>
+      <p>{{ canSend() ? sendCopy().hint : 'اختر العميل أولاً لإرسال المستند' }}</p>
       <button type="button" class="btn-outline cancel" (click)="back()">إلغاء</button>
-      <button type="button" class="btn-dark send" [disabled]="!doc() || busy()" (click)="send()">
+      <button type="button" class="btn-dark send" [disabled]="!canSend() || busy()" (click)="send()">
         <app-dash-icon [name]="channel() === 'EMAIL' ? 'mail-01' : channel() === 'WHATSAPP' ? 'whatsapp' : 'download-03'" [size]="18" /> {{ sendCopy().action }}
       </button>
     </div>
@@ -113,7 +147,7 @@
   <div class="backdrop" (click)="signedDialog.set(false)">
     <div class="dialog" role="dialog" aria-label="رفع النسخة الموقّعة" (click)="$event.stopPropagation()">
       <h3>رفع النسخة الموقّعة</h3>
-      <p class="muted">{{ d.originalName }} · {{ d.customer.fullName }}</p>
+      <p class="muted">{{ d.originalName }} · {{ d.customer?.fullName ?? 'بدون عميل' }}</p>
       <label class="drop small">
         <app-dash-icon name="signature" [size]="24" />
         <b>{{ signedFile()?.name ?? 'اختر الملف الموقّع' }}</b>

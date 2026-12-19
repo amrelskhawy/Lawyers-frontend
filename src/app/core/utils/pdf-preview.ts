@@ -12,7 +12,7 @@ export interface PreviewPage {
 // worker file. Fetching it ourselves and handing pdf.js a `text/javascript` Blob
 // URL makes worker loading independent of the server's MIME mapping. Done once.
 let workerReady: Promise<void> | null = null;
-function ensurePdfWorker(): Promise<void> {
+export function ensurePdfWorker(): Promise<void> {
   workerReady ??= (async () => {
     const res = await fetch(new URL('assets/pdf.worker.min.mjs', document.baseURI).href);
     if (!res.ok) throw new Error(`pdf worker fetch failed: ${res.status}`);

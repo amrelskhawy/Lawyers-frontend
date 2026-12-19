@@ -14,7 +14,8 @@ export interface ISigningDocument {
   sentVia: SigningChannel | null;
   sentAt: string | null;
   createdAt: string;
-  customer: { id: string; fullName: string; phone: string | null; email: string | null };
+  /** Null until a client is chosen; only sending needs one. */
+  customer: { id: string; fullName: string; phone: string | null; email: string | null } | null;
   sentBy: { id: string; name: string };
 }
 

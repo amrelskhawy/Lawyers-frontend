@@ -84,7 +84,7 @@ export class SigningDocuments implements OnInit {
 
   dataMapper = (doc: ISigningDocument) => ({
     ...doc,
-    customerName: doc.customer.fullName,
+    customerName: doc.customer?.fullName ?? '—',
     senderName: doc.sentBy.name,
     caption: `${fileTypeLabel(doc.originalName)} · ${fileSizeLabel(doc.originalSize)}`,
     sentDate: doc.sentAt ? new Date(doc.sentAt).toLocaleDateString('en-GB') : '—',
