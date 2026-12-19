@@ -205,24 +205,6 @@
             </div>
           </section>
 
-          <!-- Weaknesses / strengths / gaps -->
-          @for (group of lineGroups; track group.key) {
-            <section class="panel" [formArrayName]="group.key">
-              <h3>{{ group.title }}</h3>
-              @for (ctrl of lines(group.key).controls; track ctrl; let i = $index) {
-                <div class="field">
-                  <span class="label">البند</span>
-                  <div class="line-control">
-                    <input class="control" [formControlName]="i" [placeholder]="group.placeholder" />
-                    @if (canEditNotes) {<button type="button" class="remove" (click)="removeLine(group.key, i)" aria-label="حذف البند"><app-dash-icon name="delete-02" [size]="16" /></button>}
-                  </div>
-                </div>
-              }
-              @if (canEditNotes) {
-                <button type="button" class="add-line" (click)="addLine(group.key)"><app-dash-icon name="add-01" [size]="18" />إضافة سطر</button>
-              }
-            </section>
-          }
         }
 
         @if (canSave) {<div class="form-foot"><ng-container [ngTemplateOutlet]="actions" /></div>}

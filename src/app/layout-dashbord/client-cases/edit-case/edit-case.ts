@@ -1,6 +1,6 @@
 import { navigateDashboard } from '../../../core/utils/dashboard-navigation';
 import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, Subject, concat, last, map, of, switchMap, takeUntil } from 'rxjs';
 import { Data } from '../../../core/Servies/data';
@@ -15,7 +15,6 @@ import { canonicalToPickerHijri, gregorianToPickerHijri, pickerToCanonicalHijri 
 import { formatDayMonthYear, toIsoCalendarDate } from '../../../core/utils/date-format';
 
 type SaveStatus = 'idle' | 'unsaved' | 'saving' | 'saved' | 'error';
-type LineGroup = 'weaknesses' | 'strengths' | 'gaps';
 
 /** Copy and form controls for the two assignment slots of the team panel (Figma 484:53010). */
 const SLOT_COPY = {
@@ -50,11 +49,6 @@ export class EditCase implements OnInit, OnDestroy {
   ) {}
 
   readonly caseTypes = CASE_TYPE_OPTIONS;
-  readonly lineGroups: { key: LineGroup; title: string; placeholder: string }[] = [
-    { key: 'weaknesses', title: 'نقاط الضعف', placeholder: 'أضف نقطة ضعف…' },
-    { key: 'strengths', title: 'نقاط القوة', placeholder: 'أضف نقطة قوة…' },
-    { key: 'gaps', title: 'الثغرات', placeholder: 'أضف ثغرة…' },
-  ];
 
   caseId = signal<string>('');
   isNew = computed(() => !this.caseId());
@@ -174,7 +168,7 @@ export class EditCase implements OnInit, OnDestroy {
     if (this.isLawyer) return this.isAcceptedByMe;
     return ['ADMIN', 'MODERATOR'].includes(this.role);
   }
-  /** Meeting notes and the weakness/strength/gap lists. */
+  /** Meeting notes. */
   get canEditNotes(): boolean { return this.canEdit && this.role !== 'RECEPTIONIST'; }
   /** The page saves something: case data, or (for a receptionist on an existing case) picked assignments. */
   get canSave(): boolean { return this.canEdit || this.canAssign; }
@@ -212,7 +206,6 @@ export class EditCase implements OnInit, OnDestroy {
   private startNewCase() {
     const preset = this.route.snapshot.queryParamMap.get('customerId');
     this.Form.patchValue({ customerId: preset ?? '', caseType: '', caseDate: null }, { emitEvent: false });
-    this.lineGroups.forEach(({ key }) => this.addLine(key));
     this.syncFormAccess();
     this.loading.set(false);
     this.formTick.update((n) => n + 1);
@@ -237,9 +230,6 @@ export class EditCase implements OnInit, OnDestroy {
       sessionReceiverId: [null],
       // Court session after the client meeting — saved via /cases/:id/session.
       sessionHijriDate: [''],
-      weaknesses: this.fb.array([] as FormControl<string>[]),
-      strengths: this.fb.array([] as FormControl<string>[]),
-      gaps: this.fb.array([] as FormControl<string>[]),
       freeNotes: [''],
     });
     this.Form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.formTick.update((n) => n + 1));
@@ -253,10 +243,6 @@ export class EditCase implements OnInit, OnDestroy {
       tempConsultantId: [null],
     });
   }
-
-  lines(group: LineGroup) { return this.Form.get(group) as FormArray; }
-  addLine(group: LineGroup) { this.lines(group).push(new FormControl<string>('', { nonNullable: true })); }
-  removeLine(group: LineGroup, i: number) { this.lines(group).removeAt(i); }
 
   private loadDropdowns() {
     this.data.get<{ data: IDataCustomer[] }>('customers').subscribe((res) => this.customers.set(res.data ?? []));
@@ -277,12 +263,6 @@ export class EditCase implements OnInit, OnDestroy {
         const c = res.data;
         this.loadedCase.set(c);
         this.skipNextDirty = true;
-
-        for (const { key } of this.lineGroups) {
-          this.lines(key).clear();
-          const items = c[key]?.length ? c[key] : [''];
-          items.forEach((v) => this.lines(key).push(new FormControl(v, { nonNullable: true })));
-        }
 
         let sessionReceiverFormId: string | null = c.sessionReceiverId;
         if (!sessionReceiverFormId && c.sessionReceiverName) {
@@ -433,7 +413,6 @@ export class EditCase implements OnInit, OnDestroy {
   private toPayload(value: any) {
     const rawSessionId: string | null = value.sessionReceiverId || null;
     const isSessionTeamMember = rawSessionId?.startsWith('team:') ?? false;
-    const clean = (list: string[] | null) => (list ?? []).filter((s) => s && s.trim().length);
     return {
       customerId: value.customerId,
       caseType: value.caseType,
@@ -444,9 +423,6 @@ export class EditCase implements OnInit, OnDestroy {
         ? (TEAM_MEMBERS.find((m) => `team:${m.name_en}` === rawSessionId)?.name_ar ?? null)
         : null,
       hasStructuredNotes: false,
-      weaknesses: clean(value.weaknesses),
-      strengths: clean(value.strengths),
-      gaps: clean(value.gaps),
       freeNotes: value.freeNotes ?? null,
       hijriDate: value.hijriDate || null,
       agencyNumber: value.agencyNumber || null,
@@ -566,9 +542,6 @@ export class EditCase implements OnInit, OnDestroy {
       sessionReceiverName: this.resolveSessionReceiverName(v.sessionReceiverId),
       sessionHijriDate: v.sessionHijriDate ?? '',
       hasStructuredNotes: false,
-      weaknesses: (v.weaknesses ?? []).filter((s: string) => !!s),
-      strengths: (v.strengths ?? []).filter((s: string) => !!s),
-      gaps: (v.gaps ?? []).filter((s: string) => !!s),
       freeNotes: v.freeNotes ?? '',
     };
   });

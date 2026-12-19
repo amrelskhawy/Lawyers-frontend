@@ -116,12 +116,8 @@ textarea.control.notes { height: auto; min-height: 48px; padding: 12px; resize: 
     .disabled .hijri-input-wrapper { background: #f8f9fa; }
   }
 }
-.date-control, .hijri-control, .line-control { position: relative; }
+.date-control, .hijri-control { position: relative; }
 .date-control > app-dash-icon, .hijri-control > app-dash-icon { position: absolute; left: 13px; top: 14px; color: $muted; pointer-events: none; }
-.line-control .control { padding-left: 40px; }
-.remove { position: absolute; left: 8px; top: 8px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: none; color: $muted; cursor: pointer; }
-.remove:hover { background: #fdf5f3; color: $red; }
-
 // Switch cards (العميل من الشركة / عميل مؤكد)
 .switch-card { box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 8px; border-radius: 10px; background: #f8f9fa; cursor: pointer; }
 .switch-line { display: flex; align-items: center; gap: 12px; }
@@ -134,12 +130,6 @@ textarea.control.notes { height: auto; min-height: 48px; padding: 12px; resize: 
   &:checked::before { inset-inline-start: 19px; }
   &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
   &:disabled { opacity: .5; cursor: not-allowed; }
-}
-
-.add-line {
-  width: 100%; height: 42px; box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 8px;
-  border: 1px solid $muted; border-radius: 10px; background: #fff; color: $muted; font: 600 13px/22px $font; cursor: pointer;
-  &:hover { border-color: $gold; color: $gold; }
 }
 
 // ── Team & assignment (484:53010) ──
