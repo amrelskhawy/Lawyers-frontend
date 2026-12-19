@@ -37,6 +37,10 @@
     </div>
     }
     <main>
+      <button type="button" class="dashboard-back" (click)="goBack()" [attr.aria-label]="'back' | translate">
+        <app-dash-icon class="back-arrow" name="arrow-right-01" [size]="20" />
+        <span>{{ 'back' | translate }}</span>
+      </button>
       @if (!isOverview()) {<header class="dashboard-page-title"><p>{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ pageTitle() | translate }}</p><h1>{{ pageTitle() | translate }}</h1></header>}
       <router-outlet></router-outlet>
     </main>
