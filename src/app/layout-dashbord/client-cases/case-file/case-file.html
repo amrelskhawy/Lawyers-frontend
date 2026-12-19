@@ -19,7 +19,7 @@
       <div class="summary-top">
         <div>
           <p class="ref">قضية رقم {{ caseRef() }}</p>
-          <h2>قضية {{ typeLabel() }} · <a class="client-link" [routerLink]="['/dashboard/content/customers', caseData()!.customerId] | dashboardLink">{{ caseData()!.customer?.fullName }}</a></h2>
+          <h2><a class="client-link" [routerLink]="['/dashboard/content/customers', caseData()!.customerId] | dashboardLink">{{ caseData()!.customer?.fullName }}</a></h2>
         </div>
         <span class="status" [attr.data-tone]="status().tone">{{ status().label }}<i></i></span>
       </div>
