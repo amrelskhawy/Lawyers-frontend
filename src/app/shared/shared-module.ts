@@ -1,3 +1,4 @@
+import { HistoryBack } from './history-back/history-back';
 import { DashboardLinkPipe } from './dashboard-link-pipe';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -55,6 +56,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     ContactFab,
   ],
   imports: [
+    HistoryBack,
     DashboardLinkPipe,
     CommonModule,
     SharedRoutingModule,
@@ -66,6 +68,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     FormsModule,
   ],
   exports: [
+    HistoryBack,
     DashboardLinkPipe,
     Header,
     Loader,
