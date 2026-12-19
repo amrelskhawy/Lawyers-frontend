@@ -92,6 +92,10 @@ export class CaseFile implements OnInit {
     const c = this.caseData();
     if (!c) return null;
     return {
+      customerEmail: c.customer?.email,
+      customerLocation: c.customer?.location,
+      customerNationalId: c.customer?.nationalId,
+      customerNationality: c.customer?.nationality,
       customerName: c.customer?.fullName, customerPhone: c.customer?.phone, caseType: c.caseType, otherCaseType: c.otherCaseType,
       caseDate: c.caseDate, hijriDate: c.hijriDate, agencyNumber: c.agencyNumber, wantsSpecificLawyer: c.wantsSpecificLawyer,
       preferredLawyerName: c.preferredLawyerName, sessionReceiverName: c.sessionReceiverName, sessionHijriDate: c.sessionHijriDate,

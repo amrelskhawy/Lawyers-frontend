@@ -550,6 +550,10 @@ export class EditCase implements OnInit, OnDestroy {
     const c = this.loadedCase();
     const customer = this.customer();
     return {
+      customerEmail: customer?.email,
+      customerLocation: customer?.location,
+      customerNationalId: customer?.nationalId,
+      customerNationality: customer?.nationality,
       customerName: customer?.fullName ?? '',
       customerPhone: customer?.phone ?? '',
       caseType: v.caseType,

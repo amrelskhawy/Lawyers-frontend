@@ -10,13 +10,13 @@ import {
   effect,
   signal,
 } from '@angular/core';
-import {
-  CASE_TYPE_OPTIONS,
-  CaseType,
-  REPORT_REQUIREMENTS,
-} from '../../../core/Models/case.model';
+import { CaseType } from '../../../core/Models/case.model';
 
 export interface CaseReportData {
+  customerEmail?: string | null;
+  customerLocation?: string | null;
+  customerNationalId?: string | null;
+  customerNationality?: string | null;
   customerName?: string | null;
   customerPhone?: string | null;
   caseType?: CaseType | null;
@@ -46,9 +46,6 @@ export interface CaseReportData {
   styleUrl: './case-report-template.scss',
 })
 export class CaseReportTemplate implements AfterViewInit, OnDestroy {
-  readonly caseTypes = CASE_TYPE_OPTIONS;
-  readonly requirements = REPORT_REQUIREMENTS;
-
   data = signal<CaseReportData>({});
 
   /** Flowing-text pages produced by measurement-based pagination. */
@@ -91,28 +88,10 @@ export class CaseReportTemplate implements AfterViewInit, OnDestroy {
     this.resizeObs?.disconnect();
   }
 
-  formattedCaseDate = computed(() => this.formatDate(this.data().caseDate));
-  formattedHijriDate = computed(() => this.data().hijriDate ?? '');
   formattedSessionDate = computed(() => (this.data().sessionHijriDate ?? '').trim());
 
-  isChecked(t: CaseType): boolean {
-    return this.data().caseType === t;
-  }
-
-  getLabel(t: { value: CaseType; label: string }): string {
-    if (t.value === 'OTHER' && this.data().otherCaseType) {
-      return `أخرى: ${this.data().otherCaseType}`;
-    }
-    return t.label;
-  }
-
-  private formatDate(value: string | Date | null | undefined): string {
-    if (!value) return '';
-    const d = value instanceof Date ? value : new Date(value);
-    if (isNaN(d.getTime())) return '';
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    return `${day} / ${month} / ${d.getFullYear()}`;
+  isChecked(caseType: CaseType): boolean {
+    return this.data().caseType === caseType;
   }
 
   private schedulePaginate(): void {

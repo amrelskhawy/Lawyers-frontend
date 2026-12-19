@@ -127,7 +127,7 @@ export interface IDataCase {
   createdAt: string;
   updatedAt: string;
 
-  customer?: { id: string; fullName: string; email: string; phone: string; caseReportsFolderId?: string | null } | null;
+  customer?: { id: string; fullName: string; email: string; phone: string; location?: string | null; nationalId?: string | null; nationality?: string | null; caseReportsFolderId?: string | null } | null;
   preferredLawyer?: { id: string; name: string } | null;
   consultant?: { id: string; name: string } | null;
   tempLawyer?: { id: string; name: string } | null;
