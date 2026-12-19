@@ -1,3 +1,4 @@
+import { prepareReportPrintCover } from '../../../core/utils/report-print';
 import { navigateDashboard } from '../../../core/utils/dashboard-navigation';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -236,16 +237,17 @@ export class CaseFile implements OnInit {
 
   /** Prints just the document preview (see the print styles in case-file.scss). */
   print() {
-    this.printWithBodyClass('printing-case-file');
+    this.printWithBodyClass('printing-case-file', '.preview-doc');
   }
 
   /** Prints the blank meeting-summary letterhead, preceded by the print cover. */
   printMeetingSummary() {
-    this.printWithBodyClass('printing-meeting-summary');
+    this.printWithBodyClass('printing-meeting-summary', '.meeting-doc');
   }
 
   /** The body class tells the print styles which block to show; it is removed after printing. */
-  private printWithBodyClass(bodyClass: string) {
+  private async printWithBodyClass(bodyClass: string, documentSelector: string) {
+    await prepareReportPrintCover(documentSelector);
     document.body.classList.add(bodyClass);
     window.addEventListener('afterprint', () => document.body.classList.remove(bodyClass), { once: true });
     window.print();

@@ -1,0 +1,16 @@
+.report-print-cover { display: none; }
+
+@media print {
+  @page report-cover { size: A4; margin: 0; }
+  .report-print-cover {
+    display: block !important;
+    page: report-cover;
+    width: 210mm !important;
+    height: 297mm !important;
+    max-width: none !important;
+    margin: 0 !important;
+    object-fit: fill;
+    break-inside: avoid;
+    break-after: page;
+  }
+}

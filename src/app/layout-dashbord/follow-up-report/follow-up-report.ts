@@ -1,3 +1,4 @@
+import { prepareReportPrintCover } from '../../core/utils/report-print';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
@@ -126,5 +127,8 @@ export class FollowUpReport implements OnInit {
       next: () => this.sending.set(false), error: () => { this.sending.set(false); this.failed.set(true); },
     });
   }
-  print() { window.print(); }
+  async print() {
+    await prepareReportPrintCover('.preview-panel');
+    window.print();
+  }
 }

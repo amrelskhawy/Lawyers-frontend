@@ -1,3 +1,4 @@
+import { prepareReportPrintCover } from '../../../core/utils/report-print';
 import { navigateDashboard } from '../../../core/utils/dashboard-navigation';
 import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -566,7 +567,10 @@ export class EditCase implements OnInit, OnDestroy {
       document.body.classList.remove('printing-case-file');
       this.printing.set(false);
     }, { once: true });
-    setTimeout(() => window.print()); // after the hidden pages render
+    setTimeout(async () => {
+      await prepareReportPrintCover('.preview-doc');
+      window.print();
+    });
   }
 
   back() {
