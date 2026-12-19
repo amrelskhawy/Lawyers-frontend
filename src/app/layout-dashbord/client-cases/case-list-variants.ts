@@ -52,18 +52,21 @@ const CASE_STATUS_OPTIONS: CaseStatusOption[] = [
 export type CaseListVariantName = 'cases' | 'potential' | 'unscheduled';
 
 export const CASE_LIST_VARIANTS: Record<CaseListVariantName, CaseListVariant> = {
-  // Figma 436:48749
+  // Figma 436:48749, 441:5058
   cases: {
     endpoint: 'cases',
     title: 'القضايا',
     subtitle: 'تابع جميع القضايا والعملاء المرتبطين بها',
     addLabel: 'اضافة قضية',
-    searchPlaceholder: 'ابحث باسم الطلب أو العميل…',
+    searchPlaceholder: 'ابحث باسم القضية أو العميل…',
     addInPopup: false,
     tallMetrics: false,
     showsTasks: true,
     statusOptions: CASE_STATUS_OPTIONS,
-    trailingColumns: CASE_STATUS_COLUMNS,
+    trailingColumns: [
+      { key: 'حالة القضية', value: 'status', minWidth: '110px', sortable: false },
+      { key: 'dashboard_v2_session_date', value: 'sessionLabel', minWidth: '150px' },
+    ],
     metrics: (c) => [
       { label: 'إجمالي القضايا', value: sum(c.open, c.closed) },
       { label: 'إجمالي المهام', value: c.tasks },

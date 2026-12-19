@@ -150,7 +150,7 @@
                   <td>{{ r.courtName || '—' }}</td>
                   <td>{{ r.caseNumber || '—' }}</td>
                   <td>{{ date(r.nextSessionDate) }}</td>
-                  <td class="medium">{{ reportStatusLabel(r) }}</td>
+                  <td><span class="chip">{{ reportStatusLabel(r) }}</span></td>
                   <td>{{ dateTime(r.createdAt) }}</td>
                   <td><ng-container *ngTemplateOutlet="rowActions; context: { open: openSession.bind(this, r), remove: askDelete.bind(this, 'session', r.id) }" /></td>
                 </tr>
@@ -175,7 +175,7 @@
                   <td>{{ r.reviewPlace || '—' }}</td>
                   <td>{{ r.caseNumber || '—' }}</td>
                   <td>{{ date(r.reviewDate) }}</td>
-                  <td class="medium soft">{{ reportStatusLabel(r) }}</td>
+                  <td><span class="chip">{{ reportStatusLabel(r) }}</span></td>
                   <td>{{ dateTime(r.createdAt) }}</td>
                   <td><ng-container *ngTemplateOutlet="rowActions; context: { open: openVisit.bind(this, r), remove: askDelete.bind(this, 'visit', r.id) }" /></td>
                 </tr>

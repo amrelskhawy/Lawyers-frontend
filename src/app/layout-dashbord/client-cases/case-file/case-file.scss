@@ -109,6 +109,8 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
 .grid td.medium { font-weight: 500; color: $ink; }
 .grid td.soft { color: $muted; }
 .grid tr.empty td { height: 120px; color: $muted; }
+// Figma 422:42775: report status as a grey chip.
+.chip { display: inline-flex; align-items: center; justify-content: center; height: 31px; min-width: 76px; box-sizing: border-box; padding: 0 12px; border-radius: 8px; background: #f4f4f7; font: 500 12px/18px $font; color: $muted; }
 @each $w in 70, 100, 103, 110, 145, 150, 156, 160, 165, 186, 190, 193, 245, 250 {
   .w#{$w} { width: math.percentage(math.div($w, 1101)); }
 }
@@ -116,6 +118,8 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
 .act { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: $muted; cursor: pointer; }
 .act:hover { background: #f8f9fa; color: $gold; }
 .act.gold { color: $gold; }
+// Figma 422:42767: the delete icon is always red.
+.act.danger { color: #c0392b; }
 .act.danger:hover { color: #a23b2c; background: #fdf5f3; }
 
 // ── Payments ──

@@ -166,4 +166,5 @@ $font: 'IBM Plex Sans Arabic', sans-serif;
 
 
 /* Client name in the cases table opens the client folder. */
-.client-link { color: inherit; text-decoration: underline; text-decoration-color: #c9a24a; text-underline-offset: 3px; }
+// Figma 441:5138: plain secondary text; the underline shows only on hover.
+.client-link { color: inherit; text-decoration: none; &:hover { text-decoration: underline; text-decoration-color: #c9a24a; text-underline-offset: 3px; } }
