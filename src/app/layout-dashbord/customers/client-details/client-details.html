@@ -24,7 +24,7 @@
             <a class="icon-btn" [href]="wa" target="_blank" rel="noopener noreferrer" aria-label="مراسلة العميل عبر واتساب" title="مراسلة العميل"><app-dash-icon name="message-multiple-01" [size]="24" /></a>
           }
           <div class="menu-anchor">
-            <button class="icon-btn" type="button" aria-label="إجراءات العميل" [attr.aria-expanded]="headerMenu()" (click)="$event.stopPropagation(); rowMenu.set(null); headerMenu.set(!headerMenu())"><app-dash-icon name="more-vertical" [size]="24" /></button>
+            <button class="icon-btn" type="button" aria-label="إجراءات العميل" [attr.aria-expanded]="headerMenu()" (click)="$event.stopPropagation(); closeRowMenu(); headerMenu.set(!headerMenu())"><app-dash-icon name="more-vertical" [size]="24" /></button>
             @if (headerMenu()) {
               <div class="menu" role="menu" (click)="$event.stopPropagation()">
                 <button role="menuitem" (click)="editCustomer()"><span>{{ 'edit' | translate }}</span><app-dash-icon name="edit" [size]="12" /></button>
@@ -86,9 +86,9 @@
             <button class="act" (click)="openCase(c)" aria-label="عرض القضية"  [attr.title]="'view' | translate"><app-dash-icon name="eye" /></button>
             <button class="act" (click)="openCase(c)"  [attr.aria-label]="'edit_case' | translate"  [attr.title]="'edit' | translate"><app-dash-icon name="edit" /></button>
             <div class="menu-anchor">
-              <button class="act" (click)="toggleRowMenu(c.id, $event)" aria-label="المزيد" title="المزيد" [attr.aria-expanded]="rowMenu() === c.id"><app-dash-icon name="more-vertical" /></button>
-              @if (rowMenu() === c.id) {
-                <div class="menu" role="menu" (click)="$event.stopPropagation()">
+              <button class="act" (click)="toggleRowMenu($event, caseMenu)" aria-label="المزيد" title="المزيد" [attr.aria-expanded]="caseMenu.overlayVisible"><app-dash-icon name="more-vertical" /></button>
+              <p-popover #caseMenu appendTo="body" styleClass="row-action-popover">
+                <div class="menu row-menu" role="menu" (click)="$event.stopPropagation(); caseMenu.hide()">
                   @if (canReadReports) {<button role="menuitem" (click)="sessionReports(c)"><span>{{ 'create_session_report' | translate }}</span><app-dash-icon name="court-law" [size]="13" /></button>
                   <button role="menuitem" (click)="fieldVisits(c)"><span>{{ 'field_visit_report' | translate }}</span><app-dash-icon name="location-check-01" [size]="13" /></button>
                   <button role="menuitem" (click)="caseFees(c)"><span>{{ 'lawyer_fees_contract' | translate }}</span><app-dash-icon name="agreement-03" [size]="13" /></button>}
@@ -100,7 +100,7 @@
                   }
                   <button role="menuitem" class="danger" (click)="askDelete('case', c.id)"><span>{{ 'delete' | translate }}</span><app-dash-icon name="delete-02" [size]="13" /></button>
                 </div>
-              }
+              </p-popover>
             </div>
           </div>
     </ng-template>

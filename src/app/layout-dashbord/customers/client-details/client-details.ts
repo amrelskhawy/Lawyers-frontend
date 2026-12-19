@@ -1,3 +1,4 @@
+import type { Popover } from 'primeng/popover';
 import { navigateDashboard } from '../../../core/utils/dashboard-navigation';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -72,7 +73,7 @@ export class ClientDetails implements OnInit {
 
   // Header menu, row menus and dialogs.
   readonly headerMenu = signal(false);
-  readonly rowMenu = signal<string | null>(null);
+  private activeRowMenu?: Popover;
   readonly editVisible = signal(false);
   readonly editData = signal<IDataCustomer | null>(null);
   readonly createCaseVisible = signal(false);
@@ -235,7 +236,7 @@ export class ClientDetails implements OnInit {
 
   setTab(tab: Tab) {
     if (tab === 'fees' && !this.canReadReports) return;
-    this.tab.set(tab); this.rowMenu.set(null);
+    this.tab.set(tab); this.closeRowMenu();
     navigateDashboard(this.router, [], { relativeTo: this.route, queryParams: { tab }, replaceUrl: true });
   }
 
@@ -294,18 +295,27 @@ export class ClientDetails implements OnInit {
     this.api.get<any>(`customers/${this.customerId}`).subscribe({ next: r => this.customer.set(r?.data ?? this.customer()) });
   }
 
-  toggleRowMenu(id: string, event: Event) {
+  toggleRowMenu(event: MouseEvent, menu: Popover): void {
     event.stopPropagation();
-    this.rowMenu.set(this.rowMenu() === id ? null : id);
+    this.headerMenu.set(false);
+    if (this.activeRowMenu !== menu) this.activeRowMenu?.hide();
+    this.activeRowMenu = menu;
+    menu.toggle(event);
   }
-  closeMenus() { this.rowMenu.set(null); this.headerMenu.set(false); }
+
+  closeRowMenu(): void {
+    this.activeRowMenu?.hide();
+    this.activeRowMenu = undefined;
+  }
+
+  closeMenus() { this.closeRowMenu(); this.headerMenu.set(false); }
 
   openCase(c: IDataCase) { navigateDashboard(this.router, ['/dashboard/content/client-cases', c.id]); }
   sessionReports(c: IDataCase) { navigateDashboard(this.router, ['/dashboard/content/session-reports', c.id]); }
   fieldVisits(c: IDataCase) { navigateDashboard(this.router, ['/dashboard/content/field-visit-reports', c.id]); }
   caseFees(c: IDataCase) { navigateDashboard(this.router, ['/dashboard/content/lawyer-fees-contract/case', c.id]); }
-  casePayments(c: IDataCase) { this.paymentsContractId.set(null); this.paymentsCaseId.set(c.id); this.paymentsVisible.set(true); this.rowMenu.set(null); }
-  caseReminders(c: IDataCase) { this.remindersCase.set(c); this.remindersVisible.set(true); this.rowMenu.set(null); }
+  casePayments(c: IDataCase) { this.paymentsContractId.set(null); this.paymentsCaseId.set(c.id); this.paymentsVisible.set(true); this.closeRowMenu(); }
+  caseReminders(c: IDataCase) { this.remindersCase.set(c); this.remindersVisible.set(true); this.closeRowMenu(); }
   driveFolder() {
     const folder = this.customer() as (IDataCustomer & { caseReportsFolderId?: string | null }) | null;
     return folder?.caseReportsFolderId ? `https://drive.google.com/drive/folders/${folder.caseReportsFolderId}` : null;
