@@ -1,0 +1,11 @@
+// The menu supplies its existing frame; the body-level overlay only handles placement and stacking.
+.row-action-popover.p-popover {
+  margin-top: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  &::before, &::after { display: none; }
+  .p-popover-content { padding: 0; }
+  [role='menu'] { max-height: min(420px, calc(100dvh - 32px)); overflow-y: auto; white-space: nowrap; }
+}

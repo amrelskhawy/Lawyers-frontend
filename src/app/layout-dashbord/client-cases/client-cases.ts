@@ -1,5 +1,6 @@
+import type { Popover } from 'primeng/popover';
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
-import { Component, HostListener, OnInit, computed, signal, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnInit, computed, signal, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import {
@@ -61,9 +62,7 @@ export class ClientCases implements OnInit {
   readonly metrics = computed(() => this.variant.metrics(this.counts()));
   lawyers = signal<{ id: string; name: string }[]>([]);
   readonly caseTypes = CASE_TYPE_OPTIONS;
-  rowMenu = signal<string | null>(null);
-  /** Viewport position of the open row menu, under its trigger and aligned to its left edge. */
-  rowMenuAt = signal({ top: 0, left: 0 });
+  private activeRowMenu?: Popover;
 
   columns: IColumn[] = [];
   searchFields = [
@@ -261,18 +260,11 @@ export class ClientCases implements OnInit {
     this.casesFilter.set(next);
   }
 
-  toggleRowMenu(id: string, event: MouseEvent) {
+  toggleRowMenu(event: MouseEvent, menu: Popover): void {
     event.stopPropagation();
-    const trigger = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    this.rowMenuAt.set({ top: trigger.bottom + 4, left: trigger.left });
-    this.rowMenu.set(this.rowMenu() === id ? null : id);
-  }
-
-  @HostListener('document:click')
-  @HostListener('window:scroll')
-  @HostListener('window:resize')
-  closeRowMenu() {
-    this.rowMenu.set(null);
+    if (this.activeRowMenu !== menu) this.activeRowMenu?.hide();
+    this.activeRowMenu = menu;
+    menu.toggle(event);
   }
 
   private degreeLabelFor(value: string): string {

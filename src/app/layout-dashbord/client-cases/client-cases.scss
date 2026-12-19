@@ -132,8 +132,6 @@ $font: 'IBM Plex Sans Arabic', sans-serif;
   .p-datatable-tbody > tr > td { height: 50px; font-size: 11px; color: #6b7280; }
   .p-datatable-tbody > tr:nth-child(even) > td { background: #fff !important; }
   .p-datatable-tbody > tr:hover > td { background: #fbf7ed !important; }
-  // Every cell is its own stacking layer; lift the one holding an open menu above the rows after it.
-  .p-datatable-tbody > tr > td:has(.menu) { z-index: 5; }
 }
 
 // Cells
@@ -155,8 +153,7 @@ $font: 'IBM Plex Sans Arabic', sans-serif;
 .act:hover { background: #f4f4f7; }
 .menu-anchor { position: relative; display: inline-flex; }
 .menu {
-  // Fixed so the table's scroll container cannot clip it; placed from the trigger's rect.
-  position: fixed; z-index: 1000; width: 160px; box-sizing: border-box; padding: 5px;
+  width: 160px; box-sizing: border-box; padding: 5px;
   display: flex; flex-direction: column; gap: 1px; background: #fff; border: 1px solid #dde0e5; border-radius: 8px; box-shadow: 0 8px 24px rgba(31, 31, 45, .1);
   button, a { height: 28px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; border-radius: 5px; background: none; color: #6b7280; font: 400 11px/16px $font; text-decoration: none; cursor: pointer; text-align: right; }
   button:hover, a:hover { background: #f4f4f7; }
