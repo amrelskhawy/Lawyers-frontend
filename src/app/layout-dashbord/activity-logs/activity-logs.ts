@@ -14,6 +14,8 @@ interface ActivityLog {
   user: { id: string; name: string; email: string; role: string };
 }
 
+interface ActivitySummary { users: number; cases: number; customers: number; bookings: number }
+
 interface DayGroup { key: string; label: string; logs: ActivityLog[] }
 type TypeTab = 'all' | 'cases' | 'tasks' | 'team';
 
@@ -83,6 +85,7 @@ const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 export class ActivityLogs implements OnInit {
   private readonly data = inject(Data);
 
+  readonly summary = signal<ActivitySummary | null>(null);
   readonly logs = signal<ActivityLog[]>([]);
   readonly total = signal(0);
   readonly loading = signal(true);
@@ -109,6 +112,15 @@ export class ActivityLogs implements OnInit {
 
   readonly todayLabel = arDate.format(new Date()).replace('،', ' ·');
   readonly totalLabel = computed(() => arNumber.format(this.total()));
+  readonly summaryCards = computed(() => {
+    const summary = this.summary();
+    return [
+      { label: 'إجمالي المستخدمين', icon: 'user-group', value: summary?.users ?? 0 },
+      { label: 'إجمالي القضايا', icon: 'folder-01', value: summary?.cases ?? 0 },
+      { label: 'إجمالي العملاء', icon: 'user-02', value: summary?.customers ?? 0 },
+      { label: 'إجمالي الحجوزات', icon: 'calendar-01', value: summary?.bookings ?? 0 },
+    ];
+  });
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.limit())));
   readonly rangeStart = computed(() => (this.total() ? (this.page() - 1) * this.limit() + 1 : 0));
   readonly rangeEnd = computed(() => Math.min(this.total(), this.page() * this.limit()));
@@ -134,6 +146,10 @@ export class ActivityLogs implements OnInit {
 
   ngOnInit() {
     this.load();
+    this.data.get<{ data: ActivitySummary }>('activity-logs/summary').subscribe({
+      next: res => this.summary.set(res?.data ?? null),
+      error: () => this.summary.set(null),
+    });
     this.data.get<any>('admin/users').subscribe({
       next: res => this.users.set((res?.data ?? []).map((u: any) => ({ id: u.id, name: u.name })).filter((u: any) => u.name)),
       error: () => {},

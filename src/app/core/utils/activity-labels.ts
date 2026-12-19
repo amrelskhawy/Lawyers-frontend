@@ -31,6 +31,7 @@ const ACTION_LABELS: Record<string, string> = {
   UPLOAD_IMAGE: 'رفع صورة',
   APPROVE: 'اعتماد',
   REJECT: 'رفض',
+  UPLOAD_SIGNED: 'رفع النسخة الموقّعة',
 };
 
 const RESOURCE_LABELS: Record<string, string> = {
@@ -54,6 +55,7 @@ const RESOURCE_LABELS: Record<string, string> = {
   MemoReminder: 'تذكير مذكرة',
   Feedback: 'رأي عميل',
   ConsultingRecord: 'استشارة',
+  SigningDocument: 'مستند توقيع',
 };
 
 export const activityActionLabel = (action: string): string => ACTION_LABELS[action] ?? action;

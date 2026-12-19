@@ -6,6 +6,18 @@
     <p class="subtitle">{{ 'dashboard_v2_case_task_and_team_updates_in_one_place' | translate }}</p>
   </header>
 
+  <section class="summary-row" aria-label="ملخص النشاط">
+    @for (card of summaryCards(); track card.label) {
+      <article class="summary-card">
+        <span class="summary-icon"><app-dash-icon [name]="card.icon" [size]="20" /></span>
+        <div>
+          <p>{{ card.label }}</p>
+          <strong>{{ count(card.value) }}</strong>
+        </div>
+      </article>
+    }
+  </section>
+
   <div class="filters-card">
     <label class="search-field">
       <app-dash-icon name="search-01" [size]="20" />
