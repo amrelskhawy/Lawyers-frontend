@@ -223,8 +223,6 @@ export class CaseFile implements OnInit {
   }
 
   downloadPdf() {
-    const existing = this.caseData()?.reportUrl;
-    if (existing) { window.open(existing, '_blank'); return; }
     this.generating.set(true);
     this.api.post<{ data: IDataCase }>(`cases/${this.caseId}/generate-pdf`, {}).subscribe({
       next: res => {
