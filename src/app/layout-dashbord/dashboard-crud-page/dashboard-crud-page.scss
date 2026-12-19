@@ -36,6 +36,9 @@
   border: 1px solid #6b7280; border-radius: 12px; color: #6b7280; font: 400 14px/22px 'IBM Plex Sans Arabic', sans-serif; background: #fff;
   select, input { border: 0; outline: none; background: transparent; color: inherit; font: inherit; padding: 0; }
   select { appearance: none; flex: 1; min-width: 0; cursor: pointer; padding-inline-end: 22px; }
+  // Keep the grey pill border when a filter is focused; the global gold ring is not used here.
+  &:focus-within { border-color: #6b7280; box-shadow: 0 0 0 2px rgba(107, 114, 128, .2); }
+  select:focus-visible, input:focus-visible { outline: none; }
   > app-dash-icon.chevron { position: absolute; inset-inline-end: 12px; opacity: .8; pointer-events: none; }
 }
 
