@@ -10,6 +10,7 @@ import { TaskCount } from '../../core/Servies/task-count';
 import { IDataCase, CASE_TYPE_OPTIONS } from '../../core/Models/case.model';
 import { activityActionLabel, activityResourceLabel } from '../../core/utils/activity-labels';
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
+import { DASHBOARD_MENU } from '../../core/utils/dashboard-menu';
 import { CalendarGrid } from '../cases-calendar/calendar-grid';
 import { registerLocaleData } from '@angular/common';
 import arabicLocale from '@angular/common/locales/ar';
@@ -67,6 +68,11 @@ export class Overview implements OnInit, OnDestroy {
   readonly expandedDays = signal<Set<string>>(new Set());
   @ViewChild('sectionsDialog') private sectionsDialog!: ElementRef<HTMLDialogElement>;
   readonly hiddenSections = signal<ReadonlySet<OverviewSection>>(new Set());
+  readonly sectionsTab = signal<'widgets' | 'shortcuts'>('widgets');
+  readonly pinnedRoutes = signal<ReadonlySet<string>>(new Set());
+  readonly availableShortcuts = computed(() => DASHBOARD_MENU.filter(item =>
+    !item.exact && item.roles.includes(this.auth.currentUser()?.role ?? '')));
+  readonly pinnedShortcuts = computed(() => this.availableShortcuts().filter(item => this.pinnedRoutes().has(item.route)));
   readonly availableSections = computed(() => OVERVIEW_SECTIONS.filter(section =>
     (section.id !== 'finance' || this.manager()) &&
     (section.id !== 'bookings' || this.frontDesk()) &&
@@ -104,7 +110,18 @@ export class Overview implements OnInit, OnDestroy {
     try { localStorage.setItem(this.preferencesKey(), JSON.stringify([...hidden])); } catch { /* The current view still works when storage is unavailable. */ }
   }
   private preferencesKey(): string { return `dashboard-v2:overview:${this.auth.currentUser()?.id}:hidden`; }
+  toggleShortcut(route: string) {
+    if (!this.availableShortcuts().some(item => item.route === route)) return;
+    const pinned = new Set(this.pinnedRoutes());
+    pinned.has(route) ? pinned.delete(route) : pinned.add(route);
+    this.pinnedRoutes.set(pinned);
+    try { localStorage.setItem(this.preferencesKey() + ':shortcuts', JSON.stringify([...pinned])); } catch { /* Keep the current selection usable. */ }
+  }
   private restoreSections() {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(this.preferencesKey() + ':shortcuts') || '[]');
+      if (Array.isArray(saved)) this.pinnedRoutes.set(new Set(this.availableShortcuts().filter(item => saved.includes(item.route)).map(item => item.route)));
+    } catch { /* Ignore malformed shortcut preferences. */ }
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(this.preferencesKey()) || '[]');
       if (Array.isArray(saved)) this.hiddenSections.set(new Set(OVERVIEW_SECTIONS.filter(section => saved.includes(section.id)).map(section => section.id)));

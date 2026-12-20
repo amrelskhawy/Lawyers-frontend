@@ -1,4 +1,7 @@
 {
+  "dashboard_v2_overview_widgets": "Overview sections",
+  "dashboard_v2_section_shortcuts": "Section shortcuts",
+  "dashboard_v2_section_shortcuts_hint": "Enable frequently used sections to show them at the top of your overview.",
   "follow_up_image_hint": "Drag the image on the page to move it. Drag its corner to resize. Arrow keys move the selected image.",
   "follow_up_image_size": "Image size",
   "follow_up_image_error": "The image could not be loaded.",

@@ -1,4 +1,7 @@
 {
+  "dashboard_v2_overview_widgets": "أقسام النظرة العامة",
+  "dashboard_v2_section_shortcuts": "اختصارات الأقسام",
+  "dashboard_v2_section_shortcuts_hint": "فعّل الأقسام الأكثر استخدامًا لتظهر أعلى لوحة النظرة العامة.",
   "follow_up_image_hint": "اسحب الصورة داخل الصفحة لتحريكها، واسحب الزاوية لتكبيرها وتصغيرها. يمكنك تحريك الصورة المحددة بمفاتيح الأسهم.",
   "follow_up_image_size": "حجم الصورة",
   "follow_up_image_error": "تعذر تحميل الصورة.",

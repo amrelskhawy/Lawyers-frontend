@@ -77,4 +77,32 @@ describe('Overview section preferences', () => {
     overview.toggleSection('tasks');
     expect(overview.sectionVisible('tasks')).toBeTrue();
   });
+
+  it('offers all permitted modules and restores selected shortcuts after reopening', () => {
+    const first = create(); first.ngOnInit();
+    expect(first.availableShortcuts().some(item => item.route.endsWith('/client-cases'))).toBeTrue();
+    expect(first.availableShortcuts().some(item => item.route.endsWith('/lawyer-fees-contracts'))).toBeTrue();
+    expect(first.pinnedShortcuts()).toEqual([]);
+    first.toggleShortcut('/dashboard/content/client-cases');
+    const next = create(); next.ngOnInit();
+    expect(next.pinnedShortcuts().map(item => item.route)).toEqual(['/dashboard/content/client-cases']);
+    next.toggleShortcut('/dashboard/content/client-cases');
+    expect(next.pinnedShortcuts()).toEqual([]);
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it('isolates shortcut selections by user and filters unauthorized or unknown routes', () => {
+    saved.set('dashboard-v2:overview:staff-a:hidden:shortcuts', JSON.stringify([
+      '/dashboard/content/client-cases', '/dashboard/content/users', '/unknown',
+    ]));
+    user.set({ id: 'staff-a', role: 'LAWYER' });
+    const lawyer = create(); lawyer.ngOnInit();
+    expect(lawyer.pinnedShortcuts().map(item => item.route)).toEqual(['/dashboard/content/client-cases']);
+    expect(lawyer.availableShortcuts().some(item => item.route.endsWith('/users'))).toBeFalse();
+    lawyer.toggleShortcut('/dashboard/content/users');
+    expect(localStorage.setItem).not.toHaveBeenCalled();
+    user.set({ id: 'staff-b', role: 'ADMIN' });
+    const other = create(); other.ngOnInit();
+    expect(other.pinnedShortcuts()).toEqual([]);
+  });
 });
