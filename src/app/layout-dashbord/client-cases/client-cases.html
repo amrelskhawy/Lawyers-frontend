@@ -30,14 +30,15 @@
 
 <ng-template #actions let-item let-onDelete="delete">
   <div class="row-actions">
-    <a class="act" [routerLink]="['/dashboard/content/client-cases', item.id] | dashboardLink" [attr.aria-label]="'dashboard_v2_view_case' | translate" [title]="'dashboard_v2_view_case' | translate"><app-dash-icon name="eye" [size]="16" /></a>
-    @if (!isLawyer || mySlotStatus(item) === 'ACCEPTED' || mySlotStatus(item) === 'PENDING') {
-      <button class="act" (click)="onEditCase(item)" [attr.aria-label]="'edit' | translate" [title]="'edit' | translate"><app-dash-icon name="edit" [size]="16" /></button>
-    }
     <div class="menu-anchor">
       <button class="act" (click)="toggleRowMenu($event, caseMenu)" aria-label="المزيد" title="المزيد" [attr.aria-expanded]="caseMenu.overlayVisible"><app-dash-icon name="more-vertical" [size]="16" /></button>
       <p-popover #caseMenu appendTo="body" styleClass="row-action-popover">
         <div class="menu" role="menu" (click)="$event.stopPropagation(); caseMenu.hide()">
+          <a role="menuitem" [routerLink]="['/dashboard/content/client-cases', item.id] | dashboardLink"><span>{{ 'dashboard_v2_view_case' | translate }}</span><app-dash-icon name="eye" [size]="13" /></a>
+          @if (!isLawyer || mySlotStatus(item) === 'ACCEPTED' || mySlotStatus(item) === 'PENDING') {
+            <button type="button" role="menuitem" (click)="onEditCase(item)"><span>{{ 'edit' | translate }}</span><app-dash-icon name="edit" [size]="13" /></button>
+          }
+          <hr />
           @if (isLawyer && mySlotStatus(item) === 'PENDING') {
             <button role="menuitem" (click)="acceptAssignment(item, $event)"><span>{{ 'accept_assignment' | translate }}</span><app-dash-icon name="tick-01" [size]="13" /></button>
             <button role="menuitem" class="danger" (click)="rejectAssignment(item, $event)"><span>{{ 'reject_assignment' | translate }}</span><app-dash-icon name="cancel-01" [size]="13" /></button>

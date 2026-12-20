@@ -147,7 +147,7 @@ $font: 'IBM Plex Sans Arabic', sans-serif;
 .status-dot[data-status="ACCEPTED"] { background: #16a34a; }
 .status-dot[data-status="REJECTED"] { background: #dc2626; }
 
-// Row actions: eye · edit · more (24x28 each, 4px apart), more opens a 137px menu.
+// All row actions are grouped under the more button.
 .row-actions { display: inline-flex; align-items: center; gap: 4px; }
 .act { width: 24px; height: 28px; padding: 0 4px; box-sizing: border-box; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #737783; cursor: pointer; }
 .act:hover { background: #f4f4f7; }
