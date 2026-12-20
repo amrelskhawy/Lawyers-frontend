@@ -206,11 +206,9 @@
                 <p><span class="tile"><app-dash-icon name="briefcase-01" [size]="16" /></span>المحامي: {{ s.lawyerName }} &nbsp;•&nbsp; المستشار: {{ s.consultantName }}</p>
                 <div class="card-foot">
                   <span class="time"><span class="tile"><app-dash-icon name="clock-01" [size]="16" /></span>{{ s.time || '—' }}</span>
-                  @if (s.reportState !== 'pending') {
-                    <span class="report-pill" role="link" tabindex="0" [attr.data-state]="s.reportState" (click)="openReport(s, $event)" (keydown.enter)="openReport(s, $event)">
-                      {{ s.reportState === 'sent' ? 'تم إرسال التقرير' : 'لم يتم إرسال التقرير' }}
-                    </span>
-                  }
+                  <button type="button" class="report-pill" [attr.data-state]="s.reportState" (click)="openReport(s, $event)">
+                    {{ s.reportState === 'sent' ? 'تم إرسال التقرير' : s.reportState === 'unsent' ? 'لم يتم إرسال التقرير' : 'إنشاء تقرير الجلسة' }}
+                  </button>
                   <button type="button" class="details" (click)="openSession(s, $event)">عرض التفاصيل &nbsp;›</button>
                 </div>
               </article>
@@ -234,20 +232,20 @@
 
 <ng-template #dayEntries let-list>
   @for (s of list; track s.id) {
-    <button type="button" class="entry" [style.--deg]="s.degree.color" (click)="openSession(s, $event)">
-      <span class="entry-top">
-        <b>{{ s.clientName }}</b>
-        <span class="pill" [attr.data-tone]="s.status.tone">{{ s.status.label }}</span>
-        <time>{{ s.time }}</time>
-      </span>
-      @if (s.reportState !== 'pending') {
-        <span class="report-pill" role="link" tabindex="0" [attr.data-state]="s.reportState" (click)="openReport(s, $event)" (keydown.enter)="openReport(s, $event)">
-          {{ s.reportState === 'sent' ? 'تم إرسال التقرير' : 'لم يتم إرسال التقرير' }}
+    <article class="entry" [style.--deg]="s.degree.color">
+      <button type="button" class="entry-details" (click)="openSession(s, $event)">
+        <span class="entry-top">
+          <b>{{ s.clientName }}</b>
+          <span class="pill" [attr.data-tone]="s.status.tone">{{ s.status.label }}</span>
+          <time>{{ s.time }}</time>
         </span>
-      }
-      <span class="entry-meta">المحامي: {{ s.lawyerName }} &nbsp;•&nbsp; المستشار: {{ s.consultantName }}@if (s.caseNumber) { &nbsp;•&nbsp; القضية: {{ s.caseNumber }} }</span>
-      <i></i>
-    </button>
+        <span class="entry-meta">المحامي: {{ s.lawyerName }} &nbsp;•&nbsp; المستشار: {{ s.consultantName }}@if (s.caseNumber) { &nbsp;•&nbsp; القضية: {{ s.caseNumber }} }</span>
+      </button>
+      <button type="button" class="report-pill" [attr.data-state]="s.reportState" (click)="openReport(s, $event)">
+        {{ s.reportState === 'sent' ? 'تم إرسال التقرير' : s.reportState === 'unsent' ? 'لم يتم إرسال التقرير' : 'إنشاء تقرير الجلسة' }}
+      </button>
+      <i aria-hidden="true"></i>
+    </article>
   }
 </ng-template>
 
@@ -270,7 +268,7 @@
     @if (s.courtName) { <p class="muted">{{ s.courtName }}</p> }
     <div class="pop-actions">
       <a class="primary" [routerLink]="['/dashboard/content/client-cases', s.id] | dashboardLink">عرض القضية</a>
-      @if (s.reportState !== 'pending') { <button type="button" (click)="openReport(s, $event)">التقرير</button> }
+      <button type="button" (click)="openReport(s, $event)">{{ s.reportId ? 'التقرير' : 'إنشاء تقرير الجلسة' }}</button>
       <a class="secondary" [routerLink]="['/dashboard/content/client-cases', s.id, 'edit'] | dashboardLink">تعديل</a>
     </div>
   </div>

@@ -27,3 +27,13 @@
 .report-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font: 600 11px/16px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; white-space: nowrap; }
 .report-pill[data-state='sent'] { background: #f7efd9; color: #7f4c00; border: 1px solid #c9a24a; }
 .report-pill[data-state='unsent'] { background: #fdecec; color: #b42318; border: 1px solid #f0b4ae; }
+
+.entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.entry-details { display: flex; flex-direction: column; gap: 4px; min-width: 0; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: start; cursor: pointer; }
+.entry-top { flex-wrap: wrap; }
+.entry-meta { white-space: normal; overflow-wrap: anywhere; }
+.entry .report-pill { height: 28px; }
+.report-pill[data-state='pending'] { background: #f4f4f7; color: #637084; border: 1px solid #dde0e5; }
+.report-pill:focus-visible, .entry-details:focus-visible { outline: 2px solid #8a7033; outline-offset: 3px; }
+.card-foot { flex-wrap: wrap; gap: 8px; }
+@media(max-width:767px) { .entry { grid-template-columns: 1fr; gap: 6px; } .entry .report-pill { justify-self: start; } }

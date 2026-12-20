@@ -18,6 +18,7 @@ import { CalendarView, WEEKDAY_NAMES_AR } from './hijri-calendar';
 /** A case session, shaped for the calendar's chips, cards and details pop-up. */
 interface CalendarSession {
   id: string;
+  date: string;
   hijri: string;
   /** "HH:mm", 24h; '' when the session has no time. */
   time: string;
@@ -34,7 +35,7 @@ interface CalendarSession {
   status: ReturnType<typeof caseStatus>;
   /** The session report for this session, if one exists. */
   reportId: string | null;
-  /** sent: report sent to the client · unsent: a report exists unsent, or the session passed with none · pending: session not yet held. */
+  /** sent: delivered to the send service · unsent: a draft exists or the session is today/past · pending: a future session without a report. */
   reportState: 'sent' | 'unsent' | 'pending';
 }
 
@@ -275,12 +276,14 @@ export class CasesCalendar implements OnInit {
     const degree = CASE_DEGREE_OPTIONS.find((o) => o.value === c.caseDegree) ?? NEUTRAL_DEGREE;
     const time = c.sessionTime ?? '';
     const report = this.reportFor(c);
-    const sessionPassed = !!c.sessionDate && new Date(c.sessionDate).getTime() < startOfToday();
+    const date = riyadhDay(c.sessionDate) ?? this.grid.fromHijri(hijri) ?? '';
+    const sessionDue = !!date && date <= riyadhDay(new Date().toISOString())!;
     const reportState: CalendarSession['reportState'] = report?.sentToClientAt
       ? 'sent'
-      : report || sessionPassed ? 'unsent' : 'pending';
+      : report || sessionDue ? 'unsent' : 'pending';
     return {
       id: c.id,
+      date,
       hijri,
       time,
       hour: time ? Number(time.slice(0, 2)) : null,
@@ -302,9 +305,9 @@ export class CasesCalendar implements OnInit {
   /** The session report for this case's session day; a sent report wins over a draft. */
   private reportFor(c: IDataCase): { id: string; sentToClientAt: string | null } | null {
     if (!c.sessionDate) return null;
-    const day = new Date(c.sessionDate).toDateString();
+    const day = riyadhDay(c.sessionDate);
     const sameDay = (c.sessionReports ?? []).filter(
-      (r) => !!r.sessionDate && new Date(r.sessionDate).toDateString() === day,
+      (r) => !!day && riyadhDay(r.sessionDate) === day,
     );
     return sameDay.find((r) => r.sentToClientAt) ?? sameDay[0] ?? null;
   }
@@ -315,12 +318,15 @@ export class CasesCalendar implements OnInit {
     const commands = session.reportId
       ? ['/dashboard/content/session-report', session.id, session.reportId]
       : ['/dashboard/content/session-report', session.id];
-    navigateDashboard(this.router, commands);
+    navigateDashboard(this.router, commands, session.reportId ? undefined : {
+      queryParams: { sessionDate: session.date, sessionTime: session.time, hijriDate: session.hijri },
+    });
   }
 }
 
-function startOfToday(): number {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
+function riyadhDay(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
 }

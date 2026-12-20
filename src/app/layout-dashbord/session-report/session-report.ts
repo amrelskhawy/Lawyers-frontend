@@ -90,6 +90,16 @@ export class SessionReport implements OnInit, OnDestroy {
         if (reportId) {
           this.loadExisting(reportId);
         } else {
+          const params = this.route.snapshot.queryParamMap;
+          const day = params?.get('sessionDate');
+          const validDay = day && /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(new Date(day + 'T12:00:00').getTime());
+          if (validDay) {
+            this.Form.patchValue({
+              sessionDate: new Date(day + 'T12:00:00'),
+              sessionTime: this.parseTimeString(params.get('sessionTime')),
+              hijriDate: params.get('hijriDate') ?? caseRes.data.sessionHijriDate ?? null,
+            });
+          }
           this.loading.set(false);
           this.saveStatus.set('idle');
         }
