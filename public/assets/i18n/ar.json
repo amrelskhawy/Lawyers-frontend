@@ -1,4 +1,8 @@
 {
+  "follow_up_image_hint": "اسحب الصورة داخل الصفحة لتحريكها، واسحب الزاوية لتكبيرها وتصغيرها. يمكنك تحريك الصورة المحددة بمفاتيح الأسهم.",
+  "follow_up_image_size": "حجم الصورة",
+  "follow_up_image_error": "تعذر تحميل الصورة.",
+  "follow_up_image_retry": "إعادة المحاولة",
   "dashboard_v2_block_bookings": "منع الحجوزات خلال الإجازة",
   "dashboard_v2_holiday_conflict_hint": "سيتم التحقق من الحجوزات المتعارضة قبل الحفظ.",
   "HOLIDAY_BOOKING_CONFLICT": "تتعارض هذه الإجازة مع حجوزات قائمة. راجعها قبل الحفظ.",

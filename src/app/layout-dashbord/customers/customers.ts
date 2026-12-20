@@ -54,11 +54,6 @@ export class Customers implements OnInit {
 
   setCity(value: string) { this.city.set(value); }
 
-  initials(name: string | null | undefined): string {
-    const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
-    return parts.slice(0, 2).map(p => p[0]).join(' ');
-  }
-
   get broadcastFilters() {
     return this.crudPage?.getActiveFilters() ?? {};
   }

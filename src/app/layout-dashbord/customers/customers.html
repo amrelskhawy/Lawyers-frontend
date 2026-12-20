@@ -16,7 +16,7 @@
 </ng-template>
 <!-- Figma 247:12720 cells -->
 <ng-template #nameCell let-row>
-  <span class="name-cell"><span class="initials" aria-hidden="true">{{ initials(row.fullName) }}</span><span class="name" [title]="row.fullName">{{ row.fullName }}</span></span>
+  <span class="name-cell"><span class="name" [title]="row.fullName">{{ row.fullName }}</span></span>
 </ng-template>
 <ng-template #casesCell let-row>{{ row._count?.cases ?? 0 }}</ng-template>
 <ng-template #phoneCell let-row>

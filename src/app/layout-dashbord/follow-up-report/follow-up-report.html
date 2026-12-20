@@ -13,11 +13,27 @@
         @if (uploading()) {<p role="status">{{ 'loading' | translate }}</p>}
         @if (fileError()) {<p class="error" role="alert">{{ 'dashboard_v2_image_upload_hint' | translate }}</p>}
         @if (attachment(); as file) {<div class="attachment"><a [href]="file.url" target="_blank" rel="noopener noreferrer">{{ file.fileName }}</a><button type="button" [disabled]="!editable()" (click)="removeAttachment()">{{ 'delete' | translate }}</button></div>}
+        @if (attachment()) {
+          <p class="image-hint">{{ 'follow_up_image_hint' | translate }}</p>
+          @if (imageLoading()) {<p role="status">{{ 'loading' | translate }}</p>}
+          @if (imageFailed()) {<p role="alert" class="error">{{ 'follow_up_image_error' | translate }} <button type="button" (click)="loadImage()">{{ 'follow_up_image_retry' | translate }}</button></p>}
+        }
       </form>
       <aside class="panel preview-panel">
         <div class="preview-toolbar"><h2>{{ 'live_preview' | translate }}</h2><div class="buttons"><button (click)="print()">{{ 'print' | translate }}</button><button (click)="download()" [disabled]="!reportId() || form.dirty || exporting()">PDF</button><button (click)="send('whatsapp')" [disabled]="!reportId() || form.dirty || sending()">{{ 'send_via_whatsapp' | translate }}</button><button (click)="send('email')" [disabled]="!reportId() || form.dirty || sending()">{{ 'send_via_email' | translate }}</button></div></div>
         <img class="print-cover" src="/assets/dashboard-v2/letterhead/case-cover.jpg" alt="" />
-        <article class="document-preview"><div class="letter-body"><p class="letter-meta">{{ caseData()?.customer?.fullName }} · {{ caseData()?.caseNumber }}</p><div class="document-content">{{ form.controls.content.value }}</div>@if (attachment(); as file) {<img class="evidence" [src]="file.url" [alt]="file.fileName" />}</div></article>
+        <article class="document-preview" #reportPage>
+          <div class="letter-body"><p class="letter-meta">{{ caseData()?.customer?.fullName }} · {{ caseData()?.caseNumber }}</p><div class="document-content">{{ form.controls.content.value }}</div></div>
+          @if (attachment(); as file) {
+            @if (imageUrl()) {
+              <div class="placed-image" [class.editable]="editable()" [style.left.%]="placement().attachmentX * 100" [style.top.%]="placement().attachmentY * 100" [style.width.%]="placement().attachmentWidth * 100" [style.height.%]="placement().attachmentHeight * 100"
+                [attr.tabindex]="editable() ? 0 : -1" role="group" [attr.aria-label]="'follow_up_image_hint' | translate" (pointerdown)="startImagePointer($event, reportPage)" (keydown)="imageKey($event)">
+                <img [src]="imageUrl()" [alt]="file.fileName" draggable="false" (error)="imageFailed.set(true)" />
+                @if (editable()) {<button type="button" class="image-resize" [attr.aria-label]="'follow_up_image_size' | translate" (pointerdown)="startImagePointer($event, reportPage, true)">↘</button>}
+              </div>
+            }
+          }
+        </article>
       </aside>
     </div>
   }

@@ -1,4 +1,8 @@
 {
+  "follow_up_image_hint": "Drag the image on the page to move it. Drag its corner to resize. Arrow keys move the selected image.",
+  "follow_up_image_size": "Image size",
+  "follow_up_image_error": "The image could not be loaded.",
+  "follow_up_image_retry": "Retry",
   "dashboard_v2_block_bookings": "Block bookings during this holiday",
   "dashboard_v2_holiday_conflict_hint": "Conflicting bookings are checked before saving.",
   "HOLIDAY_BOOKING_CONFLICT": "This holiday conflicts with existing bookings. Review them before saving.",
