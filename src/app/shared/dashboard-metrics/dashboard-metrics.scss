@@ -15,3 +15,8 @@ strong { display: block; margin-top: 14px; font-size: 24px; font-weight: 600; li
   .metric-heading { font-size: 12px; gap: 6px; }
   strong { font-size: 22px; }
 }
+
+.metric-link { width: 100%; border: 1px solid transparent; font: inherit; text-align: start; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.metric-link:hover { border-color: #d7ba6c; box-shadow: 0 4px 12px #1f1f2d0a; }
+.metric-link.active { border-color: #b99b50; background: #fffdf7; }
+.metric-link:focus-visible { outline: 2px solid #8a7033; outline-offset: 3px; }

@@ -1,15 +1,17 @@
 import { formatDate } from '@angular/common';
-import { Component, OnDestroy, OnInit, ViewChild, computed, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, Optional, ViewChild, computed, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { IColumn } from '../types/shared';
 import { Auth } from '../../core/Servies/auth';
 import { Data } from '../../core/Servies/data';
-import { TaskCount, TaskScopeCounts } from '../../core/Servies/task-count';
+import { TaskCount } from '../../core/Servies/task-count';
 import { TASK_PRIORITIES, TASK_STATUSES, TaskOption } from './task-options';
 
-type TaskScope = 'all' | 'created' | 'completed';
+type TaskScope = 'all' | 'created' | 'completed' | 'total';
 
-const SCOPE_TABS: { value: TaskScope & keyof TaskScopeCounts; label: string }[] = [
+const SCOPE_TABS: { value: TaskScope; label: string }[] = [
+  { value: 'total', label: 'جميع المهام' },
   { value: 'all', label: 'كل المهام' },
   { value: 'created', label: 'مهامي' },
   { value: 'completed', label: 'المكتملة' },
@@ -69,14 +71,14 @@ export class Tasks implements OnInit, OnDestroy {
 
   readonly tabs = computed(() => {
     const counts = this.taskCount.scopeCounts();
-    return SCOPE_TABS.map((tab) => ({ ...tab, count: counts[tab.value] }));
+    return SCOPE_TABS.map((tab) => ({ ...tab, count: tab.value === 'total' ? counts.all + counts.completed : counts[tab.value] }));
   });
   readonly metrics = computed(() => {
     const counts = this.taskCount.scopeCounts();
     return [
-      { label: 'إجمالي المهام', value: counts.all + counts.completed },
-      { label: 'قيد الانتظار', value: counts.all },
-      { label: 'المهام المكتملة', value: counts.completed },
+      { label: 'إجمالي المهام', value: counts.all + counts.completed, action: 'total', active: this.activeScope() === 'total' },
+      { label: 'قيد الانتظار', value: counts.all, action: 'all', active: this.activeScope() === 'all' },
+      { label: 'المهام المكتملة', value: counts.completed, action: 'completed', active: this.activeScope() === 'completed' },
     ];
   });
 
@@ -85,9 +87,12 @@ export class Tasks implements OnInit, OnDestroy {
     private Data: Data,
     /** Read by the template so the sidebar badge follows this list. */
     public taskCount: TaskCount,
+    @Optional() private route?: ActivatedRoute,
   ) {}
 
   ngOnInit() {
+    const scope = this.route?.snapshot.queryParamMap.get('scope');
+    if (SCOPE_TABS.some(tab => tab.value === scope)) this.setScope(scope as TaskScope);
     this.Data.get<any>('tasks/assignable-users').subscribe((res) => {
       this.users.set((res?.data ?? []).map((u: any) => ({ label: u.name, value: u.id })));
     });
@@ -153,6 +158,10 @@ export class Tasks implements OnInit, OnDestroy {
     this.applyFilters();
   }
 
+  filterByMetric(action: string) {
+    if (action === 'total' || action === 'all' || action === 'completed') this.setScope(action);
+  }
+
   setFilter(filter: 'status' | 'priority' | 'creator', value: string) {
     const target = { status: this.selectedStatus, priority: this.selectedPriority, creator: this.selectedCreatorId }[filter];
     target.set(value);
@@ -178,7 +187,7 @@ export class Tasks implements OnInit, OnDestroy {
 
   private applyFilters() {
     const scope = this.activeScope();
-    const params: { [key: string]: any } = scope === 'completed' ? { status: 'DONE' } : { excludeStatus: 'DONE' };
+    const params: { [key: string]: any } = scope === 'completed' ? { status: 'DONE' } : scope === 'total' ? {} : { excludeStatus: 'DONE' };
     if (scope === 'created') params['mine'] = 'created';
     if (this.selectedStatus() && scope !== 'completed') {
       params['status'] = this.selectedStatus();

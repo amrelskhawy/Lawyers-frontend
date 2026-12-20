@@ -44,7 +44,8 @@ const CASE_STATUS_COLUMNS: IColumn[] = [
 ];
 
 const CASE_STATUS_OPTIONS: CaseStatusOption[] = [
-  { value: '', label: 'كل الحالات', params: {} },
+  { value: '', label: 'غير المنتهية', params: {} },
+  { value: 'all', label: 'كل الحالات', params: { includeClosed: 'true' } },
   { value: 'unscheduled', label: 'غير مجدولة', params: { onlyUnscheduled: 'true' } },
   { value: 'closed', label: 'مكتملة', params: { onlyClosed: 'true' } },
 ];
@@ -68,10 +69,10 @@ export const CASE_LIST_VARIANTS: Record<CaseListVariantName, CaseListVariant> = 
       { key: 'dashboard_v2_session_date', value: 'sessionLabel', minWidth: '150px' },
     ],
     metrics: (c) => [
-      { label: 'إجمالي القضايا', value: sum(c.open, c.closed) },
-      { label: 'إجمالي المهام', value: c.tasks },
-      { label: 'القضايا المنتهية', value: c.closed },
-      { label: 'القضايا الأخرى', value: c.open },
+      { label: 'إجمالي القضايا', value: sum(c.open, c.closed), action: 'all' },
+      { label: 'إجمالي المهام', value: c.tasks, action: 'tasks' },
+      { label: 'القضايا المنتهية', value: c.closed, action: 'closed' },
+      { label: 'القضايا الأخرى', value: c.open, action: 'open' },
     ],
   },
   // Figma 471:51333
@@ -87,9 +88,9 @@ export const CASE_LIST_VARIANTS: Record<CaseListVariantName, CaseListVariant> = 
     statusOptions: CASE_STATUS_OPTIONS,
     trailingColumns: CASE_STATUS_COLUMNS,
     metrics: (c) => [
-      { label: 'إجمالي القضايا', value: sum(c.open, c.closed) },
-      { label: 'انتظار الموافقة', value: c.open },
-      { label: 'القضايا الاخرى', value: c.closed },
+      { label: 'إجمالي القضايا', value: sum(c.open, c.closed), action: 'all' },
+      { label: 'انتظار الموافقة', value: c.open, action: 'open' },
+      { label: 'القضايا الاخرى', value: c.closed, action: 'closed' },
     ],
   },
   // Figma 545:21923
@@ -112,9 +113,9 @@ export const CASE_LIST_VARIANTS: Record<CaseListVariantName, CaseListVariant> = 
       { key: 'آخر جلسة', value: 'sessionLabel', minWidth: '150px' },
     ],
     metrics: (c) => [
-      { label: 'إجمالي القضايا غير المجدولة', value: sum(c.neverScheduled, c.pastSession) },
-      { label: 'لم تُحدد لها جلسة', value: c.neverScheduled },
-      { label: 'بانتظار موعد جديد', value: c.pastSession },
+      { label: 'إجمالي القضايا غير المجدولة', value: sum(c.neverScheduled, c.pastSession), action: 'all' },
+      { label: 'لم تُحدد لها جلسة', value: c.neverScheduled, action: 'none' },
+      { label: 'بانتظار موعد جديد', value: c.pastSession, action: 'past' },
     ],
   },
 };

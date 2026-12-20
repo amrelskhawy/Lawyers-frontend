@@ -60,7 +60,12 @@ export class ClientCases implements OnInit {
   /** Which page this list is (route data `variant`): cases, potential customers or unscheduled. */
   variant: CaseListVariant = CASE_LIST_VARIANTS.cases;
   counts = signal<CaseListCounts>({ open: null, closed: null, tasks: null, neverScheduled: null, pastSession: null });
-  readonly metrics = computed(() => this.variant.metrics(this.counts()));
+  readonly metrics = computed(() => {
+    const filter = this.casesFilter();
+    const active = this.variant === CASE_LIST_VARIANTS.unscheduled ? filter['scheduling'] ?? 'all'
+      : filter['onlyUnscheduled'] === 'true' ? '' : filter['onlyClosed'] === 'true' ? 'closed' : filter['includeClosed'] === 'true' ? 'all' : 'open';
+    return this.variant.metrics(this.counts()).map(card => ({ ...card, active: card.action === active }));
+  });
   lawyers = signal<{ id: string; name: string }[]>([]);
   readonly caseTypes = CASE_TYPE_OPTIONS;
   private activeRowMenu?: Popover;
@@ -261,6 +266,17 @@ export class ClientCases implements OnInit {
     const next = { ...this.casesFilter() };
     this.variant.statusOptions.forEach((o) => Object.keys(o.params).forEach((k) => delete next[k]));
     Object.assign(next, this.variant.statusOptions.find((o) => o.value === value)?.params);
+    this.casesFilter.set(next);
+  }
+
+  filterByMetric(action: string) {
+    if (action === 'tasks') { navigateDashboard(this.router, ['/dashboard/content/tasks'], { queryParams: { scope: 'total' } }); return; }
+    if (!this.variant.metrics(this.counts()).some(card => card.action === action)) return;
+    const next = { ...this.casesFilter() };
+    for (const key of ['onlyClosed', 'includeClosed', 'onlyUnscheduled', 'scheduling']) delete next[key];
+    if (action === 'closed') next['onlyClosed'] = 'true';
+    else if (action === 'all' && this.variant !== CASE_LIST_VARIANTS.unscheduled) next['includeClosed'] = 'true';
+    else if (action === 'none' || action === 'past') next['scheduling'] = action;
     this.casesFilter.set(next);
   }
 

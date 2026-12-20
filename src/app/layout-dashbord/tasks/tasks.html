@@ -45,7 +45,7 @@
   (addNew)="onAdd()" (loaded)="taskCount.refresh()">
 
   <ng-container crudSummary>
-    <app-dashboard-metrics asset="task" [cards]="metrics()" />
+    <app-dashboard-metrics asset="task" [cards]="metrics()" (actionSelected)="filterByMetric($event)" />
     <div class="tabs" role="tablist" aria-label="نطاق المهام">
       @for (t of tabs(); track t.value) {
         <button type="button" role="tab" [class.on]="activeScope() === t.value" [attr.aria-selected]="activeScope() === t.value" (click)="setScope(t.value)">{{ t.label }} ({{ t.count }})</button>

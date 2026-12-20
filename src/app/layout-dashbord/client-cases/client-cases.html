@@ -102,7 +102,7 @@
   [pageTitle]="variant.title" [pageSubtitle]="variant.subtitle" [showAddButton]="false" [searchPlaceholder]="variant.searchPlaceholder"
   [extraParams]="casesFilter()" (metaLoaded)="onCasesMeta($event)">
 
-  <app-dashboard-metrics crudSummary asset="case-folder" [class.tall]="variant.tallMetrics" [loading]="metrics()[0].value === null" [cards]="metrics()" />
+  <app-dashboard-metrics crudSummary asset="case-folder" [class.tall]="variant.tallMetrics" [loading]="metrics()[0].value === null" [cards]="metrics()" (actionSelected)="filterByMetric($event)" />
 
   <ng-container crudFilters>
     <label class="filter-pill">
