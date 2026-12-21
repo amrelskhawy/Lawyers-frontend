@@ -62,6 +62,7 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
   readonly customers = signal<{ id: string; label: string }[]>([]);
   readonly customerId = signal<string | null>(null);
   readonly channel = signal<SigningChannel>('WHATSAPP');
+  readonly fileName = signal('');
   readonly pages = signal<PreviewPage[]>([]);
   readonly previewState = signal<'empty' | 'loading' | 'ready' | 'unsupported' | 'failed'>('empty');
   readonly busy = signal(false);
@@ -340,17 +341,18 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
       this.busy.set(false);
       return;
     }
-    await this.sendFile(`signing-documents/${doc.id}/signed`, file, 'post');
+    const saved = await this.sendFile(`signing-documents/${doc.id}/signed`, file, 'post');
+    if (!saved) this.signError.set('تعذّر حفظ النسخة الموقّعة');
   }
 
   private async buildSignedFile(doc: ISigningDocument): Promise<File> {
     const base = doc.originalName.replace(/\.[^.]+$/, '') || 'document';
     if (doc.originalMime === 'application/pdf') {
       const stamped = await stampPdf(await this.originalPdfBytes(doc), this.placed());
-      return new File([stamped as BlobPart], `${base}-signed.pdf`, { type: 'application/pdf' });
+      return new File([stamped as BlobPart], this.outputName(`${base}-signed.pdf`), { type: 'application/pdf' });
     }
     const png = await stampImage(this.pages()[0].src, this.placed());
-    return new File([png], `${base}-signed.png`, { type: 'image/png' });
+    return new File([png], this.outputName(`${base}-signed.png`), { type: 'image/png' });
   }
 
   private async originalPdfBytes(doc: ISigningDocument): Promise<Uint8Array> {
@@ -361,12 +363,26 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
 
   // ── Send / download ──────────────────────────────────────────────────────
   async send(): Promise<void> {
-    const doc = this.doc();
-    if (!doc || !this.canSend()) return;
-    if (this.channel() === 'DOWNLOAD') await this.download('original');
+    let doc = this.doc();
+    if (!doc || !this.canSend() || this.busy()) return;
+    if (this.placed().length) {
+      await this.saveSignedCopy();
+      if (this.signError()) return;
+      doc = this.doc();
+      if (!doc?.signedName) return;
+    }
+    if (this.channel() === 'DOWNLOAD') {
+      await this.download(doc!.signedName ? 'signed' : 'original');
+    }
     const channel = this.channel().toLowerCase();
-    const res = await this.run(() => this.data.post<{ data: ISigningDocument }>(`signing-documents/${doc.id}/send`, { channel }));
+    const res = await this.run(() => this.data.post<{ data: ISigningDocument }>(`signing-documents/${doc!.id}/send`, { channel, fileName: this.fileName() }));
     if (res) this.doc.set(res.data);
+  }
+
+  private outputName(defaultName: string): string {
+    const requested = this.fileName().replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim();
+    const extension = defaultName.match(/\.[^.]+$/)?.[0] ?? '';
+    return requested ? requested.replace(/\.[^.]+$/, '') + extension : defaultName;
   }
 
   async download(version: Version): Promise<void> {
@@ -375,7 +391,7 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
     const blob = await firstValueFrom(this.data.getFile(this.fileUrl(doc.id, version)));
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = (version === 'signed' ? doc.signedName : doc.originalName) ?? 'document';
+    link.download = this.outputName((version === 'signed' ? doc.signedName : doc.originalName) ?? 'document');
     link.click();
     URL.revokeObjectURL(link.href);
   }

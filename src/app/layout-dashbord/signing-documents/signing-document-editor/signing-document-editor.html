@@ -124,6 +124,9 @@
       <h3>إرسال المستند</h3>
       <p>اختر العميل والطريقة المناسبة لمشاركة النسخة الحالية</p>
     </div>
+    <label class="field output-name"><span>اسم الملف (اختياري)</span>
+      <input type="text" maxlength="200" [value]="fileName()" (input)="fileName.set($any($event.target).value)" placeholder="اتركه فارغاً لاستخدام الاسم الافتراضي" />
+    </label>
     <div class="methods" role="radiogroup" aria-label="طريقة الإرسال">
       @for (c of channels; track c.value) {
         <button type="button" role="radio" class="method" [class.on]="channel() === c.value" [attr.aria-checked]="channel() === c.value" (click)="channel.set(c.value)">
