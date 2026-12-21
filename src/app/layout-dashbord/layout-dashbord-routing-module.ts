@@ -121,7 +121,7 @@ const routes: Routes = [
       {
         path: 'client-cases',
         component: ClientCases,
-        data: { variant: 'cases', fixedFilter: { isRealCustomer: 'true' } },
+        data: { variant: 'cases', fixedFilter: { isRealCustomer: 'true', includeClosed: 'true' } },
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT')],
       },
       // ── Customer Meetings: cases not (yet) flagged as real customers ──────

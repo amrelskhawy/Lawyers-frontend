@@ -27,7 +27,6 @@ export class ClientCases implements OnInit {
   @ViewChild('lawyerCell', { static: true }) lawyerCell!: TemplateRef<any>;
   @ViewChild('degreeCell', { static: true }) degreeCell!: TemplateRef<any>;
   @ViewChild('customerCell', { static: true }) customerCell!: TemplateRef<any>;
-  @ViewChild('caseNumberCell', { static: true }) caseNumberCell!: TemplateRef<any>;
   @ViewChild('pillCell', { static: true }) pillCell!: TemplateRef<any>;
 
   columnTemplates: { [columnValue: string]: TemplateRef<any> } = {};
@@ -185,7 +184,6 @@ export class ClientCases implements OnInit {
     this.variant = CASE_LIST_VARIANTS[this.route.snapshot.data['variant'] as CaseListVariantName] ?? CASE_LIST_VARIANTS.cases;
     this.columns = [
       { key: 'اسم العميل', value: 'customerName', minWidth: '130px' },
-      { key: 'case_number', value: 'caseNumber', minWidth: '130px' },
       { key: 'case_type', value: 'caseTypeLabel', minWidth: '131px' },
       { key: 'dashboard_v2_responsible_lawyer', value: 'assignedLawyerName', minWidth: '120px' },
       { key: 'dashboard_v2_assigned_consultant', value: 'assignedConsultantName', minWidth: '125px' },
@@ -199,7 +197,6 @@ export class ClientCases implements OnInit {
     }
     this.columnTemplates = {
       customerName: this.customerCell,
-      caseNumber: this.caseNumberCell,
       assignedConsultantName: this.consultantCell,
       assignedLawyerName: this.lawyerCell,
       caseDegreeLabel: this.degreeCell,

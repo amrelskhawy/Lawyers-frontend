@@ -50,6 +50,9 @@ const CASE_STATUS_OPTIONS: CaseStatusOption[] = [
   { value: 'closed', label: 'مكتملة', params: { onlyClosed: 'true' } },
 ];
 
+/** Figma 441:5058: the cases list opens on "كل الحالات", so it has no open-only entry. */
+const CASE_LIST_STATUS_OPTIONS: CaseStatusOption[] = CASE_STATUS_OPTIONS.filter((o) => o.value !== '');
+
 export type CaseListVariantName = 'cases' | 'potential' | 'unscheduled';
 
 export const CASE_LIST_VARIANTS: Record<CaseListVariantName, CaseListVariant> = {
@@ -63,7 +66,7 @@ export const CASE_LIST_VARIANTS: Record<CaseListVariantName, CaseListVariant> = 
     addInPopup: false,
     tallMetrics: false,
     showsTasks: true,
-    statusOptions: CASE_STATUS_OPTIONS,
+    statusOptions: CASE_LIST_STATUS_OPTIONS,
     trailingColumns: [
       { key: 'حالة القضية', value: 'status', minWidth: '110px', sortable: false },
       { key: 'dashboard_v2_session_date', value: 'sessionLabel', minWidth: '150px' },
