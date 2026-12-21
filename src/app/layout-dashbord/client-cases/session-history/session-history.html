@@ -1,0 +1,38 @@
+<ol class="sessions">
+  @for (s of sessions; track s.id) {
+    <li [class.editing]="editingId() === s.id">
+      <span class="when">{{ hijri(s.hijriDate) }} <small>{{ time12(s.time) }}</small></span>
+      @if (isPast(s)) {
+        <span class="marks">
+          <button type="button" class="mark attended" [class.on]="s.attendance === 'ATTENDED'" [attr.aria-pressed]="s.attendance === 'ATTENDED'" [disabled]="!canEdit || busy()" (click)="mark(s, 'ATTENDED')">{{ 'session_attended' | translate }}</button>
+          <button type="button" class="mark missed" [class.on]="s.attendance === 'MISSED'" [attr.aria-pressed]="s.attendance === 'MISSED'" [disabled]="!canEdit || busy()" (click)="mark(s, 'MISSED')">{{ 'session_missed' | translate }}</button>
+        </span>
+      } @else {
+        <span class="upcoming">{{ 'session_upcoming' | translate }}</span>
+      }
+      @if (canEdit) {
+        <button type="button" class="icon" (click)="edit(s)" [attr.aria-label]="'session_edit' | translate"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+        <button type="button" class="icon" (click)="remove(s)" [disabled]="busy()" [attr.aria-label]="'session_delete' | translate"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+      }
+    </li>
+  } @empty {
+    <li class="empty">{{ 'session_history_empty' | translate }}</li>
+  }
+</ol>
+
+@if (canEdit) {
+  <div class="add" [formGroup]="form">
+    <app-hijri-datepicker formControlName="date" [disablePast]="!editingId()" [placeholder]="'session_hijri_date' | translate"></app-hijri-datepicker>
+    <input type="time" formControlName="time" [attr.aria-label]="'time' | translate" />
+    <button type="button" class="submit" (click)="submit()" [disabled]="busy()">
+      @if (editingId()) {
+        {{ 'save' | translate }}
+      } @else {
+        <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ 'session_add' | translate }}
+      }
+    </button>
+    @if (editingId()) {
+      <button type="button" class="icon" (click)="cancelEdit()" [attr.aria-label]="'session_cancel_edit' | translate"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    }
+  </div>
+}

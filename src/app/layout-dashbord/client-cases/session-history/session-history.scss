@@ -1,0 +1,16 @@
+:host { display: flex; flex-direction: column; gap: 12px; }
+.sessions { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border: 1px solid #dde0e5; border-radius: 10px; }
+li.editing { border-color: #8a7033; }
+.when { flex: 1; min-width: 140px; font-size: 14px; }
+.when small, .upcoming, .empty { color: #6b7280; font-size: 12px; }
+.marks { display: flex; gap: 6px; }
+button { font: inherit; cursor: pointer; &:disabled { cursor: not-allowed; opacity: .55; } }
+.mark { padding: 4px 12px; border: 1px solid #dde0e5; border-radius: 20px; background: #fff; font-size: 12px; }
+.mark.attended.on { border-color: #1f6b45; background: #e6f4ec; color: #1f6b45; }
+.mark.missed.on { border-color: #c0392b; background: #fdf5f3; color: #c0392b; }
+.icon { padding: 4px 6px; border: 0; background: none; color: #6b7280; }
+.add { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.add app-hijri-datepicker { flex: 1; min-width: 170px; }
+.add input { height: 40px; padding: 0 10px; border: 1px solid #dde0e5; border-radius: 10px; font: inherit; }
+.submit { height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1f1f2d; color: #fff; }

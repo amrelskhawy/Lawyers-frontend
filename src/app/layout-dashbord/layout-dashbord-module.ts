@@ -38,6 +38,7 @@ import { ClientCases } from './client-cases/client-cases';
 import { FormCreateCase } from './client-cases/form-create-case/form-create-case';
 import { RemindersDialog } from './client-cases/reminders-dialog/reminders-dialog';
 import { RejectAssignmentDialog } from './client-cases/reject-assignment-dialog/reject-assignment-dialog';
+import { SessionHistory } from './client-cases/session-history/session-history';
 import { EditCase } from './client-cases/edit-case/edit-case';
 import { CaseReportTemplate } from './client-cases/case-report-template/case-report-template';
 import { CaseFile } from './client-cases/case-file/case-file';
@@ -115,6 +116,7 @@ import { FollowUpReport } from './follow-up-report/follow-up-report';
     RemindersDialog,
     RejectAssignmentDialog,
     EditCase,
+    SessionHistory,
     CaseReportTemplate,
     CaseFile,
     SessionReport,
