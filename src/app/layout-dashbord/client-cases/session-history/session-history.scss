@@ -12,5 +12,7 @@ button { font: inherit; cursor: pointer; &:disabled { cursor: not-allowed; opaci
 .icon { padding: 4px 6px; border: 0; background: none; color: #6b7280; }
 .add { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .add app-hijri-datepicker { flex: 1; min-width: 170px; }
-.add input { height: 40px; padding: 0 10px; border: 1px solid #dde0e5; border-radius: 10px; font: inherit; }
+.add input, .add select { height: 40px; padding: 0 10px; border: 1px solid #dde0e5; border-radius: 10px; font: inherit; }
 .submit { height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1f1f2d; color: #fff; }
+
+.attendance { display: flex; align-items: center; gap: 8px; font-size: 14px; }

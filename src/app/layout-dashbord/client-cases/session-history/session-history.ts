@@ -27,7 +27,7 @@ export class SessionHistory {
   busy = signal(false);
 
   constructor(fb: FormBuilder, private data: Data) {
-    this.form = fb.nonNullable.group({ date: ['', Validators.required], time: ['09:00', Validators.required] });
+    this.form = fb.nonNullable.group({ date: ['', Validators.required], time: ['09:00', Validators.required], attendance: ['PENDING' as SessionAttendance, Validators.required] });
   }
 
   isPast(s: ICaseSession): boolean {
@@ -37,12 +37,12 @@ export class SessionHistory {
   /** Adds a new date, or corrects the one being edited. */
   submit() {
     if (this.form.invalid) return this.form.markAllAsTouched();
-    const { date, time } = this.form.getRawValue();
+    const { date, time, attendance } = this.form.getRawValue();
     const body = { sessionHijriDate: pickerToCanonicalHijri(date), sessionTime: time };
     const id = this.editingId();
     this.send(
       id
-        ? this.data.patch<{ data: IDataCase }>(`cases/${this.caseId}/sessions/${id}`, body)
+        ? this.data.patch<{ data: IDataCase }>(`cases/${this.caseId}/sessions/${id}`, { ...body, attendance })
         : this.data.patch<{ data: IDataCase }>(`cases/${this.caseId}/session`, body),
       () => this.cancelEdit(),
     );
@@ -50,7 +50,7 @@ export class SessionHistory {
 
   edit(s: ICaseSession) {
     this.editingId.set(s.id);
-    this.form.setValue({ date: canonicalToPickerHijri(s.hijriDate), time: s.time });
+    this.form.setValue({ date: canonicalToPickerHijri(s.hijriDate), time: s.time, attendance: s.attendance });
   }
 
   cancelEdit() {

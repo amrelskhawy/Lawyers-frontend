@@ -1158,6 +1158,8 @@
   "reminder_status_cancelled": "Cancelled",
   "session_history": "Session dates",
   "session_add": "Add date",
+  "session_attendance": "Attendance",
+  "session_attendance_pending": "Not recorded yet",
   "session_attended": "Attended",
   "session_missed": "Missed",
   "session_upcoming": "Upcoming",

@@ -1158,6 +1158,8 @@
   "reminder_status_cancelled": "ملغي",
   "session_history": "مواعيد الجلسات",
   "session_add": "إضافة موعد",
+  "session_attendance": "حالة الحضور",
+  "session_attendance_pending": "لم تُحدد بعد",
   "session_attended": "حضر",
   "session_missed": "لم يحضر",
   "session_upcoming": "قادمة",

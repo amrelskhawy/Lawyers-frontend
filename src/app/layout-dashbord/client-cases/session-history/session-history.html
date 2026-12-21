@@ -24,6 +24,16 @@
   <div class="add" [formGroup]="form">
     <app-hijri-datepicker formControlName="date" [disablePast]="!editingId()" [placeholder]="'session_hijri_date' | translate"></app-hijri-datepicker>
     <input type="time" formControlName="time" [attr.aria-label]="'time' | translate" />
+    @if (editingId()) {
+      <label class="attendance">
+        {{ 'session_attendance' | translate }}
+        <select formControlName="attendance">
+          <option value="PENDING">{{ 'session_attendance_pending' | translate }}</option>
+          <option value="ATTENDED">{{ 'session_attended' | translate }}</option>
+          <option value="MISSED">{{ 'session_missed' | translate }}</option>
+        </select>
+      </label>
+    }
     <button type="button" class="submit" (click)="submit()" [disabled]="busy()">
       @if (editingId()) {
         {{ 'save' | translate }}
