@@ -492,11 +492,11 @@
                         [attr.aria-label]="'qr_code' | translate">
                         <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
                       </button>
-                      <button class="rd-action-btn rd-btn-wa" (click)="openSend(a, 'whatsapp')"
+                      <button *ngIf="canSendAttachment" class="rd-action-btn rd-btn-wa" (click)="openSend(a, 'whatsapp')"
                         [attr.aria-label]="'send_via_whatsapp' | translate">
                         <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                       </button>
-                      <button class="rd-action-btn rd-btn-mail" (click)="openSend(a, 'email')"
+                      <button *ngIf="canSendAttachment" class="rd-action-btn rd-btn-mail" (click)="openSend(a, 'email')"
                         [attr.aria-label]="'send_via_email' | translate">
                         <i class="fa-solid fa-envelope" aria-hidden="true"></i>
                       </button>
@@ -508,7 +508,7 @@
                   </div>
 
                   <!-- Inline send-message panel (WhatsApp or email) -->
-                  <div class="rd-send-panel" *ngIf="sendingId() === a.id">
+                  <div class="rd-send-panel" *ngIf="canSendAttachment && sendingId() === a.id">
                     <textarea rows="7" [ngModel]="sendMessage()" (ngModelChange)="sendMessage.set($event)"
                       [ngModelOptions]="{ standalone: true }"
                       placeholder="{{ 'whatsapp_message_placeholder' | translate }}"></textarea>

@@ -103,6 +103,10 @@ export class RemindersDialog {
     return ['ADMIN', 'MODERATOR'].includes(this.role);
   }
 
+  get canSendAttachment(): boolean {
+    return ['ADMIN', 'MODERATOR', 'CONSULTANT'].includes(this.role);
+  }
+
   get isCaseHandler(): boolean {
     return this.role === 'LAWYER' || this.role === 'CONSULTANT';
   }
@@ -441,6 +445,7 @@ export class RemindersDialog {
 
   /** Open the inline message input for sending an attachment on `channel`. */
   openSend(a: IAttachment, channel: SendChannel) {
+    if (!this.canSendAttachment) return;
     this.sendingId.set(a.id);
     this.sendChannel.set(channel);
     this.sendMessage.set(this.defaultSendMessage());
@@ -527,6 +532,7 @@ export class RemindersDialog {
 
   /** Send an uploaded attachment to the client (WhatsApp or email) with a message. */
   sendAttachment(a: IAttachment) {
+    if (!this.canSendAttachment) return;
     const caseId = this.caseItem()?.id;
     this.sendInFlight.set(true);
     this.data
