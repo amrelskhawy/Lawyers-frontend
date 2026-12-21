@@ -196,7 +196,7 @@ export class FollowUpReport implements OnInit {
     this.api.getFile(`follow-up-reports/${this.reportId()}/pdf`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: blob => {
         const url = URL.createObjectURL(blob); const link = document.createElement('a');
-        link.href = url; link.download = `follow-up-${this.reportId()}.pdf`; link.click();
+        link.href = url; link.download = `تقرير متابعة دورية.pdf`; link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000); this.exporting.set(false);
       }, error: () => { this.exporting.set(false); this.failed.set(true); },
     });

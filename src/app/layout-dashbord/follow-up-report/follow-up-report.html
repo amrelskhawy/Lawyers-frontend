@@ -23,7 +23,7 @@
         <div class="preview-toolbar"><h2>{{ 'live_preview' | translate }}</h2><div class="buttons"><button (click)="print()">{{ 'print' | translate }}</button><button (click)="download()" [disabled]="!reportId() || form.dirty || exporting()">PDF</button><button (click)="send('whatsapp')" [disabled]="!reportId() || form.dirty || sending()">{{ 'send_via_whatsapp' | translate }}</button><button (click)="send('email')" [disabled]="!reportId() || form.dirty || sending()">{{ 'send_via_email' | translate }}</button></div></div>
         <img class="print-cover" src="/assets/dashboard-v2/letterhead/case-cover.jpg" alt="" />
         <article class="document-preview" #reportPage>
-          <div class="letter-body"><p class="letter-meta">{{ caseData()?.customer?.fullName }} · {{ caseData()?.caseNumber }}</p><div class="document-content">{{ form.controls.content.value }}</div></div>
+          <h2 class="document-title">تقرير متابعة دورية</h2><div class="letter-body"><div class="document-content">{{ form.controls.content.value }}</div></div>
           @if (attachment(); as file) {
             @if (imageUrl()) {
               <div class="placed-image" [class.editable]="editable()" [style.left.%]="placement().attachmentX * 100" [style.top.%]="placement().attachmentY * 100" [style.width.%]="placement().attachmentWidth * 100" [style.height.%]="placement().attachmentHeight * 100"
