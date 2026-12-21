@@ -1,8 +1,8 @@
 import { Data } from './../../../core/Servies/data';
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, signal, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { joinPhone, splitPhone } from '../../../core/utils/phone';
 import { Country, COUNTRIES } from '../../../core/Models/countries.model';
-
 
 @Component({
   selector: 'app-form-customer',
@@ -10,14 +10,16 @@ import { Country, COUNTRIES } from '../../../core/Models/countries.model';
   templateUrl: './form-customer.html',
   styleUrl: './form-customer.scss',
 })
-export class FormCustomer {
+export class FormCustomer implements OnChanges {
   constructor(
     private FB: FormBuilder,
     private Data: Data,
-  ) {}
-
-  ngOnInit(): void {
+  ) {
     this.createForm();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['visible'] && this.visible) this.objdata = this.objData();
   }
 
   @Input() visible: boolean = false;
@@ -31,13 +33,13 @@ export class FormCustomer {
 
   @Input()
   set objdata(value: any) {
+    this.objData.set(value);
     if (!value) {
       this.Form().reset();
       this.selectedCountry = COUNTRIES[0];
       return;
     }
-    this.objData.set(value);
-    const detected = this.detectCountry(value.phone);
+    const detected = splitPhone(value.phone);
     this.selectedCountry = detected.country;
     this.Form().patchValue({
       fullName: value.fullName,
@@ -49,28 +51,15 @@ export class FormCustomer {
     });
   }
 
-  private detectCountry(phone: string): { country: Country; localNumber: string } {
-    if (!phone) return { country: COUNTRIES[0], localNumber: phone };
-    const sorted = [...COUNTRIES].sort((a, b) => b.code.length - a.code.length);
-    for (const c of sorted) {
-      if (phone.startsWith(c.code)) {
-        return { country: c, localNumber: phone.slice(c.code.length) };
-      }
-    }
-    return { country: COUNTRIES[0], localNumber: phone };
-  }
-
   onClose() {
     this.visible = false;
     this.Form().reset();
-    this.objData.set(null);
     this.selectedCountry = COUNTRIES[0];
     this.visibleChange.emit(false);
   }
 
   closeDialog() {
     this.visible = false;
-    this.objData.set(null);
     this.Form().reset();
     this.selectedCountry = COUNTRIES[0];
   }
@@ -94,7 +83,7 @@ export class FormCustomer {
       return;
     }
     const formValue = { ...this.Form().value };
-    formValue.phone = this.selectedCountry.code + formValue.phone;
+    formValue.phone = joinPhone(formValue.phone, this.selectedCountry);
     // Optional fields left blank: omit on create, clear (null) on edit.
     const editing = !!this.objData()?.id;
     for (const key of ['email', 'location', 'nationalId', 'nationality']) {
