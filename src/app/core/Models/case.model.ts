@@ -46,6 +46,16 @@ export interface ICaseBalanceNotification {
   error?: string;
 }
 
+export type SessionAttendance = 'PENDING' | 'ATTENDED' | 'MISSED';
+
+export interface ICaseSession {
+  id: string;
+  hijriDate: string;
+  time: string;
+  date: string;
+  attendance: SessionAttendance;
+}
+
 export interface IDataCase {
   id: string;
   customerId: string;
@@ -95,6 +105,8 @@ export interface IDataCase {
   sessionHijriDate: string | null;
   sessionTime: string | null;
   sessionDate: string | null;
+  /** Every session date the case has had, oldest first. */
+  sessions?: ICaseSession[];
   /** Session reports of this case (non-deleted); used for the calendar's report state. */
   sessionReports?: { id: string; sessionDate: string | null; sentToClientAt: string | null }[];
   // Court (المحكمة) + case number (رقم القضية), edited from the reminders dialog.
