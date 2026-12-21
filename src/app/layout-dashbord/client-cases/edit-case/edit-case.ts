@@ -342,7 +342,7 @@ export class EditCase implements OnInit, OnDestroy {
     this.saveStatus.set('saving');
     const raw = this.Form.getRawValue();
     this.saveCaseData(raw).pipe(
-      switchMap((c) => this.saveSessionDate(c, raw.sessionHijriDate)),
+      switchMap((c) => (this.isNew() ? this.saveSessionDate(c, raw.sessionHijriDate) : of(c))),
       switchMap((c) => this.applyPickedAssignments(c)),
     ).subscribe({
       next: (c) => (this.isNew() ? navigateDashboard(this.router, ['/dashboard/content/client-cases', c.id]) : this.onSaved(c)),
@@ -369,19 +369,25 @@ export class EditCase implements OnInit, OnDestroy {
     this.formTick.update((n) => n + 1);
   }
 
+  /** Session changes save at once; only mirror the current date into the preview. */
+  onSessionsChanged(c: IDataCase) {
+    this.loadedCase.set(c);
+    this.Form.patchValue({ sessionHijriDate: this.resolveSessionHijriDate(c) }, { emitEvent: false });
+    this.formTick.update((n) => n + 1);
+  }
+
   private patchCase(id: string, payload: object): Observable<IDataCase> {
     return this.data.patch<{ data: IDataCase }>(`cases/${id}`, payload).pipe(map((res) => res.data));
   }
 
-  /** Backend still needs a time — keep the stored one or default to 09:00. */
+  /** The first date of a new case; later ones are added from the session history. */
   private saveSessionDate(c: IDataCase, picker: string | null): Observable<IDataCase> {
     const value = (picker ?? '').trim();
-    const stored = this.isNew() ? '' : this.resolveSessionHijriDate(this.loadedCase()!).trim();
-    if (!this.canEditNotes || !value || value === stored) return of(c);
+    if (!this.canEditNotes || !value) return of(c);
     return this.data
       .patch<{ data: IDataCase }>(`cases/${c.id}/session`, {
         sessionHijriDate: pickerToCanonicalHijri(value),
-        sessionTime: c.sessionTime ?? '09:00',
+        sessionTime: '09:00',
       })
       .pipe(map((res) => res.data));
   }

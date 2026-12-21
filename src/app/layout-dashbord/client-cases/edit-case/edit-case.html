@@ -191,6 +191,7 @@
                   <ng-template #dropdownicon><app-dash-icon name="arrow-down-01" [size]="18" /></ng-template>
                 </p-select>
               </div>
+              @if (isNew()) {
               <div class="field">
                 <span class="label">تاريخ الاجتماع (هجري)</span>
                 <div class="hijri-control">
@@ -198,7 +199,14 @@
                   <app-dash-icon name="calendar-01" [size]="18" />
                 </div>
               </div>
+              }
             </div>
+            @if (!isNew()) {
+              <div class="field">
+                <span class="label">{{ 'session_history' | translate }}</span>
+                <app-session-history [caseId]="caseId()" [sessions]="loadedCase()?.sessions ?? []" [canEdit]="canEditNotes" (changed)="onSessionsChanged($event)" />
+              </div>
+            }
             <div class="field">
               <span class="label">ملاحظات حرة</span>
               <textarea class="control notes" formControlName="freeNotes" rows="1" placeholder="اكتب ملاحظات الاجتماع هنا…"></textarea>

@@ -94,7 +94,6 @@ export class RemindersDialog {
   memoSent = signal<boolean>(false);
   memoError = signal<string>('');
   form: FormGroup;
-  sessionForm: FormGroup;
 
   get currentUser(): { id: string; role: string } | null {
     const raw = sessionStorage.getItem('user');
@@ -149,14 +148,6 @@ export class RemindersDialog {
 
     });
 
-    // Separate form for editing the case's next-session (Hijri) date inline.
-    // `date` holds the picker's "DD / MM / YYYY" Hijri string; saving it
-    // (re)schedules the 3 session reminders on the backend.
-    this.sessionForm = this.fb.group({
-      date: ['', Validators.required],
-      time: ['', [Validators.required, Validators.pattern(/^\d{1,2}:\d{2}$/)]],
-    });
-
     this.form.get('repeat')!.valueChanges.subscribe((on: boolean) => {
       const ctrl = this.form.get('repeatEveryHours')!;
       if (on) {
@@ -184,7 +175,6 @@ export class RemindersDialog {
     this.courtName.set(value?.courtName ?? '');
     this.caseNumber.set(value?.caseNumber ?? '');
     this.courtInfoSaved.set(false);
-    this.prefillSessionForm(value);
     // Initialise memo section from the case's persisted state.
     this.needsMemo.set(value?.needsMemo ?? false);
     this.memoDeadline.set(
@@ -219,40 +209,15 @@ export class RemindersDialog {
     }
   }
 
-  private prefillSessionForm(c: IDataCase | null) {
-    this.sessionForm.reset({
-      date: canonicalToPickerHijri(c?.sessionHijriDate),
-      time: c?.sessionTime ?? '',
-    });
-  }
-
   get hasSessionDate(): boolean {
     return !!this.caseItem()?.sessionDate;
   }
 
-  /** Persist the next-session (Hijri) date to the case via the dedicated
-   *  endpoint — this also (re)schedules the 3 session reminders. Reflect the
-   *  result locally so reminder validation uses it immediately. */
-  saveSessionDate() {
-    if (this.sessionForm.invalid) {
-      this.sessionForm.markAllAsTouched();
-      return;
-    }
-    const caseId = this.caseItem()?.id;
-    if (!caseId) return;
-
-    const { date, time } = this.sessionForm.value;
-    this.data
-      .patch<{ data: IDataCase }>(`cases/${caseId}/session`, {
-        sessionHijriDate: pickerToCanonicalHijri(date),
-        sessionTime: time,
-      })
-      .subscribe((res) => {
-        this.caseItem.set(res.data);
-        this.prefillSessionForm(res.data);
-        this.sessionSaved.set(true);
-        this.loadReminders(caseId);
-      });
+  onSessionsChanged(c: IDataCase) {
+    this.caseItem.set(c);
+    this.sessionSaved.set(true);
+    this.loadReminders(c.id);
+    this.caseUpdated.emit(c);
   }
 
   /** Lawyer reports the court has not assigned a next-session date yet —
@@ -264,26 +229,6 @@ export class RemindersDialog {
     this.data
       .post<{ data: IDataCase }>(`cases/${caseId}/session/none`, {})
       .subscribe(() => this.noSessionDateReported.set(true));
-  }
-
-  /** Remove the next-session date/time (e.g. entered by mistake). Clears both
-   *  fields via the same endpoint with `null`s — the backend also cancels the
-   *  auto-scheduled session reminders. */
-  clearSessionDate() {
-    const caseId = this.caseItem()?.id;
-    if (!caseId || !this.hasSessionDate) return;
-
-    this.data
-      .patch<{ data: IDataCase }>(`cases/${caseId}/session`, {
-        sessionHijriDate: null,
-        sessionTime: null,
-      })
-      .subscribe((res) => {
-        this.caseItem.set(res.data);
-        this.prefillSessionForm(res.data);
-        this.sessionSaved.set(false);
-        this.loadReminders(caseId);
-      });
   }
 
   /** True once the case has both a court and a case number persisted — the
