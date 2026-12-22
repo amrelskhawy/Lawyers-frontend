@@ -10,7 +10,7 @@ import {
   effect,
   signal,
 } from '@angular/core';
-import { CaseType } from '../../../core/Models/case.model';
+import { CaseType, caseTypeLabel } from '../../../core/Models/case.model';
 
 export interface CaseReportData {
   customerEmail?: string | null;
@@ -89,6 +89,12 @@ export class CaseReportTemplate implements AfterViewInit, OnDestroy {
   }
 
   formattedSessionDate = computed(() => (this.data().sessionHijriDate ?? '').trim());
+
+  caseTypeDescription = computed(() => {
+    const value = this.data();
+    if (value.caseType === 'OTHER') return (value.otherCaseType ?? '').trim();
+    return value.caseType ? caseTypeLabel({ caseType: value.caseType, otherCaseType: null }) : '';
+  });
 
   isChecked(caseType: CaseType): boolean {
     return this.data().caseType === caseType;
