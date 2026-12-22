@@ -17,6 +17,11 @@
 
   <!-- ============ PAGE 2 — fees overlays + optional free body ============ -->
   <div class="lfc-page page-2">
+    <div class="fees-heading">البند الثاني – الأتعاب وطريقة السداد</div>
+    <div class="fees-total-label">إجمالي الأتعاب</div>
+    <div class="fees-first-label">الدفعة الأولى</div>
+    <div class="fees-second-label">الدفعة الثانية</div>
+
     <div class="ov f-total-fees" dir="ltr">{{ amount(data().totalFees) }}</div>
     <div class="ov f-first-installment" dir="ltr">{{ amount(data().firstInstallment) }}</div>
     <div class="ov f-first-installment-note">{{ data().firstInstallmentNote || '' }}</div>

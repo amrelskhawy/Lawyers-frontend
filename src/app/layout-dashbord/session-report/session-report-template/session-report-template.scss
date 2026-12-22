@@ -4,7 +4,7 @@
    (% of container inline-size) to stay proportional at every zoom level. */
 
 .sr-shell {
-  font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
   direction: rtl;
   color: #000;
   display: flex;
@@ -15,8 +15,8 @@
   position: relative;
   width: 100%;
   max-width: 794px;
-  aspect-ratio: 1200 / 1600;
-  background: url('/assets/Img/session-report-bg.png') center / 100% 100% no-repeat #fff;
+  aspect-ratio: 210 / 297;
+  background: url('/assets/dashboard-v2/letterhead/session-report.jpg') center / 100% 100% no-repeat #fff;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
   border-radius: 4px;
   overflow: hidden;
@@ -26,7 +26,7 @@
 .ov {
   position: absolute;
   color: #000000;
-  font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
   font-weight: 700;
   line-height: 1.2;
   display: flex;
@@ -205,3 +205,33 @@
     height: calc(1.667cqw * 1.7);
   }
 }
+/* V2 A4 artwork coordinates, shared with PDF output. */
+.f-report-number { top: 17.8%; left: 65.2%; width: 12.5%; height: 2%; color: #18133d; }
+.f-gregorian-date { top: 17.8%; left: 6.3%; width: 16%; height: 2%; color: #18133d; }
+.f-client-name { top: 33%; left: 67.8%; width: 20%; height: 2.5%; color: #18133d; }
+.f-agent-name { top: 33%; left: 38.7%; width: 20%; height: 2.5%; color: #18133d; }
+.f-circle { top: 33%; left: 10.2%; width: 20%; height: 2.5%; color: #18133d; }
+.f-specialist-place { top: 42%; left: 67.8%; width: 20%; height: 2.5%; color: #18133d; }
+.f-case-info { top: 42%; left: 38.7%; width: 20%; height: 2.5%; color: #18133d; }
+.f-case-num { top: 42%; left: 10.2%; width: 20%; height: 2.5%; color: #18133d; }
+.f-customer-name { top: 46.2%; left: 47%; width: 33.5%; height: 2.5%; color: #18133d; }
+.f-higri-date { top: 55.4%; left: 39.6%; width: 16.2%; height: 2.5%; color: #18133d; }
+.f-time { top: 55.4%; left: 10%; width: 10%; height: 2.5%; color: #18133d; }
+.f-circle-info { top: 60%; left: 55.5%; width: 22%; height: 2.5%; color: #18133d; }
+.f-circle-place { top: 60%; left: 26%; width: 20%; height: 2.5%; color: #18133d; }
+.f-details { top: 63%; left: 10%; width: 80%; height: 14.5%; color: #18133d; }
+.f-requirements { top: 80.5%; left: 10%; width: 80%; height: 7%; color: #18133d; }
+.f-details, .f-requirements { line-height: 4.05cqw; padding: 0; }
+
+/* Match each IBM text baseline to the artwork's dotted rule. */
+.sr-page .ov { display: block; font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 1.6cqw; font-weight: 500; line-height: 2.4cqw; white-space: nowrap; }
+.sr-page .f-client-name, .sr-page .f-agent-name, .sr-page .f-circle { top: 34.22%; }
+.sr-page .f-specialist-place, .sr-page .f-case-info, .sr-page .f-case-num { top: 43.25%; }
+.sr-page .f-customer-name { top: 46.79%; }
+.sr-page .f-higri-date, .sr-page .f-time { top: 55.94%; }
+.sr-page .f-circle-info, .sr-page .f-circle-place { top: 60.33%; }
+.sr-page .f-report-number, .sr-page .f-gregorian-date { top: 17.95%; }
+.sr-page .f-details, .sr-page .f-requirements { font-size: 1.7cqw; font-weight: 400; line-height: 4.035cqw; white-space: pre-wrap; text-align: right; padding: 0 .3%; }
+.sr-page .f-details { top: 63.43%; }
+.sr-page .f-requirements { top: 81.26%; height: 6%; }
+.sr-page .f-requirements::before { display: none; }

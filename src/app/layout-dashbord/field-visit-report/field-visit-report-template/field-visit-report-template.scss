@@ -1,5 +1,5 @@
 .fv-shell {
-  font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
   direction: rtl;
   color: #000000;
   display: flex;
@@ -10,8 +10,8 @@
   position: relative;
   width: 100%;
   max-width: 794px;
-  aspect-ratio: 1200 / 1600;
-  background: url('/assets/Img/field-visit-bg.png') center/100% 100% no-repeat #fff;
+  aspect-ratio: 210 / 297;
+  background: url('/assets/dashboard-v2/letterhead/field-visit.jpg') center/100% 100% no-repeat #fff;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
   border-radius: 4px;
   overflow: hidden;
@@ -21,7 +21,7 @@
 .ov {
   position: absolute;
   color: #000000;
-  font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
   font-weight: 700;
   line-height: 1.2;
   display: flex;
@@ -107,3 +107,18 @@
      Must be container-relative so the text sits on the rules at any render size. */
   line-height: 4.83cqw;
 }
+/* V2 A4 artwork coordinates, shared with PDF output. */
+.f-review-lawyer { top: 31.8%; left: 67.7%; width: 20.2%; height: 2.5%; color: #18133d; }
+.f-review-place { top: 31.8%; left: 38.2%; width: 20.2%; height: 2.5%; color: #18133d; }
+.f-agency-number { top: 31.8%; left: 9.5%; width: 20.2%; height: 2.5%; color: #18133d; }
+.f-client-name { top: 40.8%; left: 67.7%; width: 20.2%; height: 2.5%; color: #18133d; }
+.f-case-number { top: 40.8%; left: 38.2%; width: 20.2%; height: 2.5%; color: #18133d; }
+.f-review-date { top: 40.8%; left: 9.5%; width: 20.2%; height: 2.5%; color: #18133d; }
+.f-report-summary { top: 53.2%; left: 6%; width: 88%; height: 35%; color: #18133d; }
+.f-report-summary { line-height: 5.1cqw; padding: 0; }
+
+.fv-page .ov { display: block; font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 1.7cqw; font-weight: 500; line-height: 2.55cqw; }
+.fv-page .f-review-lawyer, .fv-page .f-review-place, .fv-page .f-agency-number { top: 32.95%; }
+.fv-page .f-client-name, .fv-page .f-case-number, .fv-page .f-review-date { top: 41.95%; }
+.fv-page .f-report-summary { top: 53.74%; font-size: 1.85cqw; font-weight: 400; line-height: 5.12cqw; }
+.fv-page .f-report-summary::first-line { line-height: 3.88cqw; }
