@@ -10,12 +10,12 @@
     <section class="preview-card">
       <div class="preview-bar">
         <div class="file-info">
-          <b>{{ original()?.name ?? 'لا يوجد مستند مرفوع' }}</b>
+          <b>{{ doc()?.signedName ?? original()?.name ?? 'لا يوجد مستند مرفوع' }}</b>
           <small>{{ original()?.meta ?? 'PDF أو صورة' }}</small>
         </div>
         @if (doc()) {
           <span class="pages-info">صفحة {{ pages().length ? 1 : 0 }} من {{ pages().length }}</span>
-          <button type="button" class="btn-outline" (click)="download('original')"><app-dash-icon name="download-03" [size]="18" /> {{ fileType() }}</button>
+          <button type="button" class="btn-outline" [disabled]="busy()" (click)="downloadCurrent()"><app-dash-icon name="download-03" [size]="18" /> {{ fileType() }}</button>
         }
       </div>
       <div class="preview-pane">

@@ -78,8 +78,9 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
   readonly signError = signal<string>('');
   private activeAspect = 1;
   private nextSignatureId = 1;
-  /** Original PDF bytes, kept for stamping when the document is saved as signed. */
+  /** Bytes of the displayed version, so later stamps retain earlier saved ones. */
   private originalBytes: Uint8Array | null = null;
+  private previewVersion: Version = 'original';
   private dragCleanup: (() => void) | null = null;
   /** One object URL per signature image, so the browser decodes each image once, not once per page. */
   private readonly displayUrls = new Map<string, string>();
@@ -88,8 +89,8 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
   private readonly draft = signal<File | null>(null);
 
   readonly isNew = computed(() => !this.doc());
-  /** A document can be sent only once it has a client. */
-  readonly canSend = computed(() => !!this.doc()?.customer);
+  /** Local downloads need a saved document; delivery also needs a client. */
+  readonly canSend = computed(() => !!this.doc() && (this.channel() === 'DOWNLOAD' || !!this.doc()?.customer));
   readonly status = computed(() => (this.doc() ? signingStatus(this.doc()!) : null));
   readonly sendCopy = computed(() => SEND_COPY[this.channel()]);
   readonly fileType = computed(() => fileTypeLabel(this.doc()?.originalName ?? ''));
@@ -137,7 +138,7 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
     if (!file) return;
     const doc = this.doc();
     if (doc) {
-      this.sendFile(`signing-documents/${doc.id}/original`, file, 'put').then((updated) => updated && this.previewStored(updated));
+      this.sendFile(`signing-documents/${doc.id}/original`, file, 'put').then((updated) => updated && this.previewStored(updated, 'original'));
     } else {
       this.draft.set(file);
       this.preview(file, file.type);
@@ -187,7 +188,12 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
     const file = this.signedFile();
     const doc = this.doc();
     if (!file || !doc) return;
-    this.sendFile(`signing-documents/${doc.id}/signed`, file, 'post').then((updated) => updated && this.signedDialog.set(false));
+    this.sendFile(`signing-documents/${doc.id}/signed`, file, 'post').then((updated) => {
+      if (updated) {
+        this.signedDialog.set(false);
+        this.previewStored(updated);
+      }
+    });
   }
 
   // ── Signatures: saved list, placement, drag and resize ───────────────────
@@ -342,12 +348,17 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
       return;
     }
     const saved = await this.sendFile(`signing-documents/${doc.id}/signed`, file, 'post');
-    if (!saved) this.signError.set('تعذّر حفظ النسخة الموقّعة');
+    if (!saved) {
+      this.signError.set('تعذّر حفظ النسخة الموقّعة');
+    } else {
+      this.previewStored(saved);
+    }
   }
 
   private async buildSignedFile(doc: ISigningDocument): Promise<File> {
     const base = doc.originalName.replace(/\.[^.]+$/, '') || 'document';
-    if (doc.originalMime === 'application/pdf') {
+    const mime = this.previewVersion === 'signed' ? doc.signedMime : doc.originalMime;
+    if (mime === 'application/pdf') {
       const stamped = await stampPdf(await this.originalPdfBytes(doc), this.placed());
       return new File([stamped as BlobPart], this.outputName(`${base}-signed.pdf`), { type: 'application/pdf' });
     }
@@ -357,7 +368,7 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
 
   private async originalPdfBytes(doc: ISigningDocument): Promise<Uint8Array> {
     if (this.originalBytes) return this.originalBytes;
-    const blob = await firstValueFrom(this.data.getFile(this.fileUrl(doc.id, 'original')));
+    const blob = await firstValueFrom(this.data.getFile(this.fileUrl(doc.id, this.previewVersion)));
     return new Uint8Array(await blob.arrayBuffer());
   }
 
@@ -383,6 +394,15 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
     const requested = this.fileName().replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim();
     const extension = defaultName.match(/\.[^.]+$/)?.[0] ?? '';
     return requested ? requested.replace(/\.[^.]+$/, '') + extension : defaultName;
+  }
+
+  async downloadCurrent(): Promise<void> {
+    if (this.busy()) return;
+    if (this.placed().length) {
+      await this.saveSignedCopy();
+      if (this.signError()) return;
+    }
+    await this.download(this.doc()?.signedName ? 'signed' : 'original');
   }
 
   async download(version: Version): Promise<void> {
@@ -422,10 +442,14 @@ export class SigningDocumentEditor implements OnInit, OnDestroy {
     }
   }
 
-  private previewStored(doc: ISigningDocument): void {
+  private previewStored(doc: ISigningDocument, version: Version = doc.signedName ? 'signed' : 'original'): void {
+    this.previewVersion = version;
+    this.placed.set([]);
+    this.selectedId.set(null);
+    this.originalBytes = null;
     this.previewState.set('loading');
-    this.data.getFile(this.fileUrl(doc.id, 'original')).subscribe({
-      next: (blob) => this.preview(blob, doc.originalMime),
+    this.data.getFile(this.fileUrl(doc.id, version)).subscribe({
+      next: (blob) => this.preview(blob, (version === 'signed' ? doc.signedMime : doc.originalMime) ?? doc.originalMime),
       error: () => this.previewState.set('failed'),
     });
   }
