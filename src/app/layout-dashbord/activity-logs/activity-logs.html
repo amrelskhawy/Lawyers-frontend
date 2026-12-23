@@ -2,7 +2,7 @@
 <div class="activity-page">
   <header class="page-head">
     <p class="date">{{ todayLabel }}</p>
-    <div class="page-heading-with-back"><app-history-back /><h1>{{ 'activity_logs' | translate }}</h1></div>
+    <div class="page-heading-with-back"><app-history-back /><h1>{{ 'activity_logs' | translate }}</h1><span class="head-count">{{ count(total()) }} نشاطًا</span></div>
     <p class="subtitle">{{ 'dashboard_v2_case_task_and_team_updates_in_one_place' | translate }}</p>
   </header>
 
@@ -24,6 +24,7 @@
       <input #q type="search" placeholder="ابحث باسم شخص أو قضية أو مهمة" aria-label="ابحث باسم شخص أو قضية أو مهمة"
         [value]="search()" (keyup.enter)="onSearch(q.value)" (search)="onSearch(q.value)" />
     </label>
+    <app-filter-sheet (cleared)="resetFilters()">
     <label class="filter-pill">
       <app-dash-icon class="lead" name="user-group" [size]="14" />
       <select [value]="userId()" (change)="setFilter('userId', $any($event.target).value)"  [attr.aria-label]="'activity_user' | translate">
@@ -47,6 +48,7 @@
       </select>
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="14" />
     </label>
+    </app-filter-sheet>
   </div>
 
   <section class="timeline-card" aria-labelledby="timeline-title">
@@ -91,6 +93,7 @@
                 }
               </div>
               <p class="description">{{ description(log) }}</p>
+              <time class="card-time" [attr.datetime]="log.createdAt">{{ time(log.createdAt) }}</time>
               <div class="actor-row">
                 <div class="actor">
                   <span class="avatar" aria-hidden="true">{{ initials(log.user.name) }}</span>

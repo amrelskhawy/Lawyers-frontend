@@ -59,23 +59,36 @@ td:has(.campaign) { height: 50px; line-height: 1; }
 .per-page select { width: 100%; height: 100%; appearance: none; box-sizing: border-box; padding: 0 12px 0 32px; border: 1px solid #e7e3db; border-radius: 9px; background: #fff; font: 600 12px/22px $font; color: #1f1f2d; cursor: pointer; }
 .per-page app-dash-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 
+.phone-only { display: none; }
+
+/* Phone: design "سجل رسائل الحملات" mobile. */
 @media (max-width: 767px) {
-  .page-head { flex-direction: column; align-items: stretch; } .title-row h1 { font-size: 22px; line-height: 32px; }
-  .search-field { width: 100%; } .pager { height: auto; padding: 12px; flex-wrap: wrap; gap: 8px; }
+  .page-head { min-height: 0; } .title-row h1 { font-size: 22px; line-height: 32px; } .count { display: none; }
+  .page-head > .btn-primary { display: none; }
+  app-dashboard-metrics.phone-only { display: block; }
+  :host ::ng-deep app-dashboard-metrics .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .filters-card { min-height: 0; padding: 0; gap: 12px; background: transparent; }
+  .search-field { flex: 1; min-width: 0; width: auto; height: 48px; background: #fff; border-color: #dde0e5; }
+  .filter-pill { width: 100%; }
+  .section-row.phone-only { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+  .section-row h2 { margin: 0; font: 700 18px/27px $font; }
+  .pager { height: auto; padding: 12px; flex-wrap: wrap; gap: 8px; }
 }
 
-/* Phone: rows become cards (design "سجل رسائل الحملات" mobile). */
+/* Rows become cards (the table is hidden below 600px). */
 .delivery-cards { display: none; flex-direction: column; gap: 14px; }
-.delivery-card { border: 1px solid #dde0e5; border-radius: 18px; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.delivery-card header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.delivery-card .recipient { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.delivery-card .recipient b { font-size: 15px; overflow-wrap: anywhere; }
-.delivery-card dl { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.delivery-card { border: 1px solid #dde0e5; border-radius: 18px; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.delivery-card header { display: flex; align-items: center; gap: 12px; }
+.delivery-card .avatar { flex-shrink: 0; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: #f4f4f7; color: #3766a2; }
+.delivery-card .recipient { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.delivery-card .recipient b { font-size: 16px; overflow-wrap: anywhere; }
+.delivery-card dl { margin: 0; display: flex; flex-direction: column; gap: 12px; }
 .delivery-card dl > div { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
-.delivery-card dt { color: #6b7280; flex-shrink: 0; }
+.delivery-card dt { display: inline-flex; align-items: center; gap: 8px; color: #6b7280; flex-shrink: 0; }
 .delivery-card dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: end; }
-.delivery-error { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fdecea; color: #a23b2c; font-size: 12px; overflow-wrap: anywhere; }
-.delivery-card .date { font-size: 11px; }
+.delivery-error { margin: 0; display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #a23b2c; font-size: 12px; overflow-wrap: anywhere; }
+.delivery-card .date { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid #f4f4f7; font-size: 11px; }
+.delivery-card .date > span { display: inline-flex; align-items: center; gap: 8px; }
 @media (max-width: 600px) {
   .table-card { display: none; }
   .delivery-cards { display: flex; }

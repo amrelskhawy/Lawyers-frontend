@@ -12,11 +12,14 @@
     <button type="button" class="btn-primary" (click)="broadcastVisible.set(true)">{{ 'dashboard_v2_send_message' | translate }}<app-dash-icon name="message-multiple-01" [size]="24" /></button>
   </header>
 
+  <app-dashboard-metrics class="phone-only" asset="task" [cards]="metrics()" />
+
   <div class="filters-card">
     <label class="search-field">
       <app-dash-icon name="search-01" [size]="20" />
       <input type="search" [(ngModel)]="search" (keyup.enter)="load(true)" (search)="load(true)" placeholder="ابحث …" aria-label="ابحث باسم الحملة أو المستلم أو رقم الهاتف أو معرّف الرسالة" title="ابحث باسم الحملة أو المستلم أو رقم الهاتف أو معرّف الرسالة" />
     </label>
+    <app-filter-sheet (cleared)="resetFilters()">
     <label class="filter-pill">
       <select [(ngModel)]="audience" (change)="load(true)" aria-label="نوع المستلم">
         <option value="">{{ 'dashboard_v2_all_recipients' | translate }}</option>
@@ -34,6 +37,11 @@
       </select>
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
     </label>
+    </app-filter-sheet>
+    <div class="section-row phone-only">
+      <h2>سجل الرسائل</h2>
+      <button type="button" class="btn-primary" (click)="broadcastVisible.set(true)">{{ 'dashboard_v2_send_message' | translate }}<app-dash-icon name="message-multiple-01" [size]="24" /></button>
+    </div>
   </div>
 
   @if (error()) {<p class="error" role="alert">{{ error() }}</p>}
@@ -68,16 +76,18 @@
     @for (row of rows(); track row.id) {
       <article class="delivery-card">
         <header>
-          <span class="status" [class.failed]="row.status === 'FAILED'" [class.pending]="row.status === 'PENDING'" [class.read]="row.status === 'SUBMITTED' && row.providerStatus === 'read'">{{ statusLabel(row) }}</span>
+          <span class="avatar" aria-hidden="true"><app-dash-icon name="user-add-01" [size]="24" /></span>
           <span class="recipient"><b>{{ row.recipientName }}</b><small class="muted">{{ row.broadcast.audience === 'USER' ? 'مستخدم' : 'عميل' }}</small></span>
+          <span class="status" [class.failed]="row.status === 'FAILED'" [class.pending]="row.status === 'PENDING'" [class.read]="row.status === 'SUBMITTED' && row.providerStatus === 'read'">{{ statusLabel(row) }}</span>
         </header>
         <dl>
-          <div><dt>{{ 'dashboard_v2_mobile' | translate }}</dt><dd dir="ltr">{{ row.phone }}</dd></div>
-          <div><dt>{{ 'dashboard_v2_campaign' | translate }}</dt><dd>{{ row.broadcast.label }}</dd></div>
-          <div><dt>{{ 'dashboard_v2_message_id' | translate }}</dt><dd dir="ltr">{{ row.messageId || '—' }}</dd></div>
+          <div><dt><app-dash-icon name="whatsapp" [size]="16" />{{ 'dashboard_v2_mobile' | translate }}</dt><dd dir="ltr">{{ row.phone }}</dd></div>
+          <div><dt><app-dash-icon name="megaphone-01" [size]="16" />{{ 'dashboard_v2_campaign' | translate }}</dt><dd>{{ row.broadcast.label }}</dd></div>
+          <div><dt><app-dash-icon name="bubble-chat" [size]="16" />{{ 'dashboard_v2_message_id' | translate }}</dt><dd dir="ltr">{{ row.messageId || '—' }}</dd></div>
+          <div><dt><app-dash-icon name="share-08" [size]="16" />معرّف الحملة</dt><dd dir="ltr">{{ shortId(row.broadcast.id) }}</dd></div>
         </dl>
-        @if (row.failureReason) {<p class="delivery-error">{{ row.failureReason }}</p>}
-        <footer class="muted date">{{ row.createdAt | date:'dd/MM/yyyy' }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</footer>
+        @if (row.failureReason) {<p class="delivery-error"><span>{{ 'dashboard_v2_failure_reason' | translate }}</span>{{ row.failureReason }}</p>}
+        <footer class="muted date"><span><app-dash-icon name="calendar-01" [size]="16" />تاريخ الإرسال</span><span>{{ row.createdAt | date:'dd/MM/yyyy' }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</span></footer>
       </article>
     } @empty {
       <p class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا توجد رسائل مسجلة' }}</p>
@@ -102,4 +112,4 @@
   }
 </div>
 
-<app-broadcast-dialog [audience]="audience === 'USER' ? 'users' : 'customers'" [visible]="broadcastVisible()" (visibleChange)="broadcastVisible.set($event)" (sent)="load(true)"></app-broadcast-dialog>
+<app-broadcast-dialog [audience]="audience === 'USER' ? 'users' : 'customers'" [visible]="broadcastVisible()" (visibleChange)="broadcastVisible.set($event)" (sent)="onSent()"></app-broadcast-dialog>

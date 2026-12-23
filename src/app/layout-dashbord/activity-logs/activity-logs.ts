@@ -190,6 +190,12 @@ export class ActivityLogs implements OnInit {
 
   setTab(tab: TypeTab) { if (tab !== this.tab()) { this.tab.set(tab); this.load(true); } }
   setFilter(which: 'action' | 'period' | 'userId', value: string) { this[which].set(value); this.load(true); }
+  resetFilters() {
+    this.action.set('');
+    this.period.set('');
+    this.userId.set('');
+    this.load(true);
+  }
   onSearch(value: string) { this.search.set(value); this.load(true); }
   goTo(page: number) { if (page >= 1 && page <= this.pageCount()) { this.page.set(page); this.load(); } }
   changeLimit(limit: number) { this.limit.set(limit); this.load(true); }

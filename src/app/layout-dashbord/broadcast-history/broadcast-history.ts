@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Data } from '../../core/Servies/data';
 
@@ -29,6 +29,13 @@ export class BroadcastHistory implements OnInit {
   total = signal(0);
   loading = signal(false);
   error = signal('');
+  /** Phone totals — Figma mobile campaign history. */
+  private readonly totals = signal<{ all: number | null; failed: number | null; sent: number | null }>({ all: null, failed: null, sent: null });
+  readonly metrics = computed(() => [
+    { label: 'إجمالي الرسائل', value: this.totals().all },
+    { label: 'فشل الإرسال', value: this.totals().failed },
+    { label: 'تم الإرسال', value: this.totals().sent },
+  ]);
   page = 1;
   limit = 10;
   readonly broadcastVisible = signal(false);
@@ -42,6 +49,27 @@ export class BroadcastHistory implements OnInit {
   ngOnInit() {
     this.audience = this.route.snapshot.queryParamMap.get('audience') ?? '';
     this.load();
+    this.loadTotals();
+  }
+
+  private loadTotals() {
+    const count = (key: 'all' | 'failed' | 'sent', status?: Delivery['status']) =>
+      this.data.get<{ meta: { total: number } }>('broadcasts/deliveries', { page: 1, limit: 1, status })
+        .subscribe({ next: (response) => this.totals.update((totals) => ({ ...totals, [key]: response.meta?.total ?? 0 })) });
+    count('all');
+    count('failed', 'FAILED');
+    count('sent', 'SUBMITTED');
+  }
+
+  resetFilters() {
+    this.audience = '';
+    this.status = '';
+    this.load(true);
+  }
+
+  onSent() {
+    this.load(true);
+    this.loadTotals();
   }
 
   load(reset = false) {
