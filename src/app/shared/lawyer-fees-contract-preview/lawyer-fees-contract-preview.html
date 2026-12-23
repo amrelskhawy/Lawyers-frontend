@@ -1,3 +1,13 @@
+@if (savedReport(); as report) {
+  @if (savedPreviewUrl(); as url) {
+    <iframe class="saved-report-preview" [src]="url" title="Signed legal fees agreement"></iframe>
+  } @else {
+    <p>{{ 'no_data' | translate }}</p>
+  }
+  @if (report.reportUrl) {
+    <a [href]="report.reportUrl" target="_blank" rel="noopener noreferrer">{{ 'view_signed_pdf' | translate }}</a>
+  }
+} @else {
 <div class="lfc-shell" [class.fees-document-v2]="v2" dir="rtl">
 
   <!-- ============ PAGE 1 ============ -->
@@ -83,3 +93,4 @@
   </div>
 
 </div>
+}

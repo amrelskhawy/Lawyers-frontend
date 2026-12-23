@@ -282,7 +282,7 @@
     <aside class="preview-card">
       <div class="preview-sticky">
         <h3 class="preview-title">{{ 'live_preview' | translate }}</h3>
-        <app-lawyer-fees-contract-preview [value]="previewData()"></app-lawyer-fees-contract-preview>
+        <app-lawyer-fees-contract-preview [value]="previewData()" [signedReport]="isSigned() ? loaded() : null"></app-lawyer-fees-contract-preview>
       </div>
     </aside>
 

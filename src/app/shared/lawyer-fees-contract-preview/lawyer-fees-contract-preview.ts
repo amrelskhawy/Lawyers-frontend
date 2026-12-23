@@ -61,6 +61,28 @@ export class LawyerFeesContractPreview {
 
   @Input() v2 = false;
 
+  savedReport = signal<{ reportFileId?: string | null; reportUrl?: string | null } | null>(null);
+
+  @Input() set signedReport(report: { reportFileId?: string | null; reportUrl?: string | null } | null) {
+    this.savedReport.set(report);
+  }
+
+  savedPreviewUrl = computed(() => {
+    const report = this.savedReport();
+    let id = report?.reportFileId;
+    if (!id && report?.reportUrl) {
+      try {
+        const url = new URL(report.reportUrl);
+        if (url.protocol === 'https:' && url.hostname === 'drive.google.com') {
+          id = url.pathname.match(/^\/file\/d\/([\w-]+)/)?.[1] ?? url.searchParams.get('id');
+        }
+      } catch { /* Missing or invalid legacy Drive URL. */ }
+    }
+    return id && /^[\w-]+$/.test(id)
+      ? this.sanitizer.bypassSecurityTrustResourceUrl(`https://drive.google.com/file/d/${id}/preview`)
+      : null;
+  });
+
   data = signal<LawyerFeesContractPreviewData>({});
 
   @Input() set value(v: LawyerFeesContractPreviewData | null | undefined) {

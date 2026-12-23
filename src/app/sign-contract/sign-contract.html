@@ -49,7 +49,7 @@
       <div class="sign-grid">
         <div class="preview-col">
           <h3 class="section-title">{{ 'contract_preview' | translate }}</h3>
-          <app-lawyer-fees-contract-preview [value]="livePreview()"></app-lawyer-fees-contract-preview>
+          <app-lawyer-fees-contract-preview [v2]="true" [value]="livePreview()"></app-lawyer-fees-contract-preview>
 
           <a *ngIf="p.existingPdfUrl" [href]="p.existingPdfUrl" target="_blank" rel="noopener noreferrer"
              class="pdf-link">
