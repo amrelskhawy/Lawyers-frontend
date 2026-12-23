@@ -65,6 +65,7 @@ export class CaseFile implements OnInit {
 
   readonly remindersVisible = signal(false);
   readonly meetingSummaryVisible = signal(false);
+  readonly sessionDateVisible = signal(false);
   readonly paymentsVisible = signal(false);
   readonly paymentsContractId = signal<string | null>(null);
   readonly confirmDelete = signal<{ kind: 'session' | 'visit'; id: string } | null>(null);
@@ -219,6 +220,12 @@ export class CaseFile implements OnInit {
   openVisit(r: VisitReportRow) { navigateDashboard(this.router, ['/dashboard/content/field-visit-report', this.caseId, r.id]); }
   openPayments(contractId: string | null) { this.paymentsContractId.set(contractId); this.paymentsVisible.set(true); }
   onPaymentsClosed(visible: boolean) { this.paymentsVisible.set(visible); if (!visible) this.loadContracts(); }
+  /** A new court date also schedules reminders, so their count is read again. */
+  onSessionsChanged(updated: IDataCase) {
+    this.caseData.update((current) => (current ? { ...current, ...updated } : updated));
+    this.onRemindersUpdated();
+  }
+
   onRemindersUpdated() {
     this.api.get<any>(`reminders/case/${this.caseId}`).subscribe({ next: r => this.remindersCount.set((r?.data ?? []).length) });
   }

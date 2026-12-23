@@ -4,9 +4,9 @@
   <ng-template pTemplate="headless">
     <form class="figma-form" [formGroup]="Form()" (ngSubmit)="onSubmit()">
       <header class="form-head">
-        <span class="head-icon"><app-dash-icon name="add-01" [size]="24" /></span>
+        <span class="head-icon"><img src="/assets/dashboard-v2/case-folder.png" alt="" width="24" height="24" /></span>
         <div class="head-text">
-          <h2>إنشاء قضية</h2>
+          <h2>إنشاء طلب قضية</h2>
           <p>اختر العميل ونوع القضية وأكمل البيانات الأساسية.</p>
         </div>
         <button type="button" class="close" (click)="closeDialog()" aria-label="إغلاق"><app-dash-icon name="cancel-01" [size]="24" /></button>

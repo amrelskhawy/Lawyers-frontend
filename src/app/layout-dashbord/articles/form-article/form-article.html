@@ -62,7 +62,7 @@
           <input #bodyVideoInput type="file" accept="video/*" hidden (change)="onBodyVideoSelected($event)" />
 
           <div #richEditorWrap class="rich-editor-wrap" [class.busy]="uploadingBodyImage() || uploadingBodyVideo()">
-            <p-editor formControlName="content" [style]="{ height: '244px' }" (onEditorInit)="onEditorInit($event)">
+            <p-editor formControlName="content" [style]="{ height: '244px' }" placeholder="ابدأ كتابة محتوى المقال هنا…" (onEditorInit)="onEditorInit($event)">
               <ng-template pTemplate="header">
                 <span class="ql-formats">
                   <select class="ql-font"></select>

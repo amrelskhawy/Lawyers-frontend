@@ -92,3 +92,20 @@
 }
 .article-form-head .icon-back { display: none; }
 @media(max-width:767px) { .article-form-head .icon-close { display: none; } .article-form-head .icon-back { display: inline-block; } }
+
+// Figma's toolbar names its actions in words instead of Quill's icons.
+$toolbar-labels: (
+  'button.ql-bold': 'B', 'button.ql-italic': 'I', 'button.ql-underline': 'U', 'button.ql-strike': 'S',
+  '.ql-color .ql-picker-label': 'لون النص', '.ql-background .ql-picker-label': 'تظليل', '.ql-align .ql-picker-label': 'محاذاة',
+  'button.ql-list[value="bullet"]': 'قائمة نقطية', 'button.ql-list[value="ordered"]': 'قائمة مرقمة',
+  'button.ql-blockquote': 'اقتباس', 'button.ql-video': 'فيديو', 'button.ql-clean': 'إزالة التنسيق',
+);
+@each $control, $label in $toolbar-labels {
+  :host ::ng-deep .article-modal .ql-toolbar #{$control} {
+    width: auto; min-width: 28px; padding: 0 6px;
+    svg { display: none; }
+    &::after { content: $label; font: 600 12px/22px 'IBM Plex Sans Arabic', sans-serif; }
+  }
+}
+// Quill sizes its icon pickers to 28px; a worded picker needs its own width.
+:host ::ng-deep .article-modal .ql-toolbar :is(.ql-color, .ql-background, .ql-align).ql-picker { width: auto; }
