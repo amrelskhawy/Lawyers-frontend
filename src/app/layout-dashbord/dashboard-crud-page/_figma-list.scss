@@ -23,11 +23,12 @@ $font: 'IBM Plex Sans Arabic', sans-serif;
 
   // Primary action at the end of the filters card.
   .add-button {
-    height: 44px; margin-inline-start: auto; padding: 9px 20px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px;
+    height: 44px; padding: 9px 20px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px;
     border: 0; border-radius: 12px; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%);
     color: #fff; font: 700 15px/23px $font; white-space: nowrap; cursor: pointer;
   }
   @media (max-width: 767px) {
-    .add-button { width: 100%; justify-content: center; margin-inline-start: 0; }
+    :host ::ng-deep .filters-card .filter-pill { width: 100%; }
+    :host ::ng-deep .filters-card .search-field { width: auto; flex: 1; }
   }
 }

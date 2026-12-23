@@ -2,24 +2,30 @@
 <ng-template #mobileService let-row let-onDelete="delete">
   <article class="service-mobile-card">
     <header class="service-mobile-head">
+      <span class="service-mobile-icon" aria-hidden="true"><app-dash-icon name="briefcase-01" [size]="24" /></span>
       <b>{{ row.name_ar }}</b>
       <span class="service-category-chip">{{ row.categoryName }}</span>
     </header>
     <details class="service-mobile-details">
-      <summary><b class="service-mobile-price">{{ row.price | number:'1.0-0' }} ﷼</b><span>{{ 'dashboard_v2_full_details' | translate }}</span></summary>
-      <dl>
-        <div><dt>{{ 'description_ar' | translate }}</dt><dd>{{ row.description_ar || '—' }}</dd></div>
-        <div><dt>{{ 'description_en' | translate }}</dt><dd dir="ltr">{{ row.description_en || '—' }}</dd></div>
-        <div><dt>{{ 'dashboard_v2_created_on' | translate }}</dt><dd>{{ row.createdAt | date:'dd / MM / yyyy' }}</dd></div>
-        <div><dt>{{ 'is_installment_plans_label' | translate }}</dt><dd>{{ row.isInstallmentPlansFormatted }}</dd></div>
-      </dl>
+      <summary>
+        <span><small>{{ 'price' | translate }}</small><b class="service-mobile-price">{{ row.price | number:'1.0-0' }} ﷼</b></span>
+        <span class="service-toggle"><span class="more">{{ 'dashboard_v2_details' | translate }}</span><span class="less">{{ 'dashboard_v2_less_details' | translate }}</span><app-dash-icon name="arrow-down-01" [size]="16" /></span>
+      </summary>
+      <div class="service-mobile-panel">
+        <dl>
+          <div><dt><app-dash-icon name="calendar-01" [size]="16" />{{ 'dashboard_v2_created_on' | translate }}</dt><dd>{{ row.createdAt | date:'dd / MM / yyyy' }}</dd></div>
+          <div><dt><app-dash-icon name="user-group" [size]="16" />{{ 'is_installment_plans_label' | translate }}</dt><dd>{{ row.isInstallmentPlansFormatted }}</dd></div>
+          <div><dt><app-dash-icon name="file-01" [size]="16" />{{ 'description_ar' | translate }}</dt><dd>{{ row.description_ar || '—' }}</dd></div>
+          <div><dt><app-dash-icon name="file-01" [size]="16" />{{ 'description_en' | translate }}</dt><dd dir="ltr">{{ row.description_en || '—' }}</dd></div>
+        </dl>
+        <footer class="service-mobile-actions">
+          <button type="button" class="service-view" (click)="onViewData(row)"><app-dash-icon name="eye" [size]="18" />{{ 'dashboard_v2_view_service' | translate }}</button>
+          <button type="button" [attr.aria-label]="'edit' | translate" (click)="onEditData(row)"><app-dash-icon name="pencil-edit-02" [size]="18" /></button>
+          <button type="button" [attr.aria-label]="'share' | translate" (click)="onShare(row)"><app-dash-icon name="share-08" [size]="18" /></button>
+          <button type="button" class="service-delete" [attr.aria-label]="'delete' | translate" (click)="onDelete(row)"><app-dash-icon name="delete-02" [size]="18" /></button>
+        </footer>
+      </div>
     </details>
-    <footer class="service-mobile-actions">
-      <button type="button" class="service-edit" [attr.aria-label]="'edit' | translate" (click)="onEditData(row)"><app-dash-icon name="pencil-edit-02" [size]="18" /></button>
-      <button type="button" class="service-delete" [attr.aria-label]="'delete' | translate" (click)="onDelete(row)"><app-dash-icon name="delete-02" [size]="18" /></button>
-      <button type="button" class="service-share" [attr.aria-label]="'share' | translate" (click)="onShare(row)"><app-dash-icon name="share-08" [size]="18" /></button>
-      <button type="button" class="service-view" (click)="onViewData(row)">{{ 'dashboard_v2_view_service' | translate }}<app-dash-icon name="eye" [size]="18" /></button>
-    </footer>
   </article>
 </ng-template>
 <ng-template #descriptionAr let-item><span class="description-preview" [title]="item.description_ar">{{ item.description_ar }}</span></ng-template>
@@ -47,14 +53,14 @@
   [dataMapper]="dataMapper"
   [actionsTemplate]="actions"
   [mobileTemplate]="mobileService"
-  (addNew)="visibelform.set(true)">
+  (addNew)="visibelform.set(true)"
+  (filtersCleared)="filters.set({})">
 
   <ng-container crudFilters>
     <label class="filter-pill"><select [value]="filters().categoryId || ''" (change)="setCategory($any($event.target).value)" [attr.aria-label]="'services' | translate"><option value="">{{ 'dashboard_v2_category_all' | translate }}</option>@for (category of categories(); track category.id) {<option [value]="category.id">{{ category.name_ar }}</option>}</select><app-dash-icon class="chevron" name="arrow-down-01" /></label>
     <label class="filter-pill installment"><select [value]="filters().isInstallmentPlans || ''" (change)="setInstallmentPlan($any($event.target).value)" [attr.aria-label]="'is_installment_plans_label' | translate"><option value="">{{ 'dashboard_v2_installment_all' | translate }}</option><option value="true">{{ 'is_installment_plans_label' | translate }}</option><option value="false">{{ 'no' | translate }}</option></select><app-dash-icon class="chevron" name="arrow-down-01" /></label>
-    <button type="button" class="add-button desktop-add" (click)="onAdd()">{{ 'add_service' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
-    <div class="service-section-head"><h2>{{ 'services' | translate }}</h2><button type="button" class="add-button" (click)="onAdd()">{{ 'add_service' | translate }}<app-dash-icon name="add-01" [size]="24" /></button></div>
   </ng-container>
+  <ng-container crudPrimary><button type="button" class="add-button" (click)="onAdd()">{{ 'add_service' | translate }}<app-dash-icon name="add-01" [size]="24" /></button></ng-container>
   <app-formservies (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"
     [(visible)]="visibelform"></app-formservies>
   <app-show-data-in-dilog (visibleChange)="ResetForm()" [(visible)]="visibelAllData" [objdata]="objdata()"></app-show-data-in-dilog>

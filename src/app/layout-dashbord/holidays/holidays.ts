@@ -1,5 +1,5 @@
 import { Content } from '../content/content';
-import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
 import { HolidayEntry } from './form-holdays/form-holdays';
@@ -22,10 +22,21 @@ export class Holidays implements OnInit {
   onAdd() { this.selectedHoliday.set(null); this.visibelform.set(true); }
   onEdit(item: HolidayEntry) { this.selectedHoliday.set(item); this.visibelform.set(true); }
   readonly activeTab = signal('all');
-  readonly filters = signal<{ isFullDay?: string; date?: string }>({});
-  readonly tabs = [{ value: 'all', label: 'dashboard_v2_holidays_all' }, { value: 'full', label: 'dashboard_v2_holiday_full_day' }, { value: 'partial', label: 'dashboard_v2_holiday_period' }];
-  setTab(value: string) { this.activeTab.set(value); this.filters.update(filters => ({ ...filters, isFullDay: value === 'all' ? undefined : String(value === 'full') })); }
-  setDate(date: string) { this.filters.update(filters => ({ ...filters, date: date || undefined })); }
+  readonly dateFrom = signal('');
+  readonly dateTo = signal('');
+  readonly filterParams = computed(() => {
+    const params: Record<string, string> = {};
+    if (this.activeTab() !== 'all') params['isFullDay'] = String(this.activeTab() === 'full');
+    if (this.dateFrom()) params['dateFrom'] = this.dateFrom();
+    if (this.dateTo()) params['dateTo'] = this.dateTo();
+    return params;
+  });
+  setTab(value: string) { this.activeTab.set(value); }
+  resetFilters() {
+    this.activeTab.set('all');
+    this.dateFrom.set('');
+    this.dateTo.set('');
+  }
   columns: IColumn[] = [];
   searchFields = ['date', 'endTime', 'startTime', 'name'];
   visibelform = signal<boolean>(false);

@@ -88,3 +88,9 @@ main { min-width: 0; }
 .dashboard-mobile-overview-back { display: none; }
 @media (max-width: 767px) { .dashboard-mobile-overview-back { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; } }
 @media print { .dashboard-mobile-overview-back { display: none; } }
+
+@media (max-width: 767px) {
+  .dashboard-v2:not(.overview-shell) .dashboard-topbar { height: 52px; grid-template-rows: 52px; }
+  .dashboard-v2:not(.overview-shell) .dashboard-search { display: none; }
+  :host ::ng-deep .dashboard-v2 :is(.crumbs, .dashboard-page-title p) { display: none; }
+}

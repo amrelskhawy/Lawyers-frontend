@@ -284,6 +284,15 @@ export class ClientCases implements OnInit {
     menu.toggle(event);
   }
 
+  /** The filter sheet's reset: the dropdowns only, keeping the list's own split and any user filter banner. */
+  resetFilters() {
+    const next = { ...this.casesFilter() };
+    delete next['caseType'];
+    if (!this.filterAssigneeName()) delete next['lawyerId'];
+    this.casesFilter.set(next);
+    this.setStatusFilter(this.variant.statusOptions[0]?.value ?? '');
+  }
+
   private degreeLabelFor(value: string): string {
     if (value === 'UNASSIGNED') return ClientCases.UNASSIGNED_DEGREE_LABEL;
     return CASE_DEGREE_OPTIONS.find((o) => o.value === value)?.label ?? '';

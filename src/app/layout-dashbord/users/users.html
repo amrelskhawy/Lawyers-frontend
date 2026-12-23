@@ -1,8 +1,15 @@
 <ng-template #mobileUser let-row>
   <article class="user-mobile-card">
-    <span class="user-status-chip" [class.online]="row.isLoggedIn">{{ (row.isLoggedIn ? 'logged_in' : 'logged_out') | translate }}</span>
-    <header><span class="user-mobile-avatar">@if (row.picture) {<img [src]="row.picture" alt="" />} @else {<app-dash-icon name="user-settings-01" [size]="24" />}</span><span class="user-mobile-name"><b>{{ row.displayName }}</b><small>{{ row.roleLabel }}</small></span></header>
-    <dl><div><dt>{{ 'user_name_en' | translate }}</dt><dd dir="ltr">{{ row.nameEn || '—' }}</dd></div><div><dt>{{ 'email' | translate }}</dt><dd dir="ltr">{{ row.email }}</dd></div><div><dt>{{ 'phone' | translate }}</dt><dd dir="ltr">{{ row.phone || '—' }}</dd></div></dl>
+    <header>
+      <span class="user-mobile-avatar">@if (row.picture) {<img [src]="row.picture" alt="" />} @else {<app-dash-icon name="user-add-01" [size]="24" />}</span>
+      <span class="user-mobile-name"><b>{{ row.displayName }}</b><small>{{ row.roleLabel }}</small></span>
+      <span class="user-status-chip" [class.online]="row.isLoggedIn">{{ (row.isLoggedIn ? 'logged_in' : 'logged_out') | translate }}</span>
+    </header>
+    <dl>
+      <div><dt><app-dash-icon name="user-02" [size]="16" />{{ 'user_name_en' | translate }}</dt><dd dir="ltr">{{ row.nameEn || '—' }}</dd></div>
+      <div><dt><app-dash-icon name="mail-01" [size]="16" />{{ 'email' | translate }}</dt><dd dir="ltr">{{ row.email }}</dd></div>
+      <div><dt><app-dash-icon name="whatsapp" [size]="16" />{{ 'phone' | translate }}</dt><dd dir="ltr">{{ row.phone || '—' }}</dd></div>
+    </dl>
     <footer><button class="user-view-cases" (click)="goToUserCases(row)">{{ 'view_user_cases' | translate }} <app-dash-icon name="arrow-down-01" [size]="14" /></button><button class="user-edit" (click)="openEdit(row)" [attr.aria-label]="'edit' | translate"><app-dash-icon name="edit" [size]="18" /></button><button class="user-delete" (click)="crudPage.deleteHandler(row)" [attr.aria-label]="'delete' | translate"><app-dash-icon name="delete-02" [size]="18" /></button></footer>
   </article>
 </ng-template>
@@ -99,13 +106,25 @@
   [pageSubtitle]="'dashboard_v2_users_description' | translate"
   [searchPlaceholder]="'dashboard_v2_user_search' | translate"
   [showBroadcastButton]="false"
+  (filtersCleared)="setRoleFilter('')"
    [broadcastLabel]="'dashboard_v2_send_message' | translate"
   (broadcast)="openBroadcast()"
   (addNew)="openCreate()">
 
+  <!-- Phone: the role tabs below move into the filter sheet, and message history sits by the title. -->
   <ng-container crudFilters>
-    <div class="user-filter-actions"><button type="button" class="message-button" (click)="openBroadcast()"><app-dash-icon name="message-multiple-01" [size]="24" />{{ 'dashboard_v2_send_message' | translate }}</button><button type="button" class="add-button" (click)="openCreate()"><app-dash-icon name="add-01" [size]="24" />{{ 'add_user' | translate }}</button></div>
+    <label class="filter-pill role-select">
+      <select [value]="activeRoleFilter()" (change)="setRoleFilter($any($event.target).value)" [attr.aria-label]="'role' | translate">
+        @for (r of roleOptions; track r.value) {<option [value]="r.value">{{ r.label | translate }}</option>}
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+    </label>
   </ng-container>
+  <ng-container crudPrimary>
+    <button type="button" class="add-button" (click)="openCreate()"><app-dash-icon name="add-01" [size]="24" />{{ 'add_user' | translate }}</button>
+    <button type="button" class="message-button" (click)="openBroadcast()"><app-dash-icon name="message-multiple-01" [size]="24" />{{ 'dashboard_v2_send_message' | translate }}</button>
+  </ng-container>
+  <a class="history-button" [routerLink]="'/dashboard/content/broadcasts' | dashboardLink" [queryParams]="{ audience: 'USER' }">{{ 'dashboard_v2_message_history' | translate }}</a>
 <!-- Role filter tabs -->
 <div class="role-tabs">
   <button *ngFor="let r of roleOptions"

@@ -59,7 +59,8 @@
   [showBroadcastButton]="canBroadcast"
    [broadcastLabel]="'dashboard_v2_send_message' | translate"
   (broadcast)="openBroadcast()"
-  (addNew)="visibelform.set(true)">
+  (addNew)="visibelform.set(true)"
+  (filtersCleared)="resetFilters()">
 
   <ng-container crudFilters>
     <label class="filter-pill">
@@ -69,23 +70,7 @@
       </select>
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
     </label>
-    <div class="date-filter">
-      <button type="button" class="filter-pill" [class.active]="createdFrom() || createdTo()" (click)="dateOpen.set(!dateOpen())" [attr.aria-expanded]="dateOpen()">
-        <app-dash-icon name="calendar-01" [size]="14" />
-        <span>{{ 'created_at' | translate }}</span>
-        <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
-      </button>
-      @if (dateOpen()) {
-        <div class="date-panel" role="dialog"  [attr.aria-label]="'created_at' | translate">
-          <label>{{ 'from' | translate }}<input type="date" [value]="createdFrom()" (change)="createdFrom.set($any($event.target).value)" /></label>
-          <label>{{ 'dashboard_v2_to' | translate }}<input type="date" [value]="createdTo()" (change)="createdTo.set($any($event.target).value)" /></label>
-          <div class="date-panel-actions">
-            <button type="button" class="clear" (click)="createdFrom.set(''); createdTo.set(''); dateOpen.set(false)">{{ 'clear' | translate }}</button>
-            <button type="button" class="apply" (click)="dateOpen.set(false)">{{ 'dashboard_v2_done' | translate }}</button>
-          </div>
-        </div>
-      }
-    </div>
+    <app-date-range-filter label="created_at" [(from)]="createdFrom" [(to)]="createdTo" />
   </ng-container>
 
   <app-form-customer (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"

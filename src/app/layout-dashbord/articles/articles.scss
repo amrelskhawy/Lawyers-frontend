@@ -72,3 +72,12 @@
 .article-mobile-actions .article-mobile-view { flex: 1; padding: 0 12px; font: 600 13px/20px 'IBM Plex Sans Arabic', sans-serif; background: #1f1f2d; color: #fff; border-color: #1f1f2d; }
 .article-mobile-actions button:not(.article-mobile-view) { width: 36px; }
 .article-mobile-actions .delete-btn { color: #c0392b; }
+
+// Excerpts are long, so the columns are fixed and the text is cut with an ellipsis (Figma news table).
+:host ::ng-deep .p-datatable-table { table-layout: fixed; }
+:host ::ng-deep .table-card th:nth-child(1) { width: 28%; }
+:host ::ng-deep .table-card th:nth-child(3) { width: 150px; }
+:host ::ng-deep .table-card th:nth-child(4) { width: 110px; }
+:host ::ng-deep .table-card th:last-child { width: 130px; }
+:host ::ng-deep .table-card td[data-col="excerpt"] { max-width: 0; }
+.excerpt-cell { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

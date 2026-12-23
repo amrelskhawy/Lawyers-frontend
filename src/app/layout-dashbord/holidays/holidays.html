@@ -36,7 +36,8 @@
   pageTitle="dashboard_v2_holidays_title"
   [pageSubtitle]="'dashboard_v2_holidays_description' | translate"
   [searchPlaceholder]="'dashboard_v2_holidays_search' | translate"
-  [extraParams]="filters()"
+  [extraParams]="filterParams()"
+  (filtersCleared)="resetFilters()"
   [columnTemplates]="{ date: dateCell, isFullDay: typeCell, period: periodCell }"
   [actionsTemplate]="actions"
   [mobileTemplate]="mobileHoliday"
@@ -46,15 +47,16 @@
     @if (preview) {
       <app-dashboard-metrics asset="holiday" [loading]="summary() === null" [cards]="[
         { label: 'dashboard_v2_holidays_total', value: summary()?.total ?? null },
-        { label: 'dashboard_v2_holidays_full', value: summary()?.fullDay ?? null },
-        { label: 'dashboard_v2_holidays_partial', value: summary()?.partialDay ?? null }
+        { label: 'dashboard_v2_holidays_partial', value: summary()?.partialDay ?? null },
+        { label: 'dashboard_v2_holidays_unspecified', value: summary()?.unspecified ?? null }
       ]" />
     }
   </ng-container>
   <ng-container crudFilters>
-    <label class="filter-pill"><input type="date" [attr.aria-label]="'Date' | translate" (change)="setDate($any($event.target).value)" /></label>
+    <app-date-range-filter label="Date" [from]="dateFrom()" (fromChange)="dateFrom.set($event)" [to]="dateTo()" (toChange)="dateTo.set($event)" />
     <label class="filter-pill"><select [attr.aria-label]="'dashboard_v2_holiday_type' | translate" [value]="activeTab()" (change)="setTab($any($event.target).value)"><option value="all">{{ 'dashboard_v2_holiday_type' | translate }}</option><option value="full">{{ 'dashboard_v2_holiday_full_day' | translate }}</option><option value="partial">{{ 'dashboard_v2_holiday_period' | translate }}</option></select><app-dash-icon class="chevron" name="arrow-down-01" [size]="18" /></label>
-    <button type="button" class="add-button" (click)="onAdd()">{{ 'dashboard_v2_add_holiday_title' | translate }}<app-dash-icon name="add-01" [size]="24" /></button></ng-container>
+  </ng-container>
+  <ng-container crudPrimary><button type="button" class="add-button" (click)="onAdd()">{{ 'dashboard_v2_add_holiday_title' | translate }}<app-dash-icon name="add-01" [size]="24" /></button></ng-container>
   <p class="holiday-impact" crudTableFooter>{{ 'dashboard_v2_holiday_unspecified_hint' | translate }}</p>
   <app-form-holdays [objdata]="selectedHoliday()" (ResponseSuccess)="onHandelResponseSuccess()" [visible]="visibelform()" (visibleChange)="visibelform.set($event); !$event && selectedHoliday.set(null)"></app-form-holdays>
 </app-dashboard-crud-page>

@@ -79,6 +79,8 @@ import { BroadcastDialog } from './broadcast-dialog/broadcast-dialog';
 import { BroadcastHistory } from './broadcast-history/broadcast-history';
 import { Overview } from './overview/overview';
 import { DashIcon } from '../shared/dash-icon/dash-icon';
+import { FilterSheet } from '../shared/filter-sheet/filter-sheet';
+import { DateRangeFilter } from '../shared/date-range-filter/date-range-filter';
 import { DashboardMetrics } from '../shared/dashboard-metrics/dashboard-metrics';
 import { MobileCaseCard } from '../shared/mobile-case-card';
 import { BookingCalendar } from '../shared/booking-calendar/booking-calendar';
@@ -154,6 +156,8 @@ import { FollowUpReport } from './follow-up-report/follow-up-report';
     DashboardMetrics,
     MobileCaseCard,
     DashIcon,
+    FilterSheet,
+    DateRangeFilter,
     CommonModule,
     LayoutDashbordRoutingModule,
     SharedModule,

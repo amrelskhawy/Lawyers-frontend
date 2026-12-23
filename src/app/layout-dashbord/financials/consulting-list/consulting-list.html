@@ -22,12 +22,13 @@
     [actionsTemplate]="actions"
     [extraParams]="extraParams()"
     (addNew)="onAddNew()"
-    (loaded)="loadSummary()">
+    (loaded)="loadSummary()"
+    (filtersCleared)="setYear(null)">
 
     <ng-container crudFilters>
       <details class="period-filter"><summary>{{ 'consulting_date' | translate }}<app-dash-icon name="arrow-down-01" [size]="18" /></summary><div class="period-popover"><label>{{ 'year' | translate }}<select [ngModel]="year() ?? ''" (change)="setYear($any($event.target).value ? +$any($event.target).value : null)"><option value="">{{ 'all_years' | translate }}</option>@for (y of years(); track y) {<option [value]="y">{{ y }}</option>}</select></label><label>{{ 'month' | translate }}<select [disabled]="!year()" [value]="month() ?? ''" (change)="setMonth($any($event.target).value ? +$any($event.target).value : null)"><option value="">{{ 'whole_year' | translate }}</option>@for (m of months; track m) {<option [value]="m">{{ m }}</option>}</select></label></div></details>
-      <button type="button" class="add-button" (click)="onAddNew()">{{ 'add_consulting' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
     </ng-container>
+    <ng-container crudPrimary><button type="button" class="add-button" (click)="onAddNew()">{{ 'add_consulting' | translate }}<app-dash-icon name="add-01" [size]="24" /></button></ng-container>
     <p class="consulting-note" crudAfterTable>{{ 'dashboard_v2_consulting_note' | translate }}</p>
     <app-form-consulting (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"
       [(visible)]="visibelform"></app-form-consulting>

@@ -20,13 +20,8 @@
     <button type="button" class="add-button" (click)="onAdd()"><app-dash-icon name="add-01" [size]="24" />{{ (category === 'NEWS' ? 'dashboard_v2_add_news' : 'dashboard_v2_add_article') | translate }}</button>
   </section>
 </ng-template>
-<ng-template #coverCell let-item>
-  @if (item.coverImage) {
-    <img class="cover-thumb" [src]="item.coverImage" [alt]="item.title" loading="lazy" />
-  } @else {
-    <span class="cover-thumb cover-thumb--empty"><i class="fa-regular fa-image"></i></span>
-  }
-</ng-template>
+<ng-template #excerptCell let-item><span class="excerpt-cell" [title]="item.excerpt ?? ''">{{ item.excerpt || '—' }}</span></ng-template>
+<ng-template #createdCell let-item>{{ item.createdAt | date:'dd / MM / yyyy':'+0300' }}</ng-template>
 
 <ng-template #statusCell let-item>
   <button
@@ -70,9 +65,11 @@
   [actionsTemplate]="actions"
   [extraParams]="extraParams()"
   [columnTemplates]="{
-    coverImage: coverCell,
+    excerpt: excerptCell,
+    createdAt: createdCell,
     statusLabel: statusCell
   }"
+  (filtersCleared)="clearDates()"
   (addNew)="onAdd()"
   (loaded)="refreshScopeCounts()">
 
@@ -92,7 +89,8 @@
 </div>
 
 
-  <ng-container crudFilters><button type="button" class="add-button" (click)="onAdd()"><app-dash-icon name="add-01" [size]="24" />{{ (category === 'NEWS' ? 'dashboard_v2_add_news' : 'dashboard_v2_add_article') | translate }}</button></ng-container>
+  <ng-container crudFilters><app-date-range-filter label="Date" [from]="createdFrom()" (fromChange)="setCreatedFrom($event)" [to]="createdTo()" (toChange)="setCreatedTo($event)" /></ng-container>
+  <ng-container crudPrimary><button type="button" class="add-button" (click)="onAdd()"><app-dash-icon name="add-01" [size]="24" />{{ (category === 'NEWS' ? 'dashboard_v2_add_news' : 'dashboard_v2_add_article') | translate }}</button></ng-container>
 
   <app-form-article
     [category]="category"

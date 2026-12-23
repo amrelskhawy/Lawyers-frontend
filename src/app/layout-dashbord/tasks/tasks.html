@@ -37,7 +37,26 @@
   </div>
 </ng-template>
 
-<app-dashboard-crud-page endpoint="tasks" deleteEndpoint="tasks" [columns]="columns" [searchFields]="searchFields"
+<ng-template #mobileTask let-item let-onDelete="delete">
+  <article class="task-card">
+    <header>
+      <ng-container *ngTemplateOutlet="statusCell; context: { $implicit: item }" />
+      <span class="badge" [attr.data-tone]="item.priorityPill.tone">{{ item.priorityPill.label }}</span>
+    </header>
+    <h3>{{ item.title }}</h3>
+    <div class="task-card-row">
+      <span>مسندة إلى : {{ item.assigneeNames || '—' }}</span>
+      <ng-container *ngTemplateOutlet="assigneesCell; context: { $implicit: item }" />
+    </div>
+    <div class="task-card-row"><span><app-dash-icon name="calendar-01" [size]="16" />تاريخ الاستحقاق :</span><ng-container *ngTemplateOutlet="dueCell; context: { $implicit: item }" /></div>
+    <footer>
+      <span>أنشأها : {{ item.createdByName || '—' }}</span>
+      <ng-container *ngTemplateOutlet="actions; context: { $implicit: item, delete: onDelete }" />
+    </footer>
+  </article>
+</ng-template>
+
+<app-dashboard-crud-page [mobileTemplate]="mobileTask" (filtersCleared)="resetFilters()" endpoint="tasks" deleteEndpoint="tasks" [columns]="columns" [searchFields]="searchFields"
   [dataMapper]="dataMapper" [actionsTemplate]="actions" [extraParams]="extraParams()"
   [columnTemplates]="{ title: titleCell, status: statusCell, priority: priorityCell, dueDate: dueCell, assigneeNames: assigneesCell }"
   pageTitle="إدارة المهام" pageSubtitle="متابعة مهام المكتب والمسؤولين والأولويات ومواعيد الاستحقاق"
@@ -53,10 +72,9 @@
     </div>
   </ng-container>
 
+  <ng-container crudPrimary><button type="button" class="add-button mobile-add" (click)="onAdd()">إضافة مهمة<app-dash-icon name="add-01" [size]="24" /></button></ng-container>
+
   <ng-container crudFilters>
-    <button type="button" class="filter-toggle" (click)="filterSheetOpen.set(true)" [attr.aria-label]="'filter' | translate"><app-dash-icon name="filter-horizontal" [size]="20" /></button>
-    <div class="task-filter-items" [class.open]="filterSheetOpen()">
-      <header class="sheet-head"><h2>{{ 'dashboard_v2_tasks_filter_title' | translate }}</h2><button type="button" class="sheet-close" (click)="filterSheetOpen.set(false)" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="22" /></button></header>
       <label class="filter-pill">
         <select [disabled]="activeScope() === 'completed'" [value]="selectedStatus()" (change)="setFilter('status', $any($event.target).value)" aria-label="الحالة">
           <option value="">الحالة</option>
@@ -72,21 +90,19 @@
         <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
       </label>
       <label class="filter-pill">
-        <select (change)="onUserChange($any($event.target).value)" aria-label="المسؤول">
+        <select [value]="selectedUserId() ?? ''" (change)="onUserChange($any($event.target).value)" aria-label="المسؤول">
           <option value="">المسؤول</option>
           @for (u of users(); track u.value) { <option [value]="u.value">{{ u.label }}</option> }
         </select>
         <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
       </label>
       <label class="filter-pill">
-        <select (change)="setFilter('creator', $any($event.target).value)" aria-label="أنشأها">
+        <select [value]="selectedCreatorId()" (change)="setFilter('creator', $any($event.target).value)" aria-label="أنشأها">
           <option value="">أنشأها</option>
           @for (u of users(); track u.value) { <option [value]="u.value">{{ u.label }}</option> }
         </select>
         <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
       </label>
-      <footer class="sheet-actions"><button type="button" class="sheet-reset" (click)="resetFilters()">{{ 'dashboard_v2_reset_filters' | translate }}</button><button type="button" class="sheet-apply" (click)="filterSheetOpen.set(false)">{{ 'dashboard_v2_apply_filters' | translate }}</button></footer>
-    </div>
   </ng-container>
 
   <app-form-task [visible]="visibelform()" [objdata]="selectedTask()" (visibleChange)="visibelform.set($event)" (success)="HandelResponseSuccess()" />

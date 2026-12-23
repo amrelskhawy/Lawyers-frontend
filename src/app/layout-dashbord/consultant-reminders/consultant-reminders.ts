@@ -26,6 +26,7 @@ interface CalendarReminder {
   id: string;
   caseId: string;
   statusKey: ReminderStatus;
+  channel: NonNullable<IConsultantReminder['channel']>;
   /** Gregorian day "YYYY-MM-DD" the memo is due. */
   day: string;
   clientName: string;
@@ -83,9 +84,8 @@ export class ConsultantReminders implements OnInit {
 
   readonly search = signal('');
   readonly consultantId = signal('');
-  /** Phone only: the filters open as a bottom sheet. */
-  readonly filterSheetOpen = signal<boolean>(false);
   readonly status = signal<'' | ReminderStatus>('');
+  readonly channel = signal<'' | 'WHATSAPP'>('');
   readonly consultants = signal<ILawyerOption[]>([]);
   readonly loading = signal(false);
   private readonly reminders = signal<CalendarReminder[]>([]);
@@ -127,6 +127,8 @@ export class ConsultantReminders implements OnInit {
       id: r.id,
       caseId: r.caseId,
       statusKey: r.status,
+      // WhatsApp is the only channel reminders go out on today.
+      channel: r.channel ?? 'WHATSAPP',
       day: deadline.slice(0, 10),
       clientName: r.case?.customer?.fullName ?? '—',
       consultantId: r.case?.consultantId ?? '',
@@ -144,11 +146,13 @@ export class ConsultantReminders implements OnInit {
     const q = this.search().trim().toLowerCase();
     const consultant = this.consultantId();
     const status = this.status();
+    const channel = this.channel();
     return this.reminders().filter(
       (r) =>
         (!q || r.clientName.toLowerCase().includes(q) || r.caseNumber.toLowerCase().includes(q) || r.consultantName.toLowerCase().includes(q)) &&
         (!consultant || r.consultantId === consultant) &&
-        (!status || r.statusKey === status),
+        (!status || r.statusKey === status) &&
+        (!channel || r.channel === channel),
     );
   });
 
@@ -210,6 +214,7 @@ export class ConsultantReminders implements OnInit {
   resetFilters(): void {
     this.consultantId.set('');
     this.status.set('');
+    this.channel.set('');
   }
 
   selectDay(cell: DayCell): void {

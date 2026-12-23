@@ -66,8 +66,6 @@ export class Tasks implements OnInit, OnDestroy {
   readonly selectedCreatorId = signal('');
   readonly selectedStatus = signal('');
   readonly selectedPriority = signal('');
-  /** Phone only: the filters open as a bottom sheet. */
-  filterSheetOpen = signal<boolean>(false);
 
   readonly tabs = computed(() => {
     const counts = this.taskCount.scopeCounts();

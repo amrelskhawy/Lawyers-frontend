@@ -103,7 +103,7 @@
 <app-dashboard-crud-page [showBackButton]="false" [endpoint]="variant.endpoint" deleteEndpoint="cases" [columns]="columns" [searchFields]="searchFields"
   [mobileTemplate]="mobileCase" [actionsTemplate]="actions" [columnTemplates]="columnTemplates" [dataMapper]="dataMapper"
   [pageTitle]="variant.title" [pageSubtitle]="variant.subtitle" [showAddButton]="false" [searchPlaceholder]="variant.searchPlaceholder"
-  [extraParams]="casesFilter()" (metaLoaded)="onCasesMeta($event)">
+  [extraParams]="casesFilter()" (metaLoaded)="onCasesMeta($event)" (filtersCleared)="resetFilters()">
 
   <app-dashboard-metrics crudSummary asset="case-folder" [class.tall]="variant.tallMetrics" [loading]="metrics()[0].value === null" [cards]="metrics()" (actionSelected)="filterByMetric($event)" />
 
@@ -128,6 +128,8 @@
       </select>
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
     </label>
+  </ng-container>
+  <ng-container crudPrimary>
     @if (!isLawyer) {
       <button type="button" class="add-button" (click)="onAddCase()">{{ variant.addLabel }}<app-dash-icon name="add-01" [size]="24" /></button>
     }

@@ -76,6 +76,8 @@ export class DashboardCrudPage implements OnInit, OnChanges {
 
   @Output() addNew = new EventEmitter<void>();
   @Output() broadcast = new EventEmitter<void>();
+  /** The phone filter sheet's reset button. */
+  @Output() filtersCleared = new EventEmitter<void>();
   /** Emits the freshly loaded (and mapped) rows after every load/refresh. */
   @Output() loaded = new EventEmitter<any[]>();
   /** Emits the pagination metadata (incl. any endpoint extras) after each load. */

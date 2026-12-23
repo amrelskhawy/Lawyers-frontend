@@ -32,7 +32,6 @@ export class Customers implements OnInit {
   readonly city = signal('');
   readonly createdFrom = signal('');
   readonly createdTo = signal('');
-  readonly dateOpen = signal(false);
   readonly expandedCustomers = signal<Set<string>>(new Set());
   get canReadContracts() { return ['ADMIN', 'MODERATOR'].includes(this.auth.currentUser()?.role); }
   toggleDetails(id: string) {
@@ -53,6 +52,12 @@ export class Customers implements OnInit {
   });
 
   setCity(value: string) { this.city.set(value); }
+
+  resetFilters() {
+    this.city.set('');
+    this.createdFrom.set('');
+    this.createdTo.set('');
+  }
 
   get broadcastFilters() {
     return this.crudPage?.getActiveFilters() ?? {};

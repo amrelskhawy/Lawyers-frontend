@@ -42,46 +42,70 @@ export class Articles implements OnInit {
 
   ngOnInit() {
     this.columns = [
-      { key: '#', value: 'index' },
-      { key: this.translate.instant('article_cover'), value: 'coverImage' },
       { key: this.translate.instant('article_title'), value: 'title', frozen: true },
+      { key: this.translate.instant('article_excerpt'), value: 'excerpt', sortable: false },
+      { key: 'dashboard_v2_created_on', value: 'createdAt' },
       { key: this.translate.instant('article_status'), value: 'statusLabel' },
-      { key: this.translate.instant('article_published_at'), value: 'publishedAtLabel' },
-      { key: this.translate.instant('article_author'), value: 'createdByName' },
-      { key: this.translate.instant('article_updated_at'), value: 'updatedAtLabel' },
     ];
   }
 
-  dataMapper = (item: IArticle, index: number) => {
-    const published = item.publishedAt ? new Date(item.publishedAt) : null;
-    return {
-      ...item,
-      index: index + 1,
-      // Kept for client-side search only — the cells render their own template.
-      statusLabel: this.translate.instant(`article_status_${item.status}`),
-      publishedAtLabel: published ? published.toLocaleDateString() : '—',
-      updatedAtLabel: new Date(item.updatedAt).toLocaleDateString(),
-      createdByName: item.createdBy?.name ?? '',
-      isPublished: item.status === 'PUBLISHED',
-    };
-  };
+  dataMapper = (item: IArticle, index: number) => ({
+    ...item,
+    index: index + 1,
+    // Kept for client-side search only — the cell renders its own template.
+    statusLabel: this.translate.instant(`article_status_${item.status}`),
+    createdByName: item.createdBy?.name ?? '',
+    isPublished: item.status === 'PUBLISHED',
+  });
+
+  readonly createdFrom = signal('');
+  readonly createdTo = signal('');
 
   setScope(scope: 'all' | ArticleStatus) {
     this.activeScope.set(scope);
-    this.extraParams.set(
-      scope === 'all' ? { category: this.category } : { category: this.category, status: scope },
-    );
+    this.applyFilters();
+  }
+
+  setCreatedFrom(value: string) {
+    this.createdFrom.set(value);
+    this.applyFilters();
+  }
+
+  setCreatedTo(value: string) {
+    this.createdTo.set(value);
+    this.applyFilters();
+  }
+
+  clearDates() {
+    this.createdFrom.set('');
+    this.createdTo.set('');
+    this.applyFilters();
+  }
+
+  private applyFilters() {
+    this.extraParams.set({ category: this.category, ...this.statusParam(this.activeScope()), ...this.dateParams() });
+  }
+
+  private statusParam(scope: 'all' | ArticleStatus): { status?: ArticleStatus } {
+    return scope === 'all' ? {} : { status: scope };
+  }
+
+  private dateParams() {
+    return {
+      ...(this.createdFrom() ? { createdFrom: this.createdFrom() } : {}),
+      ...(this.createdTo() ? { createdTo: this.createdTo() } : {}),
+    };
   }
 
   /** Refresh the tab totals; the crud page calls this after every list load. */
   refreshScopeCounts() {
     const scopes: ('all' | ArticleStatus)[] = ['all', 'PUBLISHED', 'DRAFT'];
     for (const scope of scopes) {
-      const status = scope === 'all' ? {} : { status: scope };
       this.Data.get<{ meta: { total: number } }>('articles', {
         category: this.category,
         limit: 1,
-        ...status,
+        ...this.statusParam(scope),
+        ...this.dateParams(),
       }).subscribe((res) =>
         this.scopeCounts.update((counts) => ({ ...counts, [scope]: res.meta.total })),
       );

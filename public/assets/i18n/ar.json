@@ -1533,6 +1533,7 @@
   "dashboard_v2_apply_filters": "تطبيق الفلاتر",
   "dashboard_v2_reset": "إعادة تعيين",
   "dashboard_v2_filters": "الفلاتر",
+  "dashboard_v2_less_details": "تفاصيل أقل",
   "dashboard_v2_fee_contracts_description": "إدارة عقود الأتعاب وربط كل عقد بالعميل والقضية ومتابعة توقيعه ودفعاته.",
   "dashboard_v2_fee_contract_search": "ابحث برقم العقد أو اسم العميل…",
   "dashboard_v2_registered_fees": "إجمالي الأتعاب المسجّلة",

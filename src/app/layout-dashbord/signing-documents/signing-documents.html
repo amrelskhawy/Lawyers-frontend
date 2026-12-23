@@ -22,34 +22,34 @@
 <app-dashboard-crud-page endpoint="signing-documents" [columns]="columns" [searchFields]="searchFields"
   [actionsTemplate]="actions" [columnTemplates]="columnTemplates" [dataMapper]="dataMapper"
   pageTitle="توقيع المستندات" pageSubtitle="جميع المستندات المرسلة للعملاء، وحالة توقيعها وطرق مشاركتها" [showAddButton]="false"
-  searchPlaceholder="ابحث باسم المستند أو العميل..." [extraParams]="params()" (metaLoaded)="onMeta($event)">
+  searchPlaceholder="ابحث باسم المستند أو العميل..." [extraParams]="params()" (metaLoaded)="onMeta($event)" (filtersCleared)="filters.set({})">
 
   <app-dashboard-metrics crudSummary asset="case-folder" [loading]="counts() === null" [cards]="metrics()" />
 
   <ng-container crudFilters>
     <label class="filter-pill">
-      <select (change)="setFilter('sentVia', $any($event.target).value)" aria-label="طريقة الإرسال">
+      <select [value]="filters()['sentVia'] ?? ''" (change)="setFilter('sentVia', $any($event.target).value)" aria-label="طريقة الإرسال">
         <option value="">طريقة الإرسال</option>
         @for (c of channels; track c.value) { <option [value]="c.value">{{ c.label }}</option> }
       </select>
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
     </label>
     <label class="filter-pill">
-      <select (change)="setFilter('sentById', $any($event.target).value)" aria-label="أُرسل بواسطة">
+      <select [value]="filters()['sentById'] ?? ''" (change)="setFilter('sentById', $any($event.target).value)" aria-label="أُرسل بواسطة">
         <option value="">أُرسل بواسطة</option>
         @for (u of staff(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
       </select>
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
     </label>
     <label class="filter-pill">
-      <select (change)="setFilter('kind', $any($event.target).value)" aria-label="نوع المستند">
+      <select [value]="filters()['kind'] ?? ''" (change)="setFilter('kind', $any($event.target).value)" aria-label="نوع المستند">
         <option value="">نوع المستند</option>
         @for (k of kinds; track k.value) { <option [value]="k.value">{{ k.label }}</option> }
       </select>
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="16" />
     </label>
-    <button type="button" class="add-button" (click)="openNew()"><app-dash-icon name="add-01" [size]="24" /> رفع مستند</button>
   </ng-container>
+  <ng-container crudPrimary><button type="button" class="add-button" (click)="openNew()"><app-dash-icon name="add-01" [size]="24" /> رفع مستند</button></ng-container>
 
   <div class="tabs" role="tablist" aria-label="حالة التوقيع">
     @for (t of tabs(); track t.value) {
