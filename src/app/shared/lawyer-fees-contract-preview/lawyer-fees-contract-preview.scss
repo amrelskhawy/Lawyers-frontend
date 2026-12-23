@@ -356,3 +356,37 @@
 .lfc-page .f-service-description { top: 71.27%; font-size: 1.8cqw; line-height: 4.194cqw; font-weight: 400; height: 5.8%; max-height: 5.8%; padding: 0; }
 .lfc-page .f-service-description p { margin: 0; }
 .f-page2-body, .p3-body { font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 400; }
+
+/* V2 page two follows the payment rows in the approved artwork. */
+.fees-v2 .fees-payment-layout {
+  position: absolute;
+  top: 24.8%;
+  right: 6.5%;
+  left: 6%;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  color: #18133d;
+  font-size: 2.35cqw;
+  line-height: 1.6;
+}
+.fees-v2 .payment-heading { font-weight: 700; margin-bottom: 0.4cqw; }
+.fees-v2 .payment-total-row { display: flex; align-items: center; gap: 0.7cqw; white-space: nowrap; }
+.fees-v2 .total-amount { flex: 1; min-width: 12cqw; background: #f2f2f2; }
+.fees-v2 .payment-amount { text-align: center; font-size: 1.9cqw; line-height: 2.5cqw; min-height: 2.5cqw; }
+.fees-v2 .payment-currency { color: #a68d2d; font-size: 2.6cqw; line-height: 1; }
+.fees-v2 .payment-installment-row { display: flex; align-items: center; gap: 1.5cqw; margin-top: 0.65cqw; }
+.fees-v2 .payment-label { width: 18cqw; flex-shrink: 0; }
+.fees-v2 .payment-bar { display: flex; align-items: center; flex: 1; min-width: 0; background: #f2f2f2; border-radius: 0.2cqw; }
+.fees-v2 .payment-bar .payment-amount { width: 20cqw; flex-shrink: 0; }
+.fees-v2 .payment-note { padding-inline: 1cqw; font-size: 1.6cqw; overflow-wrap: anywhere; }
+.fees-v2 .payment-other { margin-top: 1.5cqw; min-height: 2.5cqw; background: #f2f2f2; border-radius: 0.2cqw; font-size: 1.7cqw; overflow-wrap: anywhere; }
+.fees-v2 .payment-other p { margin: 0; }
+.fees-v2 .f-page2-body { top: 40%; }
+
+/* Give V2 agreement values and body copy a stronger printed weight. */
+.fees-document-v2 .lfc-page .ov,
+.fees-document-v2 .lfc-page .f-service-description,
+.fees-document-v2 .f-page2-body,
+.fees-document-v2 .p3-body,
+.fees-document-v2 .fees-payment-layout {
+  font-weight: 700;
+}

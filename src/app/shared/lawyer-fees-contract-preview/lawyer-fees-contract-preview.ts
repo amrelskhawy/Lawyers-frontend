@@ -59,6 +59,8 @@ export interface LawyerFeesContractPreviewData {
 export class LawyerFeesContractPreview {
   constructor(private sanitizer: DomSanitizer) { }
 
+  @Input() v2 = false;
+
   data = signal<LawyerFeesContractPreviewData>({});
 
   @Input() set value(v: LawyerFeesContractPreviewData | null | undefined) {
