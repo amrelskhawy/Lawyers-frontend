@@ -172,7 +172,9 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
             const phone = this.detectCountry(c?.customer?.phone ?? '');
             this.selectedCountry = phone.country;
             this.Form.patchValue({ caseId, customerId: c?.customerId ?? null,
-              clientName: c?.customer?.fullName ?? '', clientPhone: phone.localNumber }, { emitEvent: false });
+              clientName: c?.customer?.fullName ?? '',
+              clientIdNumber: c?.customer?.nationalId ?? '',
+              clientPhone: phone.localNumber }, { emitEvent: false });
             this.loading.set(false);
             this.saveStatus.set('idle');
           }
@@ -250,6 +252,7 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
     this.selectedCountry = detected.country;
     this.Form.patchValue({
       clientName: c.fullName ?? '',
+      clientIdNumber: c.nationalId ?? '',
       clientPhone: detected.localNumber,
     });
   }

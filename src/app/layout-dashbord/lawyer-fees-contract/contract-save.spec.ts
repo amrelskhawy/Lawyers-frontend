@@ -21,6 +21,25 @@ describe('contract explicit save', () => {
 
   afterEach(() => component.ngOnDestroy());
 
+  it('fills the government ID from the selected client and includes it when saving', () => {
+    component.customers.set([
+      { id: 'customer', fullName: 'Test customer', nationalId: '0123456789' } as any,
+    ]);
+    component.Form.patchValue({ customerId: 'customer' });
+    component.onCustomerChange('customer');
+    expect(component.Form.get('clientIdNumber')?.value).toBe('0123456789');
+    component.save();
+    expect(api.patch).toHaveBeenCalledWith('lawyer-fees-contracts/contract',
+      jasmine.objectContaining({ clientIdNumber: '0123456789' }));
+  });
+
+  it('clears the previous government ID when selecting a client without one', () => {
+    component.customers.set([{ id: 'customer', fullName: 'Test customer' } as any]);
+    component.Form.patchValue({ clientIdNumber: '0123456789' });
+    component.onCustomerChange('customer');
+    expect(component.Form.get('clientIdNumber')?.value).toBe('');
+  });
+
   it('does not create a contract when its form opens', () => {
     expect(api.post).not.toHaveBeenCalled();
     expect(component.contractId()).toBe('');
