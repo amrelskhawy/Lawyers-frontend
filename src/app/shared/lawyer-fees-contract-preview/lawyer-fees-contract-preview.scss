@@ -367,9 +367,12 @@
 /* Only variable values overlay the printed payment rows and riyal signs. */
 .lfc-page .f-total-fees { top: 28%; left: 23.8%; width: 16.4%; height: 1.7%; }
 .lfc-page .f-first-installment { top: 31.2%; left: 54.3%; width: 19.9%; height: 1.7%; }
-.lfc-page .f-first-installment-note { top: 31.2%; left: 6%; width: 45.5%; height: 1.7%; font-size: 1.6cqw; text-align: center; }
+.lfc-page .f-first-installment-note { top: 31.2%; left: 6%; width: 45.5%; height: 1.7%; font-size: 1.6cqw; text-align: right; }
 .lfc-page .f-second-installment { top: 34.25%; left: 54.3%; width: 19.9%; height: 1.7%; }
-.lfc-page .f-other-fees { top: 37.57%; left: 6%; width: 87.5%; height: 1.7%; font-size: 1.6cqw; }
+/* Starts in the empty box of the second-installment row, then wraps to the box below. */
+.lfc-page .f-other-fees { top: 33.44%; left: 6%; width: 87.5%; height: 6.64%; font-size: 1.6cqw; line-height: 4.695cqw; text-align: right; text-indent: 0; }
+/* Keeps the first line out of the label and amount columns. */
+.lfc-page .f-other-fees::before { content: ""; float: right; width: 48.45%; height: 4.695cqw; }
 .f-page2-body { top: 40.5%; }
 
 /* Give V2 agreement values and body copy a stronger printed weight. */
