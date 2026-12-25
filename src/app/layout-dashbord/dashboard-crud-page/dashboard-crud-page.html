@@ -5,7 +5,7 @@
       <p class="crumbs">{{ 'dashboard_v2_dashboard_label' | translate }} ‹ {{ title() | translate }}</p>
       <div class="title-row">
         <div class="page-heading-with-back">@if (showBackButton) {<app-history-back />}<h1>{{ title() | translate }}</h1></div>
-        @if (dataStatus() !== 'loading') {<span class="count">({{ total() }})</span>}
+        <span class="count">({{ total() }})</span>
       </div>
       @if (pageSubtitle) {<p class="subtitle">{{ pageSubtitle }}</p>}
     </div>
@@ -48,7 +48,7 @@
     @if (dataStatus() === 'no-data' && emptyTemplate) {
       <ng-container *ngTemplateOutlet="emptyTemplate" />
     } @else {
-    <app-table [data]="data()" [bodyTable]="columns" [no_data]="dataStatus()" [selectable]="selectable" [mobileTemplate]="mobileTemplate ? mobileRow : null" [columnTemplates]="columnTemplates" [externalSort]="true" (sortChange)="onSort($event)" (selectionChange)="onSelectionChange($event)">
+    <app-table [data]="data()" [bodyTable]="columns" [no_data]="dataStatus()" [skeletonRows]="data().length || rows()" [selectable]="selectable" [mobileTemplate]="mobileTemplate ? mobileRow : null" [columnTemplates]="columnTemplates" [externalSort]="true" (sortChange)="onSort($event)" (selectionChange)="onSelectionChange($event)">
       <ng-template let-item>
         <ng-container *ngTemplateOutlet="actionsTemplate; context: {$implicit: item, delete: deleteHandler}"></ng-container>
       </ng-template>

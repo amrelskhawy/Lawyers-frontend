@@ -1,6 +1,7 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { Observable, tap, of, shareReplay } from 'rxjs';
+import { SKIP_GLOBAL_LOADER } from '../Interceptor/loding-spaner.interceptor';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -39,7 +40,7 @@ export class Data {
    * @param endpoint
    * @param params
    */
-  get<T>(endpoint: string, params?: { [key: string]: any }): Observable<T> {
+  get<T>(endpoint: string, params?: { [key: string]: any }, options?: { background?: boolean }): Observable<T> {
     let httpParams = new HttpParams();
     if (params) {
       Object.keys(params).forEach((key) => {
@@ -50,6 +51,7 @@ export class Data {
     }
     return this.http.get<T>(`${this.baseUrl}${endpoint}`, {
       params: httpParams,
+      context: new HttpContext().set(SKIP_GLOBAL_LOADER, options?.background ?? false),
     });
   }
   // ==============================================GET Request============================================== //

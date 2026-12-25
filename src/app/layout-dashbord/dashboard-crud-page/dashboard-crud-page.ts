@@ -133,7 +133,8 @@ export class DashboardCrudPage implements OnInit, OnChanges {
     this.searchValue = this.route.snapshot.queryParamMap.get('search') ?? '';
     this.searchText.set(this.searchValue);
     this.rows.set(this.pageSize);
-    this.search$.pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe((q) => {
+    this.search$.pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe((q) => {
+      if (q === this.searchValue) return;
       this.searchValue = q;
       this.pageIndex.set(1);
       if (this.serverMode === false) this.applyClientView();
@@ -181,7 +182,7 @@ export class DashboardCrudPage implements OnInit, OnChanges {
     this.request?.unsubscribe();
     this.failed.set(false);
     this.dataStatus.set('loading');
-    this.request = this.dataService.get<DashboardListResponse>(this.endpoint, this.listQuery()).pipe(
+    this.request = this.dataService.get<DashboardListResponse>(this.endpoint, this.listQuery(), { background: true }).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: response => this.applyListResponse(response),
@@ -265,7 +266,7 @@ export class DashboardCrudPage implements OnInit, OnChanges {
   // ── Events ─────────────────────────────────────────────────────────────
   onSearch(query: string) {
     this.searchText.set(query ?? '');
-    this.search$.next(query ?? '');
+    this.search$.next((query ?? '').trim());
   }
 
   onSort(event: { field: string; order: number }) {

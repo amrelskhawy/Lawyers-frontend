@@ -11,7 +11,8 @@ export class Table<T extends object> {
   constructor(private datePipe: DatePipe) {}
   tableData: T[] = [];
   exsistData = signal<string>('');
-  loadingData = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  @Input() skeletonRows = 10;
+  get loadingData() { return Array.from({ length: this.skeletonRows }, (_, i) => i); }
   selectedItems: T[] = [];
 
   @Input() bodyTable: any[] = [];

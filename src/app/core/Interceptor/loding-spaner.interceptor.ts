@@ -1,7 +1,9 @@
-import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { HttpContextToken, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { finalize, Observable } from 'rxjs';
 import { Core } from '../Servies/core';
+export const SKIP_GLOBAL_LOADER = new HttpContextToken<boolean>(() => false);
+
 @Injectable()
 export class LoaderInterceptor implements HttpInterceptor {
   constructor(private Core: Core) { }
@@ -15,7 +17,7 @@ export class LoaderInterceptor implements HttpInterceptor {
       req.method === 'GET' &&
       (req.url.includes('assets/i18n/') ||
         /\/public(\/(service-categories|articles|feedback))?$/.test(req.url));
-    if (isPageContent || req.url.includes('chat') || req.url.includes('tasks/open-count')) {
+    if (req.context.get(SKIP_GLOBAL_LOADER) || isPageContent || req.url.includes('chat') || req.url.includes('tasks/open-count')) {
       return next.handle(req);
     }
 
