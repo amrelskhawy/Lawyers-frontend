@@ -201,7 +201,8 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
       contractDate: c.contractDate ? new Date(c.contractDate) : null,
       hijriDate: c.hijriDate ?? '',
       clientName: c.clientName ?? c.customer?.fullName ?? this.loadedCase()?.customer?.fullName ?? '',
-      clientIdNumber: c.clientIdNumber ?? '',
+      clientIdNumber: c.clientIdNumber || (c.secondPartySignedAt ? '' :
+        (c.customer?.nationalId ?? this.loadedCase()?.customer?.nationalId ?? '')),
       clientPhone: detected.localNumber,
       serviceDescription: c.serviceDescription ?? '',
       totalFees: c.totalFees ?? null,

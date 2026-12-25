@@ -39,7 +39,7 @@ export interface ILawyerFeesContract {
   createdAt:   string;
   updatedAt:   string;
 
-  customer?: { id: string; fullName: string; email?: string | null; phone: string; caseReportsFolderId?: string | null } | null;
+  customer?: { nationalId?: string | null; id: string; fullName: string; email?: string | null; phone: string; caseReportsFolderId?: string | null } | null;
   case?:     { id: string; caseType: string; caseDate: string; customer?: { agencyNumber?: string | null }; customerId: string } | null;
   createdBy?: { id: string; name: string } | null;
 }
