@@ -40,6 +40,6 @@ export interface ILawyerFeesContract {
   updatedAt:   string;
 
   customer?: { id: string; fullName: string; email?: string | null; phone: string; caseReportsFolderId?: string | null } | null;
-  case?:     { id: string; caseType: string; caseDate: string; agencyNumber: string | null; customerId: string } | null;
+  case?:     { id: string; caseType: string; caseDate: string; customer?: { agencyNumber?: string | null }; customerId: string } | null;
   createdBy?: { id: string; name: string } | null;
 }

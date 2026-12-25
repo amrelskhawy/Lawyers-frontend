@@ -77,7 +77,7 @@
               <dl class="pairs">
                 <div><dt>{{ 'case_customer' | translate }}</dt><dd>{{ caseData()!.customer?.fullName || '—' }}</dd></div>
                 <div><dt>{{ 'case_type' | translate }}</dt><dd>{{ typeLabel() }}</dd></div>
-                <div><dt>{{ 'agency_number' | translate }}</dt><dd>{{ caseData()!.agencyNumber || '—' }}</dd></div>
+                <div><dt>{{ 'agency_number' | translate }}</dt><dd>{{ caseData()!.customer?.agencyNumber || '—' }}</dd></div>
                 <div><dt>{{ 'client_phone' | translate }}</dt><dd dir="ltr">{{ caseData()!.customer?.phone || '—' }}</dd></div>
                 <div><dt>{{ 'is_real_customer_label' | translate }}</dt><dd>{{ yesNo(caseData()!.isRealCustomer) }}</dd></div>
                 <div><dt>{{ 'is_company_label' | translate }}</dt><dd>{{ yesNo(caseData()!.isCompany) }}</dd></div>

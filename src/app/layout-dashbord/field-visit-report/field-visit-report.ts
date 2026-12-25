@@ -90,7 +90,7 @@ export class FieldVisitReport implements OnInit, OnDestroy {
         if (reportId) {
           this.loadExisting(reportId);
         } else {
-          this.Form.patchValue({ clientName: caseRes.data.customer?.fullName ?? '', agencyNumber: caseRes.data.agencyNumber ?? '' }, { emitEvent: false });
+          this.Form.patchValue({ clientName: caseRes.data.customer?.fullName ?? '', agencyNumber: caseRes.data.customer?.agencyNumber ?? '' }, { emitEvent: false });
           this.loading.set(false);
           this.saveStatus.set('idle');
         }
@@ -106,7 +106,7 @@ export class FieldVisitReport implements OnInit, OnDestroy {
     this.Form.patchValue({
       reviewLawyer:  r.reviewLawyer  ?? '',
       reviewPlace:   r.reviewPlace   ?? '',
-      agencyNumber:  r.agencyNumber  ?? this.loadedCase()?.agencyNumber ?? '',
+      agencyNumber:  r.agencyNumber  ?? this.loadedCase()?.customer?.agencyNumber ?? '',
       clientName:    this.loadedCase()?.customer?.fullName ?? r.clientName ?? '',
       caseNumber:    r.caseNumber    ?? '',
       reviewDate:    r.reviewDate ? new Date(r.reviewDate) : null,

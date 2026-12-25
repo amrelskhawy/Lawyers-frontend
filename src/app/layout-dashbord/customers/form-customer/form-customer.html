@@ -60,6 +60,11 @@
         <input class="control" formControlName="location" placeholder="أضف موقعك" type="text" />
       </label>
 
+      <label class="field">
+        <span class="label">{{ 'agency_number' | translate }}</span>
+        <input class="control" formControlName="agencyNumber" [placeholder]="'agency_number_placeholder' | translate" type="text" />
+      </label>
+
       <div class="form-actions">
         <button type="submit" class="btn-primary">{{ objData() ? 'حفظ التغييرات' : 'إضافة عميل' }}</button>
         <button type="button" class="btn-secondary" (click)="closeDialog()">{{ 'cancel' | translate }}</button>

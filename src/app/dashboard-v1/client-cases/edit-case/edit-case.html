@@ -423,7 +423,7 @@
             <input
               type="text"
               pInputText
-              formControlName="agencyNumber"
+              [value]="Form.get('agencyNumber')?.value ?? ''" readonly
               [placeholder]="'agency_number_placeholder' | translate"
               [readonly]="!canEdit"
             />

@@ -46,6 +46,7 @@ export class FormCustomer implements OnChanges {
       email: value.email,
       phone: detected.localNumber,
       location: value.location,
+      agencyNumber: value.agencyNumber ?? '',
       nationalId: value.nationalId ?? '',
       nationality: value.nationality ?? '',
     });
@@ -71,6 +72,7 @@ export class FormCustomer implements OnChanges {
         email: ['', [Validators.email]],
         phone: ['', Validators.required],
         location: [''],
+        agencyNumber: [''],
         nationalId: [''],
         nationality: [''],
       }),
@@ -86,7 +88,7 @@ export class FormCustomer implements OnChanges {
     formValue.phone = joinPhone(formValue.phone, this.selectedCountry);
     // Optional fields left blank: omit on create, clear (null) on edit.
     const editing = !!this.objData()?.id;
-    for (const key of ['email', 'location', 'nationalId', 'nationality']) {
+    for (const key of ['email', 'location', 'nationalId', 'nationality', 'agencyNumber']) {
       if (!formValue[key]) editing ? (formValue[key] = null) : delete formValue[key];
     }
     if (!this.objData()?.id) {

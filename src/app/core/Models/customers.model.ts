@@ -10,6 +10,7 @@ export interface IDataCustomer {
   email: string;
   phone: string;
   location: string;
+  agencyNumber?: string | null;
   nationalId?: string | null;
   nationality?: string | null;
   _count?: { cases: number; bookings: number; lawyerFeesContracts: number };

@@ -32,14 +32,13 @@ export interface IConsultantReminder extends IReminder {
   channel?: 'WHATSAPP';
   case?: {
     id: string;
-    agencyNumber: string | null;
     courtName?: string | null;
     caseNumber?: string | null;
     needsMemo: boolean;
     memoDeadline: string | null;
     memoType: string | null;
     consultantId?: string | null;
-    customer?: { fullName: string } | null;
+    customer?: { fullName: string; agencyNumber?: string | null } | null;
     consultant?: { name: string; nameAr?: string | null } | null;
     sessionReports?: { caseNumber?: string | null; courtName?: string | null }[];
   } | null;

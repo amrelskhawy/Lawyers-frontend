@@ -29,6 +29,7 @@ export class FormCreateCase implements OnInit {
 
   ngOnInit() {
     this.createForm();
+    this.Form().get('customerId')!.valueChanges.subscribe(() => this.inheritAgencyNumber());
     this.loadCustomers();
     this.loadLawyers();
     this.wireSourceLawyer();
@@ -72,7 +73,13 @@ export class FormCreateCase implements OnInit {
   loadCustomers() {
     this.data.get<{ data: IDataCustomer[] }>('customers').subscribe((res) => {
       this.customers.set(res.data ?? []);
+      this.inheritAgencyNumber();
     });
+  }
+
+  private inheritAgencyNumber() {
+    const customer = this.customers().find(c => c.id === this.Form().get('customerId')?.value);
+    this.Form().patchValue({ agencyNumber: customer?.agencyNumber ?? '' });
   }
 
   loadLawyers() {
@@ -92,6 +99,7 @@ export class FormCreateCase implements OnInit {
     this.visible = false;
     this.visibleChange.emit(false);
     this.Form().reset({ caseType: 'LABOR', otherCaseType: '', caseDate: new Date(), agencyNumber: '', isRealCustomer: false, isCompany: true, sourceLawyerId: null });
+    this.inheritAgencyNumber();
   }
 
   onSubmit() {
@@ -113,9 +121,6 @@ export class FormCreateCase implements OnInit {
     }
     if (v.hijriDate) {
       payload.hijriDate = v.hijriDate;
-    }
-    if (v.agencyNumber) {
-      payload.agencyNumber = v.agencyNumber;
     }
     this.submitting.set(true);
     this.data.post<{ data: IDataCase }>('cases', payload).subscribe({

@@ -56,7 +56,7 @@
 
         <div class="field">
           <span class="label">رقم الوكالة</span>
-          <input class="control" formControlName="agencyNumber" placeholder="أدخل رقم الوكالة" />
+          <input class="control" [value]="Form().get('agencyNumber')?.value ?? ''" readonly placeholder="أدخل رقم الوكالة" />
         </div>
 
         <div class="field-row">

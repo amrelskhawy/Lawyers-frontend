@@ -284,7 +284,7 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
         ? c.otherCaseType
         : (CASE_TYPE_OPTIONS.find((o) => o.value === c.caseType)?.label ?? c.caseType);
     const date = c.hijriDate || (c.caseDate ? c.caseDate.slice(0, 10) : '');
-    const agency = c.agencyNumber ? ` — ${c.agencyNumber}` : '';
+    const agency = c.customer?.agencyNumber ? ` — ${c.customer?.agencyNumber}` : '';
     return date ? `${type}${agency} (${date})` : `${type}${agency}`;
   }
 

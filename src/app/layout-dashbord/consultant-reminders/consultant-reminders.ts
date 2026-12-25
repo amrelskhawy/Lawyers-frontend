@@ -133,7 +133,7 @@ export class ConsultantReminders implements OnInit {
       clientName: r.case?.customer?.fullName ?? '—',
       consultantId: r.case?.consultantId ?? '',
       consultantName: r.case?.consultant?.nameAr ?? r.case?.consultant?.name ?? '—',
-      caseNumber: r.case?.caseNumber ?? r.case?.agencyNumber ?? '',
+      caseNumber: r.case?.caseNumber ?? r.case?.customer?.agencyNumber ?? '',
       courtName: r.case?.courtName ?? '',
       memoType: r.case?.memoType ?? '—',
       deadlineLabel: this.grid.dayLabel('gregorian', deadline.slice(0, 10)),

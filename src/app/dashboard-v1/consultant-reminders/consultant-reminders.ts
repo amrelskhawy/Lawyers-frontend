@@ -127,7 +127,7 @@ export class ConsultantReminders implements OnInit {
     // Court + case number are owned by the Case; the session report is a legacy fallback.
     return {
       reminder: r,
-      caseNumber: r.case?.caseNumber ?? report?.caseNumber ?? r.case?.agencyNumber ?? '—',
+      caseNumber: r.case?.caseNumber ?? report?.caseNumber ?? r.case?.customer?.agencyNumber ?? '—',
       clientName: r.case?.customer?.fullName ?? '—',
       courtName: r.case?.courtName ?? report?.courtName ?? '—',
       consultantName: r.case?.consultant?.nameAr ?? r.case?.consultant?.name ?? '—',

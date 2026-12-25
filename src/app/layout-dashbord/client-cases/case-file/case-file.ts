@@ -99,7 +99,7 @@ export class CaseFile implements OnInit {
       customerNationalId: c.customer?.nationalId,
       customerNationality: c.customer?.nationality,
       customerName: c.customer?.fullName, customerPhone: c.customer?.phone, caseType: c.caseType, otherCaseType: c.otherCaseType,
-      caseDate: c.caseDate, hijriDate: c.hijriDate, agencyNumber: c.agencyNumber, wantsSpecificLawyer: c.wantsSpecificLawyer,
+      caseDate: c.caseDate, hijriDate: c.hijriDate, agencyNumber: c.customer?.agencyNumber, wantsSpecificLawyer: c.wantsSpecificLawyer,
       preferredLawyerName: c.preferredLawyerName, sessionReceiverName: c.sessionReceiverName, sessionHijriDate: c.sessionHijriDate,
       hasStructuredNotes: c.hasStructuredNotes, weaknesses: c.weaknesses, strengths: c.strengths, gaps: c.gaps, freeNotes: c.freeNotes,
     };

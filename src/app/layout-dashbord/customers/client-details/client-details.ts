@@ -110,7 +110,7 @@ export class ClientDetails implements OnInit {
       (!this.caseStatus() || this.caseStatusKey(c) === this.caseStatus()) &&
       (!this.caseLawyer() || this.lawyerName(c) === this.caseLawyer()) &&
       (!this.caseType() || c.caseType === this.caseType()) &&
-      (!q || [this.caseTypeLabel(c), this.lawyerName(c), c.consultantName, c.agencyNumber, c.caseNumber, c.courtName]
+      (!q || [this.caseTypeLabel(c), this.lawyerName(c), c.consultantName, c.customer?.agencyNumber, c.caseNumber, c.courtName]
         .some(v => (v ?? '').toLowerCase().includes(q))));
   });
   readonly pagedCases = computed(() => this.page(this.filteredCases(), this.casePage()));

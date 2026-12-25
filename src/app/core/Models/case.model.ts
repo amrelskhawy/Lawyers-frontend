@@ -66,7 +66,6 @@ export interface IDataCase {
   caseStage?: CaseStage | null;
   caseDate: string;
   hijriDate: string | null;
-  agencyNumber: string | null;
   // true → shown in "Client Cases"; false (default) → shown in "Customer Meetings".
   isRealCustomer: boolean;
   // true (default) → the client came through the company;
@@ -139,7 +138,8 @@ export interface IDataCase {
   createdAt: string;
   updatedAt: string;
 
-  customer?: { id: string; fullName: string; email: string; phone: string; location?: string | null; nationalId?: string | null; nationality?: string | null; caseReportsFolderId?: string | null } | null;
+  customer?: {
+    agencyNumber?: string | null; id: string; fullName: string; email: string; phone: string; location?: string | null; nationalId?: string | null; nationality?: string | null; caseReportsFolderId?: string | null } | null;
   preferredLawyer?: { id: string; name: string } | null;
   consultant?: { id: string; name: string } | null;
   tempLawyer?: { id: string; name: string } | null;

@@ -46,6 +46,7 @@ export class FormCustomer implements OnChanges {
       email: value.email,
       phone: detected.localNumber,
       location: value.location,
+      agencyNumber: value.agencyNumber ?? '',
     });
   }
 
@@ -69,6 +70,7 @@ export class FormCustomer implements OnChanges {
         email: ['', [Validators.email]],
         phone: ['', Validators.required],
         location: [''],
+        agencyNumber: [''],
       }),
     );
   }
@@ -80,6 +82,7 @@ export class FormCustomer implements OnChanges {
     }
     const formValue = { ...this.Form().value };
     formValue.phone = joinPhone(formValue.phone, this.selectedCountry);
+    if (!formValue.agencyNumber) formValue.agencyNumber = this.objData()?.id ? null : undefined;
     if (!formValue.email) {
       delete formValue.email;
     }

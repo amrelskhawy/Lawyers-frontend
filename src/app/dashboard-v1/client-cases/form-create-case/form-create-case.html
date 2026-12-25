@@ -76,7 +76,7 @@
 
           <div class="input-group">
             <label>{{ 'agency_number' | translate }}</label>
-            <input type="text" pInputText formControlName="agencyNumber"
+            <input type="text" pInputText [value]="Form().get('agencyNumber')?.value ?? ''" readonly
                    [placeholder]="'agency_number_placeholder' | translate" />
           </div>
 

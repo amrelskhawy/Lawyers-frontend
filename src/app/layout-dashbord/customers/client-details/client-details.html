@@ -39,6 +39,7 @@
         <div class="info phone"><dt>{{ 'dashboard_v2_phone_number' | translate }}</dt><dd dir="ltr">{{ customer()!.phone || '—' }}</dd></div>
         <div class="info created"><dt>{{ 'dashboard_v2_date_added' | translate }}</dt><dd>{{ createdLabel() }}</dd></div>
         <div class="info city"><dt>{{ 'dashboard_v2_city' | translate }}</dt><dd>{{ customer()!.location || '—' }}</dd></div>
+        <div class="info"><dt>{{ 'agency_number' | translate }}</dt><dd dir="ltr">{{ customer()!.agencyNumber || '—' }}</dd></div>
       </dl>
     </section>
 

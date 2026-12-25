@@ -246,7 +246,7 @@ export class EditCase implements OnInit, OnDestroy {
           otherCaseType: c.otherCaseType ?? '',
           caseDate: c.caseDate ? new Date(c.caseDate) : null,
           hijriDate: c.hijriDate ?? null,
-          agencyNumber: c.agencyNumber ?? '',
+          agencyNumber: c.customer?.agencyNumber ?? '',
           isRealCustomer: c.isRealCustomer ?? false,
           isCompany: c.isCompany ?? true,
           // Patched after isCompany so the toggle handler can't clear it.
@@ -374,7 +374,6 @@ export class EditCase implements OnInit, OnDestroy {
       gaps: (value.gaps ?? []).filter((s: string) => s && s.trim().length),
       freeNotes: value.freeNotes ?? null,
       hijriDate: value.hijriDate || null,
-      agencyNumber: value.agencyNumber || null,
       isRealCustomer: !!value.isRealCustomer,
       isCompany: !!value.isCompany,
       sourceLawyerId: value.isCompany ? null : (value.sourceLawyerId || null),

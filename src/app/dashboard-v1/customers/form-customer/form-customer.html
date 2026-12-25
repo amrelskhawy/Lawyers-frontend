@@ -79,6 +79,11 @@
             </small>
           </div>
 
+      <label class="input-group">
+        <span class="label">{{ 'agency_number' | translate }}</span>
+        <input class="control" formControlName="agencyNumber" [placeholder]="'agency_number_placeholder' | translate" type="text" />
+      </label>
+
           <!-- Location -->
           <div class="input-group">
             <label>{{ 'location' | translate }}</label>
