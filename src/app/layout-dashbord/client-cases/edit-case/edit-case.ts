@@ -331,7 +331,7 @@ export class EditCase implements OnInit, OnDestroy {
     this.Form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(markDirty);
   }
 
-  /** One save for the whole page: case data, the court-session date, then any newly picked assignees. */
+  /** One save for the whole page: case data, any newly picked assignees, then the court-session date. */
   save() {
     if (!this.canSave || this.saveStatus() === 'saving') return;
     if (this.canEdit && this.Form.invalid) {
@@ -342,8 +342,8 @@ export class EditCase implements OnInit, OnDestroy {
     this.saveStatus.set('saving');
     const raw = this.Form.getRawValue();
     this.saveCaseData(raw).pipe(
-      switchMap((c) => (this.isNew() ? this.saveSessionDate(c, raw.sessionHijriDate) : of(c))),
       switchMap((c) => this.applyPickedAssignments(c)),
+      switchMap((c) => (this.isNew() ? this.saveSessionDate(c, raw.sessionHijriDate) : of(c))),
     ).subscribe({
       next: (c) => (this.isNew() ? navigateDashboard(this.router, ['/dashboard/content/client-cases', c.id]) : this.onSaved(c)),
       error: () => this.saveStatus.set('error'),

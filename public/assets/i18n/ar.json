@@ -803,6 +803,7 @@
     "CASE_ASSIGNMENT_REJECTED": "تم رفض تكليف القضية",
     "CASE_ASSIGN_INVALID_LAWYER": "المحامي المحدد غير صالح للتكليف",
     "CASE_NOT_ASSIGNED_TO_YOU": "هذه القضية غير مكلفة لك",
+    "CASE_SESSION_LAWYER_REQUIRED": "لا يمكن إضافة موعد للجلسة إلا بعد إسناد محامٍ للقضية",
     "CASE_SESSION_DATE_SET_SUCCESS": "تم حفظ موعد الجلسة وجدولة التذكيرات",
     "CASE_SESSION_DATE_IN_PAST": "لا يمكن تحديد موعد جلسة في تاريخ ماضٍ، يرجى اختيار تاريخ مستقبلي",
     "CASE_NO_SESSION_DATE_REPORTED": "تم تسجيل عدم تحديد موعد للجلسة",
