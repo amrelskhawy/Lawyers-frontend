@@ -223,7 +223,7 @@
           <h3>معاينة المستند</h3>
           <div class="preview-tools">
             <span class="pages">
-              صفحة {{ previewIndex() + 1 === 2 ? '٢' : '١' }} من {{ previewPages.length === 2 ? '٢' : '١' }}
+              صفحة {{ previewIndex() + 1 === 2 ? '2' : '1' }} من {{ previewPages.length === 2 ? '2' : '1' }}
               @if (previewPages.length > 1) {
                 <button type="button" class="page-step" (click)="turnPage(-1)" [disabled]="previewIndex() === 0" aria-label="الصفحة السابقة"><app-dash-icon name="arrow-right-01" [size]="24" /></button>
                 <button type="button" class="page-step" (click)="turnPage(1)" [disabled]="previewIndex() === previewPages.length - 1" aria-label="الصفحة التالية"><app-dash-icon name="arrow-left-01" [size]="24" /></button>

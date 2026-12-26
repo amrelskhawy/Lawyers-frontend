@@ -27,7 +27,7 @@ const PAGE_SIZE = 10;
 const PERIODS = [
   { value: '', label: 'كل الفترات' },
   { value: 'month', label: 'هذا الشهر' },
-  { value: 'quarter', label: 'آخر ٣ أشهر' },
+  { value: 'quarter', label: 'آخر 3 أشهر' },
   { value: 'year', label: 'هذه السنة' },
 ];
 

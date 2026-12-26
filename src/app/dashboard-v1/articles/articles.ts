@@ -56,8 +56,8 @@ export class Articles implements OnInit {
       index: index + 1,
       // Kept for client-side search only — the cells render their own template.
       statusLabel: this.translate.instant(`article_status_${item.status}`),
-      publishedAtLabel: published ? published.toLocaleDateString() : '—',
-      updatedAtLabel: new Date(item.updatedAt).toLocaleDateString(),
+      publishedAtLabel: published ? published.toLocaleDateString('en-GB') : '—',
+      updatedAtLabel: new Date(item.updatedAt).toLocaleDateString('en-GB'),
       createdByName: item.createdBy?.name ?? '',
       isPublished: item.status === 'PUBLISHED',
     };

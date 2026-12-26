@@ -433,3 +433,9 @@ app-servies {
 }
 
 @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('/assets/dashboard-v2/letterhead/report-arabic.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
+
+/* Keep Latin digits in Arabic text: IBM Plex's locl feature substitutes
+   0–9 with Arabic digit glyphs when the document language is Arabic. */
+*, *::before, *::after {
+  font-feature-settings: "locl" 0;
+}

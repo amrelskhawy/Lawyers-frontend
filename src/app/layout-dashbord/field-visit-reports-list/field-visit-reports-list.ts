@@ -31,7 +31,7 @@ export class FieldVisitReportsList implements OnInit {
     ...item,
     index: index + 1,
     reviewDateFormatted: item.reviewDate
-      ? new Date(item.reviewDate).toLocaleDateString()
+      ? new Date(item.reviewDate).toLocaleDateString('en-GB')
       : '—',
     createdAtFormatted: item.createdAt
       ? formatDate(item.createdAt, 'yyyy/MM/dd h:mm a', 'en-US')

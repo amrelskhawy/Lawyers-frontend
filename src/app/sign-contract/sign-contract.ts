@@ -247,11 +247,11 @@ export class SignContract implements OnInit, OnDestroy {
   formatAmount(v: string | number | null | undefined): string {
     if (v === null || v === undefined || v === '') return '—';
     const n = Number(v);
-    return isNaN(n) ? String(v) : n.toLocaleString();
+    return isNaN(n) ? String(v) : n.toLocaleString('en-US');
   }
   formatDate(v: string | null | undefined): string {
     if (!v) return '';
     const d = new Date(v);
-    return isNaN(d.getTime()) ? '' : d.toLocaleDateString();
+    return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB');
   }
 }

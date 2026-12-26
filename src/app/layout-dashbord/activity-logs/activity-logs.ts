@@ -105,8 +105,8 @@ const DANGER_ACTIONS = new Set([
 const PERIODS = [
   { value: '', label: 'كل الفترات' },
   { value: 'today', label: 'اليوم' },
-  { value: '7', label: 'آخر ٧ أيام' },
-  { value: '30', label: 'آخر ٣٠ يومًا' },
+  { value: '7', label: 'آخر 7 أيام' },
+  { value: '30', label: 'آخر 30 يومًا' },
   { value: 'month', label: 'هذا الشهر' },
 ];
 
@@ -146,18 +146,18 @@ const DETAIL_VALUES: Record<string, string> = {
 /** Detail keys whose value is an id or long text — not worth a pill. */
 const HIDDEN_DETAIL_KEYS = new Set(['case', 'notes', 'email', 'phone']);
 
-const arDate = new Intl.DateTimeFormat('ar-EG', {
+const arDate = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
   year: 'numeric',
 });
-const arTime = new Intl.DateTimeFormat('ar-EG', {
+const arTime = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
   hour: 'numeric',
   minute: '2-digit',
   hour12: true,
 });
-const arNumber = new Intl.NumberFormat('ar-EG');
+const arNumber = new Intl.NumberFormat('ar-EG-u-nu-latn');
 const dayKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 

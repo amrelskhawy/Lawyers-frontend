@@ -221,7 +221,7 @@ export class Overview implements OnInit, OnDestroy {
     const due = day(new Date(task.dueDate));
     if (due <= day(this.today)) return this.text('contract_day');
     if (due === day(new Date(this.today.getTime() + 86400000))) return this.text('dashboard_v2_tomorrow');
-    return new Date(task.dueDate).toLocaleDateString(this.language(), { day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' });
+    return new Date(task.dueDate).toLocaleDateString(this.language(), { numberingSystem: 'latn', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' });
   }
 
   caseType(session: IDataCase): string {

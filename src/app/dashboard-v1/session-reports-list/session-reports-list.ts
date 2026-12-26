@@ -32,7 +32,7 @@ export class SessionReportsList implements OnInit {
     reportNumberDisplay:
       item.reportNumber ?? (item.id ? item.id.slice(0, 4).toUpperCase() : ''),
     sessionDateFormatted: item.sessionDate
-      ? new Date(item.sessionDate).toLocaleDateString()
+      ? new Date(item.sessionDate).toLocaleDateString('en-GB')
       : '—',
     createdAtFormatted: item.createdAt
       ? formatDate(item.createdAt, 'yyyy/MM/dd h:mm a', 'en-US')
