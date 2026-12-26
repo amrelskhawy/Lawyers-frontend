@@ -328,6 +328,10 @@ export class ClientCases implements OnInit {
     navigateDashboard(this.router, ['/dashboard/content/field-visit-reports', item.id]);
   }
 
+  onCreateFollowUpReport(item: IDataCase) {
+    navigateDashboard(this.router, ['/dashboard/content/follow-up-report', item.id]);
+  }
+
   onCreateLawyerFeesContract(item: IDataCase) {
     navigateDashboard(this.router, ['/dashboard/content/lawyer-fees-contract/case', item.id]);
   }

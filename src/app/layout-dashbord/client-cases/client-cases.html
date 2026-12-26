@@ -50,6 +50,7 @@
           @if (canViewReports && (!isLawyer || mySlotStatus(item) === 'ACCEPTED')) {
             <button role="menuitem" (click)="onCreateSessionReport(item)"><span>{{ 'create_session_report' | translate }}</span><app-dash-icon name="court-law" [size]="13" /></button>
             <button role="menuitem" (click)="onCreateFieldVisitReport(item)"><span>{{ 'field_visit_report' | translate }}</span><app-dash-icon name="location-check-01" [size]="13" /></button>
+            <button role="menuitem" (click)="onCreateFollowUpReport(item)"><span>{{ 'dashboard_v2_follow_up_report' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></button>
             @if (canManageFeesContract) {
               <button role="menuitem" (click)="onCreateLawyerFeesContract(item)"><span>{{ 'lawyer_fees_contract' | translate }}</span><app-dash-icon name="agreement-03" [size]="13" /></button>
               <button role="menuitem" (click)="onManagePayments(item)"><span>{{ 'contract_payments' | translate }}</span><app-dash-icon name="money-02" [size]="13" /></button>
