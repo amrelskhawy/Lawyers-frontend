@@ -115,3 +115,11 @@ $font: 'IBM Plex Sans Arabic', sans-serif;
   .details { grid-area: details; }
   .pager { height: auto; padding: 12px; flex-wrap: wrap; gap: 8px; }
 }
+
+.input-filter {
+  width: 200px; height: auto; min-height: 64px; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px;
+  span { font-size: 12px; }
+  input { width: 100%; min-width: 0; border: 0; background: transparent; color: #1f1f2d; font: 400 14px/21px $font; }
+}
+
+.user-filter .chevron { top: 36px; }

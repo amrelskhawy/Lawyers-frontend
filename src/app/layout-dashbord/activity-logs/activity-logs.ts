@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Data } from '../../core/Servies/data';
 import { CASE_DEGREE_OPTIONS, CASE_TYPE_OPTIONS } from '../../core/Models/case.model';
-import { activityActionLabel, activityResourceLabel } from '../../core/utils/activity-labels';
+import { ACTIVITY_ACTION_OPTIONS, activityActionLabel, activityResourceLabel } from '../../core/utils/activity-labels';
 
 interface ActivityLog {
   id: string;
@@ -58,7 +58,7 @@ const ROLE_LABELS: Record<string, string> = {
 const DETAIL_KEYS: Record<string, string> = {
   customer: 'العميل', caseType: 'نوع القضية', caseDegree: 'درجة القضية', assignmentStatus: 'حالة التعيين', lawyer: 'المحامي',
   service: 'الخدمة', status: 'الحالة', amount: 'المبلغ', name: 'الاسم', phone: 'الجوال', email: 'البريد الإلكتروني',
-  role: 'الدور', case: 'القضية', notes: 'ملاحظات', count: 'العدد', title: 'العنوان',
+  role: 'الدور', case: 'القضية', caseNumber: 'رقم القضية', notes: 'ملاحظات', count: 'العدد', title: 'العنوان',
 };
 const DETAIL_VALUES: Record<string, string> = {
   UNASSIGNED: 'غير معين', PENDING: 'قيد الانتظار', ACCEPTED: 'مقبول', REJECTED: 'مرفوض', CONFIRMED: 'مؤكد',
@@ -97,6 +97,9 @@ export class ActivityLogs implements OnInit {
   readonly action = signal('');
   readonly period = signal('');
   readonly userId = signal('');
+  readonly from = signal('');
+  readonly to = signal('');
+  readonly caseNumber = signal('');
   readonly users = signal<{ id: string; name: string }[]>([]);
   readonly expanded = signal<Set<string>>(new Set());
 
@@ -105,10 +108,7 @@ export class ActivityLogs implements OnInit {
   readonly tabs: { value: TypeTab; label: string }[] = [
     { value: 'all', label: 'الكل' }, { value: 'cases', label: 'القضايا' }, { value: 'tasks', label: 'المهام' }, { value: 'team', label: 'الفريق' },
   ];
-  readonly actionOptions = [
-    'CREATE', 'UPDATE', 'DELETE', 'ASSIGN', 'ACCEPT_ASSIGNMENT', 'REJECT_ASSIGNMENT', 'SET_SESSION_DATE', 'SET_COMPLETION',
-    'GENERATE_PDF', 'SEND_TO_CLIENT', 'SEND', 'CONFIRM', 'COMPLETE', 'CANCEL',
-  ];
+  readonly actionOptions = ACTIVITY_ACTION_OPTIONS;
 
   readonly todayLabel = arDate.format(new Date()).replace('،', ' ·');
   readonly totalLabel = computed(() => arNumber.format(this.total()));
@@ -150,8 +150,8 @@ export class ActivityLogs implements OnInit {
       next: res => this.summary.set(res?.data ?? null),
       error: () => this.summary.set(null),
     });
-    this.data.get<any>('admin/users').subscribe({
-      next: res => this.users.set((res?.data ?? []).map((u: any) => ({ id: u.id, name: u.name })).filter((u: any) => u.name)),
+    this.data.get<{ data: { id: string; name?: string; nameAr?: string; nameEn?: string; email: string }[] }>('admin/users').subscribe({
+      next: res => this.users.set((res?.data ?? []).map(u => ({ id: u.id, name: u.nameAr || u.name || u.nameEn || u.email })).sort((a, b) => a.name.localeCompare(b.name, 'ar'))),
       error: () => {},
     });
   }
@@ -163,6 +163,7 @@ export class ActivityLogs implements OnInit {
     if (this.tab() !== 'all') params['resource'] = TAB_RESOURCES[this.tab() as Exclude<TypeTab, 'all'>].join(',');
     if (this.action()) params['action'] = this.action();
     if (this.userId()) params['userId'] = this.userId();
+    if (this.caseNumber().trim()) params['caseNumber'] = this.caseNumber().trim();
     if (this.search().trim()) params['search'] = this.search().trim();
     Object.assign(params, this.periodRange());
 
@@ -178,6 +179,7 @@ export class ActivityLogs implements OnInit {
   }
 
   private periodRange(): { from?: string; to?: string } {
+    if (this.from() || this.to()) return { from: this.from() || undefined, to: this.to() || undefined };
     const now = new Date();
     switch (this.period()) {
       case 'today': return { from: dayKey(now), to: dayKey(now) };
@@ -189,11 +191,27 @@ export class ActivityLogs implements OnInit {
   }
 
   setTab(tab: TypeTab) { if (tab !== this.tab()) { this.tab.set(tab); this.load(true); } }
-  setFilter(which: 'action' | 'period' | 'userId', value: string) { this[which].set(value); this.load(true); }
+  setFilter(which: 'action' | 'period' | 'userId' | 'caseNumber', value: string) {
+    this[which].set(value);
+    if (which === 'period') { this.from.set(''); this.to.set(''); }
+    this.load(true);
+  }
+  setDate(which: 'from' | 'to', value: string) {
+    this[which].set(value);
+    this.period.set('');
+    if (this.from() && this.to() && this.from() > this.to()) {
+      this[which === 'from' ? 'to' : 'from'].set(value);
+    }
+    this.load(true);
+  }
   resetFilters() {
     this.action.set('');
     this.period.set('');
     this.userId.set('');
+    this.from.set('');
+    this.to.set('');
+    this.caseNumber.set('');
+    this.search.set('');
     this.load(true);
   }
   onSearch(value: string) { this.search.set(value); this.load(true); }

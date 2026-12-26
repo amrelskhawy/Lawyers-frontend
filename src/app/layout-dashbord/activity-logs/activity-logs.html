@@ -25,9 +25,9 @@
         [value]="search()" (keyup.enter)="onSearch(q.value)" (search)="onSearch(q.value)" />
     </label>
     <app-filter-sheet (cleared)="resetFilters()">
-    <label class="filter-pill">
-      <app-dash-icon class="lead" name="user-group" [size]="14" />
-      <select [value]="userId()" (change)="setFilter('userId', $any($event.target).value)"  [attr.aria-label]="'activity_user' | translate">
+    <label class="filter-pill input-filter user-filter">
+      <span>المستخدم</span>
+      <select [value]="userId()" (change)="setFilter('userId', $any($event.target).value)" aria-label="المستخدم">
         <option value="">{{ 'dashboard_v2_all_users' | translate }}</option>
         @for (u of users(); track u.id) {<option [value]="u.id">{{ u.name }}</option>}
       </select>
@@ -47,6 +47,18 @@
         @for (a of actionOptions; track a) {<option [value]="a">{{ actionLabel(a) }}</option>}
       </select>
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="14" />
+    </label>
+    <label class="filter-pill input-filter">
+      <span>من تاريخ</span>
+      <input type="date" aria-label="من تاريخ" [value]="from()" [max]="to()" (change)="setDate('from', $any($event.target).value)" />
+    </label>
+    <label class="filter-pill input-filter">
+      <span>إلى تاريخ</span>
+      <input type="date" aria-label="إلى تاريخ" [value]="to()" [min]="from()" (change)="setDate('to', $any($event.target).value)" />
+    </label>
+    <label class="filter-pill input-filter">
+      <span>رقم القضية</span>
+      <input type="search" aria-label="رقم القضية" placeholder="رقم القضية" [value]="caseNumber()" (change)="setFilter('caseNumber', $any($event.target).value)" />
     </label>
     </app-filter-sheet>
   </div>

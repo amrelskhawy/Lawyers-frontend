@@ -18,6 +18,7 @@ const ACTION_LABELS: Record<string, string> = {
   NO_SESSION_DATE: 'لا يوجد موعد للجلسة',
   SET_COMPLETION: 'إنهاء القضية',
   SET_CASE_DEGREE: 'تحديد درجة القضية',
+  SET_CASE_STAGE: 'تحديد مرحلة القضية',
   DELETE_MANY: 'حذف متعدد',
   TOGGLE_STATUS: 'تغيير الحالة',
   SEND: 'إرسال',
@@ -60,3 +61,7 @@ const RESOURCE_LABELS: Record<string, string> = {
 
 export const activityActionLabel = (action: string): string => ACTION_LABELS[action] ?? action;
 export const activityResourceLabel = (resource: string): string => RESOURCE_LABELS[resource] ?? resource;
+
+/** Keep audit filters complete and aligned with the display labels. */
+export const ACTIVITY_ACTION_OPTIONS = Object.keys(ACTION_LABELS);
+export const ACTIVITY_RESOURCE_OPTIONS = Object.keys(RESOURCE_LABELS);

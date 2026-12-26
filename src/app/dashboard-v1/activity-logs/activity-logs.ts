@@ -1,3 +1,4 @@
+import { ACTIVITY_ACTION_OPTIONS, ACTIVITY_RESOURCE_OPTIONS, activityActionLabel, activityResourceLabel } from '../../core/utils/activity-labels';
 import { Component, OnInit, signal, computed } from '@angular/core';
 import { Data } from '../../core/Servies/data';
 import { CASE_DEGREE_OPTIONS, CASE_TYPE_OPTIONS, IDataCase } from '../../core/Models/case.model';
@@ -42,12 +43,8 @@ export class ActivityLogs implements OnInit {
   filterResource = signal<string>('');
   expandedId = signal<string | null>(null);
 
-  readonly actionOptions = [
-    'CREATE', 'UPDATE', 'DELETE', 'VIEW', 'LIST',
-    'ASSIGN', 'ACCEPT_ASSIGNMENT', 'REJECT_ASSIGNMENT',
-    'GENERATE_PDF', 'SEND_TO_CLIENT', 'CONFIRM', 'COMPLETE', 'CANCEL',
-  ];
-  readonly resourceOptions = ['Case', 'Booking', 'Customer', 'User', 'SessionReport', 'FieldVisitReport', 'LawyerFeesContract'];
+  readonly actionOptions = ACTIVITY_ACTION_OPTIONS;
+  readonly resourceOptions = ACTIVITY_RESOURCE_OPTIONS;
 
   ngOnInit() {
     this.loadLogs();
@@ -145,6 +142,7 @@ export class ActivityLogs implements OnInit {
     email: 'البريد الإلكتروني',
     role: 'الدور',
     case: 'القضية',
+    caseNumber: 'رقم القضية',
     notes: 'ملاحظات',
     count: 'العدد',
   };
@@ -195,54 +193,9 @@ export class ActivityLogs implements OnInit {
     return '';
   }
 
-  actionLabel(action: string): string {
-    const map: Record<string, string> = {
-      CREATE: 'إنشاء',
-      UPDATE: 'تعديل',
-      DELETE: 'حذف',
-      LIST: 'عرض القائمة',
-      VIEW: 'عرض',
-      ASSIGN: 'تعيين محامي',
-      ACCEPT_ASSIGNMENT: 'قبول التعيين',
-      REJECT_ASSIGNMENT: 'رفض التعيين',
-      CONFIRM: 'تأكيد',
-      COMPLETE: 'إتمام',
-      CANCEL: 'إلغاء',
-      GENERATE_PDF: 'توليد PDF',
-      SEND_TO_CLIENT: 'إرسال للعميل',
-      UNASSIGN: 'إلغاء التعيين',
-      SET_SESSION_DATE: 'تحديد موعد الجلسة',
-      NO_SESSION_DATE: 'لا يوجد موعد للجلسة',
-      SET_COMPLETION: 'إنهاء القضية',
-      SET_CASE_DEGREE: 'تحديد درجة القضية',
-      DELETE_MANY: 'حذف متعدد',
-      TOGGLE_STATUS: 'تغيير الحالة',
-      SEND: 'إرسال',
-      CREATE_SIGNING_LINK: 'إنشاء رابط التوقيع',
-      SEND_SIGNING_LINK: 'إرسال رابط التوقيع',
-      CREATE_UPLOAD_LINK: 'إنشاء رابط رفع للعميل',
-    };
-    return map[action] ?? action;
-  }
+  actionLabel(action: string): string { return activityActionLabel(action); }
 
-  resourceTypeLabel(resource: string): string {
-    const map: Record<string, string> = {
-      Case: 'قضية',
-      Booking: 'حجز',
-      Customer: 'عميل',
-      User: 'مستخدم',
-      SessionReport: 'تقرير جلسة',
-      FieldVisitReport: 'تقرير زيارة',
-      LawyerFeesContract: 'عقد أتعاب',
-      CaseAttachment: 'مرفق قضية',
-      Reminder: 'تذكير',
-      Holiday: 'إجازة',
-      Organizer: 'منظم',
-      Service: 'خدمة',
-      WorkingDay: 'يوم عمل',
-    };
-    return map[resource] ?? resource;
-  }
+  resourceTypeLabel(resource: string): string { return activityResourceLabel(resource); }
 
   actionIcon(action: string): string {
     const map: Record<string, string> = {
