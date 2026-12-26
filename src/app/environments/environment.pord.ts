@@ -7,8 +7,8 @@ export const environment = {
   // sitemap entry is built from it, so it must match the host visitors
   // actually land on (www vs apex) exactly.
   siteUrl: "https://www.saadalboqami.com",
-  baseApi: "https://www.saadalboqami.com/api/v1/",
-  // baseApi: "http://localhost:8000/api/v1/",
+  // baseApi: "https://www.saadalboqami.com/api/v1/",
+  baseApi: "http://localhost:8000/api/v1/",
   production: true,
   gtmId: 'GTM-PWZKGMHH',
 }

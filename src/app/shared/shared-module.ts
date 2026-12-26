@@ -3,6 +3,7 @@ import { DashboardLinkPipe } from './dashboard-link-pipe';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
+import { TooltipModule } from 'primeng/tooltip';
 import { SharedRoutingModule } from './shared-routing-module';
 import { Header } from './header/header';
 import { Loader } from './loader/loader';
@@ -62,6 +63,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     SharedRoutingModule,
     DrawerModule,
     TableModule,
+    TooltipModule,
     TranslateModule,
     ToastModule,
     SkeletonModule,

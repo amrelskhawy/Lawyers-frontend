@@ -184,7 +184,7 @@ export class ClientCases implements OnInit {
     this.variant = CASE_LIST_VARIANTS[this.route.snapshot.data['variant'] as CaseListVariantName] ?? CASE_LIST_VARIANTS.cases;
     this.columns = [
       { key: 'اسم العميل', value: 'customerName', minWidth: '130px' },
-      { key: 'case_type', value: 'caseTypeLabel', minWidth: '131px' },
+      { key: 'case_type', value: 'caseTypeLabel', minWidth: '165px' },
       { key: 'dashboard_v2_responsible_lawyer', value: 'assignedLawyerName', minWidth: '120px' },
       { key: 'dashboard_v2_assigned_consultant', value: 'assignedConsultantName', minWidth: '125px' },
       { key: 'case_degree', value: 'caseDegreeLabel', minWidth: '115px' },
