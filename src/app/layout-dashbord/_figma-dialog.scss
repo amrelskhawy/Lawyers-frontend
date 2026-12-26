@@ -14,14 +14,14 @@ $red: #c0392b;
   :host ::ng-deep .figma-modal.p-dialog { border: 0; border-radius: 16px; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, .15); overflow: hidden; }
 
   .figma-form { max-height: calc(100vh - 48px); display: flex; flex-direction: column; font-family: $font; color: $ink; }
-  .form-head { min-height: 96px; box-sizing: border-box; padding: 24px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid $line; }
+  .form-head { flex-shrink: 0; min-height: 96px; box-sizing: border-box; padding: 24px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid $line; }
   .head-icon { width: 43px; height: 42px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; color: #fff; background: linear-gradient(126.46deg, $ink 7.8%, #7f4c00 125.6%); }
   .head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .head-text h2 { margin: 0; font: 700 20px/22px $font; }
   .head-text p { margin: 0; font: 400 14px/22px $font; color: #737783; }
   .close { width: 24px; height: 24px; padding: 0; flex-shrink: 0; border: 0; background: none; color: $ink; cursor: pointer; }
 
-  .form-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .form-body { flex: 1 1 auto; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
   .field-row { display: flex; gap: 18px; }
   .field-row.dates { gap: 16px; }
   .field-row > * { flex: 1 1 0; min-width: 0; }
@@ -76,7 +76,7 @@ $red: #c0392b;
     &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
   }
 
-  .form-actions { min-height: 82px; box-sizing: border-box; padding: 20px 24px; display: flex; gap: 24px; border-top: 1px solid $line; }
+  .form-actions { flex-shrink: 0; min-height: 82px; box-sizing: border-box; padding: 20px 24px; display: flex; gap: 24px; border-top: 1px solid $line; }
   .form-actions button { flex: 1; height: 42px; padding: 9px 20px; border-radius: 12px; font: 700 15px/23px $font; cursor: pointer; }
   .btn-primary { border: 0; color: #fff; background: linear-gradient(126.46deg, $ink 7.8%, #7f4c00 125.6%); }
   .btn-primary:disabled { opacity: .6; cursor: progress; }

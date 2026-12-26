@@ -2,7 +2,7 @@
 <p-dialog [(visible)]="visible" (onHide)="onClose()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
   styleClass="client-modal" maskStyleClass="client-modal-mask" [style]="{ width: '584px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
-    <form class="client-form" [formGroup]="Form()" (ngSubmit)="onSubmitData()" novalidate>
+    <form class="client-form dialog-layout-form" [formGroup]="Form()" (ngSubmit)="onSubmitData()" novalidate>
       <header class="form-head">
         <span class="head-icon" aria-hidden="true"><span class="customer-icon"><img src="/assets/dashboard/forms/customer-add.png" alt="" /></span></span>
         <div class="head-text">
@@ -11,61 +11,63 @@
         </div>
         <button type="button" class="close" (click)="closeDialog()" aria-label="إغلاق"><app-dash-icon name="cancel-01" [size]="24" /></button>
       </header>
+      <div class="dialog-scroll-body">
+        <label class="field">
+          <span class="label">{{ 'full_name' | translate }}<b aria-hidden="true">*</b></span>
+          <input class="control" formControlName="fullName" placeholder="أدخل الاسم الكامل" type="text" autocomplete="name" />
+          @if (getControlName('fullName')?.invalid && getControlName('fullName')?.touched) {<small class="error">{{ 'dashboard_v2_full_name_is_required' | translate }}</small>}
+        </label>
 
-      <label class="field">
-        <span class="label">{{ 'full_name' | translate }}<b aria-hidden="true">*</b></span>
-        <input class="control" formControlName="fullName" placeholder="أدخل الاسم الكامل" type="text" autocomplete="name" />
-        @if (getControlName('fullName')?.invalid && getControlName('fullName')?.touched) {<small class="error">{{ 'dashboard_v2_full_name_is_required' | translate }}</small>}
-      </label>
-
-      <div class="field">
-        <span class="label" id="phone-label">{{ 'dashboard_v2_phone_number' | translate }}<b aria-hidden="true">*</b></span>
-        <div class="phone-row">
-          <p-select [options]="countries" [(ngModel)]="selectedCountry" [ngModelOptions]="{ standalone: true }" optionLabel="name"
-            [filter]="true" filterBy="name,code" styleClass="country-select" appendTo="body" ariaLabel="كود الدولة">
-            <ng-template pTemplate="selectedItem"><span class="country-selected"><span class="flag">@if (selectedCountry.code === '966') {<span class="saudi-flag"><img src="/assets/dashboard/forms/saudi-flag.svg" alt="" /></span>} @else {{{ selectedCountry.flag }}}</span><span dir="ltr">+{{ selectedCountry.code }}</span></span></ng-template>
-            <ng-template pTemplate="item" let-country><span class="country-option">{{ country.flag }} {{ country.name }} <span dir="ltr">+{{ country.code }}</span></span></ng-template>
-            <ng-template pTemplate="dropdownicon"><app-dash-icon name="arrow-down-01" [size]="18" /></ng-template>
-          </p-select>
-          <input class="control phone" formControlName="phone" [placeholder]="selectedCountry.code === '966' ? '55 000 0000' : selectedCountry.example" type="tel" dir="ltr" autocomplete="tel-national" aria-labelledby="phone-label" />
+        <div class="field">
+          <span class="label" id="phone-label">{{ 'dashboard_v2_phone_number' | translate }}<b aria-hidden="true">*</b></span>
+          <div class="phone-row">
+            <p-select [options]="countries" [(ngModel)]="selectedCountry" [ngModelOptions]="{ standalone: true }" optionLabel="name"
+              [filter]="true" filterBy="name,code" styleClass="country-select" appendTo="body" ariaLabel="كود الدولة">
+              <ng-template pTemplate="selectedItem"><span class="country-selected"><span class="flag">@if (selectedCountry.code === '966') {<span class="saudi-flag"><img src="/assets/dashboard/forms/saudi-flag.svg" alt="" /></span>} @else {{{ selectedCountry.flag }}}</span><span dir="ltr">+{{ selectedCountry.code }}</span></span></ng-template>
+              <ng-template pTemplate="item" let-country><span class="country-option">{{ country.flag }} {{ country.name }} <span dir="ltr">+{{ country.code }}</span></span></ng-template>
+              <ng-template pTemplate="dropdownicon"><app-dash-icon name="arrow-down-01" [size]="18" /></ng-template>
+            </p-select>
+            <input class="control phone" formControlName="phone" [placeholder]="selectedCountry.code === '966' ? '55 000 0000' : selectedCountry.example" type="tel" dir="ltr" autocomplete="tel-national" aria-labelledby="phone-label" />
+          </div>
+          @if (getControlName('phone')?.invalid && getControlName('phone')?.touched) {<small class="error">{{ 'dashboard_v2_phone_number_is_required' | translate }}</small>}
         </div>
-        @if (getControlName('phone')?.invalid && getControlName('phone')?.touched) {<small class="error">{{ 'dashboard_v2_phone_number_is_required' | translate }}</small>}
-      </div>
 
-      <label class="field">
-        <span class="label">{{ 'email' | translate }}</span>
-        <input class="control" formControlName="email" placeholder="name@example.com" type="email" dir="ltr" autocomplete="email" />
-        @if (getControlName('email')?.invalid && getControlName('email')?.touched) {<small class="error">{{ 'dashboard_v2_invalid_email_address' | translate }}</small>}
-      </label>
-
-      <div class="field-row">
         <label class="field">
-          <span class="label">{{ 'dashboard_v2_nationality' | translate }}</span>
-          <span class="select-wrap">
-            <select class="control" formControlName="nationality">
-              <option value="">{{ 'dashboard_v2_enter_nationality' | translate }}</option>
-              @for (c of countries; track c.code) {<option [value]="c.name">{{ c.name }}</option>}
-            </select>
-            <app-dash-icon name="arrow-down-01" [size]="18" />
-          </span>
+          <span class="label">{{ 'email' | translate }}</span>
+          <input class="control" formControlName="email" placeholder="name@example.com" type="email" dir="ltr" autocomplete="email" />
+          @if (getControlName('email')?.invalid && getControlName('email')?.touched) {<small class="error">{{ 'dashboard_v2_invalid_email_address' | translate }}</small>}
         </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="label">{{ 'dashboard_v2_nationality' | translate }}</span>
+            <span class="select-wrap">
+              <select class="control" formControlName="nationality">
+                <option value="">{{ 'dashboard_v2_enter_nationality' | translate }}</option>
+                @for (c of countries; track c.code) {<option [value]="c.name">{{ c.name }}</option>}
+              </select>
+              <app-dash-icon name="arrow-down-01" [size]="18" />
+            </span>
+          </label>
+          <label class="field">
+            <span class="label">{{ 'client_id_number' | translate }}</span>
+            <input class="control" formControlName="nationalId" placeholder="أضف رقم هويتك" type="text" inputmode="numeric" />
+          </label>
+        </div>
+
         <label class="field">
-          <span class="label">{{ 'client_id_number' | translate }}</span>
-          <input class="control" formControlName="nationalId" placeholder="أضف رقم هويتك" type="text" inputmode="numeric" />
+          <span class="label">{{ 'location' | translate }}</span>
+          <input class="control" formControlName="location" placeholder="أضف موقعك" type="text" />
         </label>
+
+        <label class="field">
+          <span class="label">{{ 'agency_number' | translate }}</span>
+          <input class="control" formControlName="agencyNumber" [placeholder]="'agency_number_placeholder' | translate" type="text" />
+        </label>
+
+
       </div>
-
-      <label class="field">
-        <span class="label">{{ 'location' | translate }}</span>
-        <input class="control" formControlName="location" placeholder="أضف موقعك" type="text" />
-      </label>
-
-      <label class="field">
-        <span class="label">{{ 'agency_number' | translate }}</span>
-        <input class="control" formControlName="agencyNumber" [placeholder]="'agency_number_placeholder' | translate" type="text" />
-      </label>
-
-      <div class="form-actions">
+        <div class="form-actions">
         <button type="submit" class="btn-primary">{{ objData() ? 'حفظ التغييرات' : 'إضافة عميل' }}</button>
         <button type="button" class="btn-secondary" (click)="closeDialog()">{{ 'cancel' | translate }}</button>
       </div>

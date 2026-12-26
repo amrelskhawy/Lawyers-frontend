@@ -1,0 +1,114 @@
+// Dialog chrome stays in view; only the space between it may scroll.
+// !important is intentional: older dialogs set overflow/height in component styles.
+.p-dialog {
+  max-height: calc(100dvh - 32px) !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+
+  .p-dialog-header, .p-dialog-footer {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+    background: var(--p-dialog-background, #fff);
+  }
+
+  .p-dialog-content {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  // Headless forms that already separate header, body and actions.
+  :is(.figma-form, .payment-form, .history-panel, .rd-container) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: calc(100dvh - 32px) !important;
+    overflow: hidden !important;
+    flex: 1 1 auto;
+  }
+  :is(.form-head, .form-actions, .history-head, .rd-header, .mobile-form-brand) {
+    flex-shrink: 0;
+  }
+  :is(.figma-form, .payment-form) > .form-body,
+  .history-panel > .history-body,
+  .rd-container > .rd-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  // Legacy dialogs keep their forms intact (including submit/validation scope).
+  // Their chrome sticks to the edges of the single scrolling surface.
+  :is(.client-form, .modern-form-container, .reject-container,
+      .booking-dialog-wrapper, .details) {
+    min-height: 0;
+    max-height: calc(100dvh - 32px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+  :is(.form-head, .form-header, .dialog-header, .booking-header,
+      .article-form-head, .Header-Popup-Task, .Header-Popup-Modertaors,
+      .Header-Popup-Organizers, .details > .head) {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: #fff;
+  }
+  :is(.form-actions, .booking-actions, .footer-view) {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: #fff;
+  }
+
+  // Older headless dialogs have a header followed by a content-form wrapper.
+  > .content-form {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+// The user editor renders its custom header inside PrimeNG's content slot.
+.p-dialog.user-form-dialog {
+  .p-dialog-content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden !important;
+  }
+  .dialog-header { flex-shrink: 0; }
+  .user-form {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .user-form > * { flex-shrink: 0; }
+}
+
+.p-dialog {
+  .dialog-layout-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden !important;
+  }
+  .dialog-scroll-body {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .dialog-scroll-body > * { flex-shrink: 0; }
+  .content-form:has(> .dialog-layout-form) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}

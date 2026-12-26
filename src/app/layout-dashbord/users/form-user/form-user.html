@@ -28,143 +28,145 @@
     </button>
   </div>
 
-  <form [formGroup]="form" (ngSubmit)="submit()" class="user-form">
-
-    <!-- Profile image — prominent avatar at the top, before the names -->
-    <div class="avatar-upload">
-      <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
-      <div class="avatar-ring" [class.busy]="uploadingImage()" role="button" tabindex="0"
-           aria-label="رفع صورة شخصية"
-           (click)="!uploadingImage() && fileInput.click()"
-           (keydown.enter)="!uploadingImage() && fileInput.click()">
-        <img *ngIf="form.get('picture')?.value as pic; else avatarPlaceholder"
-             [src]="pic" (error)="onImgError($event)" alt="" />
-        <ng-template #avatarPlaceholder>
-          <span class="user-illustration user-illustration-large"><img src="/assets/dashboard/forms/customer-add.png" alt="" /></span>
-        </ng-template>
-      </div>
-
-      <button type="button" class="avatar-remove"
-              *ngIf="form.get('picture')?.value && !uploadingImage()" (click)="removeImage()">
-        <i class="fa-solid fa-trash"></i>{{ 'dashboard_v2_remove_image' | translate }}</button>
-      <button type="button" class="avatar-hint" (click)="fileInput.click()" [disabled]="uploadingImage()">{{ 'dashboard_v2_upload_a_png_or_jpg_image_up_to_5_mb' | translate }}</button>
-      <small class="err" *ngIf="imageError()">{{ imageError() }}</small>
-    </div>
-
-    <!-- Section: Identity -->
-    <div class="form-section">
-      <div class="section-title">
-
-        <span>{{ 'dashboard_v2_basic_information' | translate }}</span>
-      </div>
-
-      <div class="form-row">
-        <div class="field">
-          <label for="nameAr">{{ 'user_name_ar' | translate }}<span class="req">*</span></label>
-          <input pInputText id="nameAr" formControlName="nameAr" class="field-input" />
-          <small class="err" *ngIf="form.get('nameAr')?.invalid && form.get('nameAr')?.touched">{{ 'filed_reqierd' | translate }}</small>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="user-form dialog-layout-form">
+      <div class="dialog-scroll-body">
+      <!-- Profile image — prominent avatar at the top, before the names -->
+      <div class="avatar-upload">
+        <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
+        <div class="avatar-ring" [class.busy]="uploadingImage()" role="button" tabindex="0"
+             aria-label="رفع صورة شخصية"
+             (click)="!uploadingImage() && fileInput.click()"
+             (keydown.enter)="!uploadingImage() && fileInput.click()">
+          <img *ngIf="form.get('picture')?.value as pic; else avatarPlaceholder"
+               [src]="pic" (error)="onImgError($event)" alt="" />
+          <ng-template #avatarPlaceholder>
+            <span class="user-illustration user-illustration-large"><img src="/assets/dashboard/forms/customer-add.png" alt="" /></span>
+          </ng-template>
         </div>
 
-        <div class="field">
-          <label for="nameEn">{{ 'user_name_en' | translate }}</label>
-          <input pInputText id="nameEn" formControlName="nameEn" dir="ltr" class="field-input" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Section: Account -->
-    <div class="form-section">
-      <div class="section-title">
-
-        <span>{{ 'dashboard_v2_account_details' | translate }}</span>
+        <button type="button" class="avatar-remove"
+                *ngIf="form.get('picture')?.value && !uploadingImage()" (click)="removeImage()">
+          <i class="fa-solid fa-trash"></i>{{ 'dashboard_v2_remove_image' | translate }}</button>
+        <button type="button" class="avatar-hint" (click)="fileInput.click()" [disabled]="uploadingImage()">{{ 'dashboard_v2_upload_a_png_or_jpg_image_up_to_5_mb' | translate }}</button>
+        <small class="err" *ngIf="imageError()">{{ imageError() }}</small>
       </div>
 
-      <div class="form-row">
-        <div class="field">
-          <label for="email">{{ 'email' | translate }}<span class="req">*</span></label>
-          <input pInputText id="email" formControlName="email" type="email"
-            [attr.disabled]="isEdit ? true : null" dir="ltr" class="field-input" />
-          <small class="err" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">{{ 'dashboard_v2_invalid_email' | translate }}</small>
+      <!-- Section: Identity -->
+      <div class="form-section">
+        <div class="section-title">
+
+          <span>{{ 'dashboard_v2_basic_information' | translate }}</span>
         </div>
 
-        <div class="field">
-          <label for="password">{{ 'password' | translate }}<span class="hint" *ngIf="isEdit">{{ 'dashboard_v2_leave_blank_to_keep' | translate }}</span>
-            <span class="req" *ngIf="!isEdit">*</span>
-          </label>
-          <p-password inputId="password" formControlName="password" [feedback]="false" [toggleMask]="true"
-            styleClass="field-password" inputStyleClass="field-input" />
-          <small class="err" *ngIf="form.get('password')?.invalid && form.get('password')?.touched">{{ 'dashboard_v2_at_least_6_characters' | translate }}</small>
-        </div>
-      </div>
-
-      <div class="field full">
-        <label>{{ 'dashboard_v2_role' | translate }}<span class="req">*</span></label>
-        <div class="role-chips">
-          <button type="button" *ngFor="let r of roleOptions"
-                  class="role-chip"
-                  [class.active]="form.get('role')?.value === r.value"
-                  [attr.aria-pressed]="form.get('role')?.value === r.value"
-                  (click)="form.get('role')?.setValue(r.value)">
-
-            <span>{{ r.label }}</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Section: Contact -->
-    <div class="form-section">
-      <div class="section-title">
-
-        <span>{{ 'dashboard_v2_contact_and_location' | translate }}</span>
-      </div>
-
-      <div class="form-row">
-        <div class="field">
-          <label for="phone">{{ 'client_phone' | translate }}</label>
-          <div class="phone-wrapper">
-            <p-select
-              [options]="countries"
-              [(ngModel)]="selectedCountry"
-              [ngModelOptions]="{ standalone: true }"
-              optionLabel="name"
-              [filter]="true"
-              filterBy="name,code"
-              styleClass="country-select"
-              appendTo="body">
-              <ng-template pTemplate="selectedItem">
-                <span class="country-selected">
-                  {{ selectedCountry.code === '966' ? 'SA' : selectedCountry.flag }} +{{ selectedCountry.code }}
-                </span>
-              </ng-template>
-              <ng-template pTemplate="item" let-country>
-                <span class="country-option">
-                  {{ country.flag }} {{ country.name }} <span class="country-dial">+{{ country.code }}</span>
-                </span>
-              </ng-template>
-            </p-select>
-            <input pInputText id="phone" formControlName="phone" dir="ltr" class="field-input phone-input" [placeholder]="selectedCountry.example" />
+        <div class="form-row">
+          <div class="field">
+            <label for="nameAr">{{ 'user_name_ar' | translate }}<span class="req">*</span></label>
+            <input pInputText id="nameAr" formControlName="nameAr" class="field-input" />
+            <small class="err" *ngIf="form.get('nameAr')?.invalid && form.get('nameAr')?.touched">{{ 'filed_reqierd' | translate }}</small>
           </div>
-          <small class="phone-hint" *ngIf="selectedCountry">
-            <i class="fa-solid fa-circle-info"></i>
-            مثال: +{{ selectedCountry.code }} {{ selectedCountry.example }}
-          </small>
-        </div>
 
-        <div class="field">
-          <label for="location">{{ 'dashboard_v2_location_city' | translate }}</label>
-          <input pInputText id="location" formControlName="location" class="field-input" />
+          <div class="field">
+            <label for="nameEn">{{ 'user_name_en' | translate }}</label>
+            <input pInputText id="nameEn" formControlName="nameEn" dir="ltr" class="field-input" />
+          </div>
         </div>
       </div>
 
-    </div>
+      <!-- Section: Account -->
+      <div class="form-section">
+        <div class="section-title">
 
-    <!-- Error -->
-    <p class="submit-error" *ngIf="error()">
-      <i class="fa-solid fa-circle-exclamation"></i> {{ error() }}
-    </p>
+          <span>{{ 'dashboard_v2_account_details' | translate }}</span>
+        </div>
 
-    <div class="form-actions">
+        <div class="form-row">
+          <div class="field">
+            <label for="email">{{ 'email' | translate }}<span class="req">*</span></label>
+            <input pInputText id="email" formControlName="email" type="email"
+              [attr.disabled]="isEdit ? true : null" dir="ltr" class="field-input" />
+            <small class="err" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">{{ 'dashboard_v2_invalid_email' | translate }}</small>
+          </div>
+
+          <div class="field">
+            <label for="password">{{ 'password' | translate }}<span class="hint" *ngIf="isEdit">{{ 'dashboard_v2_leave_blank_to_keep' | translate }}</span>
+              <span class="req" *ngIf="!isEdit">*</span>
+            </label>
+            <p-password inputId="password" formControlName="password" [feedback]="false" [toggleMask]="true"
+              styleClass="field-password" inputStyleClass="field-input" />
+            <small class="err" *ngIf="form.get('password')?.invalid && form.get('password')?.touched">{{ 'dashboard_v2_at_least_6_characters' | translate }}</small>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label>{{ 'dashboard_v2_role' | translate }}<span class="req">*</span></label>
+          <div class="role-chips">
+            <button type="button" *ngFor="let r of roleOptions"
+                    class="role-chip"
+                    [class.active]="form.get('role')?.value === r.value"
+                    [attr.aria-pressed]="form.get('role')?.value === r.value"
+                    (click)="form.get('role')?.setValue(r.value)">
+
+              <span>{{ r.label }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Contact -->
+      <div class="form-section">
+        <div class="section-title">
+
+          <span>{{ 'dashboard_v2_contact_and_location' | translate }}</span>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="phone">{{ 'client_phone' | translate }}</label>
+            <div class="phone-wrapper">
+              <p-select
+                [options]="countries"
+                [(ngModel)]="selectedCountry"
+                [ngModelOptions]="{ standalone: true }"
+                optionLabel="name"
+                [filter]="true"
+                filterBy="name,code"
+                styleClass="country-select"
+                appendTo="body">
+                <ng-template pTemplate="selectedItem">
+                  <span class="country-selected">
+                    {{ selectedCountry.code === '966' ? 'SA' : selectedCountry.flag }} +{{ selectedCountry.code }}
+                  </span>
+                </ng-template>
+                <ng-template pTemplate="item" let-country>
+                  <span class="country-option">
+                    {{ country.flag }} {{ country.name }} <span class="country-dial">+{{ country.code }}</span>
+                  </span>
+                </ng-template>
+              </p-select>
+              <input pInputText id="phone" formControlName="phone" dir="ltr" class="field-input phone-input" [placeholder]="selectedCountry.example" />
+            </div>
+            <small class="phone-hint" *ngIf="selectedCountry">
+              <i class="fa-solid fa-circle-info"></i>
+              مثال: +{{ selectedCountry.code }} {{ selectedCountry.example }}
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="location">{{ 'dashboard_v2_location_city' | translate }}</label>
+            <input pInputText id="location" formControlName="location" class="field-input" />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Error -->
+      <p class="submit-error" *ngIf="error()">
+        <i class="fa-solid fa-circle-exclamation"></i> {{ error() }}
+      </p>
+
+
+      </div>
+        <div class="form-actions">
       <button type="submit" class="btn-save" [disabled]="saving() || uploadingImage()">{{ (isEdit ? 'dashboard_v2_save_changes' : 'dashboard_v2_create_user') | translate }}</button>
       <button type="button" class="btn-cancel" (click)="close()">{{ 'cancel' | translate }}</button>
     </div>
