@@ -23,7 +23,7 @@
 @if (canEdit) {
   <div class="add" [formGroup]="form">
     <app-hijri-datepicker formControlName="date" [disablePast]="!editingId()" [placeholder]="'session_hijri_date' | translate"></app-hijri-datepicker>
-    <input type="time" formControlName="time" [attr.aria-label]="'time' | translate" />
+    <app-session-time-picker formControlName="time" />
     @if (editingId()) {
       <label class="attendance">
         {{ 'session_attendance' | translate }}

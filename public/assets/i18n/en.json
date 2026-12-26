@@ -804,6 +804,7 @@
     "CASE_ASSIGN_INVALID_LAWYER": "Invalid lawyer for assignment",
     "CASE_NOT_ASSIGNED_TO_YOU": "This case is not assigned to you",
     "CASE_SESSION_LAWYER_REQUIRED": "Assign a lawyer to the case before adding a session date",
+    "CASE_SESSION_TIME_OUT_OF_RANGE": "Session time must be between 8 AM and 7 PM",
     "CASE_SESSION_DATE_SET_SUCCESS": "Session date saved and reminders scheduled",
     "CASE_SESSION_DATE_IN_PAST": "The session date cannot be in the past — please pick a future date",
     "CASE_NO_SESSION_DATE_REPORTED": "Recorded that no session date has been assigned",

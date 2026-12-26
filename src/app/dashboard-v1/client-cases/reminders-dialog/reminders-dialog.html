@@ -68,12 +68,9 @@
                 <app-hijri-datepicker formControlName="date" [disablePast]="true"
                   [placeholder]="'session_hijri_date' | translate"></app-hijri-datepicker>
               </div>
-              <div class="rd-field rd-field-sm">
+              <div class="rd-field">
                 <label>{{ 'time' | translate }}</label>
-                <div class="rd-input-wrap">
-                  <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                  <input type="time" formControlName="time" />
-                </div>
+                <app-session-time-picker formControlName="time" />
               </div>
             </div>
             <div class="rd-card-footer">
@@ -292,12 +289,9 @@
                     <app-hijri-datepicker formControlName="date" [disablePast]="true"
                       [placeholder]="'date' | translate"></app-hijri-datepicker>
                   </div>
-                  <div class="rd-field rd-field-sm">
+                  <div class="rd-field">
                     <label>{{ 'time' | translate }}</label>
-                    <div class="rd-input-wrap">
-                      <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                      <input type="time" formControlName="time" />
-                    </div>
+                    <app-session-time-picker formControlName="time" />
                   </div>
                 </div>
 

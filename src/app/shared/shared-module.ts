@@ -1,3 +1,4 @@
+import { SessionTimePicker } from './session-time-picker/session-time-picker';
 import { HistoryBack } from './history-back/history-back';
 import { DashboardLinkPipe } from './dashboard-link-pipe';
 import { NgModule } from '@angular/core';
@@ -49,6 +50,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     Error,
     NoData,
     HijriDatepicker,
+    SessionTimePicker,
     Time12Pipe,
     ArticleHtmlPipe,
     WhatsappUrlPipe,
@@ -85,6 +87,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     Footer,
     NoData,
     HijriDatepicker,
+    SessionTimePicker,
     Time12Pipe,
     ArticleHtmlPipe,
     WhatsappUrlPipe,
