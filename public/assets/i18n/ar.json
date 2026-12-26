@@ -1095,6 +1095,7 @@
   "confirm_unassign_lawyer": "هل أنت متأكد من إلغاء تكليف المحامي؟",
   "assignment_rejected_note": "تم رفض التكليف السابق — يمكنك تكليف محامٍ جديد.",
   "activity_logs": "سجل النشاط",
+  "audit_trail": "سجل التدقيق",
   "activity_logs_title": "سجل النشاط والتتبع",
   "activity_action": "الإجراء",
   "activity_resource": "المورد",

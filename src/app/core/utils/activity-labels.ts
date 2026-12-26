@@ -60,8 +60,18 @@ const RESOURCE_LABELS: Record<string, string> = {
 };
 
 export const activityActionLabel = (action: string): string => ACTION_LABELS[action] ?? action;
-export const activityResourceLabel = (resource: string): string => RESOURCE_LABELS[resource] ?? resource;
+export const activityResourceLabel = (resource: string): string =>
+  RESOURCE_LABELS[resource] ?? resource;
 
 /** Keep audit filters complete and aligned with the display labels. */
 export const ACTIVITY_ACTION_OPTIONS = Object.keys(ACTION_LABELS);
 export const ACTIVITY_RESOURCE_OPTIONS = Object.keys(RESOURCE_LABELS);
+
+/** Arabic labels for user roles (shared by the activity log and the audit trail). */
+export const ROLE_LABELS: Record<string, string> = {
+  ADMIN: 'مدير',
+  MODERATOR: 'مشرف',
+  RECEPTIONIST: 'موظف استقبال',
+  LAWYER: 'محامٍ',
+  CONSULTANT: 'مستشار قانوني',
+};

@@ -53,6 +53,7 @@ import { LawyerFeesContract } from './lawyer-fees-contract/lawyer-fees-contract'
 import { LawyerFeesContractPreviewModule } from '../shared/lawyer-fees-contract-preview/lawyer-fees-contract-preview-module';
 import { EditorModule } from 'primeng/editor';
 import { ActivityLogs } from './activity-logs/activity-logs';
+import { AuditLogs } from './audit-logs/audit-logs';
 import { Users } from './users/users';
 import { FormUser } from './users/form-user/form-user';
 import { PasswordModule } from 'primeng/password';
@@ -130,6 +131,7 @@ import { FollowUpReport } from './follow-up-report/follow-up-report';
     LawyerFeesContractsList,
     LawyerFeesContract,
     ActivityLogs,
+    AuditLogs,
     Users,
     FormUser,
     CasesCalendar,
@@ -179,4 +181,4 @@ import { FollowUpReport } from './follow-up-report/follow-up-report';
     MultiSelectModule,
   ],
 })
-export class LayoutDashbordModule { }
+export class LayoutDashbordModule {}

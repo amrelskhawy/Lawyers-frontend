@@ -1,0 +1,328 @@
+<div class="audit-page">
+  <header class="page-head">
+    <p class="subtitle">
+      كل عملية إنشاء أو تعديل أو حذف: من نفذها، ومتى، ومن أين، والقيم قبل وبعد التغيير. @if
+      (!loading()) {<span class="count">{{ totalLabel() }} سجل</span>}
+    </p>
+  </header>
+
+  <div class="filters-card">
+    <app-filter-sheet (cleared)="resetFilters()">
+      <label class="filter-pill">
+        <select
+          [value]="entity()"
+          (change)="setFilter('entity', $any($event.target).value)"
+          aria-label="نوع السجل"
+        >
+          <option value="">كل الأنواع</option>
+          @for (e of entityOptions; track e.value) {
+          <option [value]="e.value">{{ e.label }}</option>
+          }
+        </select>
+        <app-dash-icon class="chevron" name="arrow-down-01" [size]="14" />
+      </label>
+      <label class="filter-pill">
+        <select
+          [value]="action()"
+          (change)="setFilter('action', $any($event.target).value)"
+          aria-label="نوع العملية"
+        >
+          <option value="">كل العمليات</option>
+          @for (a of actionOptions; track a.value) {
+          <option [value]="a.value">{{ a.label }}</option>
+          }
+        </select>
+        <app-dash-icon class="chevron" name="arrow-down-01" [size]="14" />
+      </label>
+      <label class="filter-pill">
+        <select
+          [value]="actorId()"
+          (change)="setFilter('actorId', $any($event.target).value)"
+          aria-label="المستخدم"
+        >
+          <option value="">كل المستخدمين</option>
+          @for (u of users(); track u.id) {
+          <option [value]="u.id">{{ u.name }}</option>
+          }
+        </select>
+        <app-dash-icon class="chevron" name="arrow-down-01" [size]="14" />
+      </label>
+      <label class="filter-pill input-filter">
+        <span>الحقل</span>
+        <input
+          type="search"
+          aria-label="اسم الحقل"
+          placeholder="مثل price"
+          [value]="field()"
+          (change)="setFilter('field', $any($event.target).value)"
+        />
+      </label>
+      <label class="filter-pill input-filter">
+        <span>معرّف السجل</span>
+        <input
+          type="search"
+          aria-label="معرّف السجل"
+          dir="ltr"
+          [value]="recordId()"
+          (change)="setFilter('recordId', $any($event.target).value)"
+        />
+      </label>
+      <label class="filter-pill input-filter">
+        <span>من</span>
+        <input
+          type="date"
+          aria-label="من تاريخ"
+          [value]="from()"
+          [max]="to()"
+          (change)="setFilter('from', $any($event.target).value)"
+        />
+      </label>
+      <label class="filter-pill input-filter">
+        <span>إلى</span>
+        <input
+          type="date"
+          aria-label="إلى تاريخ"
+          [value]="to()"
+          [min]="from()"
+          (change)="setFilter('to', $any($event.target).value)"
+        />
+      </label>
+    </app-filter-sheet>
+  </div>
+
+  @if (requestId()) {
+  <div class="request-chip">
+    <span>تغييرات الطلب <code dir="ltr">{{ requestId() }}</code></span>
+    <button type="button" (click)="setFilter('requestId', '')">إلغاء</button>
+  </div>
+  } @if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th class="c-time">الوقت</th>
+          <th class="c-action">العملية</th>
+          <th class="c-entity">النوع</th>
+          <th class="c-record">السجل</th>
+          <th class="c-actor">المستخدم</th>
+          <th class="c-changes">التغييرات</th>
+          <th class="c-toggle"><span class="sr-only">التفاصيل</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+        <tr
+          class="entry"
+          [class.open]="isOpen(row.id)"
+          (click)="toggle(row.id)"
+          [attr.aria-expanded]="isOpen(row.id)"
+          tabindex="0"
+          (keydown.enter)="toggle(row.id)"
+          (keydown.space)="$event.preventDefault(); toggle(row.id)"
+        >
+          <td class="muted date">{{ dateTime(row.createdAt) }}</td>
+          <td>
+            <span class="action-badge" [class.danger]="isDanger(row.action)">{{
+              actionLabel(row.action)
+            }}</span>
+          </td>
+          <td class="strong">{{ entityLabel(row.entity) }}</td>
+          <td class="muted" dir="ltr" [title]="row.recordId ?? ''">{{ shortId(row.recordId) }}</td>
+          <td>
+            @if (row.actorName) {
+            <div class="who">
+              <span class="avatar" aria-hidden="true">{{ initials(row.actorName) }}</span>
+              <span class="who-text">
+                <b>{{ row.actorName }}</b>
+                <small>{{ roleLabel(row.actorRole) }}</small>
+              </span>
+            </div>
+            } @else {
+            <span class="muted">{{ sourceLabel(row) }}</span>
+            }
+          </td>
+          <td>
+            @if (row.bulkCount !== null) {
+            <span class="muted">{{ count(row.bulkCount) }} سجل (إضافة جماعية)</span>
+            } @else {
+            <span class="muted">{{ count(changeCount(row)) }} حقل</span>
+            @if (row.changedFields.length) {
+            <small class="fields" dir="ltr"
+              >{{ row.changedFields.slice(0, 3).join(', ') }}{{ row.changedFields.length > 3 ? '…' :
+              '' }}</small
+            >
+            }
+            }
+          </td>
+          <td class="c-toggle"><app-dash-icon class="chev" name="arrow-down-01" [size]="16" /></td>
+        </tr>
+
+        @if (isOpen(row.id)) {
+        <tr class="detail-row">
+          <td colspan="7">
+            <div class="detail">
+              <section class="panel">
+                <h3>التفاصيل</h3>
+                <dl class="facts">
+                  <div>
+                    <dt>الوقت</dt>
+                    <dd>{{ dateTime(row.createdAt) }}</dd>
+                  </div>
+                  <div>
+                    <dt>المستخدم</dt>
+                    <dd>
+                      {{ row.actorName ?? sourceLabel(row) }}
+                      @if (row.actorEmail) {
+                      <small dir="ltr">{{ row.actorEmail }}</small>
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>الدور</dt>
+                    <dd>{{ roleLabel(row.actorRole) || '—' }}</dd>
+                  </div>
+                  <div>
+                    <dt>المصدر</dt>
+                    <dd>{{ sourceLabel(row) }}</dd>
+                  </div>
+                  <div>
+                    <dt>الطلب</dt>
+                    <dd dir="ltr">{{ row.method ?? '—' }} {{ row.path ?? '' }}</dd>
+                  </div>
+                  <div>
+                    <dt>عنوان IP</dt>
+                    <dd dir="ltr">{{ row.ipAddress ?? '—' }}</dd>
+                  </div>
+                  <div>
+                    <dt>المتصفح</dt>
+                    <dd class="ua" dir="ltr" [title]="row.userAgent ?? ''">
+                      {{ row.userAgent ?? '—' }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>معرّف الطلب</dt>
+                    <dd dir="ltr">
+                      @if (row.requestId) {
+                      <button
+                        type="button"
+                        class="link"
+                        (click)="$event.stopPropagation(); showRequest(row.requestId)"
+                      >
+                        {{ row.requestId }}
+                      </button>
+                      } @else {—}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>معرّف السجل</dt>
+                    <dd dir="ltr">{{ row.recordId ?? '—' }}</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section class="panel">
+                <h3>
+                  {{ row.action === 'UPDATE' ? 'التغييرات' : row.action === 'CREATE' ? 'القيم الجديدة' :
+                  'القيم المحذوفة' }}
+                </h3>
+                @if (row.bulkCount !== null) {
+                <p class="note">
+                  تمت إضافة {{ count(row.bulkCount) }} سجل دفعة واحدة، ولم تُسجَّل تفاصيل كل سجل.
+                </p>
+                } @else if (!changes(row).length) {
+                <p class="note">لا توجد تفاصيل للتغيير.</p>
+                } @else { @for (c of changes(row); track c.field) {
+                <div class="change">
+                  <code class="field" dir="ltr">{{ c.field }}</code>
+
+                  @if (row.action === 'CREATE') {
+                  <div class="line">
+                    <span class="tag ins">بعد</span>
+                    <span class="val ins">{{ value(c.after) }}</span>
+                  </div>
+                  } @else if (row.action === 'DELETE') {
+                  <div class="line">
+                    <span class="tag del">قبل</span>
+                    <span class="val del">{{ value(c.before) }}</span>
+                  </div>
+                  } @else if (c.segments) {
+                  <div class="line">
+                    <span class="tag del">قبل</span>
+                    <span class="val"
+                      >@for (s of c.segments; track $index) {@if (s.type !== 'added') {<span
+                        [class.del]="s.type === 'removed'"
+                        >{{ s.text }}</span
+                      >}}</span
+                    >
+                  </div>
+                  <div class="line">
+                    <span class="tag ins">بعد</span>
+                    <span class="val"
+                      >@for (s of c.segments; track $index) {@if (s.type !== 'removed') {<span
+                        [class.ins]="s.type === 'added'"
+                        >{{ s.text }}</span
+                      >}}</span
+                    >
+                  </div>
+                  } @else {
+                  <div class="line">
+                    <span class="tag del">قبل</span>
+                    <span class="val del">{{ value(c.before) }}</span>
+                  </div>
+                  <div class="line">
+                    <span class="tag ins">بعد</span>
+                    <span class="val ins">{{ value(c.after) }}</span>
+                  </div>
+                  }
+                </div>
+                } }
+              </section>
+            </div>
+          </td>
+        </tr>
+        } } @empty {
+        <tr>
+          <td colspan="7" class="empty">
+            {{ loading() ? 'جارٍ التحميل…' : hasFilters() ? 'لا توجد عمليات تطابق الفلاتر' : 'لا توجد
+            عمليات مسجلة بعد' }}
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (total() > 0) {
+  <nav class="pager" aria-label="ترقيم الصفحات">
+    <span class="range">عرض {{ rangeStart() }}–{{ rangeEnd() }} من {{ total() }}</span>
+    <div class="pages">
+      <button [disabled]="page() === 1" (click)="goTo(page() - 1)" aria-label="الصفحة السابقة">
+        ‹
+      </button>
+      <span class="current" aria-current="page">{{ page() }}</span>
+      <button
+        [disabled]="page() >= pageCount()"
+        (click)="goTo(page() + 1)"
+        aria-label="الصفحة التالية"
+      >
+        ›
+      </button>
+    </div>
+    <label class="per-page">
+      <select
+        [value]="limit()"
+        (change)="changeLimit(+$any($event.target).value)"
+        aria-label="عدد الصفوف في الصفحة"
+      >
+        @for (n of [10, 25, 50, 100]; track n) {
+        <option [value]="n" [selected]="n === limit()">{{ n }} / صفحة</option>
+        }
+      </select>
+      <app-dash-icon name="arrow-down-01" [size]="17" />
+    </label>
+  </nav>
+  }
+</div>

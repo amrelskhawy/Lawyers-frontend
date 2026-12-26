@@ -18,6 +18,7 @@ import { FieldVisitReportsList } from './field-visit-reports-list/field-visit-re
 import { LawyerFeesContractsList } from './lawyer-fees-contracts-list/lawyer-fees-contracts-list';
 import { LawyerFeesContract } from './lawyer-fees-contract/lawyer-fees-contract';
 import { ActivityLogs } from './activity-logs/activity-logs';
+import { AuditLogs } from './audit-logs/audit-logs';
 import { CasesCalendar } from './cases-calendar/cases-calendar';
 import { ConsultantReminders } from './consultant-reminders/consultant-reminders';
 import { Financials } from './financials/financials';
@@ -37,11 +38,13 @@ const routes: Routes = [
     canActivate: [securityAuthGuard],
     children: [
       {
-        path: 'follow-up-report/:caseId', component: FollowUpReport,
+        path: 'follow-up-report/:caseId',
+        component: FollowUpReport,
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'LAWYER', 'CONSULTANT')],
       },
       {
-        path: 'follow-up-report/:caseId/:reportId', component: FollowUpReport,
+        path: 'follow-up-report/:caseId/:reportId',
+        component: FollowUpReport,
         canActivate: [roleGuard('ADMIN', 'MODERATOR', 'LAWYER', 'CONSULTANT')],
       },
       {
@@ -72,6 +75,11 @@ const routes: Routes = [
       {
         path: 'activity-logs',
         component: ActivityLogs,
+        canActivate: [roleGuard('ADMIN')],
+      },
+      {
+        path: 'audit-logs',
+        component: AuditLogs,
         canActivate: [roleGuard('ADMIN')],
       },
 
@@ -272,9 +280,15 @@ const routes: Routes = [
 
 // V1 retains its original screens; V2 is an explicit opt-in route.
 const previewRoute = { ...routes[0], path: 'v2', data: { dashboardV2: true } };
-routes.splice(0, routes.length,
+routes.splice(
+  0,
+  routes.length,
   { path: '', redirectTo: 'content', pathMatch: 'full' },
-  { path: 'content', loadChildren: () => import('../dashboard-v1/layout-dashbord-module').then(m => m.LayoutDashbordModule) },
+  {
+    path: 'content',
+    loadChildren: () =>
+      import('../dashboard-v1/layout-dashbord-module').then((m) => m.LayoutDashbordModule),
+  },
   previewRoute,
 );
 
@@ -282,4 +296,4 @@ routes.splice(0, routes.length,
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class LayoutDashbordRoutingModule { }
+export class LayoutDashbordRoutingModule {}

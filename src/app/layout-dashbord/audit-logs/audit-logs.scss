@@ -1,0 +1,460 @@
+// Audit trail — admin table; each row expands to its details and field diff.
+$font: 'IBM Plex Sans Arabic', sans-serif;
+$ink: #1f1f2d;
+$muted: #6b7280;
+$line: #e5e7eb;
+$surface: #f8f9fc;
+$green: #1a7f37;
+$green-bg: #e7f6ec;
+$red: #b42318;
+$red-bg: #fdecec;
+$blue: #1d4e89;
+$blue-bg: #eaf1fb;
+
+:host {
+  display: block;
+}
+.audit-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: -4px;
+  color: $ink;
+  font-family: $font;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.subtitle {
+  margin: 0;
+  font: 400 13px/21px $font;
+  color: $muted;
+}
+.count {
+  margin-inline-start: 8px;
+  padding: 2px 10px;
+  border-radius: 14px;
+  background: $blue-bg;
+  color: $blue;
+  font: 600 12px/20px $font;
+}
+
+// Filters
+.filters-card {
+  box-sizing: border-box;
+  padding: 20px;
+  background: #fff;
+  border-radius: 12px;
+}
+.filter-pill {
+  position: relative;
+  min-width: 150px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid $muted;
+  border-radius: 12px;
+  color: $muted;
+  font: 400 14px/22px $font;
+  background: #fff;
+  select,
+  input {
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  select {
+    appearance: none;
+    width: 100%;
+    padding: 0 0 0 22px;
+    cursor: pointer;
+  }
+  input {
+    width: 100%;
+  }
+  .chevron {
+    position: absolute;
+    left: 12px;
+    opacity: 0.8;
+    pointer-events: none;
+  }
+}
+.input-filter span {
+  white-space: nowrap;
+}
+
+.request-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: $blue-bg;
+  color: $blue;
+  font: 500 13px/20px $font;
+}
+.request-chip button {
+  border: 0;
+  background: transparent;
+  color: $blue;
+  font: 600 13px/20px $font;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.error {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fdf5f3;
+  color: #c0392b;
+  font: 400 13px/20px $font;
+}
+
+// Summary table
+.table-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 0 0 8px;
+  overflow-x: auto;
+  box-shadow: 0 3px 12px rgba(51, 38, 20, 0.04);
+}
+table {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 400 13px/22px $font;
+}
+th {
+  height: 44px;
+  padding: 0 8px;
+  background: #f4f4f7;
+  color: $muted;
+  font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
+}
+th:first-child {
+  padding-inline-start: 20px;
+  border-start-start-radius: 8px;
+  border-end-start-radius: 8px;
+}
+th:last-child {
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
+}
+td {
+  padding: 10px 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid $line;
+}
+td:first-child {
+  padding-inline-start: 20px;
+}
+tr.entry {
+  cursor: pointer;
+}
+tr.entry:hover td,
+tr.entry:focus-visible td {
+  background: #fafbfc;
+}
+tr.entry.open td {
+  background: $surface;
+}
+.muted {
+  color: $muted;
+}
+.strong {
+  font-weight: 600;
+}
+.date {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.c-toggle {
+  width: 40px;
+  text-align: center;
+}
+.chev {
+  color: $muted;
+  transition: transform 0.15s;
+}
+tr.entry.open .chev {
+  transform: rotate(180deg);
+}
+
+.action-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: $green-bg;
+  color: $green;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.action-badge.danger {
+  background: $red-bg;
+  color: $red;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.who-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.who-text b {
+  font-weight: 600;
+}
+.who-text small {
+  color: $muted;
+  font-size: 12px;
+}
+.avatar {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4f4f7;
+  color: $ink;
+  font: 600 11px/1 $font;
+}
+
+.fields {
+  display: block;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: $muted;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  text-align: start;
+}
+
+// Detail row: two panels, facts beside changes
+tr.detail-row td {
+  padding: 0 20px 16px;
+  background: $surface;
+  border-bottom: 1px solid $line;
+}
+.detail {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.panel {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: #fff;
+  h3 {
+    margin: 0 0 12px;
+    font: 700 14px/22px $font;
+  }
+}
+
+// Facts list: label column + value column, one row per fact
+.facts {
+  margin: 0;
+  div {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid $line;
+  }
+  div:last-child {
+    border-bottom: 0;
+  }
+  dt {
+    color: $muted;
+    font-size: 12px;
+    line-height: 22px;
+  }
+  dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  small {
+    display: block;
+    color: $muted;
+    font-weight: 400;
+    font-size: 12px;
+  }
+  .ua {
+    font-size: 12px;
+    color: $muted;
+    line-height: 1.5;
+  }
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $blue;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.note {
+  margin: 0;
+  color: $muted;
+}
+
+// Change list: one block per field, before and after on their own lines
+.change + .change {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed $line;
+}
+.field {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f4f4f7;
+  color: $ink;
+  font: 600 12px/20px ui-monospace, monospace;
+}
+.line {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  margin-top: 6px;
+}
+.tag {
+  padding: 0 6px;
+  border-radius: 6px;
+  font: 600 11px/22px $font;
+  text-align: center;
+  &.del {
+    background: $red-bg;
+    color: $red;
+  }
+  &.ins {
+    background: $green-bg;
+    color: $green;
+  }
+}
+.val {
+  min-width: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  &.del {
+    background: $red-bg;
+    color: $red;
+  }
+  &.ins {
+    background: $green-bg;
+    color: $green;
+  }
+}
+// Word-level highlights inside a text value
+.val .del {
+  background: #f9c9c4;
+  color: $red;
+  border-radius: 3px;
+}
+.val .ins {
+  background: #b9e4c6;
+  color: $green;
+  border-radius: 3px;
+}
+
+.empty {
+  text-align: center;
+  color: $muted;
+  padding: 28px 0;
+}
+
+// Pager (same layout as the other admin lists)
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font: 400 13px/20px $font;
+  color: $muted;
+}
+.pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pages button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: #fff;
+  color: $ink;
+  cursor: pointer;
+}
+.pages button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pages .current {
+  min-width: 34px;
+  text-align: center;
+  font-weight: 700;
+  color: $ink;
+}
+.per-page {
+  position: relative;
+}
+.per-page select {
+  appearance: none;
+  height: 34px;
+  padding: 0 30px 0 12px;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  color: $ink;
+}
+.per-page app-dash-icon {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  pointer-events: none;
+}

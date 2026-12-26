@@ -1095,6 +1095,7 @@
   "confirm_unassign_lawyer": "Are you sure you want to unassign this lawyer?",
   "assignment_rejected_note": "The previous assignment was rejected — you can assign a new lawyer.",
   "activity_logs": "Activity Logs",
+  "audit_trail": "Audit Trail",
   "activity_logs_title": "Activity Log & Tracking",
   "activity_action": "Action",
   "activity_resource": "Resource",
