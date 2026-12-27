@@ -49,6 +49,8 @@ export class CaseFile implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(Auth);
+  readonly canSendCase = ['ADMIN', 'LAWYER', 'CONSULTANT'].includes(this.auth.currentUser()?.role);
+  readonly sendingCase = signal(false);
   readonly canReadReports = !['RECEPTIONIST'].includes(this.auth.currentUser()?.role);
   readonly canManagePayments = ['ADMIN', 'MODERATOR'].includes(this.auth.currentUser()?.role);
   readonly canDeleteReports = this.canManagePayments;
@@ -226,6 +228,15 @@ export class CaseFile implements OnInit {
   onSessionsChanged(updated: IDataCase) {
     this.caseData.update((current) => (current ? { ...current, ...updated } : updated));
     this.onRemindersUpdated();
+  }
+
+  /** Sends the case report to the client over WhatsApp. */
+  sendCase() {
+    this.sendingCase.set(true);
+    this.api.post(`cases/${this.caseId}/send-to-client`, {}).subscribe({
+      next: () => this.sendingCase.set(false),
+      error: () => this.sendingCase.set(false),
+    });
   }
 
   closeCaseDialog() {

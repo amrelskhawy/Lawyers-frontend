@@ -17,7 +17,8 @@
     <!-- Summary -->
     <section class="summary">
       <div class="summary-top">
-        <div>
+        <span class="phone case-icon" aria-hidden="true"><app-dash-icon name="court-law" [size]="24" /></span>
+        <div class="case-title">
           <p class="ref">قضية رقم {{ caseRef() }}</p>
           <h2><a class="client-link" [routerLink]="['/dashboard/content/customers', caseData()!.customerId] | dashboardLink">{{ caseData()!.customer?.fullName }}</a></h2>
         </div>
@@ -29,6 +30,13 @@
         <div><dt>{{ 'dashboard_v2_assigned_lawyer' | translate }}</dt><dd>@if (caseData()!.preferredLawyerId; as lawyerId) {<a class="client-link" [routerLink]="['/dashboard/content/client-cases'] | dashboardLink" [queryParams]="{ lawyerId: lawyerId }">{{ lawyer() }}</a>} @else {{{ lawyer() }}}</dd></div>
         <div class="desk"><dt>{{ 'created_at' | translate }}</dt><dd>{{ date(caseData()!.createdAt) }}</dd></div>
       </dl>
+      @if (canReadReports) {
+        <div class="phone case-links">
+          @if (driveUrl(); as url) {<a [href]="url" target="_blank" rel="noopener noreferrer">ملفات</a>}
+          <button type="button" (click)="remindersVisible.set(true)">تذكيرات</button>
+          <button type="button" (click)="feeContract()">عقد مرتبط</button>
+        </div>
+      }
     </section>
 
     <!-- Related actions -->
@@ -36,14 +44,14 @@
       <span>{{ 'dashboard_v2_case_documents_and_actions' | translate }}</span>
       <div class="related-actions">
         <a [routerLink]="['/dashboard/content/customers', caseData()!.customerId] | dashboardLink">{{ 'dashboard_v2_customer_file' | translate }}<app-dash-icon name="folder-details" [size]="18" /></a>
-        @if (canReadReports) {<button type="button" (click)="feeContract()">{{ 'dashboard_v2_lawyer_fee_contract' | translate }}<app-dash-icon name="agreement-03" [size]="18" /></button>}
+        @if (canReadReports) {<button type="button" class="desk" (click)="feeContract()">{{ 'dashboard_v2_lawyer_fee_contract' | translate }}<app-dash-icon name="agreement-03" [size]="18" /></button>}
         @if (canReadReports) {<button type="button" (click)="sessionDateVisible.set(true)">تحديد موعد الجلسة<app-dash-icon name="clock-01" [size]="18" /></button>}
         @if (canReadReports) {<button type="button" (click)="meetingSummaryVisible.set(true)">ملخص الاجتماع<app-dash-icon name="printer" [size]="18" /></button>}
-        @if (canReadReports) {<button type="button" (click)="remindersVisible.set(true)">التذكيرات ({{ remindersCount() }})<app-dash-icon name="notification-01" [size]="18" /></button>}
+        @if (canReadReports) {<button type="button" class="desk" (click)="remindersVisible.set(true)">التذكيرات ({{ remindersCount() }})<app-dash-icon name="notification-01" [size]="18" /></button>}
         @if (driveUrl(); as url) {
-          <a [href]="url" target="_blank" rel="noopener noreferrer">{{ 'dashboard_v2_customer_files' | translate }}<app-dash-icon name="folder-details" [size]="18" /></a>
+          <a class="desk" [href]="url" target="_blank" rel="noopener noreferrer">{{ 'dashboard_v2_customer_files' | translate }}<app-dash-icon name="folder-details" [size]="18" /></a>
         } @else {
-          <button type="button" disabled title="لا يوجد مجلد ملفات لهذا العميل بعد">{{ 'dashboard_v2_customer_files' | translate }}<app-dash-icon name="folder-details" [size]="18" /></button>
+          <button type="button" class="desk" disabled title="لا يوجد مجلد ملفات لهذا العميل بعد">{{ 'dashboard_v2_customer_files' | translate }}<app-dash-icon name="folder-details" [size]="18" /></button>
         }
       </div>
     </div>
@@ -126,6 +134,7 @@
               <button type="button" class="phone phone-back" (click)="mobilePreview.set(false)">‹ {{ 'dashboard_v2_case_file' | translate }}</button>
               <h3>{{ 'dashboard_v2_customer_details_preview' | translate }}</h3>
               <div class="preview-tools">
+                @if (canSendCase) {<button type="button" (click)="sendCase()" [disabled]="sendingCase()">ارسال<app-dash-icon name="share-08" [size]="18" /></button>}
                 <button type="button" (click)="print()">{{ 'print' | translate }}<app-dash-icon name="printer" [size]="18" /></button>
                 <button type="button" (click)="downloadPdf()" [disabled]="generating()">{{ generating() ? 'جارٍ التجهيز…' : 'PDF' }}<app-dash-icon name="pdf-01" [size]="18" /></button>
               </div>
@@ -145,7 +154,17 @@
       <!-- ── Session reports ───────────────────────────── -->
       @case ('sessions') {
         <ng-container *ngTemplateOutlet="reportFilters; context: { add: 'إضافة تقرير جلسة', onAdd: newSession.bind(this) }" />
-        <div class="table-card">
+        <div class="phone report-cards">
+          @for (r of page(filteredSessions(), reportPage()); track r.id) {
+            <article class="report-card">
+              <header><h3>تقرير جلسة · {{ r.reportNumber || r.id.slice(0, 4).toUpperCase() }}</h3><span>{{ reportStatusLabel(r) }}</span></header>
+              <dl><div><dt>{{ 'created_at' | translate }}</dt><dd>{{ dateTime(r.createdAt) }}</dd></div><div><dt>{{ 'session_date' | translate }}</dt><dd>{{ date(r.nextSessionDate) }}</dd></div><div><dt>{{ 'court_name' | translate }}</dt><dd>{{ r.courtName || '—' }}</dd></div><div><dt>{{ 'case_number_label' | translate }}</dt><dd>{{ r.caseNumber || '—' }}</dd></div></dl>
+              <button type="button" class="phone-cta" (click)="openSession(r)">عرض التقرير<app-dash-icon name="eye" [size]="18" /></button>
+              @if (canDeleteReports) {<button type="button" class="card-delete" (click)="askDelete('session', r.id)">{{ 'delete' | translate }}</button>}
+            </article>
+          } @empty {<p class="report-card none">{{ 'dashboard_v2_no_session_reports_for_this_case' | translate }}</p>}
+        </div>
+        <div class="table-card desk">
           <table class="grid">
             <thead><tr><th class="w70">#</th><th class="w156">{{ 'report_number' | translate }}</th><th class="w160">{{ 'court_name' | translate }}</th><th class="w110">{{ 'case_number_label' | translate }}</th><th class="w165">{{ 'session_date' | translate }}</th><th class="w100">{{ 'feedback_status' | translate }}</th><th class="w190">{{ 'created_at' | translate }}</th><th class="w150">{{ 'Procedures' | translate }}</th></tr></thead>
             <tbody>
@@ -170,7 +189,17 @@
       <!-- ── Field visit reports ───────────────────────── -->
       @case ('visits') {
         <ng-container *ngTemplateOutlet="reportFilters; context: { add: 'إضافة تقرير زيارة', onAdd: newVisit.bind(this) }" />
-        <div class="table-card">
+        <div class="phone report-cards">
+          @for (r of page(filteredVisits(), reportPage()); track r.id) {
+            <article class="report-card">
+              <header><h3>تقرير زيارة ميدانية</h3><span>{{ reportStatusLabel(r) }}</span></header>
+              <dl><div><dt>{{ 'created_at' | translate }}</dt><dd>{{ dateTime(r.createdAt) }}</dd></div><div><dt>{{ 'review_date' | translate }}</dt><dd>{{ date(r.reviewDate) }}</dd></div><div><dt>{{ 'review_place' | translate }}</dt><dd>{{ r.reviewPlace || '—' }}</dd></div><div><dt>{{ 'review_lawyer' | translate }}</dt><dd>{{ r.reviewLawyer || '—' }}</dd></div><div><dt>{{ 'case_number_label' | translate }}</dt><dd>{{ r.caseNumber || '—' }}</dd></div></dl>
+              <button type="button" class="phone-cta" (click)="openVisit(r)">عرض التقرير<app-dash-icon name="eye" [size]="18" /></button>
+              @if (canDeleteReports) {<button type="button" class="card-delete" (click)="askDelete('visit', r.id)">{{ 'delete' | translate }}</button>}
+            </article>
+          } @empty {<p class="report-card none">{{ 'dashboard_v2_no_field_visit_reports_for_this_case' | translate }}</p>}
+        </div>
+        <div class="table-card desk">
           <table class="grid">
             <thead><tr><th class="w70">#</th><th class="w186">{{ 'review_lawyer' | translate }}</th><th class="w150">{{ 'review_place' | translate }}</th><th class="w110">{{ 'case_number_label' | translate }}</th><th class="w145">{{ 'review_date' | translate }}</th><th class="w100">{{ 'feedback_status' | translate }}</th><th class="w190">{{ 'created_at' | translate }}</th><th class="w150">{{ 'Procedures' | translate }}</th></tr></thead>
             <tbody>
@@ -194,7 +223,7 @@
 
       <!-- ── Payments ──────────────────────────────────── -->
       @case ('payments') {
-        <section class="pay-summary">
+        <section class="pay-summary desk">
           <div class="pay-cards">
             <div class="pay-card"><span>{{ 'contract_total' | translate }}</span><b>{{ money(contractTotals().total) }}</b></div>
             <div class="pay-card"><span>{{ 'dashboard_v2_total_paid' | translate }}</span><b class="green">{{ money(contractTotals().paid) }}</b></div>
@@ -221,7 +250,22 @@
           <button type="button" class="btn-navy" (click)="openPayments(null)">{{ 'dashboard_v2_record_payment' | translate }}<app-dash-icon name="add-01" [size]="24" /></button>
         </div>
 
-        <div class="table-card pay-table">
+        <div class="phone report-cards">
+          @for (c of page(filteredContracts(), contractPage()); track c.id) {
+            <article class="report-card">
+              <header><h3>ملخص عقد الأتعاب</h3></header>
+              <p class="total-label">{{ 'contract_total' | translate }}</p>
+              <p class="total">{{ money(c.totalFees) }} ر.س</p>
+              <dl class="split"><div><dt>{{ 'dashboard_v2_total_paid' | translate }}</dt><dd>{{ money(c.paidTotal) }} ر.س</dd></div><div><dt>{{ 'remaining' | translate }}</dt><dd>{{ money(c.remaining) }} ر.س</dd></div></dl>
+              <p class="rate"><span>نسبة التحصيل</span><b>{{ pct(c) }}%</b></p>
+              <div class="bar"><i [style.width.%]="pct(c)"></i></div>
+              <dl class="split"><div><dt>{{ 'dashboard_v2_collected_in_period' | translate }}</dt><dd>{{ money(paidInPeriod(c)) }} ر.س</dd></div><div><dt>{{ 'contract_date' | translate }}</dt><dd>{{ date(c.contractDate) }}</dd></div></dl>
+              <button type="button" class="phone-cta" (click)="openPayments(c.id)">{{ 'dashboard_v2_record_payment' | translate }}</button>
+            </article>
+          } @empty {<p class="report-card none">{{ 'dashboard_v2_no_fee_contracts_for_this_case' | translate }}</p>}
+        </div>
+
+        <div class="table-card pay-table desk">
           <table class="grid">
             <thead><tr><th class="w245">{{ 'contract_date' | translate }}</th><th class="w160">{{ 'contract_total' | translate }}</th><th class="w193">{{ 'dashboard_v2_collected_in_period' | translate }}</th><th class="w250">{{ 'dashboard_v2_total_collected_all_time' | translate }}</th><th class="w150">{{ 'remaining' | translate }}</th><th class="w103">{{ 'dashboard_v2_actions' | translate }}</th></tr></thead>
             <tbody>

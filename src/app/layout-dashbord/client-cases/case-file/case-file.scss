@@ -203,20 +203,37 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
   .data-layout.phone-preview .info-column { display: none; }
   .data-layout.phone-preview .preview-column > * { display: flex; }
   .phone-back { align-self: flex-start; border: 0; background: none; padding: 0; color: $gold; font: 600 13px/20px $font; cursor: pointer; }
-  // Each table row reads as a card, labelled from its column header.
-  .table-card { background: none; overflow: visible; }
-  .grid { min-width: 0; display: block;
-    thead { display: none; }
-    tbody, tr { display: block; }
-    tr { margin-bottom: 12px; padding: 8px 16px; background: #fff; border: 1px solid $line; border-radius: 14px; }
-    td { display: block; width: auto; }
-    td::before { content: attr(data-label); display: block; font: 400 11px/17px $font; color: $muted; }
-    tr.empty td { padding: 24px 0; text-align: center; }
-  }
-  .grid td, .pay-table .grid td { height: auto; padding: 6px 0; border: 0; text-align: start; white-space: normal; }
-  .bar.small { width: 100%; margin-inline: 0; }
-  .collected { justify-content: flex-start; }
-  .row-actions { justify-content: flex-end; }
-  .period-summary { height: auto; padding: 12px; white-space: normal; border-radius: 12px; }
 }
 @media (max-width: 767px) { .tabs { gap: 2px; } .tabs button { padding: 0 6px; font-size: 11px; } }
+
+@media (max-width: 767px) {
+  .summary-top { flex-direction: row; align-items: center; gap: 12px; }
+  .case-title { flex: 1; min-width: 0; }
+  .summary-top .status { order: 3; align-self: flex-start; }
+  span.case-icon { display: inline-flex !important; width: 48px; height: 48px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 14px; background: #f8f7f5; color: $gold; }
+  div.case-links { justify-content: space-between; a, button { border: 0; background: none; padding: 0; color: $gold; font: 500 12px/18px $font; text-decoration: underline; cursor: pointer; } }
+  div.report-cards { flex-direction: column; gap: 12px; margin-top: 16px; }
+  .report-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #fff; border: 1px solid $line; border-radius: 16px;
+    header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    h3 { font: 700 15px/22px $font; }
+    header span { color: $gold; font: 500 12px/18px $font; }
+    dl { display: flex; flex-direction: column; gap: 10px; }
+    dl.split { display: grid; grid-template-columns: 1fr 1fr; }
+    dt, .total-label { font: 400 12px/18px $font; color: $muted; }
+    dd { font: 600 14px/21px $font; }
+    .total { font: 700 28px/40px $font; }
+    .rate { display: flex; justify-content: space-between; font: 400 12px/18px $font; color: $muted; b { color: $gold; } }
+    .bar { margin: 0; }
+  }
+  .report-card.none { align-items: center; color: $muted; font: 400 13px/20px $font; }
+  .card-delete { border: 0; background: none; color: #c0392b; font: 500 12px/18px $font; cursor: pointer; }
+}
+// Figma 989:170094: the status sits above the title, beside the icon.
+@media (max-width: 767px) {
+  .summary-top { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 2px 12px;
+    .case-icon { grid-area: 1 / 1 / span 2; align-self: center; }
+    .status { grid-area: 1 / 2; justify-self: start; }
+    .case-title { grid-area: 2 / 2; }
+  }
+  .report-card .phone-cta { display: flex; }
+}
