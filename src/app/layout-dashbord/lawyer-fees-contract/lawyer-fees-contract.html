@@ -40,7 +40,7 @@
         {{ (mobilePreview() ? 'dashboard_v2_back_to_contract' : 'dashboard_v2_preview') | translate }}
       </button>
       <!-- Collections stay available after signing — that is when they happen. -->
-      <button class="btn-secondary" *ngIf="contractId()" (click)="paymentsVisible.set(true)">
+      <button class="btn-secondary" data-payments *ngIf="contractId()" (click)="paymentsVisible.set(true)">
         <i class="fa-solid fa-money-bill-wave"></i>
         {{ 'contract_payments' | translate }}
       </button>
@@ -97,6 +97,7 @@
     <section class="card form-card" [class.phone-hidden]="mobilePreview()">
       <form [formGroup]="Form" class="form-body">
 
+        <div class="block">
         <h3 class="section-title">{{ 'contract_metadata' | translate }}</h3>
 
         <div class="row">
@@ -123,7 +124,9 @@
             <app-hijri-datepicker formControlName="hijriDate" [showClear]="true"></app-hijri-datepicker>
           </div>
         </div>
+        </div>
 
+        <div class="block">
         <h3 class="section-title">{{ 'second_party_info' | translate }}</h3>
 
         <div class="row">
@@ -184,13 +187,17 @@
             </div>
           </div>
         </div>
+        </div>
 
+        <div class="block">
         <h3 class="section-title">{{ 'service_description' | translate }}</h3>
 
         <div class="input-group">
           <textarea formControlName="serviceDescription" rows="3"></textarea>
         </div>
+        </div>
 
+        <div class="block">
         <h3 class="section-title">{{ 'fees_breakdown' | translate }}</h3>
 
         <div class="row">
@@ -220,7 +227,9 @@
           <label>{{ 'other_fees' | translate }}</label>
           <textarea formControlName="otherFees" rows="3"></textarea>
         </div>
+        </div>
 
+        <div class="block">
         <div class="section-header">
           <h3 class="section-title">{{ 'page2_content' | translate }}</h3>
           @if (!isSigned()) {
@@ -248,7 +257,9 @@
             </ng-template>
           </p-editor>
         </div>
+        </div>
 
+        <div class="block">
         <div class="section-header">
           <h3 class="section-title">{{ 'page3_content' | translate }}</h3>
           @if (!isSigned()) {
@@ -275,6 +286,7 @@
               </span>
             </ng-template>
           </p-editor>
+        </div>
         </div>
 
         @if (!isSigned()) {
