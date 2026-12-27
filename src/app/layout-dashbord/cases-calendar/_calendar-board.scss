@@ -218,8 +218,15 @@ button { font-family: $font; cursor: pointer; }
   @media (max-width: 768px) {
     .search-field, .filter-pill { width: 100%; }
     .add-session { width: 100%; justify-content: center; margin-inline-start: 0; }
-    .month-grid, .timeline { overflow-x: auto; }
-    .month-head, .month-week, .t-row { min-width: 640px; }
+    .timeline { overflow-x: auto; }
+    .t-row { min-width: 640px; }
+    // Seven columns in a phone's width: chips shrink to their degree colour, the day's agenda below has the detail.
+    .month-head span { font-size: 10px; }
+    .day { height: 76px; padding: 3px; align-items: center; }
+    .day .num { align-self: center; }
+    .chip { width: 100%; height: 6px; padding: 0; background: var(--deg); font-size: 0; i { display: none; } }
+    .out-month { display: none; }
+    .more { font-size: 9px; white-space: nowrap; overflow: hidden; max-width: 100%; }
     .year-grid { grid-template-columns: 1fr; }
   }
 }
