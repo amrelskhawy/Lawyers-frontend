@@ -1,119 +1,13 @@
 @use '../dashboard-crud-page/figma-list' as list;
 @include list.figma-list-page;
 
-/* The shared table clips every cell at max-width:200px with an ellipsis. The role
-   column holds the role name + a variable number of case-count badges, so that cap
-   truncated the badges. Let this one column size to its content on a single line. */
-:host ::ng-deep td[data-col="roleLabel"] {
-  max-width: none !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
-  white-space: nowrap !important;
-}
-
-/* Role cell — role label + accepted-cases badge */
-.role-cell {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  white-space: nowrap;
-
-  .role-name {
-    font-weight: 500;
-    color: #374151;
-  }
-
-  .cases-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: .3rem;
-    padding: .15rem .55rem;
-    border-radius: 999px;
-    font-size: .75rem;
-    font-weight: 700;
-    line-height: 1.4;
-    color: #8a6d12;
-    background: linear-gradient(135deg, #fdf6e3, #f7ecca);
-    border: 1px solid #e8d79a;
-    box-shadow: 0 1px 2px rgba(138, 109, 18, .08);
-    cursor: default;
-
-    i { font-size: .7rem; opacity: .85; }
-    .cases-count { font-variant-numeric: tabular-nums; }
-
-    &.clickable {
-      cursor: pointer;
-      transition: transform .12s ease, box-shadow .12s ease;
-
-      &:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 2px 6px rgba(138, 109, 18, .22);
-      }
-      &:focus-visible {
-        outline: 2px solid #c8a33a;
-        outline-offset: 2px;
-      }
-    }
-  }
-
-  // Closed (completed) cases — teal, matching the cases page "closed cases" card.
-  .closed-cases-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: .3rem;
-    padding: .15rem .55rem;
-    border-radius: 999px;
-    font-size: .75rem;
-    font-weight: 700;
-    line-height: 1.4;
-    color: #0f766e;
-    background: linear-gradient(135deg, #e6fbf7, #ccf5ec);
-    border: 1px solid #99e6d8;
-    box-shadow: 0 1px 2px rgba(15, 118, 110, .08);
-    cursor: default;
-
-    i { font-size: .7rem; opacity: .85; }
-    .cases-count { font-variant-numeric: tabular-nums; }
-
-    &.clickable {
-      cursor: pointer;
-      transition: transform .12s ease, box-shadow .12s ease;
-
-      &:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 2px 6px rgba(15, 118, 110, .22);
-      }
-      &:focus-visible {
-        outline: 2px solid #0f766e;
-        outline-offset: 2px;
-      }
-    }
-  }
-
-  // Per-degree case counts — text/border/background tinted per degree color (inline)
-  .degree-count-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.5rem;
-    padding: .15rem .4rem;
-    border: 1px solid;
-    border-radius: 999px;
-    font-size: .72rem;
-    font-weight: 700;
-    line-height: 1.4;
-    font-variant-numeric: tabular-nums;
-    cursor: default;
-
-    &.clickable {
-      cursor: pointer;
-      transition: transform .12s ease, filter .12s ease;
-
-      &:hover { transform: translateY(-1px); filter: brightness(.95); }
-      &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-    }
-  }
-}
+.case-badges { display: inline-flex; flex-wrap: nowrap; gap: 4px; }
+.case-badges span[role="button"] { min-width: 23px; height: 25px; padding: 0 4px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; font: 600 11px/1 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+.case-badges span[role="button"]:focus-visible { outline: 2px solid #c8a33a; outline-offset: 2px; }
+.cases-badge { background: #1f1f2d; color: #d7ba6c; }
+.closed-cases-badge { background: #e0f5f3; color: #0f766e; }
+/* The badges must not be clipped by the shared 200px ellipsis cell. */
+:host ::ng-deep td[data-col="acceptedCasesCount"] { max-width: none !important; overflow: visible !important; }
 
 .phone-cell {
   display: inline-flex;
@@ -198,12 +92,9 @@
 @media (max-width: 767px) {
   .role-tabs { display: none !important; }
   .role-select { display: inline-flex !important; }
+  .history-button { position: absolute; inset-inline-end: 0; top: 0; height: 44px; display: inline-flex !important; align-items: center; padding: 0 20px; border: 1px solid #6b7280; border-radius: 12px; color: #6b7280; font: 600 14px/21px 'IBM Plex Sans Arabic', sans-serif; text-decoration: none; }
   :host ::ng-deep .crud-page .primary-slot h2 { display: none; }
   .message-button { order: 0; }
   .primary-slot button, .message-button, .add-button { flex: 1; justify-content: center; }
-  .history-button {
-    display: inline-flex !important; position: absolute; inset-inline-end: 0; top: 0; height: 44px; align-items: center; padding: 0 16px;
-    border: 1px solid #6b7280; border-radius: 12px; color: #6b7280; font: 600 14px/21px 'IBM Plex Sans Arabic', sans-serif; text-decoration: none;
-  }
   :host { display: block; position: relative; }
 }
