@@ -13,7 +13,7 @@ $error-red: #ef4444;
 .login-card { width: 100%; max-width: 540px; }
 .home-nav { display: flex; justify-content: space-between; align-items: center; }
 .btn-home { height: 41px; padding: 0 15px; display: inline-flex; align-items: center; border: 1px solid #e5e7eb; border-radius: 10px; color: $text-dark; font-size: 14px; font-weight: 600; text-decoration: none; }
-:host ::ng-deep .lang { height: 41px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; color: $text-dark; }
+:host ::ng-deep .lang { height: 41px; border: 1px solid #e5e7eb !important; border-radius: 10px !important; background: #fff !important; color: $text-dark !important; }
 :host ::ng-deep .lang i { display: none; }
 .login-card .brand-header { margin-bottom: 44px; }
 .login-card .brand-header .app-logo { display: block; width: 100px; height: auto; margin: 136px 60px 16px; margin-inline-start: 60px; margin-inline-end: auto; }
