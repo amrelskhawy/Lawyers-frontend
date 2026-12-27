@@ -1566,5 +1566,10 @@
   "reminders_day_counts": "تذكيرات اليوم: {{today}} · المتأخرة: {{late}}",
   "contract_draft": "مسودة",
   "contract_new_draft": "مسودة جديدة",
-  "contract_draft_hint": "يُحفظ العقد كمسودة، ثم يمكن توليد PDF وإنشاء رابط التوقيع."
+  "contract_draft_hint": "يُحفظ العقد كمسودة، ثم يمكن توليد PDF وإنشاء رابط التوقيع.",
+  "set_session_date_title": "تحديد موعد الجلسة",
+  "dashboard_v2_back_to_form": "الرجوع للنموذج",
+  "dashboard_v2_document_preview": "معاينة المستند",
+  "dashboard_v2_add_follow_up_report": "إضافة تقرير متابعة دورية",
+  "dashboard_v2_save_report": "حفظ التقرير"
 }

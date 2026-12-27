@@ -1,10 +1,11 @@
 <section class="follow-up-page" [attr.aria-busy]="loading()">
-  <header class="report-heading"><div><div class="page-heading-with-back"><app-history-back /><h1>{{ 'dashboard_v2_follow_up_report' | translate }}</h1></div><p>{{ caseData()?.customer?.fullName }}@if (caseData()?.caseNumber) { · {{ caseData()?.caseNumber }}}</p></div><div class="buttons"><button class="primary" (click)="save()" [disabled]="!editable() || saving() || uploading() || loading()">{{ (saving() ? 'saving' : 'save') | translate }}</button><button (click)="back()">{{ 'cancel' | translate }}</button></div></header>
+  <header class="report-heading"><div><div class="page-heading-with-back"><app-history-back /><h1>{{ (reportId() ? 'dashboard_v2_follow_up_report' : 'dashboard_v2_add_follow_up_report') | translate }}</h1></div><p>{{ caseData()?.customer?.fullName }}@if (caseData()?.caseNumber) { · {{ caseData()?.caseNumber }}}</p></div><div class="buttons head-actions"><button class="primary" (click)="save()" [disabled]="!editable() || saving() || uploading() || loading()">{{ (saving() ? 'saving' : 'save') | translate }}</button><button (click)="back()">{{ 'cancel' | translate }}</button></div></header>
   @if (failed()) {<p class="state error" role="alert">{{ 'dashboard_v2_load_error' | translate }}</p>}
   @if (saved()) {<p class="state success" role="status">{{ 'saved' | translate }}</p>}
   @if (loading()) {<div class="state">{{ 'loading' | translate }}</div>} @else {
+    <button type="button" class="preview-link" (click)="phonePreview.set(!phonePreview())">{{ (phonePreview() ? 'dashboard_v2_back_to_form' : 'dashboard_v2_document_preview') | translate }} <i class="fa-regular fa-eye" aria-hidden="true"></i></button>
     <app-case-strip [caseData]="caseData()" />
-    <div class="report-grid">
+    <div class="report-grid" [class.phone-preview]="phonePreview()">
       <form class="panel" [formGroup]="form" (ngSubmit)="save()">
         <h2>{{ 'dashboard_v2_manual_follow_up_details' | translate }}</h2>
         <label for="follow-up-content">{{ 'dashboard_v2_details' | translate }}</label>
@@ -22,7 +23,7 @@
         }
       </form>
       <aside class="panel preview-panel">
-        <div class="preview-toolbar"><h2>{{ 'live_preview' | translate }}</h2><div class="buttons"><button (click)="print()">{{ 'print' | translate }}</button><button (click)="download()" [disabled]="!reportId() || form.dirty || exporting()">PDF</button><button (click)="send('whatsapp')" [disabled]="!reportId() || form.dirty || sending()">{{ 'send_via_whatsapp' | translate }}</button><button (click)="send('email')" [disabled]="!reportId() || form.dirty || sending()">{{ 'send_via_email' | translate }}</button></div></div>
+        <div class="preview-toolbar"><h2>{{ 'live_preview' | translate }}</h2><div class="buttons"><button (click)="print()">{{ 'print' | translate }}</button><button (click)="download()" [disabled]="!reportId() || form.dirty || exporting()">PDF</button><app-send-menu [disabled]="!reportId() || form.dirty || sending()" (choose)="send($event)" /></div></div>
         <img class="print-cover" src="/assets/dashboard-v2/letterhead/case-cover.jpg" alt="" />
         <article class="document-preview" #reportPage>
           <h2 class="document-title">تقرير متابعة دورية</h2><div class="letter-body"><div class="document-content">{{ form.controls.content.value }}</div></div>
@@ -36,7 +37,15 @@
             }
           }
         </article>
+        <section class="about-card">
+          <h3>عن هذا الملف</h3>
+          <p>البيانات مرتبطة بملف العميل وقضيته. يمكنك مراجعة المعلومات والرجوع إلى المعاينة قبل تجهيز المستند.</p>
+        </section>
       </aside>
+    </div>
+    <div class="page-foot">
+      <button type="button" class="primary" (click)="save()" [disabled]="!editable() || saving() || uploading()">{{ 'dashboard_v2_save_report' | translate }}</button>
+      <button type="button" (click)="back()">{{ 'cancel' | translate }}</button>
     </div>
   }
 </section>

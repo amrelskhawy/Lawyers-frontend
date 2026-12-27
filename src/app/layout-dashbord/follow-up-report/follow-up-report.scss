@@ -15,3 +15,16 @@
 @media print { .placed-image.editable { outline: 0; } .placed-image .image-resize { display: none; } }
 
 .document-title { position: absolute; top: 19.5%; left: 20%; width: 60%; height: 8%; margin: 0; padding: 0; border: 0; background: #fff; color: #191333; text-align: center; font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 3.333cqw; font-weight: 700; line-height: 9.524cqw; }
+
+.page-foot { display: flex; gap: 12px; margin-top: 16px; }
+.about-card { margin-top: 16px; }.about-card h3 { margin: 0 0 8px; font-size: 16px; }.about-card p { margin: 0; font-size: 13px; line-height: 22px; color: #6b7280; }
+.preview-link { display: none; }
+@media(max-width:767px) {
+  .preview-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 0; border: 0; background: none; text-decoration: underline; }
+  .head-actions { display: none; }
+  .report-grid > .preview-panel, .report-grid.phone-preview > form { display: none; }
+  .report-grid.phone-preview > .preview-panel { display: block; }
+  .page-foot { position: sticky; bottom: 0; z-index: 10; padding: 12px 0; background: #fff; border-top: 1px solid #eceef1; }
+  .page-foot button { height: 48px; }.page-foot .primary { flex: 1; }
+}
+@media print { .page-foot, .preview-link, .about-card { display: none; } .report-grid > .preview-panel { display: block; } }

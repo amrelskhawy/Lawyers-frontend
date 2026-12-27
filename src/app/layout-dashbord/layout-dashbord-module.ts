@@ -80,6 +80,7 @@ import { BroadcastDialog } from './broadcast-dialog/broadcast-dialog';
 import { BroadcastHistory } from './broadcast-history/broadcast-history';
 import { Overview } from './overview/overview';
 import { DashIcon } from '../shared/dash-icon/dash-icon';
+import { SendMenu } from '../shared/send-menu/send-menu';
 import { CaseStrip } from '../shared/case-strip/case-strip';
 import { FilterSheet } from '../shared/filter-sheet/filter-sheet';
 import { DateRangeFilter } from '../shared/date-range-filter/date-range-filter';
@@ -160,6 +161,7 @@ import { FollowUpReport } from './follow-up-report/follow-up-report';
     MobileCaseCard,
     DashIcon,
     CaseStrip,
+    SendMenu,
     FilterSheet,
     DateRangeFilter,
     CommonModule,

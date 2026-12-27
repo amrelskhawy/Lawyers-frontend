@@ -20,6 +20,8 @@ interface FollowUpReportRow extends ImagePlacement {
 
 @Component({ selector: 'app-follow-up-report', standalone: false, templateUrl: './follow-up-report.html', styleUrl: './follow-up-report.scss' })
 export class FollowUpReport implements OnInit {
+  /** Phone only: the document preview replaces the form (Figma 1530:42664). */
+  readonly phonePreview = signal(false);
   private readonly api = inject(Data);
   private readonly auth = inject(Auth);
   private readonly route = inject(ActivatedRoute);

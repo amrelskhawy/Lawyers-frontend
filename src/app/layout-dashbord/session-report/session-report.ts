@@ -20,6 +20,8 @@ type SaveStatus = 'idle' | 'unsaved' | 'saving' | 'saved' | 'error';
   styleUrl: './session-report.scss',
 })
 export class SessionReport implements OnInit, OnDestroy {
+  /** Phone only: the document preview replaces the form (Figma 1530:42664). */
+  readonly phonePreview = signal(false);
   constructor(
     private fb: FormBuilder,
     private data: Data,

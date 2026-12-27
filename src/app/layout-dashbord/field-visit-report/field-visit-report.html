@@ -30,14 +30,17 @@
     </div>
     <div class="head-actions">
       <button class="btn-save" (click)="save()"
-        [disabled]="saveStatus() === 'saving' || saveStatus() === 'idle' || saveStatus() === 'saved'">حفظ الجلسة</button>
+        [disabled]="saveStatus() === 'saving' || saveStatus() === 'idle' || saveStatus() === 'saved'">حفظ التقرير</button>
       <button class="btn-cancel" (click)="back()">إلغاء</button>
     </div>
   </header>
 
+  <button type="button" class="preview-link" (click)="phonePreview.set(!phonePreview())">
+    {{ (phonePreview() ? 'dashboard_v2_back_to_form' : 'dashboard_v2_document_preview') | translate }} <i class="fa-regular fa-eye" aria-hidden="true"></i>
+  </button>
   <app-case-strip [caseData]="loadedCase()" />
 
-  <div class="grid" *ngIf="!loading(); else loadingTpl">
+  <div class="grid" [class.phone-preview]="phonePreview()" *ngIf="!loading(); else loadingTpl">
 
     <form [formGroup]="Form" class="form-column">
         <section class="card">
@@ -106,8 +109,7 @@
           <div class="preview-tools">
             <button type="button" (click)="print()"><i class="fa-solid fa-print"></i> طباعة</button>
             <button type="button" (click)="generatePdf()" [disabled]="!reportId() || generating() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"><i class="fa-solid fa-file-pdf"></i> PDF</button>
-            <button type="button" (click)="sendToClient('whatsapp')" [disabled]="!reportId() || !!sending() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"><i class="fa-brands fa-whatsapp"></i> ارسال</button>
-            <button type="button" (click)="sendToClient('email')" [disabled]="!reportId() || !!sending() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"><i class="fa-solid fa-envelope"></i> بريد</button>
+            <app-send-menu [disabled]="!reportId() || !!sending() || saveStatus() === 'unsaved' || saveStatus() === 'saving'" (choose)="sendToClient($event)" />
           </div>
         </div>
         <app-field-visit-report-template [value]="previewData()"></app-field-visit-report-template>

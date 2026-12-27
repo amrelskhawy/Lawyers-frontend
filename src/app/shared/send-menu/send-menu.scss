@@ -1,0 +1,8 @@
+:host { position: relative; display: inline-block; }
+summary { height: 44px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; list-style: none; border: 1px solid #6b7280; border-radius: 12px; background: #fff; color: #1f1f2d; font: 600 12px/18px 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+.disabled summary { color: #9ca3af; cursor: default; }
+.disabled .choices { display: none; }
+.choices { position: absolute; inset-inline-end: 0; z-index: 5; margin-top: 4px; min-width: 200px; display: flex; flex-direction: column; padding: 4px; border: 1px solid #dde0e5; border-radius: 12px; background: #fff; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); }
+.choices button { padding: 10px 12px; border: 0; border-radius: 8px; background: none; text-align: start; font: 600 12px/18px 'IBM Plex Sans Arabic', sans-serif; color: #1f1f2d; cursor: pointer; }
+.choices button:hover { background: #f8f9fa; }

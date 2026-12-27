@@ -1566,5 +1566,10 @@
   "reminders_day_counts": "Today: {{today}} · Overdue: {{late}}",
   "contract_draft": "Draft",
   "contract_new_draft": "New draft",
-  "contract_draft_hint": "The contract is saved as a draft; then you can generate the PDF and a signing link."
+  "contract_draft_hint": "The contract is saved as a draft; then you can generate the PDF and a signing link.",
+  "set_session_date_title": "Set session date",
+  "dashboard_v2_back_to_form": "Back to the form",
+  "dashboard_v2_document_preview": "Document preview",
+  "dashboard_v2_add_follow_up_report": "Add periodic follow-up report",
+  "dashboard_v2_save_report": "Save report"
 }
