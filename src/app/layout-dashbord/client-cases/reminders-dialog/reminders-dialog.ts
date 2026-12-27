@@ -22,6 +22,7 @@ import {
   pickerToCanonicalHijri,
 } from '../../../core/utils/hijri-format';
 import { format12h } from '../../../core/utils/time-format';
+import { groupRemindersByDay } from '../../../core/utils/reminder-groups';
 import { shareLink } from '../../../core/utils/share-link';
 import QRCode from 'qrcode';
 
@@ -94,6 +95,15 @@ export class RemindersDialog {
   memoSent = signal<boolean>(false);
   memoError = signal<string>('');
   form: FormGroup;
+
+  readonly reminderGroups = computed(() => groupRemindersByDay(this.reminders(), this.translate.currentLang));
+  readonly dayCounts = computed(() => {
+    const now = new Date();
+    return {
+      today: this.reminders().filter((r) => new Date(r.scheduledAt).toDateString() === now.toDateString()).length,
+      late: this.reminders().filter((r) => r.status === 'PENDING' && new Date(r.scheduledAt) < now).length,
+    };
+  });
 
   get currentUser(): { id: string; role: string } | null {
     const raw = sessionStorage.getItem('user');

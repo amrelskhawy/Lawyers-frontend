@@ -1557,5 +1557,11 @@
   "dashboard_v2_return": "العودة",
   "dashboard_v2_enter_email": "أدخل البريد الإلكتروني",
   "dashboard_v2_enter_password": "أدخل كلمة المرور",
-  "dashboard_v2_drop_file": "اضغط لرفع الملف أو اسحبه هنا"
+  "dashboard_v2_drop_file": "اضغط لرفع الملف أو اسحبه هنا",
+  "reminder_add_title": "إضافة تذكير جديد",
+  "reminder_edit_title": "تعديل التذكير",
+  "reminder_form_hint": "حدّد تفاصيل التذكير وموعده لتصلك التنبيهات في وقتها.",
+  "reminder_details": "بيانات التذكير",
+  "reminder_schedule": "موعد التذكير",
+  "reminders_day_counts": "تذكيرات اليوم: {{today}} · المتأخرة: {{late}}"
 }
