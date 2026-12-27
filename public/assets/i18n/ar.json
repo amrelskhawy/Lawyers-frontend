@@ -1563,5 +1563,8 @@
   "reminder_form_hint": "حدّد تفاصيل التذكير وموعده لتصلك التنبيهات في وقتها.",
   "reminder_details": "بيانات التذكير",
   "reminder_schedule": "موعد التذكير",
-  "reminders_day_counts": "تذكيرات اليوم: {{today}} · المتأخرة: {{late}}"
+  "reminders_day_counts": "تذكيرات اليوم: {{today}} · المتأخرة: {{late}}",
+  "contract_draft": "مسودة",
+  "contract_new_draft": "مسودة جديدة",
+  "contract_draft_hint": "يُحفظ العقد كمسودة، ثم يمكن توليد PDF وإنشاء رابط التوقيع."
 }

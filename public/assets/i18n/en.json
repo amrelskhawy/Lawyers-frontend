@@ -1563,5 +1563,8 @@
   "reminder_form_hint": "Set the reminder details and time to be alerted on schedule.",
   "reminder_details": "Reminder details",
   "reminder_schedule": "Reminder time",
-  "reminders_day_counts": "Today: {{today}} · Overdue: {{late}}"
+  "reminders_day_counts": "Today: {{today}} · Overdue: {{late}}",
+  "contract_draft": "Draft",
+  "contract_new_draft": "New draft",
+  "contract_draft_hint": "The contract is saved as a draft; then you can generate the PDF and a signing link."
 }
