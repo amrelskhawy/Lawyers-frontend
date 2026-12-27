@@ -303,9 +303,6 @@
   </div>
   <div class="dialog-actions"><button type="button" (click)="printMeetingSummary()">{{ 'print' | translate }}<app-dash-icon name="printer" [size]="18" /></button></div>
 </p-dialog>
-<p-dialog [visible]="sessionDateVisible()" (visibleChange)="sessionDateVisible.set($event)" [modal]="true" [draggable]="false" header="تحديد موعد الجلسة" [style]="{ width: '584px', maxWidth: 'calc(100vw - 32px)' }">
-  @if (sessionDateVisible()) {<app-session-history [caseId]="caseId" [sessions]="caseData()?.sessions ?? []" (changed)="onSessionsChanged($event)" />}
-</p-dialog>
-<app-reminders-dialog [visible]="remindersVisible()" (visibleChange)="remindersVisible.set($event); onRemindersUpdated()" [objCase]="caseData()" (caseUpdated)="onRemindersUpdated()"></app-reminders-dialog>
+<app-reminders-dialog [visible]="remindersVisible() || sessionDateVisible()" [sessionOnly]="sessionDateVisible()" startTab="reminders" (visibleChange)="closeCaseDialog()" [objCase]="caseData()" (caseUpdated)="onSessionsChanged($event)"></app-reminders-dialog>
 <app-contract-payments-dialog [showHistory]="false" [caseRef]="caseData()?.caseNumber ?? null" [visible]="paymentsVisible()" (visibleChange)="onPaymentsClosed($event)" [caseId]="paymentsContractId() ? null : caseId" [contractId]="paymentsContractId()" (paymentsChanged)="loadContracts()"></app-contract-payments-dialog>
 <app-confirmation-delete [visibelConfirme]="!!confirmDelete()" (handelstatusConfirmation)="onDeleteConfirmed($event)"></app-confirmation-delete>

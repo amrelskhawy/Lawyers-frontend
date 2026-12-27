@@ -228,6 +228,12 @@ export class CaseFile implements OnInit {
     this.onRemindersUpdated();
   }
 
+  closeCaseDialog() {
+    this.remindersVisible.set(false);
+    this.sessionDateVisible.set(false);
+    this.onRemindersUpdated();
+  }
+
   onRemindersUpdated() {
     this.api.get<any>(`reminders/case/${this.caseId}`).subscribe({ next: r => this.remindersCount.set((r?.data ?? []).length) });
   }

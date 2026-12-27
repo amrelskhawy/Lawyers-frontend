@@ -1,4 +1,4 @@
-<p-dialog maskStyleClass="backdrop-blur-sm" [(visible)]="visible" (onHide)="close()" [modal]="true"
+<p-dialog maskStyleClass="backdrop-blur-sm rd-mask" [(visible)]="visible" (onHide)="close()" [modal]="true"
   [baseZIndex]="10000"
   [styleClass]="isExpanded() ? 'modern-modal rd-dialog-expanded' : 'modern-modal'"
   [style]="isExpanded() ? { width: '100vw', maxWidth: '100vw', height: '100vh', maxHeight: '100vh', margin: '0', top: '0', left: '0' } : { width: '96vw', maxWidth: '820px' }">
@@ -9,7 +9,10 @@
       <div class="rd-header">
         <span class="rd-head-icon" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
         <div class="rd-header-info">
-          @if (showAddForm()) {
+          @if (sessionOnly) {
+            <h3 class="rd-title">{{ 'set_session_date_title' | translate }}</h3>
+            <p class="rd-subtitle" *ngIf="sessionDate">{{ 'next_session' | translate }}: {{ sessionDate }}</p>
+          } @else if (showAddForm()) {
             <h3 class="rd-title">{{ (editingId() ? 'reminder_edit_title' : 'reminder_add_title') | translate }}</h3>
             <p class="rd-subtitle">{{ 'reminder_form_hint' | translate }}</p>
           } @else {
@@ -22,7 +25,7 @@
           }
         </div>
         <div class="rd-header-actions">
-          <button class="rd-icon-btn" (click)="toggleExpand()"
+          <button class="rd-icon-btn" *ngIf="!sessionOnly" (click)="toggleExpand()"
             [attr.aria-label]="(isExpanded() ? 'collapse' : 'expand') | translate">
             <i class="fa-solid" [ngClass]="isExpanded() ? 'fa-compress' : 'fa-expand'" aria-hidden="true"></i>
           </button>
@@ -33,7 +36,7 @@
       </div>
 
       <!-- ── Tab bar ── -->
-      <div class="rd-tabs" *ngIf="!showAddForm()">
+      <div class="rd-tabs" *ngIf="!showAddForm() && !sessionOnly">
         <button class="rd-tab" [class.active]="activeTab() === 'session'"
           (click)="setActiveTab('session')" *ngIf="!isExpanded()">
           <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
@@ -236,6 +239,9 @@
                       <div class="rd-ri-time"><b>{{ item.time }}</b><span>{{ item.weekday }}</span></div>
                       <div class="rd-ri-body">
                         <span class="rd-ri-type">{{ ('reminder_type_' + item.reminder.type.toLowerCase()) | translate }}</span>
+                        @if (caseItem(); as c) {
+                          <span class="rd-ri-case">@if (c.caseNumber) {{{ 'case_number_label' | translate }} {{ c.caseNumber }} · }{{ c.customer?.fullName }}</span>
+                        }
                         <div class="rd-ri-meta">
                           <span class="rd-status-pill" [attr.data-status]="item.reminder.status">
                             {{ ('reminder_status_' + item.reminder.status.toLowerCase()) | translate }}
