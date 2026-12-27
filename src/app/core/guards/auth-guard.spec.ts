@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from '../Servies/auth';
-import { AuthGurade, roleGuard, guestGuard } from './auth-guard';
+import { AuthGurade, isAdminGuard, roleGuard, guestGuard } from './auth-guard';
 
 describe('dashboard route permissions', () => {
   let router: { navigate: jasmine.Spy };
@@ -31,6 +31,19 @@ describe('dashboard route permissions', () => {
       expect(result).toBe(['ADMIN', 'MODERATOR'].includes(role));
       expect(router.navigate).toHaveBeenCalledTimes(['ADMIN', 'MODERATOR'].includes(role) ? 0 : 1);
     });
+  }
+
+  for (const guard of [isAdminGuard, roleGuard('ADMIN')]) {
+    for (const role of ['LAWYER', 'RECEPTIONIST']) {
+      it(`keeps denied ${role} navigation in v2 on a direct visit`, () => {
+        sessionStorage.setItem('token', token(Date.now() / 1000 + 3600));
+        sessionStorage.setItem('user', JSON.stringify({ role }));
+        TestBed.runInInjectionContext(() => guard({} as any, { url: '/dashboard/v2/users' } as any));
+        expect(router.navigate).toHaveBeenCalledWith([
+          role === 'LAWYER' ? '/dashboard/v2/client-cases' : '/dashboard/v2',
+        ]);
+      });
+    }
   }
 
   it('rejects malformed tokens without throwing', () => {

@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
 import { Auth } from '../Servies/auth';
+import { dashboardPath, isDashboardPreview } from '../utils/dashboard-navigation';
 import { FinancialAccess } from '../financial-access/financial-access';
 
 /** True when a token exists and its `exp` is still in the future.
@@ -53,9 +54,9 @@ export const isAdminGuard: CanActivateFn = (route, state) => {
     }
     // Safe redirect for non-admin roles to avoid loops
     if (user.role === 'LAWYER' || user.role === 'CONSULTANT') {
-      router.navigate(['/dashboard/content/client-cases']);
+      router.navigate([dashboardPath('/dashboard/content/client-cases', isDashboardPreview(state.url ?? router.url ?? ''))]);
     } else {
-      router.navigate(['/dashboard/content']);
+      router.navigate([dashboardPath('/dashboard/content', isDashboardPreview(state.url ?? router.url ?? ''))]);
     }
     return false;
   }
@@ -76,7 +77,7 @@ export const passcodeGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  if (state.url.startsWith('/dashboard/v2')) {
+  if (isDashboardPreview(state.url)) {
     return inject(FinancialAccess).request().then(allowed => {
       if (allowed) { sessionStorage.setItem(FINANCIALS_PASSCODE_KEY, 'true'); return true; }
       return router.parseUrl('/dashboard/v2');
@@ -97,9 +98,9 @@ export const passcodeGuard: CanActivateFn = (route, state) => {
   const userData = sessionStorage.getItem('user');
   const role = userData ? JSON.parse(userData).role : null;
   if (role === 'LAWYER' || role === 'CONSULTANT') {
-    router.navigate(['/dashboard/content/client-cases']);
+    router.navigate([dashboardPath('/dashboard/content/client-cases', isDashboardPreview(state.url ?? router.url ?? ''))]);
   } else {
-    router.navigate(['/dashboard/content']);
+    router.navigate([dashboardPath('/dashboard/content', isDashboardPreview(state.url ?? router.url ?? ''))]);
   }
   return false;
 };
@@ -120,9 +121,9 @@ export const roleGuard = (...roles: string[]): CanActivateFn => (route, state) =
 
   // If role check fails, redirect to a safe default for that role to avoid loops
   if (user.role === 'LAWYER' || user.role === 'CONSULTANT') {
-    router.navigate(['/dashboard/content/client-cases']);
+    router.navigate([dashboardPath('/dashboard/content/client-cases', isDashboardPreview(state.url ?? router.url ?? ''))]);
   } else {
-    router.navigate(['/dashboard/content']);
+    router.navigate([dashboardPath('/dashboard/content', isDashboardPreview(state.url ?? router.url ?? ''))]);
   }
   return false;
 };

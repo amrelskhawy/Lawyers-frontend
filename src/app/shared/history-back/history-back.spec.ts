@@ -9,6 +9,7 @@ describe('dashboard back navigation', () => {
   const navigate = jasmine.createSpy('navigate').and.resolveTo(true);
   const router = { url: '/dashboard/content/customers', navigate };
   beforeEach(() => {
+    router.url = '/dashboard/content/customers';
     back.calls.reset();
     navigate.calls.reset();
     TestBed.configureTestingModule({ providers: [
@@ -24,6 +25,15 @@ describe('dashboard back navigation', () => {
     button.goBack();
     expect(back).toHaveBeenCalledOnceWith();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('keeps v2 inside the dashboard when history came from elsewhere', () => {
+    spyOnProperty(window.history, 'length', 'get').and.returnValue(3);
+    router.url = '/dashboard/v2/customers';
+    const button = TestBed.runInInjectionContext(() => new HistoryBack());
+    button.goBack();
+    expect(back).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith(['/dashboard/v2'], undefined);
   });
 
   for (const prefix of ['/dashboard/content', '/dashboard/v2']) {

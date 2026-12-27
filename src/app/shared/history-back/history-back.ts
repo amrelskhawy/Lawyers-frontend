@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { navigateDashboard } from '../../core/utils/dashboard-navigation';
+import { isDashboardPreview, navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { DashIcon } from '../dash-icon/dash-icon';
 
 @Component({
@@ -20,7 +20,10 @@ export class HistoryBack {
   private readonly router = inject(Router);
 
   goBack(): void {
-    if (window.history.length > 1) {
+    const previousUrl = this.router.lastSuccessfulNavigation?.previousNavigation?.finalUrl;
+    const canGoBack = !isDashboardPreview(this.router.url)
+      || (previousUrl != null && isDashboardPreview(this.router.serializeUrl(previousUrl)));
+    if (window.history.length > 1 && canGoBack) {
       this.location.back();
       return;
     }
