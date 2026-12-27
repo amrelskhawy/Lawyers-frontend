@@ -170,14 +170,14 @@
             <tbody>
               @for (r of page(filteredSessions(), reportPage()); track r.id; let i = $index) {
                 <tr>
-                  <td [attr.data-label]="'#'">{{ (reportPage() - 1) * 10 + i + 1 }}</td>
-                  <td [attr.data-label]="'report_number' | translate" class="medium" dir="ltr">{{ r.reportNumber || r.id.slice(0, 4).toUpperCase() }}</td>
-                  <td [attr.data-label]="'court_name' | translate">{{ r.courtName || '—' }}</td>
-                  <td [attr.data-label]="'case_number_label' | translate">{{ r.caseNumber || '—' }}</td>
-                  <td [attr.data-label]="'session_date' | translate">{{ date(r.nextSessionDate) }}</td>
-                  <td [attr.data-label]="'feedback_status' | translate"><span class="chip">{{ reportStatusLabel(r) }}</span></td>
-                  <td [attr.data-label]="'created_at' | translate">{{ dateTime(r.createdAt) }}</td>
-                  <td [attr.data-label]="'Procedures' | translate"><ng-container *ngTemplateOutlet="rowActions; context: { open: openSession.bind(this, r), remove: askDelete.bind(this, 'session', r.id) }" /></td>
+                  <td>{{ (reportPage() - 1) * 10 + i + 1 }}</td>
+                  <td class="medium" dir="ltr">{{ r.reportNumber || r.id.slice(0, 4).toUpperCase() }}</td>
+                  <td>{{ r.courtName || '—' }}</td>
+                  <td>{{ r.caseNumber || '—' }}</td>
+                  <td>{{ date(r.nextSessionDate) }}</td>
+                  <td><span class="chip">{{ reportStatusLabel(r) }}</span></td>
+                  <td>{{ dateTime(r.createdAt) }}</td>
+                  <td><ng-container *ngTemplateOutlet="rowActions; context: { open: openSession.bind(this, r), remove: askDelete.bind(this, 'session', r.id) }" /></td>
                 </tr>
               } @empty {<tr class="empty"><td colspan="8">{{ 'dashboard_v2_no_session_reports_for_this_case' | translate }}</td></tr>}
             </tbody>
@@ -205,14 +205,14 @@
             <tbody>
               @for (r of page(filteredVisits(), reportPage()); track r.id; let i = $index) {
                 <tr class="ink">
-                  <td [attr.data-label]="'#'">{{ (reportPage() - 1) * 10 + i + 1 }}</td>
-                  <td [attr.data-label]="'review_lawyer' | translate">{{ r.reviewLawyer || '—' }}</td>
-                  <td [attr.data-label]="'review_place' | translate">{{ r.reviewPlace || '—' }}</td>
-                  <td [attr.data-label]="'case_number_label' | translate">{{ r.caseNumber || '—' }}</td>
-                  <td [attr.data-label]="'review_date' | translate">{{ date(r.reviewDate) }}</td>
-                  <td [attr.data-label]="'feedback_status' | translate"><span class="chip">{{ reportStatusLabel(r) }}</span></td>
-                  <td [attr.data-label]="'created_at' | translate">{{ dateTime(r.createdAt) }}</td>
-                  <td [attr.data-label]="'Procedures' | translate"><ng-container *ngTemplateOutlet="rowActions; context: { open: openVisit.bind(this, r), remove: askDelete.bind(this, 'visit', r.id) }" /></td>
+                  <td>{{ (reportPage() - 1) * 10 + i + 1 }}</td>
+                  <td>{{ r.reviewLawyer || '—' }}</td>
+                  <td>{{ r.reviewPlace || '—' }}</td>
+                  <td>{{ r.caseNumber || '—' }}</td>
+                  <td>{{ date(r.reviewDate) }}</td>
+                  <td><span class="chip">{{ reportStatusLabel(r) }}</span></td>
+                  <td>{{ dateTime(r.createdAt) }}</td>
+                  <td><ng-container *ngTemplateOutlet="rowActions; context: { open: openVisit.bind(this, r), remove: askDelete.bind(this, 'visit', r.id) }" /></td>
                 </tr>
               } @empty {<tr class="empty"><td colspan="8">{{ 'dashboard_v2_no_field_visit_reports_for_this_case' | translate }}</td></tr>}
             </tbody>
@@ -271,15 +271,15 @@
             <tbody>
               @for (c of page(filteredContracts(), contractPage()); track c.id) {
                 <tr class="ink">
-                  <td [attr.data-label]="'contract_date' | translate">{{ date(c.contractDate) }}</td>
-                  <td [attr.data-label]="'contract_total' | translate">{{ money(c.totalFees) }}</td>
-                  <td [attr.data-label]="'dashboard_v2_collected_in_period' | translate">{{ money(paidInPeriod(c)) }}</td>
-                  <td [attr.data-label]="'dashboard_v2_total_collected_all_time' | translate">
+                  <td>{{ date(c.contractDate) }}</td>
+                  <td>{{ money(c.totalFees) }}</td>
+                  <td>{{ money(paidInPeriod(c)) }}</td>
+                  <td>
                     <div class="collected"><b>{{ money(c.paidTotal) }}</b><small>{{ pct(c) }}%</small></div>
                     <div class="bar small"><i [style.width.%]="pct(c)"></i></div>
                   </td>
-                  <td [attr.data-label]="'remaining' | translate" class="remaining">{{ money(c.remaining) }}</td>
-                  <td [attr.data-label]="'dashboard_v2_actions' | translate">
+                  <td class="remaining">{{ money(c.remaining) }}</td>
+                  <td>
                     <div class="row-actions">
                       <button class="act" (click)="openPayments(c.id)" aria-label="عرض الدفعات" title="عرض الدفعات"><app-dash-icon name="eye" /></button>
                       <button class="act gold" (click)="openPayments(c.id)"  [attr.aria-label]="'dashboard_v2_record_payment' | translate"  [attr.title]="'dashboard_v2_record_payment' | translate"><app-dash-icon name="money-01" [size]="20" /></button>
