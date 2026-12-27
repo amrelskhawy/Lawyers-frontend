@@ -13,7 +13,8 @@ export function groupRemindersByDay(reminders: IReminder[], lang: string, now = 
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' });
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  const nearDays = new Map([[now.toDateString(), relative.format(0, 'day')], [tomorrow.toDateString(), relative.format(1, 'day')]]);
+  const today = relative.format(0, 'day');
+  const nearDays = new Map([[now.toDateString(), today], [tomorrow.toDateString(), relative.format(1, 'day')]]);
 
   const groups = new Map<string, IReminderDayGroup>();
   const ordered = [...reminders].sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
@@ -25,7 +26,7 @@ export function groupRemindersByDay(reminders: IReminder[], lang: string, now = 
     group.items.push({
       reminder,
       time: at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
-      weekday: nearDays.get(key) === relative.format(0, 'day') ? near! : weekday.format(at),
+      weekday: near === today ? today : weekday.format(at),
     });
     groups.set(key, group);
   }
