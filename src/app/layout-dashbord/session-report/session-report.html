@@ -7,9 +7,9 @@
         <app-history-back />
         <div>
           <h2>اضافة جلسة قضائية</h2>
-          <p class="subtitle">أدخل تفاصيل الجلسة وأرسل التقرير للعميل</p>
+          <p class="subtitle">{{ loadedCase()?.customer?.fullName }}@if (loadedCase()?.caseNumber) { · {{ loadedCase()?.caseNumber }}}</p>
         </div>
-        <span class="save-pill" [class.unsaved]="saveStatus() === 'unsaved'" [class.saving]="saveStatus() === 'saving'"
+        <span class="save-pill" [hidden]="saveStatus() === 'idle'" [class.unsaved]="saveStatus() === 'unsaved'" [class.saving]="saveStatus() === 'saving'"
         [class.saved]="saveStatus() === 'saved'" [class.error]="saveStatus() === 'error'">
         <ng-container [ngSwitch]="saveStatus()">
           <ng-container *ngSwitchCase="'unsaved'">
@@ -35,11 +35,12 @@
     </div>
   </header>
 
+  <app-case-strip [caseData]="loadedCase()" />
+
   <div class="grid" *ngIf="!loading(); else loadingTpl">
 
-    <section class="card form-card">
-      <form [formGroup]="Form" class="form-body">
-
+    <form [formGroup]="Form" class="form-column">
+        <section class="card">
         <h3 class="section-title">{{ 'report_header' | translate }}</h3>
 
         <div class="row">
@@ -56,7 +57,9 @@
 
 
         </div>
+        </section>
 
+        <section class="card">
         <h3 class="section-title">{{ 'case_context' | translate }}</h3>
 
         <div class="row">
@@ -85,7 +88,9 @@
           <label>{{ 'case_data' | translate }}</label>
           <textarea formControlName="caseData" rows="3"></textarea>
         </div>
+        </section>
 
+        <section class="card">
         <h3 class="section-title">{{ 'session_meta' | translate }}</h3>
 
         <div class="row">
@@ -111,7 +116,9 @@
             <input type="text" formControlName="sessionOrdinal" placeholder="التسوية الودية" />
           </div>
         </div>
+        </section>
 
+        <section class="card">
         <h3 class="section-title">{{ 'session_content' | translate }}</h3>
 
         <div class="input-group">
@@ -123,9 +130,9 @@
           <label>{{ 'closing_note' | translate }}</label>
           <textarea formControlName="closingNote" rows="4"></textarea>
         </div>
+        </section>
 
       </form>
-    </section>
 
     <aside class="preview-card">
       <div class="preview-sticky">

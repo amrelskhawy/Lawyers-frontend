@@ -7,9 +7,9 @@
         <app-history-back />
         <div>
           <h2>اضافة تقرير زيارة ميدانية</h2>
-          <p class="subtitle">أدخل تفاصيل المراجعة وأرسل التقرير للعميل</p>
+          <p class="subtitle">{{ loadedCase()?.customer?.fullName }}@if (loadedCase()?.caseNumber) { · {{ loadedCase()?.caseNumber }}}</p>
         </div>
-        <span class="save-pill" [class.unsaved]="saveStatus() === 'unsaved'" [class.saving]="saveStatus() === 'saving'"
+        <span class="save-pill" [hidden]="saveStatus() === 'idle'" [class.unsaved]="saveStatus() === 'unsaved'" [class.saving]="saveStatus() === 'saving'"
         [class.saved]="saveStatus() === 'saved'" [class.error]="saveStatus() === 'error'">
         <ng-container [ngSwitch]="saveStatus()">
           <ng-container *ngSwitchCase="'unsaved'">
@@ -35,11 +35,12 @@
     </div>
   </header>
 
+  <app-case-strip [caseData]="loadedCase()" />
+
   <div class="grid" *ngIf="!loading(); else loadingTpl">
 
-    <section class="card form-card">
-      <form [formGroup]="Form" class="form-body">
-
+    <form [formGroup]="Form" class="form-column">
+        <section class="card">
         <h3 class="section-title">{{ 'review_info' | translate }}</h3>
 
         <div class="row">
@@ -68,7 +69,9 @@
             </p-datepicker>
           </div>
         </div>
+        </section>
 
+        <section class="card">
         <h3 class="section-title">{{ 'case_context' | translate }}</h3>
 
         <div class="row">
@@ -84,15 +87,17 @@
             <input type="text" formControlName="caseNumber" />
           </div>
         </div>
+        </section>
 
+        <section class="card">
         <h3 class="section-title">{{ 'report_summary' | translate }}</h3>
 
         <div class="input-group">
           <textarea formControlName="reportSummary" rows="8"></textarea>
         </div>
+        </section>
 
       </form>
-    </section>
 
     <aside class="preview-card">
       <div class="preview-sticky">

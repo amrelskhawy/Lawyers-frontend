@@ -1556,5 +1556,6 @@
   "dashboard_v2_assigned_cases": "Assigned cases",
   "dashboard_v2_return": "Back",
   "dashboard_v2_enter_email": "Enter your email",
-  "dashboard_v2_enter_password": "Enter your password"
+  "dashboard_v2_enter_password": "Enter your password",
+  "dashboard_v2_drop_file": "Click to upload or drop a file here"
 }

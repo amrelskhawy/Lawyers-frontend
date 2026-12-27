@@ -1,0 +1,7 @@
+:host { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; padding: 20px; border-radius: 16px; background: #fff; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+:host:empty { display: none; }
+h3 { flex: 1; margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; color: #1f1f2d; }
+.updated { color: #6b7280; font-size: 12px; }
+.status { min-width: 108px; height: 36px; box-sizing: border-box; padding: 8px; display: inline-flex; align-items: center; justify-content: center; border-radius: 20px; font-size: 12px; font-weight: 500; background: #e6f4ec; color: #1f6b45; }
+.status[data-tone="pending"] { background: #fbf7ed; color: #7f4c00; }
+.status[data-tone="done"] { background: #e8f0fb; color: #1d4e89; }

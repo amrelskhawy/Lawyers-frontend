@@ -1556,5 +1556,6 @@
   "dashboard_v2_assigned_cases": "القضايا المسندة",
   "dashboard_v2_return": "العودة",
   "dashboard_v2_enter_email": "أدخل البريد الإلكتروني",
-  "dashboard_v2_enter_password": "أدخل كلمة المرور"
+  "dashboard_v2_enter_password": "أدخل كلمة المرور",
+  "dashboard_v2_drop_file": "اضغط لرفع الملف أو اسحبه هنا"
 }
