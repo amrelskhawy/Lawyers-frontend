@@ -63,6 +63,8 @@ export class CaseFile implements OnInit {
   readonly contracts = signal<ContractRow[]>([]);
   readonly remindersCount = signal(0);
 
+  /** Phone only: the client form preview takes over the data tab (Figma 989:170280). */
+  readonly mobilePreview = signal(false);
   readonly remindersVisible = signal(false);
   readonly meetingSummaryVisible = signal(false);
   readonly sessionDateVisible = signal(false);
