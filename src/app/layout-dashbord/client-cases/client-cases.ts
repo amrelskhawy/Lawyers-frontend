@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import {
   CaseAssignmentStatus, CASE_DEGREE_OPTIONS, CASE_TYPE_OPTIONS, IDataCase,
-  caseDegreeLabel, caseSessionLabel, caseSourceLabel, caseStatus, caseTypeLabel,
+  assignmentMoment, caseDegreeLabel, caseSessionLabel, caseSourceLabel, caseStatus, caseTypeLabel,
 } from '../../core/Models/case.model';
 import { canonicalToPickerHijri, gregorianToPickerHijri } from '../../core/utils/hijri-format';
 import { format12h } from '../../core/utils/time-format';
@@ -135,6 +135,9 @@ export class ClientCases implements OnInit {
     sourceLabel: caseSourceLabel(item),
     assignedLawyerName: item.preferredLawyerName ?? item.preferredLawyer?.name ?? '',
     assignedConsultantName: item.consultantName ?? item.consultant?.name ?? '',
+    // No acceptance time is stored, so an accepted slot shows no date.
+    lawyerStatusAt: assignmentMoment(item.assignmentStatus, item.lawyerAssignedAt, item.assignmentRejectedAt),
+    consultantStatusAt: assignmentMoment(item.consultantAssignmentStatus, item.consultantAssignedAt, item.consultantAssignmentRejectedAt),
     // Who covers each slot while its holder is away — shown under the name.
     standInLawyerName: item.tempLawyerName ?? item.tempLawyer?.name ?? '',
     standInConsultantName: item.tempConsultantName ?? item.tempConsultant?.name ?? '',

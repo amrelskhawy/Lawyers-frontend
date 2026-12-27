@@ -10,19 +10,20 @@
 <!-- Status / scheduling pills: the column's value is a { label, tone } pair. -->
 <ng-template #pillCell let-item let-col="col"><span class="pill" [attr.data-tone]="item[col.value].tone">{{ item[col.value].label }}</span></ng-template>
 
-<!-- Assignee cells: the name, plus a dot for that slot's own assignment status. -->
+<!-- Assignee cells: the name, with that slot's own assignment status. -->
 <ng-template #consultantCell let-item>
-  <ng-container *ngTemplateOutlet="assignee; context: { name: item.assignedConsultantName, status: item.consultantAssignmentStatus, standIn: item.standInConsultantName }" />
+  <ng-container *ngTemplateOutlet="assignee; context: { name: item.assignedConsultantName, status: item.consultantAssignmentStatus, at: item.consultantStatusAt, standIn: item.standInConsultantName }" />
 </ng-template>
 <ng-template #lawyerCell let-item>
-  <ng-container *ngTemplateOutlet="assignee; context: { name: item.assignedLawyerName, status: item.assignmentStatus, standIn: item.standInLawyerName }" />
+  <ng-container *ngTemplateOutlet="assignee; context: { name: item.assignedLawyerName, status: item.assignmentStatus, at: item.lawyerStatusAt, standIn: item.standInLawyerName }" />
 </ng-template>
-<ng-template #assignee let-name="name" let-status="status" let-standIn="standIn">
+<ng-template #assignee let-name="name" let-status="status" let-at="at" let-standIn="standIn">
   <span class="assignee">
-    @if (name) {
-      <span class="status-dot" [attr.data-status]="status ?? 'UNASSIGNED'" [pTooltip]="('assignment_status_' + (status ?? 'unassigned').toLowerCase()) | translate" tooltipPosition="top"></span>
-    }
     <span>{{ name || '—' }}</span>
+    @if (name && status && status !== 'UNASSIGNED') {
+      <span class="assignment-pill" [attr.data-status]="status">{{ 'dashboard_v2_assignment_' + status.toLowerCase() | translate }}</span>
+      @if (at) {<time>@if (status === 'PENDING') {{{ 'dashboard_v2_assignment_sent' | translate }} }{{ at }}</time>}
+    }
     @if (standIn) {<small [pTooltip]="'case_stand_in' | translate" tooltipPosition="top">{{ standIn }}</small>}
   </span>
 </ng-template>
