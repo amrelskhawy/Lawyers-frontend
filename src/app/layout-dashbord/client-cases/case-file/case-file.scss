@@ -173,3 +173,67 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
 
 /* Client and assignee names jump to the related list. */
 .client-link { color: inherit; text-decoration: underline; text-decoration-color: #c9a24a; text-underline-offset: 3px; }
+
+// ── Phone (Figma 989:170094 / 989:170154 / 989:170234) ──
+.phone { display: none !important; }
+.assessment { display: contents; }
+@media (max-width: 767px) {
+  .desk { display: none !important; }
+  span.phone { display: inline !important; }
+  div.phone { display: flex !important; }
+  button.phone { display: inline-flex !important; }
+  .crumbs, .page-head p, .page-head > .btn-edit { display: none; }
+  .phone-cta { width: 100%; flex-shrink: 0; height: 44px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; background: linear-gradient(126.46deg, $ink 7.8%, #7f4c00 125.6%); color: #fff; font: 600 14px/21px $font; cursor: pointer; }
+  .summary { min-height: 0; padding: 16px; gap: 12px; border: 1px solid $line; }
+  .summary-top { flex-direction: column-reverse; align-items: stretch; gap: 4px; }
+  .status { align-self: flex-start; padding: 0; background: none !important; i { display: none; } }
+  .facts { padding: 12px 0 0; background: none; border-top: 1px solid $line; border-radius: 0; }
+  .related > span { display: none; }
+  .related-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .related-actions > button, .related-actions > a { justify-content: center; padding: 0 8px; }
+  .tabs button { flex: 1 0 auto; padding: 0 10px; }
+  .tabs button.active { background: #b0924a; color: #fff; }
+  .pairs { grid-template-columns: 1fr 1fr; }
+  .panel { border: 1px solid $line; }
+  .assessment { display: flex; flex-direction: column; gap: 8px;
+    .panel:nth-child(1) .points li { background: #fdf1e2; }
+    .panel:nth-child(2) .points li { background: #e6f4ec; }
+  }
+  .data-layout .preview-column > * { display: none; }
+  .data-layout.phone-preview .info-column { display: none; }
+  .data-layout.phone-preview .preview-column > * { display: flex; }
+  .phone-back { align-self: flex-start; border: 0; background: none; padding: 0; color: $gold; font: 600 13px/20px $font; cursor: pointer; }
+}
+@media (max-width: 767px) { .tabs { gap: 2px; } .tabs button { padding: 0 6px; font-size: 11px; } }
+
+@media (max-width: 767px) {
+  .summary-top { flex-direction: row; align-items: center; gap: 12px; }
+  .case-title { flex: 1; min-width: 0; }
+  .summary-top .status { order: 3; align-self: flex-start; }
+  span.case-icon { display: inline-flex !important; width: 48px; height: 48px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 14px; background: #f8f7f5; color: $gold; }
+  div.case-links { justify-content: space-between; a, button { border: 0; background: none; padding: 0; color: $gold; font: 500 12px/18px $font; text-decoration: underline; cursor: pointer; } }
+  div.report-cards { flex-direction: column; gap: 12px; margin-top: 16px; }
+  .report-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #fff; border: 1px solid $line; border-radius: 16px;
+    header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    h3 { font: 700 15px/22px $font; }
+    header span { color: $gold; font: 500 12px/18px $font; }
+    dl { display: flex; flex-direction: column; gap: 10px; }
+    dl.split { display: grid; grid-template-columns: 1fr 1fr; }
+    dt, .total-label { font: 400 12px/18px $font; color: $muted; }
+    dd { font: 600 14px/21px $font; }
+    .total { font: 700 28px/40px $font; }
+    .rate { display: flex; justify-content: space-between; font: 400 12px/18px $font; color: $muted; b { color: $gold; } }
+    .bar { margin: 0; }
+  }
+  .report-card.none { align-items: center; color: $muted; font: 400 13px/20px $font; }
+  .card-delete { border: 0; background: none; color: #c0392b; font: 500 12px/18px $font; cursor: pointer; }
+}
+// Figma 989:170094: the status sits above the title, beside the icon.
+@media (max-width: 767px) {
+  .summary-top { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 2px 12px;
+    .case-icon { grid-area: 1 / 1 / span 2; align-self: center; }
+    .status { grid-area: 1 / 2; justify-self: start; }
+    .case-title { grid-area: 2 / 2; }
+  }
+  .report-card .phone-cta { display: flex; }
+}

@@ -107,7 +107,7 @@
                           <span>{{ r.caseNumber || '—' }}&nbsp; {{ r.consultantName }}</span><i></i>
                         </button>
                       }
-                      @if (list.length > chipsPerDay) { <small class="more">+{{ list.length - chipsPerDay }} تذكير آخر</small> }
+                      @if (list.length > chipsPerDay) { <small class="more">+{{ list.length - chipsPerDay }}<span> تذكير آخر</span></small> }
                     </div>
                   }
                 </div>

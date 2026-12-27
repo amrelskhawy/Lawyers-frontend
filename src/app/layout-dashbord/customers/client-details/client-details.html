@@ -20,6 +20,9 @@
           </div>
         </div>
         <div class="client-actions">
+          @if (driveFolder(); as folder) {
+            <a class="icon-btn" [href]="folder" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'drive_folder' | translate" [title]="'drive_folder' | translate"><img src="/assets/dashboard-v2/google-drive.svg" alt="" width="24" height="24" /></a>
+          }
           @if (customer()!.phone | whatsappUrl; as wa) {
             <a class="icon-btn" [href]="wa" target="_blank" rel="noopener noreferrer" aria-label="مراسلة العميل عبر واتساب" title="مراسلة العميل"><app-dash-icon name="message-multiple-01" [size]="24" /></a>
           }

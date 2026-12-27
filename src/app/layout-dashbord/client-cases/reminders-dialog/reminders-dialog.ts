@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, computed, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, computed, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -22,6 +22,7 @@ import {
   pickerToCanonicalHijri,
 } from '../../../core/utils/hijri-format';
 import { format12h } from '../../../core/utils/time-format';
+import { groupRemindersByDay } from '../../../core/utils/reminder-groups';
 import { shareLink } from '../../../core/utils/share-link';
 import QRCode from 'qrcode';
 
@@ -31,8 +32,12 @@ import QRCode from 'qrcode';
   templateUrl: './reminders-dialog.html',
   styleUrl: './reminders-dialog.scss',
 })
-export class RemindersDialog {
+export class RemindersDialog implements OnChanges {
   @Input() visible = false;
+  /** Figma 1567:75562: only the session date, court, degree and completion, without the tabs. */
+  @Input() sessionOnly = false;
+  /** The tab shown each time the dialog opens. */
+  @Input() startTab: 'session' | 'reminders' = 'session';
   @Output() visibleChange = new EventEmitter<boolean>();
   /** Emitted when the case itself changes (e.g. degree saved) so the parent table can refresh. */
   @Output() caseUpdated = new EventEmitter<IDataCase>();
@@ -94,6 +99,20 @@ export class RemindersDialog {
   memoSent = signal<boolean>(false);
   memoError = signal<string>('');
   form: FormGroup;
+
+  readonly reminderGroups = computed(() => groupRemindersByDay(this.reminders(), this.translate.currentLang));
+  readonly dayCounts = computed(() => {
+    const now = new Date();
+    return {
+      today: this.reminders().filter((r) => new Date(r.scheduledAt).toDateString() === now.toDateString()).length,
+      late: this.reminders().filter((r) => r.status === 'PENDING' && new Date(r.scheduledAt) < now).length,
+    };
+  });
+
+  ngOnChanges() {
+    if (this.sessionOnly) this.activeTab.set('session');
+    else if (this.visible) this.activeTab.set(this.startTab);
+  }
 
   get currentUser(): { id: string; role: string } | null {
     const raw = sessionStorage.getItem('user');
@@ -697,7 +716,7 @@ export class RemindersDialog {
     this.resetForm();
     this.showAddForm.set(false);
     this.isExpanded.set(false);
-    this.activeTab.set('session');
+    this.activeTab.set(this.startTab);
     this.visible = false;
     this.visibleChange.emit(false);
   }

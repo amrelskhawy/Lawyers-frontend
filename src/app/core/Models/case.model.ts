@@ -238,6 +238,14 @@ export function caseSessionLabel(c: Pick<IDataCase, 'sessionDate' | 'sessionTime
   return c.sessionTime ? `${date} · ${format12h(c.sessionTime, 'ar')}` : date;
 }
 
+/** When a pending request was sent, or a declined one refused, as "DD/MM/YYYY · h:mm ص". */
+export function assignmentMoment(status: CaseAssignmentStatus, sentAt: string | null, rejectedAt: string | null): string {
+  const at = status === 'PENDING' ? sentAt : status === 'REJECTED' ? rejectedAt : null;
+  if (!at) return '';
+  const d = new Date(at);
+  return caseSessionLabel({ sessionDate: at, sessionTime: `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` });
+}
+
 export const REPORT_REQUIREMENTS: string[] = [
   'صورة الهوية',
   'رقم جوال أبشر',

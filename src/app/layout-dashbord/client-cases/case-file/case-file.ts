@@ -49,6 +49,8 @@ export class CaseFile implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(Auth);
+  readonly canSendCase = ['ADMIN', 'LAWYER', 'CONSULTANT'].includes(this.auth.currentUser()?.role);
+  readonly sendingCase = signal(false);
   readonly canReadReports = !['RECEPTIONIST'].includes(this.auth.currentUser()?.role);
   readonly canManagePayments = ['ADMIN', 'MODERATOR'].includes(this.auth.currentUser()?.role);
   readonly canDeleteReports = this.canManagePayments;
@@ -63,6 +65,8 @@ export class CaseFile implements OnInit {
   readonly contracts = signal<ContractRow[]>([]);
   readonly remindersCount = signal(0);
 
+  /** Phone only: the client form preview takes over the data tab (Figma 989:170280). */
+  readonly mobilePreview = signal(false);
   readonly remindersVisible = signal(false);
   readonly meetingSummaryVisible = signal(false);
   readonly sessionDateVisible = signal(false);
@@ -223,6 +227,21 @@ export class CaseFile implements OnInit {
   /** A new court date also schedules reminders, so their count is read again. */
   onSessionsChanged(updated: IDataCase) {
     this.caseData.update((current) => (current ? { ...current, ...updated } : updated));
+    this.onRemindersUpdated();
+  }
+
+  /** Sends the case report to the client over WhatsApp. */
+  sendCase() {
+    this.sendingCase.set(true);
+    this.api.post(`cases/${this.caseId}/send-to-client`, {}).subscribe({
+      next: () => this.sendingCase.set(false),
+      error: () => this.sendingCase.set(false),
+    });
+  }
+
+  closeCaseDialog() {
+    this.remindersVisible.set(false);
+    this.sessionDateVisible.set(false);
     this.onRemindersUpdated();
   }
 

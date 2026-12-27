@@ -105,7 +105,8 @@ export class Users implements OnInit {
       { key: this.translate.instant('email'), value: 'email' },
       { key: this.translate.instant('phone'), value: 'phone' },
       { key: this.translate.instant('role'), value: 'roleLabel' },
-      { key: this.translate.instant('login_status'), value: 'isLoggedIn', sortable: false },
+      { key: this.translate.instant('dashboard_v2_assigned_cases'), value: 'acceptedCasesCount', sortable: false },
+      { key: this.translate.instant('status'), value: 'isLoggedIn', sortable: false },
     ];
   }
 

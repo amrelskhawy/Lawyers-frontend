@@ -13,6 +13,6 @@ button { font: inherit; cursor: pointer; &:disabled { cursor: not-allowed; opaci
 .add { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .add app-hijri-datepicker { flex: 1; min-width: 170px; }
 .add input, .add select { height: 40px; padding: 0 10px; border: 1px solid #dde0e5; border-radius: 10px; font: inherit; }
-.submit { height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1f1f2d; color: #fff; }
+.submit { height: 44px; padding: 0 24px; border: 0; border-radius: 12px; background: linear-gradient(126.46deg, #1f1f2d 7.8%, #7f4c00 125.6%); color: #fff; }
 
 .attendance { display: flex; align-items: center; gap: 8px; font-size: 14px; }

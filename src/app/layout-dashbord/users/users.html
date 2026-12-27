@@ -26,15 +26,11 @@
   </span>
 </ng-template>
 
-<!-- Login status: online/offline dot + last login time -->
+<!-- Login status; the last login time is on hover -->
 <ng-template #loginStatusCell let-row>
-  <span class="login-status" [class.online]="row.isLoggedIn">
-    <span class="status-dot" aria-hidden="true"></span>
-    <span>{{ (row.isLoggedIn ? 'logged_in' : 'logged_out') | translate }}</span>
-    <small class="last-login" [attr.title]="row.lastLoginAt">
-      {{ 'last_login' | translate }}:
-      <span dir="ltr">{{ row.lastLoginAt ? (row.lastLoginAt | date: 'yyyy-MM-dd HH:mm') : ('never_logged_in' | translate) }}</span>
-    </small>
+  <span class="login-status" [class.online]="row.isLoggedIn"
+    [title]="('last_login' | translate) + ': ' + (row.lastLoginAt ? (row.lastLoginAt | date: 'yyyy-MM-dd HH:mm') : ('never_logged_in' | translate))">
+    {{ (row.isLoggedIn ? 'logged_in' : 'logged_out') | translate }}
   </span>
 </ng-template>
 
@@ -50,16 +46,14 @@
   </div>
 </ng-template>
 
-<!-- Role cell: role name + accepted-cases badge (lawyers / consultants only) -->
-<ng-template #roleCell let-row>
-  <div class="role-cell">
-    <span class="role-name">{{ row.roleLabel }}</span>
+<!-- Assigned cases: total, closed and per-degree badges (lawyers / consultants only) -->
+<ng-template #casesCell let-row>
+  <div class="case-badges">
     @if (row.role === 'LAWYER' || row.role === 'CONSULTANT') {
       <span class="cases-badge clickable" role="button" tabindex="0"
         [pTooltip]="'view_user_cases' | translate" tooltipPosition="top"
         (click)="goToUserCases(row)"
         (keydown.enter)="goToUserCases(row)" (keydown.space)="goToUserCases(row)">
-        <i class="fa-solid fa-folder-open"></i>
         <span class="cases-count">{{ row.acceptedCasesCount ?? 0 }}</span>
       </span>
       <!-- Closed (completed) cases — teal badge matching the cases page "closed" card -->
@@ -68,7 +62,6 @@
           [pTooltip]="'closed_cases' | translate" tooltipPosition="top"
           (click)="goToUserClosedCases(row)"
           (keydown.enter)="goToUserClosedCases(row)" (keydown.space)="goToUserClosedCases(row)">
-          <i class="fa-solid fa-circle-check"></i>
           <span class="cases-count">{{ row.closedCasesCount }}</span>
         </span>
       }
@@ -78,7 +71,6 @@
         <span class="degree-count-badge clickable"
           role="button" tabindex="0"
           [style.color]="b.color"
-          [style.border-color]="b.color"
           [style.background]="b.color + '1f'"
           [pTooltip]="b.label" tooltipPosition="top"
           (click)="goToUserCases(row, b.key)"
@@ -86,7 +78,7 @@
           {{ b.count }}
         </span>
       }
-    }
+    } @else {—}
   </div>
 </ng-template>
 
@@ -97,7 +89,7 @@
   bulkDeleteEndpoint="admin/users/many"
   [selectable]="true"
   [columns]="columns"
-  [columnTemplates]="{ roleLabel: roleCell, phone: phoneCell, isLoggedIn: loginStatusCell }"
+  [columnTemplates]="{ acceptedCasesCount: casesCell, phone: phoneCell, isLoggedIn: loginStatusCell }"
   [searchFields]="searchFields"
   [dataMapper]="dataMapper"
   [extraParams]="userQueryParams()"

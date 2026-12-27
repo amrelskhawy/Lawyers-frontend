@@ -3,7 +3,10 @@
   <div class="action-bar">
     <div class="left">
       <app-history-back />
-      <h2>{{ 'lawyer_fees_contract' | translate }}</h2>
+      <div class="titles">
+        <h2>{{ 'lawyer_fees_contract' | translate }}</h2>
+        <p>{{ 'contract_number' | translate }} {{ Form.get('contractNumber')?.value || '—' }} · {{ (isSigned() ? 'contract_signed_readonly' : contractId() ? 'contract_draft' : 'contract_new_draft') | translate }}</p>
+      </div>
       @if (Form.get('customerId')?.value; as customerId) {
         <a class="link-chip" [routerLink]="['/dashboard/content/customers', customerId] | dashboardLink">{{ 'dashboard_v2_customer_file' | translate }}</a>
       }
@@ -11,7 +14,7 @@
         <a class="link-chip" [routerLink]="['/dashboard/content/client-cases', linkedCaseId] | dashboardLink">{{ 'open_case' | translate }}</a>
       }
 
-      <span class="save-pill" [class.unsaved]="saveStatus() === 'unsaved'" [class.saving]="saveStatus() === 'saving'"
+      <span class="save-pill" [hidden]="saveStatus() === 'idle'" [class.unsaved]="saveStatus() === 'unsaved'" [class.saving]="saveStatus() === 'saving'"
         [class.saved]="saveStatus() === 'saved'" [class.error]="saveStatus() === 'error'">
         <ng-container [ngSwitch]="saveStatus()">
           <ng-container *ngSwitchCase="'unsaved'">
@@ -37,7 +40,7 @@
         {{ (mobilePreview() ? 'dashboard_v2_back_to_contract' : 'dashboard_v2_preview') | translate }}
       </button>
       <!-- Collections stay available after signing — that is when they happen. -->
-      <button class="btn-secondary" *ngIf="contractId()" (click)="paymentsVisible.set(true)">
+      <button class="btn-secondary" data-payments *ngIf="contractId()" (click)="paymentsVisible.set(true)">
         <i class="fa-solid fa-money-bill-wave"></i>
         {{ 'contract_payments' | translate }}
       </button>
@@ -52,18 +55,7 @@
           <i class="fa-solid fa-floppy-disk"></i>
           {{ 'save' | translate }}
         </button>
-        <button class="btn-secondary" (click)="generatePdf()"
-          [disabled]="generating() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
-          [pTooltip]="saveStatus() === 'unsaved' ? ('save_first' | translate) : ''" tooltipPosition="bottom">
-          <i class="fa-solid fa-file-pdf"></i>
-          {{ (generating() ? 'generating' : 'generate_pdf') | translate }}
-        </button>
-        <button class="btn-secondary" (click)="generateSigningLink()"
-          [disabled]="generatingLink() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
-          [pTooltip]="saveStatus() === 'unsaved' ? ('save_first' | translate) : ''" tooltipPosition="bottom">
-          <i class="fa-solid fa-link"></i>
-          {{ (generatingLink() ? 'generating' : 'generate_signing_link') | translate }}
-        </button>
+        <button type="button" class="btn-secondary" (click)="back()">{{ 'cancel' | translate }}</button>
       }
     </div>
   </div>
@@ -105,6 +97,7 @@
     <section class="card form-card" [class.phone-hidden]="mobilePreview()">
       <form [formGroup]="Form" class="form-body">
 
+        <div class="block">
         <h3 class="section-title">{{ 'contract_metadata' | translate }}</h3>
 
         <div class="row">
@@ -131,7 +124,9 @@
             <app-hijri-datepicker formControlName="hijriDate" [showClear]="true"></app-hijri-datepicker>
           </div>
         </div>
+        </div>
 
+        <div class="block">
         <h3 class="section-title">{{ 'second_party_info' | translate }}</h3>
 
         <div class="row">
@@ -192,13 +187,17 @@
             </div>
           </div>
         </div>
+        </div>
 
+        <div class="block">
         <h3 class="section-title">{{ 'service_description' | translate }}</h3>
 
         <div class="input-group">
           <textarea formControlName="serviceDescription" rows="3"></textarea>
         </div>
+        </div>
 
+        <div class="block">
         <h3 class="section-title">{{ 'fees_breakdown' | translate }}</h3>
 
         <div class="row">
@@ -228,7 +227,9 @@
           <label>{{ 'other_fees' | translate }}</label>
           <textarea formControlName="otherFees" rows="3"></textarea>
         </div>
+        </div>
 
+        <div class="block">
         <div class="section-header">
           <h3 class="section-title">{{ 'page2_content' | translate }}</h3>
           @if (!isSigned()) {
@@ -256,7 +257,9 @@
             </ng-template>
           </p-editor>
         </div>
+        </div>
 
+        <div class="block">
         <div class="section-header">
           <h3 class="section-title">{{ 'page3_content' | translate }}</h3>
           @if (!isSigned()) {
@@ -284,13 +287,43 @@
             </ng-template>
           </p-editor>
         </div>
+        </div>
+
+        @if (!isSigned()) {
+          <div class="form-foot">
+            <button type="button" class="btn-save" (click)="save()"
+              [disabled]="saveStatus() === 'saving' || saveStatus() === 'idle' || saveStatus() === 'saved'">
+              <i class="fa-solid fa-floppy-disk"></i> {{ 'save' | translate }}
+            </button>
+            <button type="button" class="btn-secondary" (click)="back()">{{ 'cancel' | translate }}</button>
+          </div>
+          <small class="hint">{{ 'contract_draft_hint' | translate }}</small>
+        }
 
       </form>
     </section>
 
     <aside class="preview-card" [class.phone-open]="mobilePreview()">
       <div class="preview-sticky">
-        <h3 class="preview-title">{{ 'live_preview' | translate }}</h3>
+        <div class="preview-head">
+          <h3 class="section-title">{{ 'live_preview' | translate }}</h3>
+          @if (!isSigned()) {
+            <div class="preview-tools">
+        <button class="btn-secondary" (click)="generatePdf()"
+              [disabled]="generating() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
+              [pTooltip]="saveStatus() === 'unsaved' ? ('save_first' | translate) : ''" tooltipPosition="bottom">
+              <i class="fa-solid fa-file-pdf"></i>
+              {{ (generating() ? 'generating' : 'generate_pdf') | translate }}
+            </button>
+            <button class="btn-secondary" (click)="generateSigningLink()"
+              [disabled]="generatingLink() || saveStatus() === 'unsaved' || saveStatus() === 'saving'"
+              [pTooltip]="saveStatus() === 'unsaved' ? ('save_first' | translate) : ''" tooltipPosition="bottom">
+              <i class="fa-solid fa-link"></i>
+              {{ (generatingLink() ? 'generating' : 'generate_signing_link') | translate }}
+            </button>
+            </div>
+          }
+        </div>
         <app-lawyer-fees-contract-preview [v2]="true" [value]="previewData()" [signedReport]="isSigned() ? loaded() : null"></app-lawyer-fees-contract-preview>
       </div>
     </aside>
