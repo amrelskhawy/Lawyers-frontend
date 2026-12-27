@@ -1547,5 +1547,14 @@
   "case_status_customer_failed": "تم حفظ التغيير، لكن تعذر إرسال إشعار الحالة إلى العميل عبر واتساب",
   "payment_details_title": "تفاصيل الدفعة",
   "payment_recorded_by": "سجّلها",
-  "attachment_preview_unavailable": "المعاينة غير متاحة لهذا المرفق. يمكنك فتحه أو تنزيله."
+  "attachment_preview_unavailable": "المعاينة غير متاحة لهذا المرفق. يمكنك فتحه أو تنزيله.",
+  "dashboard_v2_mobile_prospect": "إضافة عميل محتمل",
+  "dashboard_v2_assignment_pending": "بانتظار الرد",
+  "dashboard_v2_assignment_accepted": "تم القبول",
+  "dashboard_v2_assignment_rejected": "تم الرفض",
+  "dashboard_v2_assignment_sent": "أرسل",
+  "dashboard_v2_assigned_cases": "القضايا المسندة",
+  "dashboard_v2_return": "العودة",
+  "dashboard_v2_enter_email": "أدخل البريد الإلكتروني",
+  "dashboard_v2_enter_password": "أدخل كلمة المرور"
 }
