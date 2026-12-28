@@ -15,6 +15,8 @@ import { SoundService } from '../../core/Servies/sound';
 import { IColumn } from '../types/shared';
 import { CASE_LIST_VARIANTS, CaseListCounts, CaseListVariant, CaseListVariantName } from './case-list-variants';
 
+import type { CaseDialogView } from './reminders-dialog/reminders-dialog';
+
 @Component({
   selector: 'app-client-cases',
   standalone: false,
@@ -84,6 +86,7 @@ export class ClientCases implements OnInit {
   ];
   visibelform = signal<boolean>(false);
   visibelReminders = signal<boolean>(false);
+  caseDialogView = signal<CaseDialogView>('reminders');
   visibelReject = signal<boolean>(false);
   visibelPayments = signal<boolean>(false);
   paymentsCaseId = signal<string | null>(null);
@@ -339,7 +342,8 @@ export class ClientCases implements OnInit {
     navigateDashboard(this.router, ['/dashboard/content/lawyer-fees-contract/case', item.id]);
   }
 
-  onManageReminders(item: IDataCase) {
+  onManageReminders(item: IDataCase, view: CaseDialogView) {
+    this.caseDialogView.set(view);
     this.selectedCase.set(item);
     this.visibelReminders.set(true);
   }

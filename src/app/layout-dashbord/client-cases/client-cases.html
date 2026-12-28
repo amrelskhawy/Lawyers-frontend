@@ -56,7 +56,9 @@
               <button role="menuitem" (click)="onCreateLawyerFeesContract(item)"><span>{{ 'lawyer_fees_contract' | translate }}</span><app-dash-icon name="agreement-03" [size]="13" /></button>
               <button role="menuitem" (click)="onManagePayments(item)"><span>{{ 'contract_payments' | translate }}</span><app-dash-icon name="money-02" [size]="13" /></button>
             }
-            <button role="menuitem" (click)="onManageReminders(item)"><span>{{ 'reminders_title' | translate }}</span><app-dash-icon name="notification-01" [size]="13" /></button>
+            <button role="menuitem" (click)="onManageReminders(item, 'reminders')"><span>{{ 'reminders_title' | translate }}</span><app-dash-icon name="notification-01" [size]="13" /></button>
+            <button role="menuitem" (click)="onManageReminders(item, 'session')"><span>{{ 'set_session_date_title' | translate }}</span><app-dash-icon name="clock-01" [size]="13" /></button>
+            <button role="menuitem" (click)="onManageReminders(item, 'attachments')"><span>{{ 'attachments' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></button>
           }
           @if (item.customerId) {
             <a role="menuitem" [routerLink]="['/dashboard/content/customers', item.customerId] | dashboardLink"><span>{{ 'dashboard_v2_customer_file' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></a>
@@ -139,7 +141,7 @@
 
   <app-form-create-case *ngIf="!isLawyer" [(visible)]="visibelform" (created)="onCreated($event)">
   </app-form-create-case>
-  <app-reminders-dialog [(visible)]="visibelReminders" [objCase]="selectedCase()"
+  <app-reminders-dialog [view]="caseDialogView()" [(visible)]="visibelReminders" [objCase]="selectedCase()"
     (caseUpdated)="onCaseUpdated()"></app-reminders-dialog>
   <app-contract-payments-dialog [visible]="visibelPayments()"
     (visibleChange)="visibelPayments.set($event)" [caseId]="paymentsCaseId()">

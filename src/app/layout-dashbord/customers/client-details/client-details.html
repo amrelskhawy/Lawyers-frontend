@@ -98,7 +98,9 @@
                   <button role="menuitem" (click)="caseFees(c)"><span>{{ 'lawyer_fees_contract' | translate }}</span><app-dash-icon name="agreement-03" [size]="13" /></button>}
                   <hr />
                   <button role="menuitem" (click)="casePayments(c)"><span>{{ 'contract_payments' | translate }}</span><app-dash-icon name="money-02" [size]="13" /></button>
-                  <button role="menuitem" (click)="caseReminders(c)"><span>{{ 'reminders_title' | translate }}</span><app-dash-icon name="notification-01" [size]="13" /></button>
+                  <button role="menuitem" (click)="caseReminders(c, 'reminders')"><span>{{ 'reminders_title' | translate }}</span><app-dash-icon name="notification-01" [size]="13" /></button>
+                  <button role="menuitem" (click)="caseReminders(c, 'session')"><span>{{ 'set_session_date_title' | translate }}</span><app-dash-icon name="clock-01" [size]="13" /></button>
+                  <button role="menuitem" (click)="caseReminders(c, 'attachments')"><span>{{ 'attachments' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></button>
                   @if (driveFolder(); as folder) {
                     <a role="menuitem" [href]="folder" target="_blank" rel="noopener noreferrer"><span>{{ 'drive_folder' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></a>
                   }
@@ -307,6 +309,6 @@
 
 <app-form-customer (ResSuccess)="onCustomerSaved()" [objdata]="editData()" [visible]="editVisible()" (visibleChange)="editVisible.set($event)"></app-form-customer>
 <app-form-create-case [visible]="createCaseVisible()" (visibleChange)="createCaseVisible.set($event)" [presetCustomerId]="customerId" (created)="onCaseCreated($event)"></app-form-create-case>
-<app-reminders-dialog [visible]="remindersVisible()" (visibleChange)="remindersVisible.set($event)" [objCase]="remindersCase()" (caseUpdated)="reloadCases()"></app-reminders-dialog>
+<app-reminders-dialog [view]="caseDialogView()" [visible]="remindersVisible()" (visibleChange)="remindersVisible.set($event)" [objCase]="remindersCase()" (caseUpdated)="reloadCases()"></app-reminders-dialog>
 <app-contract-payments-dialog [visible]="paymentsVisible()" (visibleChange)="paymentsVisible.set($event)" [caseId]="paymentsCaseId()" [contractId]="paymentsContractId()"></app-contract-payments-dialog>
 <app-confirmation-delete [visibelConfirme]="!!confirmDelete()" (handelstatusConfirmation)="onDeleteConfirmed($event)"></app-confirmation-delete>

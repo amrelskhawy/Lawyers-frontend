@@ -1,20 +1,26 @@
 <p-dialog maskStyleClass="backdrop-blur-sm rd-mask" [(visible)]="visible" (onHide)="close()" [modal]="true"
   [baseZIndex]="10000"
   [styleClass]="isExpanded() ? 'modern-modal rd-dialog-expanded' : 'modern-modal'"
-  [style]="isExpanded() ? { width: '100vw', maxWidth: '100vw', height: '100vh', maxHeight: '100vh', margin: '0', top: '0', left: '0' } : { width: '96vw', maxWidth: '820px' }">
+  [style]="isExpanded() ? { width: '100vw', maxWidth: '100vw', height: '100vh', maxHeight: '100vh', margin: '0', top: '0', left: '0' } : { width: '96vw', maxWidth: dialogWidth }">
   <ng-template pTemplate="headless">
     <div class="rd-container" [class.rd-expanded]="isExpanded()">
 
       <!-- ── Header ── -->
       <div class="rd-header">
-        <span class="rd-head-icon" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
+        <span class="rd-head-icon" aria-hidden="true"><i class="fa-solid" [ngClass]="activeTab() === 'docs' ? 'fa-paperclip' : 'fa-bell'"></i></span>
         <div class="rd-header-info">
-          @if (sessionOnly) {
+          @if (showUpload()) {
+            <h3 class="rd-title">{{ 'upload_attachment_title' | translate }}</h3>
+            <p class="rd-subtitle">{{ 'upload_attachment_hint' | translate: { number: caseItem()?.caseNumber || '—' } }}</p>
+          } @else if (view === 'session') {
             <h3 class="rd-title">{{ 'set_session_date_title' | translate }}</h3>
             <p class="rd-subtitle" *ngIf="sessionDate">{{ 'next_session' | translate }}: {{ sessionDate }}</p>
           } @else if (showAddForm()) {
             <h3 class="rd-title">{{ (editingId() ? 'reminder_edit_title' : 'reminder_add_title') | translate }}</h3>
             <p class="rd-subtitle">{{ 'reminder_form_hint' | translate }}</p>
+          } @else if (activeTab() === 'docs') {
+            <h3 class="rd-title">{{ 'attachments' | translate }}</h3>
+            <p class="rd-subtitle">{{ 'attachments_of_case' | translate: { number: caseItem()?.caseNumber || '—' } }}</p>
           } @else {
             <h3 class="rd-title">{{ 'reminders_title' | translate }}</h3>
             @if (activeTab() === 'reminders') {
@@ -25,7 +31,7 @@
           }
         </div>
         <div class="rd-header-actions">
-          <button class="rd-icon-btn" *ngIf="!sessionOnly" (click)="toggleExpand()"
+          <button class="rd-icon-btn" *ngIf="view === 'tabs'" (click)="toggleExpand()"
             [attr.aria-label]="(isExpanded() ? 'collapse' : 'expand') | translate">
             <i class="fa-solid" [ngClass]="isExpanded() ? 'fa-compress' : 'fa-expand'" aria-hidden="true"></i>
           </button>
@@ -36,7 +42,7 @@
       </div>
 
       <!-- ── Tab bar ── -->
-      <div class="rd-tabs" *ngIf="!showAddForm() && !sessionOnly">
+      <div class="rd-tabs" *ngIf="view === 'tabs' && !showAddForm() && !showUpload()">
         <button class="rd-tab" [class.active]="activeTab() === 'session'"
           (click)="setActiveTab('session')" *ngIf="!isExpanded()">
           <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
@@ -238,30 +244,35 @@
                     <div class="rd-reminder-item">
                       <div class="rd-ri-time"><b>{{ item.time }}</b><span>{{ item.weekday }}</span></div>
                       <div class="rd-ri-body">
-                        <span class="rd-ri-type">{{ ('reminder_type_' + item.reminder.type.toLowerCase()) | translate }}</span>
-                        @if (caseItem(); as c) {
-                          <span class="rd-ri-case">@if (c.caseNumber) {{{ 'case_number_label' | translate }} {{ c.caseNumber }} · }{{ c.customer?.fullName }}</span>
+                        <span class="rd-ri-type">{{ item.reminder.title || (('reminder_type_' + item.reminder.type.toLowerCase()) | translate) }}</span>
+                        <span class="rd-ri-case">
+                          @if (item.reminder.title) {{{ ('reminder_type_' + item.reminder.type.toLowerCase()) | translate }} · }
+                          @if (caseItem()?.caseNumber; as number) {{{ 'case_number_label' | translate }} {{ number }} · }
+                          {{ caseItem()?.customer?.fullName }}
+                        </span>
+                        @if (item.reminder.status !== 'PENDING' || item.reminder.repeat) {
+                          <div class="rd-ri-meta">
+                            <span class="rd-status-pill" *ngIf="item.reminder.status !== 'PENDING'" [attr.data-status]="item.reminder.status">
+                              {{ ('reminder_status_' + item.reminder.status.toLowerCase()) | translate }}
+                            </span>
+                            <span class="rd-repeat-tag" *ngIf="item.reminder.repeat">
+                              <i class="fa-solid fa-repeat" aria-hidden="true"></i>
+                              {{ 'repeat_every' | translate }} {{ item.reminder.repeatEveryHours }}h
+                            </span>
+                          </div>
                         }
-                        <div class="rd-ri-meta">
-                          <span class="rd-status-pill" [attr.data-status]="item.reminder.status">
-                            {{ ('reminder_status_' + item.reminder.status.toLowerCase()) | translate }}
-                          </span>
-                          <span class="rd-repeat-tag" *ngIf="item.reminder.repeat">
-                            <i class="fa-solid fa-repeat" aria-hidden="true"></i>
-                            {{ 'repeat_every' | translate }} {{ item.reminder.repeatEveryHours }}h
-                          </span>
-                        </div>
                       </div>
-                      <div class="rd-ri-actions" *ngIf="canManageReminder(item.reminder)">
-                        <button type="button" class="rd-action-btn rd-btn-edit" *ngIf="item.reminder.status === 'PENDING'"
-                          (click)="editAndOpen(item.reminder)" [attr.aria-label]="'edit' | translate">
-                          <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" class="rd-action-btn rd-btn-delete" (click)="onDelete(item.reminder)"
-                          [attr.aria-label]="'delete' | translate">
-                          <i class="fa-solid fa-trash" aria-hidden="true"></i>
-                        </button>
-                      </div>
+                      @if (canManageReminder(item.reminder)) {
+                        @if (item.reminder.status === 'PENDING') {
+                          <button type="button" class="rd-square" (click)="editAndOpen(item.reminder)" [attr.aria-label]="'edit' | translate">
+                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                          </button>
+                        } @else {
+                          <button type="button" class="rd-square" (click)="onDelete(item.reminder)" [attr.aria-label]="'delete' | translate">
+                            <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                          </button>
+                        }
+                      }
                     </div>
                   }
                 </section>
@@ -272,69 +283,80 @@
 
                 <h4 class="rd-section">{{ 'reminder_details' | translate }}</h4>
 
-                <div class="rd-field">
-                  <label>{{ 'reminder_type' | translate }}</label>
-                  <div class="rd-select-wrap">
-                    <i class="fa-solid fa-tag" aria-hidden="true"></i>
-                    <select formControlName="type">
-                      <option *ngFor="let t of types()" [value]="t.value">
-                        {{ ('reminder_type_' + t.value.toLowerCase()) | translate }}
-                      </option>
-                    </select>
-                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                <div class="rd-field-row rd-stack">
+                  <div class="rd-field">
+                    <label for="rd-title">{{ 'reminder_title_label' | translate }} <em>*</em></label>
+                    <input id="rd-title" class="rd-control" type="text" maxlength="120" formControlName="title"
+                      [placeholder]="'reminder_title_placeholder' | translate" />
                   </div>
-                  <small class="rd-hint info" *ngIf="selectedTypeDescription">
-                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ selectedTypeDescription }}
-                  </small>
+                  <div class="rd-field">
+                    <label for="rd-type">{{ 'reminder_type' | translate }} <em>*</em></label>
+                    <select id="rd-type" class="rd-control" formControlName="type">
+                      <option value="" disabled>{{ 'reminder_type_placeholder' | translate }}</option>
+                      <option *ngFor="let t of types()" [value]="t.value">{{ ('reminder_type_' + t.value.toLowerCase()) | translate }}</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div class="rd-field">
-                  <label>{{ 'reminder_content' | translate }}</label>
-                  <textarea formControlName="content" rows="3"
-                    placeholder="{{ 'reminder_content' | translate }}"></textarea>
+                  <label for="rd-content">{{ 'reminder_content' | translate }}
+                    @if (isCustomType) {<em>*</em>} @else {<small>({{ 'optional' | translate }})</small>}</label>
+                  <textarea id="rd-content" formControlName="content" rows="3"
+                    [placeholder]="'reminder_content_placeholder' | translate"></textarea>
                 </div>
 
-                <h4 class="rd-section">{{ 'reminder_schedule' | translate }}</h4>
+                <h4 class="rd-section rd-divided">{{ 'reminder_link_case' | translate }}</h4>
 
                 <div class="rd-field-row">
                   <div class="rd-field">
-                    <label>{{ 'date' | translate }}</label>
-                    <app-hijri-datepicker formControlName="date" [disablePast]="true"
-                      [placeholder]="'date' | translate"></app-hijri-datepicker>
+                    <label for="rd-court">{{ 'court_label' | translate }} <em>*</em></label>
+                    <input id="rd-court" class="rd-control" type="text" [ngModel]="courtName()" (ngModelChange)="courtName.set($event)"
+                      [ngModelOptions]="{ standalone: true }" />
                   </div>
                   <div class="rd-field">
-                    <label>{{ 'time' | translate }}</label>
-                    <app-session-time-picker formControlName="time" />
+                    <label for="rd-number">{{ 'case_number_label' | translate }} <em>*</em></label>
+                    <input id="rd-number" class="rd-control" type="text" [ngModel]="caseNumber()" (ngModelChange)="caseNumber.set($event)"
+                      [ngModelOptions]="{ standalone: true }" />
                   </div>
                 </div>
 
                 <div class="rd-toggle-row">
                   <div class="rd-toggle-label">
                     <i class="fa-solid fa-repeat" aria-hidden="true"></i>
-                    <span>{{ 'repeat_reminder' | translate }}</span>
+                    <span>{{ 'repeat_reminder' | translate }}<small>{{ 'repeat_reminder_hint' | translate }}</small></span>
                   </div>
                   <p-toggleswitch formControlName="repeat"></p-toggleswitch>
                 </div>
 
                 <div class="rd-field" *ngIf="form.get('repeat')!.value">
-                  <label>{{ 'repeat_every_hours' | translate }}</label>
-                  <div class="rd-input-wrap">
-                    <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
-                    <input type="number" min="1" formControlName="repeatEveryHours" />
+                  <label for="rd-every">{{ 'repeat_every_hours' | translate }}</label>
+                  <input id="rd-every" class="rd-control" type="number" min="1" formControlName="repeatEveryHours" />
+                </div>
+
+                <h4 class="rd-section">{{ 'reminder_schedule' | translate }}</h4>
+
+                <div class="rd-field-row rd-stack">
+                  <div class="rd-field">
+                    <label>{{ 'date' | translate }} <em>*</em></label>
+                    <app-hijri-datepicker formControlName="date" [disablePast]="true"
+                      [placeholder]="'date' | translate"></app-hijri-datepicker>
+                  </div>
+                  <div class="rd-field">
+                    <label>{{ 'time' | translate }} <em>*</em></label>
+                    <app-session-time-picker formControlName="time" />
                   </div>
                 </div>
 
-                <small class="rd-hint warn" *ngIf="!hasCaseInfo">
-                  <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-                  {{ 'case_info_required_hint' | translate }}
-                </small>
+                @if (editingId()) {
+                  <button type="button" class="rd-delete-link" (click)="deleteEditing()">{{ 'reminder_delete' | translate }}</button>
+                }
 
                 <div class="rd-form-actions">
                   <button type="button" class="rd-btn rd-btn-ghost" (click)="cancelAdd()">
                     {{ 'cancel' | translate }}
                   </button>
-                  <button type="submit" class="rd-btn rd-btn-primary" [disabled]="!hasCaseInfo">
-                    {{ (editingId() ? 'save' : 'add_reminder') | translate }}
+                  <button type="submit" class="rd-btn rd-btn-primary" [disabled]="!canSubmitReminder">
+                    {{ (editingId() ? 'save' : 'add_reminder_submit') | translate }}
                   </button>
                 </div>
               </form>
@@ -344,40 +366,34 @@
           <!-- ── Documents panel ── -->
           <ng-container *ngIf="activeTab() === 'docs'">
 
+            @if (!showUpload()) {
             <!-- Memo-request card (LAWYER / ADMIN / MODERATOR only) -->
             <div class="rd-card" *ngIf="canSendMemoRequest">
-              <div class="rd-card-title">
-                <i class="fa-solid fa-file-pen" aria-hidden="true"></i>
-                {{ 'memo_needs_memo_question' | translate }}
-              </div>
-              <div class="rd-yn-row">
-                <span class="rd-yn-state">{{ (needsMemo() ? 'yes' : 'no') | translate }}</span>
+              <div class="rd-memo-head">
+                <span><i class="fa-regular fa-file-lines" aria-hidden="true"></i> {{ 'memo_needs_memo_question' | translate }}</span>
                 <div class="rd-yn-switch">
                   <span class="rd-yn-label" [class.active]="!needsMemo()">{{ 'no' | translate }}</span>
                   <p-toggleswitch [ngModel]="needsMemo()" (ngModelChange)="onNeedsMemoChange($event)"
-                    [ngModelOptions]="{ standalone: true }"></p-toggleswitch>
+                    [ngModelOptions]="{ standalone: true }" [ariaLabel]="'memo_needs_memo_question' | translate"></p-toggleswitch>
                   <span class="rd-yn-label" [class.active]="needsMemo()">{{ 'yes' | translate }}</span>
                 </div>
               </div>
-              <div class="rd-memo-fields" *ngIf="needsMemo()">
+              <div class="rd-memo-fields">
                 <div class="rd-field">
                   <label>{{ 'memo_type_label' | translate }}</label>
-                  <div class="rd-input-wrap">
-                    <i class="fa-solid fa-tag" aria-hidden="true"></i>
-                    <input type="text" [ngModel]="memoType()" (ngModelChange)="memoType.set($event)"
+                  <input class="rd-control" type="text" [ngModel]="memoType()" (ngModelChange)="memoType.set($event)"
                       [ngModelOptions]="{ standalone: true }"
-                      [placeholder]="'memo_type_label' | translate" />
-                  </div>
+                      [placeholder]="'memo_type_placeholder' | translate" />
                 </div>
+                @if (needsMemo()) {
                 <div class="rd-field">
                   <label>{{ 'memo_deadline_label' | translate }}</label>
                   <app-hijri-datepicker [ngModel]="memoDeadline()" (ngModelChange)="memoDeadline.set($event)"
                     [ngModelOptions]="{ standalone: true }"
                     [placeholder]="'memo_deadline_label' | translate"></app-hijri-datepicker>
                 </div>
-                <button type="button" class="rd-btn rd-btn-whatsapp" (click)="sendMemoReminder()"
+                <button type="button" class="rd-btn rd-btn-primary rd-memo-send" (click)="sendMemoReminder()"
                   [disabled]="!memoDeadline() || memoSending()">
-                  <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                   {{ 'memo_send_to_consultant' | translate }}
                 </button>
                 <small class="rd-hint success" *ngIf="memoSent()">
@@ -388,51 +404,23 @@
                   <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                   {{ ('API_MESSAGES.' + memoError()) | translate }}
                 </small>
+                }
               </div>
             </div>
 
-            <!-- Attachments card -->
-            <div class="rd-card">
-              <div class="rd-card-title">
-                <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
-                {{ 'attachments' | translate }}
-              </div>
-
-              <label class="rd-dropzone">
-                <input type="file" hidden multiple (change)="onFileSelected($event)"
-                  accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.csv,.txt,.mp3,.ogg,.opus,.m4a,.aac,.amr,.wav,.mp4,.3gp,.mov,.zip,.rar" />
-                <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
-                <span class="rd-drop-name">{{ 'attach_file' | translate }}</span>
-                <span class="rd-drop-types">jpg، pdf، docx، xlsx، mp3، mp4، zip، rar</span>
-              </label>
-
-              <div class="rd-picked-list" *ngIf="selectedFiles().length">
-                <div class="rd-picked-item" *ngFor="let f of selectedFiles(); let i = index">
-                  <span class="rd-picked-name">
-                    <i class="fa-regular fa-file" aria-hidden="true"></i>
-                    {{ f.name }}
-                  </span>
-                  <button type="button" class="rd-action-btn rd-btn-delete" (click)="removeSelectedFile(i)"
-                    [disabled]="uploading()" [attr.aria-label]="'delete' | translate">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-
-              <button type="button" class="rd-btn rd-btn-primary rd-btn-sm rd-upload-btn"
-                (click)="uploadAttachment()" [disabled]="!selectedFiles().length || uploading()">
-                <i class="fa-solid fa-upload" aria-hidden="true"></i>
-                {{ 'upload' | translate }}
-                <span *ngIf="selectedFiles().length > 1">({{ selectedFiles().length }})</span>
+            <div class="rd-files-head">
+              <span class="rd-head-icon" aria-hidden="true"><i class="fa-solid fa-paperclip"></i></span>
+              <h4>{{ 'attached_files' | translate }}</h4>
+              <button type="button" class="rd-btn rd-btn-ghost" (click)="shareClientUploadLink()" [disabled]="uploadLinkLoading()">
+                <i class="fa-solid fa-link" aria-hidden="true"></i> {{ 'client_upload_link' | translate }}
               </button>
+              <button type="button" class="rd-btn rd-btn-primary" (click)="showUpload.set(true)">{{ 'upload_attachment_title' | translate }}</button>
+            </div>
 
-              <button type="button" class="rd-btn rd-btn-ghost rd-btn-sm rd-upload-btn"
-                (click)="shareClientUploadLink()" [disabled]="uploadLinkLoading()">
-                <i class="fa-solid fa-link" aria-hidden="true"></i>
-                {{ 'client_upload_link' | translate }}
-              </button>
+            <div class="rd-empty" *ngIf="!attachments().length">{{ 'no_attachments' | translate }}</div>
 
               <div class="rd-att-list" *ngIf="attachments().length">
+                <div class="rd-att-head"><span>{{ 'file_name' | translate }}</span><span>{{ 'dashboard_v2_actions' | translate }}</span></div>
                 <div class="rd-att-item" *ngFor="let a of attachments()">
                   <div class="rd-att-row">
                     <a [href]="viewUrl(a)" target="_blank" rel="noopener" class="rd-att-name">
@@ -505,17 +493,47 @@
                   </div>
                 </div>
               </div>
-            </div>
+            } @else {
+              <span class="rd-upload-label">{{ 'dashboard_v2_attach_file' | translate }}</span>
+              <label class="rd-dropzone">
+                <input type="file" hidden multiple (change)="onFileSelected($event)"
+                  accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.csv,.txt,.mp3,.ogg,.opus,.m4a,.aac,.amr,.wav,.mp4,.3gp,.mov,.zip,.rar" />
+                <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
+                <span class="rd-drop-name">{{ 'choose_file' | translate }}</span>
+                <span class="rd-drop-types">JPG, PDF, DOCX, XLSX, MP3, MP4, ZIP, RAR</span>
+              </label>
+
+              <div class="rd-picked-list" *ngIf="selectedFiles().length">
+                <div class="rd-picked-item" *ngFor="let f of selectedFiles(); let i = index">
+                  <span class="rd-picked-name"><i class="fa-regular fa-file" aria-hidden="true"></i> {{ f.name }}</span>
+                  <button type="button" class="rd-action-btn rd-btn-delete" (click)="removeSelectedFile(i)"
+                    [disabled]="uploading()" [attr.aria-label]="'delete' | translate">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="button" class="rd-btn rd-btn-ghost" (click)="shareClientUploadLink()" [disabled]="uploadLinkLoading()">
+                <i class="fa-solid fa-link" aria-hidden="true"></i> {{ 'client_upload_link' | translate }}
+              </button>
+            }
 
           </ng-container>
         </div>
 
       </div>
 
-      @if (activeTab() === 'reminders' && !showAddForm()) {
+      @if (showUpload()) {
+        <div class="rd-footer rd-footer-pair">
+          <button type="button" class="rd-btn rd-btn-primary" (click)="uploadAttachment()" [disabled]="!selectedFiles().length || uploading()">
+            {{ 'upload_file' | translate }}
+          </button>
+          <button type="button" class="rd-btn rd-btn-ghost" (click)="showUpload.set(false); selectedFiles.set([])">{{ 'cancel' | translate }}</button>
+        </div>
+      } @else if (activeTab() === 'reminders' && !showAddForm()) {
         <div class="rd-footer">
           <button type="button" class="rd-btn rd-btn-primary rd-btn-block" (click)="toggleAddForm()" [disabled]="isCompleted">
-            <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ 'add_reminder' | translate }}
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ 'add_reminder_short' | translate }}
           </button>
         </div>
       }

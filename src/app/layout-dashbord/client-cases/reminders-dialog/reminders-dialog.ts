@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output, computed, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { Observable, forkJoin, of, switchMap, tap } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { Data } from '../../../core/Servies/data';
 import { Core } from '../../../core/Servies/core';
@@ -26,6 +26,9 @@ import { groupRemindersByDay } from '../../../core/utils/reminder-groups';
 import { shareLink } from '../../../core/utils/share-link';
 import QRCode from 'qrcode';
 
+/** 'tabs' is the classic dialog; the others are the single-purpose Figma dialogs. */
+export type CaseDialogView = 'tabs' | 'session' | 'reminders' | 'attachments';
+
 @Component({
   selector: 'app-reminders-dialog',
   standalone: false,
@@ -34,10 +37,7 @@ import QRCode from 'qrcode';
 })
 export class RemindersDialog implements OnChanges {
   @Input() visible = false;
-  /** Figma 1567:75562: only the session date, court, degree and completion, without the tabs. */
-  @Input() sessionOnly = false;
-  /** The tab shown each time the dialog opens. */
-  @Input() startTab: 'session' | 'reminders' = 'session';
+  @Input() view: CaseDialogView = 'tabs';
   @Output() visibleChange = new EventEmitter<boolean>();
   /** Emitted when the case itself changes (e.g. degree saved) so the parent table can refresh. */
   @Output() caseUpdated = new EventEmitter<IDataCase>();
@@ -45,6 +45,7 @@ export class RemindersDialog implements OnChanges {
   activeTab = signal<'session' | 'reminders' | 'docs'>('session');
   isExpanded = signal<boolean>(false);
   showAddForm = signal<boolean>(false);
+  showUpload = signal<boolean>(false);
 
   caseItem = signal<IDataCase | null>(null);
   // Court + case number editor (bound to the inputs; persisted state lives on caseItem).
@@ -110,8 +111,18 @@ export class RemindersDialog implements OnChanges {
   });
 
   ngOnChanges() {
-    if (this.sessionOnly) this.activeTab.set('session');
-    else if (this.visible) this.activeTab.set(this.startTab);
+    if (this.visible) this.activeTab.set(this.initialTab);
+  }
+
+  private get initialTab(): 'session' | 'reminders' | 'docs' {
+    if (this.view === 'reminders') return 'reminders';
+    return this.view === 'attachments' ? 'docs' : 'session';
+  }
+
+  get dialogWidth(): string {
+    if (this.showUpload()) return '584px';
+    if (this.showAddForm()) return '720px';
+    return { tabs: '820px', session: '700px', reminders: '600px', attachments: '1104px' }[this.view];
   }
 
   get currentUser(): { id: string; role: string } | null {
@@ -157,7 +168,8 @@ export class RemindersDialog implements OnChanges {
     private sanitizer: DomSanitizer,
   ) {
     this.form = this.fb.group({
-      type: ['SESSION_DETAILS_REVIEW', Validators.required],
+      title: ['', [Validators.required, Validators.maxLength(120)]],
+      type: ['', Validators.required],
       content: [''],
       date: ['', Validators.required],
       time: ['', Validators.required],
@@ -263,21 +275,45 @@ export class RemindersDialog implements OnChanges {
     if (!caseId) return;
 
     this.courtInfoSaving.set(true);
-    this.data
+    this.patchCourtInfo(caseId).subscribe({
+      next: () => {
+        this.courtInfoSaving.set(false);
+        this.courtInfoSaved.set(true);
+      },
+      error: () => this.courtInfoSaving.set(false),
+    });
+  }
+
+  private patchCourtInfo(caseId: string) {
+    return this.data
       .patch<{ data: IDataCase }>(`cases/${caseId}/court-info`, {
         courtName: this.courtName().trim() || null,
         caseNumber: this.caseNumber().trim() || null,
       })
-      .subscribe({
-        next: (res) => {
-          this.caseItem.set(res.data);
-          this.courtName.set(res.data.courtName ?? '');
-          this.caseNumber.set(res.data.caseNumber ?? '');
-          this.courtInfoSaving.set(false);
-          this.courtInfoSaved.set(true);
-        },
-        error: () => this.courtInfoSaving.set(false),
-      });
+      .pipe(tap((res) => {
+        this.caseItem.set(res.data);
+        this.courtName.set(res.data.courtName ?? '');
+        this.caseNumber.set(res.data.caseNumber ?? '');
+      }));
+  }
+
+  /** The add form needs a court and a case number before it can be sent. */
+  get canSubmitReminder(): boolean {
+    return this.form.valid && !this.missingCustomContent && !!this.courtName().trim() && !!this.caseNumber().trim();
+  }
+
+  get isCustomType(): boolean {
+    return this.form.value.type === 'CUSTOM';
+  }
+
+  /** A custom reminder has no template, so its content is the message itself. */
+  private get missingCustomContent(): boolean {
+    return this.isCustomType && !this.form.value.content?.trim();
+  }
+
+  private get courtInfoChanged(): boolean {
+    const c = this.caseItem();
+    return this.courtName().trim() !== (c?.courtName ?? '') || this.caseNumber().trim() !== (c?.caseNumber ?? '');
   }
 
   get selectedDegreeColor(): string {
@@ -327,11 +363,6 @@ export class RemindersDialog implements OnChanges {
       },
       error: () => this.degreeSaving.set(false),
     });
-  }
-
-  get selectedTypeDescription(): string {
-    const t = this.form.get('type')!.value;
-    return this.types().find((x) => x.value === t)?.description ?? '';
   }
 
   get sessionDate(): string {
@@ -390,6 +421,7 @@ export class RemindersDialog implements OnChanges {
       next: () => {
         this.selectedFiles.set([]);
         this.uploading.set(false);
+        this.showUpload.set(false);
         this.loadAttachments(caseId);
       },
       error: () => this.uploading.set(false),
@@ -589,11 +621,7 @@ export class RemindersDialog implements OnChanges {
   onSubmit() {
     if (this.isCompleted) return;
     // Court + case number must exist before any reminder can be created.
-    if (!this.hasCaseInfo) return;
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
+    if (!this.canSubmitReminder) return;
     const caseId = this.caseItem()?.id;
     if (!caseId) return;
 
@@ -602,6 +630,7 @@ export class RemindersDialog implements OnChanges {
     // canonical Hijri date + time into the Gregorian `scheduledAt` it fires off.
     const body: any = {
       type: v.type,
+      title: v.title.trim(),
       content: v.content || undefined,
       hijriDate: pickerToCanonicalHijri(v.date),
       time: v.time,
@@ -610,11 +639,12 @@ export class RemindersDialog implements OnChanges {
     };
 
     const editingId = this.editingId();
-    const req = editingId
+    const req: Observable<unknown> = editingId
       ? this.data.patch(`reminders/${editingId}`, body)
       : this.data.post('reminders', { caseId, ...body });
 
-    req.subscribe(() => {
+    const courtSaved: Observable<unknown> = this.courtInfoChanged ? this.patchCourtInfo(caseId) : of(null);
+    courtSaved.pipe(switchMap(() => req)).subscribe(() => {
       this.resetForm();
       this.showAddForm.set(false);
       this.loadReminders(caseId);
@@ -628,6 +658,7 @@ export class RemindersDialog implements OnChanges {
     const d = new Date(r.scheduledAt);
     const pad = (n: number) => String(n).padStart(2, '0');
     this.form.patchValue({
+      title: r.title || this.translate.instant('reminder_type_' + r.type.toLowerCase()),
       type: r.type,
       content: r.content ?? '',
       date: gregorianToPickerHijri(d),
@@ -644,9 +675,18 @@ export class RemindersDialog implements OnChanges {
     });
   }
 
+  deleteEditing() {
+    const editing = this.reminders().find((r) => r.id === this.editingId());
+    if (!editing) return;
+    this.cancelAdd();
+    this.onDelete(editing);
+  }
+
   private resetForm() {
     this.editingId.set(null);
-    this.form.reset({ type: 'SESSION_DETAILS_REVIEW', content: '', date: '', time: '', repeat: false });
+    this.form.reset({ title: '', type: '', content: '', date: '', time: '', repeat: false });
+    this.courtName.set(this.caseItem()?.courtName ?? '');
+    this.caseNumber.set(this.caseItem()?.caseNumber ?? '');
   }
 
   // --- Memo request ---------------------------------------------------------
@@ -715,8 +755,10 @@ export class RemindersDialog implements OnChanges {
   close() {
     this.resetForm();
     this.showAddForm.set(false);
+    this.showUpload.set(false);
+    this.selectedFiles.set([]);
     this.isExpanded.set(false);
-    this.activeTab.set(this.startTab);
+    this.activeTab.set(this.initialTab);
     this.visible = false;
     this.visibleChange.emit(false);
   }

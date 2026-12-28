@@ -50,6 +50,8 @@ export const BOOKING_STATUS: Record<BookingStatus, { label: string; color: strin
 const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** Client details — Figma "تفاصيل العميل" (335:36052 cases, 907:145807 fees, 957:161174 bookings). */
+import type { CaseDialogView } from '../../client-cases/reminders-dialog/reminders-dialog';
+
 @Component({
   selector: 'app-client-details',
   standalone: false,
@@ -78,6 +80,7 @@ export class ClientDetails implements OnInit {
   readonly editData = signal<IDataCustomer | null>(null);
   readonly createCaseVisible = signal(false);
   readonly remindersVisible = signal(false);
+  readonly caseDialogView = signal<CaseDialogView>('reminders');
   readonly remindersCase = signal<IDataCase | null>(null);
   readonly paymentsVisible = signal(false);
   readonly paymentsCaseId = signal<string | null>(null);
@@ -315,7 +318,7 @@ export class ClientDetails implements OnInit {
   fieldVisits(c: IDataCase) { navigateDashboard(this.router, ['/dashboard/content/field-visit-reports', c.id]); }
   caseFees(c: IDataCase) { navigateDashboard(this.router, ['/dashboard/content/lawyer-fees-contract/case', c.id]); }
   casePayments(c: IDataCase) { this.paymentsContractId.set(null); this.paymentsCaseId.set(c.id); this.paymentsVisible.set(true); this.closeRowMenu(); }
-  caseReminders(c: IDataCase) { this.remindersCase.set(c); this.remindersVisible.set(true); this.closeRowMenu(); }
+  caseReminders(c: IDataCase, view: CaseDialogView) { this.caseDialogView.set(view); this.remindersCase.set(c); this.remindersVisible.set(true); this.closeRowMenu(); }
   driveFolder() {
     const folder = this.customer() as (IDataCustomer & { caseReportsFolderId?: string | null }) | null;
     return folder?.caseReportsFolderId ? `https://drive.google.com/drive/folders/${folder.caseReportsFolderId}` : null;

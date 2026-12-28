@@ -32,6 +32,8 @@ const PERIODS = [
 ];
 
 /** Case file — Figma "ملف القضية" (422:45090 data, 422:42677 sessions, 422:43767 visits, 738:40297 payments). */
+import type { CaseDialogView } from '../reminders-dialog/reminders-dialog';
+
 @Component({
   selector: 'app-case-file',
   standalone: false,
@@ -67,9 +69,9 @@ export class CaseFile implements OnInit {
 
   /** Phone only: the client form preview takes over the data tab (Figma 989:170280). */
   readonly mobilePreview = signal(false);
-  readonly remindersVisible = signal(false);
+  readonly caseDialog = signal<CaseDialogView | null>(null);
+  readonly attachmentsCount = signal(0);
   readonly meetingSummaryVisible = signal(false);
-  readonly sessionDateVisible = signal(false);
   readonly paymentsVisible = signal(false);
   readonly paymentsContractId = signal<string | null>(null);
   readonly confirmDelete = signal<{ kind: 'session' | 'visit'; id: string } | null>(null);
@@ -89,10 +91,6 @@ export class CaseFile implements OnInit {
   readonly consultant = computed(() => {
     const c = this.caseData();
     return c?.tempConsultantName || c?.consultantName || c?.consultant?.name || '—';
-  });
-  readonly driveUrl = computed(() => {
-    const folder = this.caseData()?.customer?.caseReportsFolderId;
-    return folder ? `https://drive.google.com/drive/folders/${folder}` : null;
   });
   readonly reportData = computed<CaseReportData | null>(() => {
     const c = this.caseData();
@@ -149,6 +147,7 @@ export class CaseFile implements OnInit {
       this.loading.set(false);
     });
     this.loadContracts();
+    this.loadAttachmentsCount();
   }
 
   loadContracts() {
@@ -240,9 +239,14 @@ export class CaseFile implements OnInit {
   }
 
   closeCaseDialog() {
-    this.remindersVisible.set(false);
-    this.sessionDateVisible.set(false);
+    this.caseDialog.set(null);
     this.onRemindersUpdated();
+    this.loadAttachmentsCount();
+  }
+
+  private loadAttachmentsCount() {
+    if (!this.canReadReports) return;
+    this.api.get<{ data: unknown[] }>(`attachments/case/${this.caseId}`).subscribe({ next: r => this.attachmentsCount.set((r?.data ?? []).length) });
   }
 
   onRemindersUpdated() {

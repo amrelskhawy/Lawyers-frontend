@@ -19,6 +19,14 @@ describe('groupRemindersByDay', () => {
     expect(groups[0].items[0].time).toBe('12:00');
   });
 
+  it('puts the days after tomorrow under one heading', () => {
+    const groups = groupRemindersByDay([at('sun', new Date(2026, 11, 13, 11)), at('sat', new Date(2026, 11, 12, 9))], 'en', now);
+
+    expect(groups.length).toBe(1);
+    expect(groups[0].label).toBe('Later this week');
+    expect(groups[0].items.map((item) => item.weekday)).toEqual(['Saturday', 'Sunday']);
+  });
+
   it('returns no groups for no reminders', () => {
     expect(groupRemindersByDay([], 'ar', now)).toEqual([]);
   });
