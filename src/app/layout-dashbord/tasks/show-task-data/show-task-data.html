@@ -10,6 +10,17 @@
             <span class="task-id">TASK-{{ t.id.slice(0, 6).toUpperCase() }}</span>
           </div>
           <span class="kind">{{ t.case ? 'مهمة قضية' : 'مهمة مكتب' }} •</span>
+          @if (t.isMine || t.canDelete) {
+            <div class="menu">
+              <button type="button" class="close" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-label="خيارات المهمة"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></button>
+              @if (menuOpen()) {
+                <div class="menu-list">
+                  @if (t.isMine) {<button type="button" (click)="requestAction(editRequested)"><app-dash-icon name="edit" [size]="16" /> تعديل المهمة</button>}
+                  @if (t.canDelete) {<button type="button" class="danger" (click)="requestAction(deleteRequested)"><app-dash-icon name="delete-02" [size]="16" /> حذف المهمة</button>}
+                </div>
+              }
+            </div>
+          }
           <button type="button" class="close" (click)="closeDialog()" aria-label="إغلاق"><app-dash-icon class="icon-close" name="cancel-01" [size]="24" /><app-dash-icon class="icon-back" name="arrow-right-01" [size]="24" /></button>
         </header>
 
@@ -28,6 +39,7 @@
               @for (person of t.assigneeAvatars; track person.id) {
                 <span class="person"><span class="avatar">{{ person.initials }}</span>{{ person.name }}</span>
               } @empty { — }
+              @if (t.isMine) {<button type="button" class="add-person" (click)="requestAction(editRequested)" aria-label="إضافة مسؤول"><app-dash-icon name="add-01" [size]="16" /></button>}
             </dd>
           </div>
           <div class="meta-row">

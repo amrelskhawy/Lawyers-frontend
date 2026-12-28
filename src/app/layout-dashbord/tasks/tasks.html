@@ -106,5 +106,5 @@
   </ng-container>
 
   <app-form-task [visible]="visibelform()" [objdata]="selectedTask()" (visibleChange)="visibelform.set($event)" (success)="HandelResponseSuccess()" />
-  <app-show-task-data [visible]="visibelShow()" [objdata]="selectedTask()" (visibleChange)="visibelShow.set($event)" (notesSaved)="onNotesSaved()" />
+  <app-show-task-data [visible]="visibelShow()" [objdata]="selectedTask()" (visibleChange)="visibelShow.set($event)" (notesSaved)="onNotesSaved()" (editRequested)="onEdit($event)" (deleteRequested)="crudPage.deleteHandler($event)" />
 </app-dashboard-crud-page>

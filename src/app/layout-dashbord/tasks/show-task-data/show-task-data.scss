@@ -16,6 +16,12 @@ h2, h3, p, dl, dd { margin: 0; }
 .kind { margin-top: 21px; padding: 6px 12px; border-radius: 6px; background: #e6f4ec; color: #4b5563; font: 400 14px/21px $font; white-space: nowrap; }
 .close { width: 24px; height: 24px; margin-top: 5px; padding: 0; flex-shrink: 0; border: 0; background: none; color: #1f1f2d; cursor: pointer; }
 
+.menu { position: relative; }
+.menu-list { position: absolute; top: 34px; inset-inline-end: 0; z-index: 2; min-width: 150px; padding: 6px; display: flex; flex-direction: column; border: 1px solid #e8e5df; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.menu-list button { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: #1f1f2d; cursor: pointer; white-space: nowrap; font: 500 13px/20px $font; &:hover { background: #f8f9fa; } }
+.menu-list .danger { color: #c0392b; }
+.add-person { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; align-self: center; border: 0; border-radius: 50%; background: #f6f5f3; color: #1f1f2d; cursor: pointer; }
+
 .meta { padding: 16px 0 16px 20px; border: 1px solid #e8e5df; border-radius: 12px; }
 .meta-row { min-height: 35px; padding: 0 20px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .meta-row + .meta-row { margin-top: 14px; padding-top: 14px; border-top: 1px solid #f0efec; }

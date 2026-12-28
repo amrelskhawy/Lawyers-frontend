@@ -16,11 +16,15 @@ export class ShowTaskData {
   @Input() visible: boolean = false;
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() notesSaved = new EventEmitter<void>();
+  @Output() editRequested = new EventEmitter<any>();
+  @Output() deleteRequested = new EventEmitter<any>();
+  menuOpen = signal(false);
 
   @Input() set objdata(value: any) {
     this.task.set(value ?? null);
     this.notes.set(value?.notes ?? '');
     this.saving.set(false);
+    this.menuOpen.set(false);
   }
 
   task = signal<any>(null);
@@ -48,6 +52,12 @@ export class ShowTaskData {
       },
       error: () => this.saving.set(false),
     });
+  }
+
+  requestAction(action: EventEmitter<any>) {
+    const task = this.task();
+    this.closeDialog();
+    action.emit(task);
   }
 
   closeDialog() {
