@@ -1,3 +1,5 @@
 @use "../../figma-dialog" as dialog;
 
 @include dialog.figma-dialog;
+
+.head-icon { width: 48px; height: 48px; border-radius: 14px; background: #e6f4ec; }

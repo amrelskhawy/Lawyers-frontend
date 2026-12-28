@@ -7,7 +7,7 @@
 
       <!-- ── Header ── -->
       <div class="rd-header">
-        <span class="rd-head-icon" aria-hidden="true"><i class="fa-solid" [ngClass]="activeTab() === 'docs' ? 'fa-paperclip' : 'fa-bell'"></i></span>
+        <span class="rd-head-icon" aria-hidden="true"><i class="fa-solid" [ngClass]="view === 'session' ? 'fa-scale-balanced' : activeTab() === 'docs' ? 'fa-paperclip' : 'fa-bell'"></i></span>
         <div class="rd-header-info">
           @if (showUpload()) {
             <h3 class="rd-title">{{ 'upload_attachment_title' | translate }}</h3>
