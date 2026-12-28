@@ -1589,5 +1589,16 @@
   "reminder_delete": "Delete reminder",
   "add_reminder_submit": "Add the reminder",
   "add_reminder_short": "Add reminder",
-  "memo_type_placeholder": "Write the type"
+  "memo_type_placeholder": "Write the type",
+  "record_consulting_title": "Record consultation revenue",
+  "record_consulting_hint": "Choose the client and complete the revenue details.",
+  "add_booking_title": "Add booking",
+  "add_booking_hint": "Choose the client, service and appointment date.",
+  "booking_client_label": "Client",
+  "booking_service_label": "Service type",
+  "booking_details_title": "Booking details",
+  "consulting_amount_label": "Amount",
+  "consulting_amount_placeholder": "Enter the amount",
+  "consulting_type_placeholder": "Enter the consultation type",
+  "payment_date_label": "Payment date"
 }
