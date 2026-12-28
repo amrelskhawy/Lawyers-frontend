@@ -220,50 +220,41 @@ button:disabled { cursor: wait; opacity: .6; }
 
 // Compact preferences dialog; only the options scroll.
 .sections-dialog {
-  width: 720px; max-width: calc(100vw - 32px); max-height: min(680px, 85dvh);
+  width: 420px; max-width: calc(100vw - 32px); max-height: min(680px, 85dvh);
   margin: auto; padding: 0; border: 1px solid #e8e4dc; border-radius: 20px;
   background: #fff; color: #1f1f2d; box-shadow: 0 24px 80px #14121f33;
   font: 400 14px/21px var(--font); overflow: hidden;
 }
 .sections-dialog::backdrop { background: #1f1f2d66; backdrop-filter: blur(4px); }
 .sections-panel { display: flex; flex-direction: column; max-height: min(678px, calc(85dvh - 2px)); }
-.sections-heading { display: flex; align-items: center; gap: 16px; padding: 24px 24px 18px; flex-shrink: 0; }
+.sections-heading { display: flex; align-items: center; gap: 16px; margin: 0 18px 16px; padding: 22px 0 14px; border-bottom: 1px solid #ececf0; flex-shrink: 0; }
 .sections-heading > div { flex: 1; min-width: 0; }
 .sections-heading h2 { font: 700 20px/30px var(--font); }
 .sections-heading p { margin-top: 4px; color: #737783; font: 400 12px/20px var(--font); }
-.sections-close { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; background: #f4f4f7; border-radius: 50%; }
+.sections-close { display: grid; place-items: center; flex-shrink: 0; width: 35px; height: 35px; background: #f4f3ee; border-radius: 10px; }
 .section-close-icon { position: relative; width: 24px; height: 24px; transform: scale(.7083333); }
 .section-close-icon img { position: absolute; top: 6.0072px; left: 6.0072px; display: block; }
-.sections-tabs { display: flex; gap: 4px; margin: 0 24px 18px; padding: 4px; border-radius: 12px; background: #f4f4f7; flex-shrink: 0; }
+.sections-tabs { display: flex; gap: 4px; margin: 0 18px 12px; padding: 4px; border-radius: 12px; background: #f4f4f7; flex-shrink: 0; }
 .sections-tabs button { display: flex; flex: 1; gap: 8px; justify-content: center; align-items: center; padding: 10px 8px; border-radius: 9px; color: #737783; font-weight: 600; }
 .sections-tabs button[aria-pressed=true] { color: #694b16; background: #fff; box-shadow: 0 2px 5px #1f1f2d0d; }
 .sections-tabs button span { min-width: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 6px; background: #eaeaec; font-size: 11px; }
 .sections-tabs button[aria-pressed=true] span { background: #f6efdF; }
-.sections-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d7d2c7 transparent; padding: 0 24px 24px; }
-.sections-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.section-option { display: flex; gap: 10px; align-items: center; width: 100%; min-height: 64px; padding: 12px; border: 1px solid #ececf0; border-radius: 12px; background: #fff; box-sizing: border-box; transition: background .15s, border-color .15s; }
-.section-option:hover { background: #f9f9fb; border-color: #d7d2c7; }
-.section-option[aria-checked=true] { border-color: #ded3b8; background: #fcfaf5; }
-.section-icon { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; background: #f4f4f7; color: #737783; border-radius: 9px; }
-.section-option[aria-checked=true] .section-icon { color: #8a7033; background: #f5edda; }
+.sections-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d7d2c7 transparent; padding: 0 18px 12px; }
+.sections-options { display: grid; gap: 7px; }
+.section-option { display: flex; gap: 10px; align-items: center; width: 100%; min-height: 45px; padding: 8px 11px; border-radius: 10px; background: #faf9f6; box-sizing: border-box; transition: background .15s; }
+.section-option:hover { background: #f4f3ee; }
+.section-icon { display: grid; place-items: center; flex-shrink: 0; width: 18px; color: #737783; }
 .section-label { flex: 1; min-width: 0; text-align: start; font-weight: 600; font-size: 13px; }
-.section-toggle { position: relative; display: block; flex-shrink: 0; width: 32px; height: 19px; border-radius: 20px; background: #d8dbe1; transition: background .15s; direction: ltr; }
-.section-toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0002; transition: transform .15s; }
+.section-toggle { position: relative; display: block; flex-shrink: 0; width: 38px; height: 22px; border-radius: 20px; background: #d8dbe1; transition: background .15s; }
+.section-toggle::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0002; transition: inset-inline-start .15s; }
 .section-option[aria-checked=true] .section-toggle { background: #23785c; }
-.section-option[aria-checked=true] .section-toggle::after { transform: translateX(13px); }
-.sections-footer { padding: 16px 24px; border-top: 1px solid #ececf0; display: flex; justify-content: flex-end; flex-shrink: 0; background: #fff; }
-.sections-done { min-width: 120px; height: 42px; border-radius: 10px; background: linear-gradient(to right, #1f1f2d, #7f4c00); color: #fff; font-weight: 600; }
+.section-option[aria-checked=true] .section-toggle::after { inset-inline-start: 19px; }
+.sections-footer { padding: 0 18px 18px; flex-shrink: 0; background: #fff; }
+.sections-done { width: 100%; height: 42px; border-radius: 10px; background: linear-gradient(to right, #1f1f2d, #7f4c00); color: #fff; font-weight: 600; }
 .sections-panel button:focus-visible { outline: 2px solid #8a7033; outline-offset: 3px; }
 @media(max-width:540px) {
   .sections-dialog { border-radius: 16px; }
-  .sections-heading { padding: 18px 16px 14px; }
-  .sections-tabs { margin: 0 16px 14px; }
   .sections-tabs button { font-size: 12px; }
-  .sections-body { padding: 0 16px 16px; }
-  .sections-options { grid-template-columns: 1fr; gap: 8px; }
-  .section-option { min-height: 56px; }
-  .sections-footer { padding: 12px 16px; }
-  .sections-done { width: 100%; }
 }
 :host-context([dir=ltr]) .kpi-trend { left: auto; right: 18px; }
 @media(max-width:767px) { .manage-sections { font-size: 12px; } }

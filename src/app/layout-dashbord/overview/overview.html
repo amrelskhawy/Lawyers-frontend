@@ -174,7 +174,7 @@
         <div class="sections-options" role="region" aria-labelledby="widgets-tab">
           @for (section of availableSections(); track section.id) {
             <button type="button" class="section-option" role="switch" [attr.aria-checked]="sectionVisible(section.id)" (click)="toggleSection(section.id)">
-              <span class="section-icon"><app-dash-icon name="grid" [size]="18" /></span>
+              <span class="section-icon"><app-dash-icon name="eye" [size]="16" /></span>
               <span class="section-label">{{ section.label | translate }}</span>
               <span class="section-toggle" aria-hidden="true"></span>
             </button>
