@@ -87,3 +87,16 @@ $red: #c0392b;
     .form-head, .form-body, .form-actions { padding-inline: 16px; }
   }
 }
+
+// For pop-ups that keep PrimeNG's own header: pages whose :host must not take `figma-dialog`.
+// Hosts use styleClass "figma-plain-modal" and maskStyleClass "figma-modal-mask".
+@mixin figma-plain-dialog {
+  :host ::ng-deep .figma-modal-mask { background: rgba(31, 31, 45, .28); }
+  :host ::ng-deep .figma-plain-modal.p-dialog {
+    border: 0; border-radius: 16px; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, .15); overflow: hidden; font-family: $font; color: $ink;
+    .p-dialog-header { min-height: 80px; box-sizing: border-box; padding: 20px 24px; border-bottom: 1px solid $line; }
+    .p-dialog-title { font: 700 20px/28px $font; }
+    .p-dialog-close-button { width: 32px; height: 32px; color: $ink; }
+    .p-dialog-content { padding: 20px 24px; }
+  }
+}

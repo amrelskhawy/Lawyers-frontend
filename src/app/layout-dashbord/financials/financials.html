@@ -101,7 +101,7 @@
     (visibleChange)="paymentsVisible.set($event)" [contractId]="activeContractId()"
     [currency]="currency()" (paymentsChanged)="onPaymentsChanged()">
   </app-payment-history>
-  <p-dialog [visible]="paymentPickerVisible()" (onHide)="paymentPickerVisible.set(false)" [modal]="true" [draggable]="false" [header]="'contract_payments_pick_contract' | translate" [style]="{width:'520px',maxWidth:'calc(100vw - 32px)'}"><div class="payment-contract-choices">@for (row of rows();track row.id) {<button type="button" (click)="choosePaymentContract(row.id)"><b>{{ row.contractNumber || '—' }} · {{ row.clientName }}</b><small>{{ 'remaining' | translate }}: {{ row.remaining | number:'1.0-2' }}</small></button>}</div></p-dialog>
+  <p-dialog [visible]="paymentPickerVisible()" (onHide)="paymentPickerVisible.set(false)" [modal]="true" [draggable]="false" [header]="'contract_payments_pick_contract' | translate" styleClass="figma-plain-modal" maskStyleClass="figma-modal-mask" [style]="{width:'520px',maxWidth:'calc(100vw - 32px)'}"><div class="payment-contract-choices">@for (row of rows();track row.id) {<button type="button" (click)="choosePaymentContract(row.id)"><b>{{ row.contractNumber || '—' }} · {{ row.clientName }}</b><small>{{ 'remaining' | translate }}: {{ row.remaining | number:'1.0-2' }}</small></button>}</div></p-dialog>
   <app-contract-payments-dialog [visible]="directPaymentVisible()" (visibleChange)="directPaymentVisible.set($event)" [contractId]="directPaymentId()" [currency]="currency()" [showHistory]="false" (paymentsChanged)="onPaymentsChanged()" />
   </ng-container>
 </div>

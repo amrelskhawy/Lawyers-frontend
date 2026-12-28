@@ -1,3 +1,4 @@
+@use "../figma-dialog" as dialog;
 @use './finance-period';
 $font: 'IBM Plex Sans Arabic', sans-serif;
 .financials-page { display: flex; flex-direction: column; gap: 20px; padding: 0; margin-top: -4px; font-family: $font; color: #1f1f2d; }
@@ -76,3 +77,5 @@ td:first-child, .strong { font-weight: 600; }
 .period-filter summary:focus-visible { outline: 2px solid #8a7033; outline-offset: 3px; }
 .period-popover label { color: #737783; }
 .period-popover select:focus-visible { outline: 2px solid #8a7033; outline-offset: 2px; }
+
+@include dialog.figma-plain-dialog;

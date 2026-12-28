@@ -1,22 +1,16 @@
-<p-dialog
-  maskStyleClass="backdrop-blur-sm"
-  [(visible)]="visible"
-  (onHide)="closeDialog()"
-  [modal]="true"
-  [baseZIndex]="10000"
-  styleClass="modern-modal"
-  [style]="{ width: '95vw', maxWidth: '820px' }"
->
+<p-dialog [(visible)]="visible" (onHide)="closeDialog()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
+  styleClass="figma-modal" maskStyleClass="figma-modal-mask" [style]="{ width: '820px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
-    <div class="Header-Popup-Task">
-      <div>
-        <h3>{{ 'articles' | translate }}</h3>
-        <p>{{ 'article_preview' | translate }}</p>
-      </div>
-      <img height="100" width="100" src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="header-logo" />
-    </div>
+    <div class="figma-form">
+      <header class="form-head">
+        <div class="head-text">
+          <h2>{{ 'articles' | translate }}</h2>
+          <p>{{ 'article_preview' | translate }}</p>
+        </div>
+        <button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button>
+      </header>
 
-    <div class="content-view">
+      <div class="form-body">
       @if (article(); as item) {
         @if (item.coverImage) {
           <img class="preview-cover" [src]="item.coverImage" [alt]="item.title" />
@@ -43,12 +37,11 @@
         <!-- Server-sanitised HTML — see ArticleHtmlPipe. -->
         <div class="preview-body" [innerHTML]="item.content | articleHtml"></div>
       }
-    </div>
+      </div>
 
-    <div class="footer-view">
-      <button type="button" class="btn-close-dilog" (click)="closeDialog()">
-        {{ 'close' | translate }}
-      </button>
+      <footer class="form-actions">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">{{ 'close' | translate }}</button>
+      </footer>
     </div>
   </ng-template>
 </p-dialog>

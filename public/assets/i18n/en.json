@@ -1600,5 +1600,15 @@
   "consulting_amount_label": "Amount",
   "consulting_amount_placeholder": "Enter the amount",
   "consulting_type_placeholder": "Enter the consultation type",
-  "payment_date_label": "Payment date"
+  "payment_date_label": "Payment date",
+  "work_days_title": "Work days",
+  "work_days_hint": "Set the office's working days and hours.",
+  "service_details": "Service details",
+  "weekday_Sunday": "Sunday",
+  "weekday_Monday": "Monday",
+  "weekday_Tuesday": "Tuesday",
+  "weekday_Wednesday": "Wednesday",
+  "weekday_Thursday": "Thursday",
+  "weekday_Friday": "Friday",
+  "weekday_Saturday": "Saturday"
 }

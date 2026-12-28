@@ -1,40 +1,26 @@
-<p-dialog maskStyleClass="backdrop-blur-sm" [(visible)]="visible" (onHide)="close()" [modal]="true"
-  [baseZIndex]="10000" styleClass="modern-modal" [style]="{ width: '92vw', maxWidth: '480px' }">
+<p-dialog [(visible)]="visible" (onHide)="close()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
+  styleClass="figma-modal" maskStyleClass="figma-modal-mask" [style]="{ width: '480px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
-    <div class="reject-container">
-
-      <!-- Header -->
-      <div class="form-header">
-        <div class="header-content">
-          <h3><i class="fa-solid fa-circle-xmark"></i> {{ 'reject_assignment' | translate }}</h3>
+    <form class="figma-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <header class="form-head">
+        <div class="head-text">
+          <h2>{{ 'reject_assignment' | translate }}</h2>
         </div>
-        <img src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="header-logo" />
-        <button class="close-icon-btn" (click)="close()" [attr.aria-label]="'close' | translate">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <button type="button" class="close" (click)="close()" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button>
+      </header>
+
+      <div class="form-body">
+        <label class="field">
+          <span class="label">{{ 'reject_reason_prompt' | translate }}</span>
+          <textarea class="control reason" formControlName="reason" [placeholder]="'reject_reason_placeholder' | translate"></textarea>
+          @if (form.get('reason')!.invalid && form.get('reason')!.touched) {<small class="error">{{ 'reject_reason_required' | translate }}</small>}
+        </label>
       </div>
 
-      <!-- Body -->
-      <form [formGroup]="form" (ngSubmit)="submit()" class="reject-body">
-        <div class="input-group">
-          <label>{{ 'reject_reason_prompt' | translate }}</label>
-          <textarea formControlName="reason" rows="4"
-            placeholder="{{ 'reject_reason_placeholder' | translate }}"></textarea>
-          <small class="error-msg"
-            *ngIf="form.get('reason')!.invalid && form.get('reason')!.touched">
-            <i class="fa-solid fa-triangle-exclamation"></i> {{ 'reject_reason_required' | translate }}
-          </small>
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn-secondary" (click)="close()">
-            {{ 'cancel' | translate }}
-          </button>
-          <button type="submit" class="btn-danger">
-            <i class="fa-solid fa-check"></i> {{ 'confirm' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
+      <footer class="form-actions">
+        <button type="submit" class="btn-primary danger">{{ 'confirm' | translate }}</button>
+        <button type="button" class="btn-secondary" (click)="close()">{{ 'cancel' | translate }}</button>
+      </footer>
+    </form>
   </ng-template>
 </p-dialog>

@@ -1,29 +1,6 @@
-.wrapper-data {
-  background-color: var(--primary-navy);
-  overflow: hidden;
-  img {
-    text-align: center;
-    margin: auto;
-    display: block;
-    padding: 10px;
-  }
-}
+@use "../../figma-dialog" as dialog;
 
-.content-obj-data {
-  padding: 20px;
-  color: var(--white-color);
-  h2,p{
-    text-align: center;
-  }
-}
+@include dialog.figma-dialog;
 
-.btn-close-dilog {
-  color: var(--accent-gold);
-  border: 1px solid var(--accent-gold);
-  margin-top: 20px;
-  transition: 0.3s linear;
-  &:hover{
-    background-color: var(--white-color);
-    opacity: 0.9;
-  }
-}
+.head-icon { width: 48px; height: 48px; border-radius: 14px; background: #e6f4ec; }
+.description { margin: 0; color: #6b7280; font: 400 14px/24px 'IBM Plex Sans Arabic', sans-serif; white-space: pre-line; }

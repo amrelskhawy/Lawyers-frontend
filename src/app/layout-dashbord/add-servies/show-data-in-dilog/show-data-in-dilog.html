@@ -1,24 +1,23 @@
-<p-dialog
-  maskStyleClass="backdrop-blur-sm"
-  [(visible)]="visible"
-  (onHide)="onClose()"
-  [modal]="true"
-  [baseZIndex]="10000"
-  [style]="{ width: '30rem', overflow: 'hidden' }"
->
-  <ng-template #headless>
-    <div class="wrapper-data">
-      <img height="70" width="70" src="/assets/Img/LOGO-GOLD.svg" alt="Logo" class="logo-header" />
-      <div class="content-obj-data">
-         <h2>{{getcuurentLangauage()=="ar"?objItem().name_ar:objItem()?.name_en}}</h2>
-        <p>
-         {{getcuurentLangauage()=="ar"?objItem().description_ar:objItem()?.description_en}}
-        </p>
+<p-dialog [(visible)]="visible" (onHide)="onClose()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
+  styleClass="figma-modal" maskStyleClass="figma-modal-mask" [style]="{ width: '560px', maxWidth: 'calc(100vw - 32px)' }">
+  <ng-template pTemplate="headless">
+    <div class="figma-form">
+      <header class="form-head">
+        <span class="head-icon"><img src="/assets/dashboard/forms/service.png" alt="" width="32" height="32" /></span>
+        <div class="head-text">
+          <h2>{{ getcuurentLangauage() == 'ar' ? objItem()?.name_ar : objItem()?.name_en }}</h2>
+          <p>{{ 'service_details' | translate }}</p>
+        </div>
+        <button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button>
+      </header>
 
-        <button class="btn-close-dilog" (click)="closeDialog()">
-          <i class="fa-solid fa-xmark"></i> {{ 'close' | translate }}
-        </button>
+      <div class="form-body">
+        <p class="description">{{ getcuurentLangauage() == 'ar' ? objItem()?.description_ar : objItem()?.description_en }}</p>
       </div>
+
+      <footer class="form-actions">
+        <button type="button" class="btn-secondary" (click)="closeDialog()">{{ 'close' | translate }}</button>
+      </footer>
     </div>
   </ng-template>
 </p-dialog>

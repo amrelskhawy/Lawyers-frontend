@@ -1600,5 +1600,15 @@
   "consulting_amount_label": "المبلغ",
   "consulting_amount_placeholder": "أدخل المبلغ",
   "consulting_type_placeholder": "أدخل نوع الاستشارة",
-  "payment_date_label": "تاريخ الدفع"
+  "payment_date_label": "تاريخ الدفع",
+  "work_days_title": "أيام العمل",
+  "work_days_hint": "حدد أيام وساعات عمل المكتب.",
+  "service_details": "تفاصيل الخدمة",
+  "weekday_Sunday": "الأحد",
+  "weekday_Monday": "الإثنين",
+  "weekday_Tuesday": "الثلاثاء",
+  "weekday_Wednesday": "الأربعاء",
+  "weekday_Thursday": "الخميس",
+  "weekday_Friday": "الجمعة",
+  "weekday_Saturday": "السبت"
 }

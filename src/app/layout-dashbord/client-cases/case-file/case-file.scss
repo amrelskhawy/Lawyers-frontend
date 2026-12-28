@@ -1,3 +1,4 @@
+@use "../../figma-dialog" as dialog;
 @use "sass:math";
 @use "../case-print";
 // Case file — Figma 422:45090 (crumbs 114 · head 154 · summary 241 · actions 464 · tabs 524 · content 586).
@@ -237,3 +238,5 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
   }
   .report-card .phone-cta { display: flex; }
 }
+
+@include dialog.figma-plain-dialog;
