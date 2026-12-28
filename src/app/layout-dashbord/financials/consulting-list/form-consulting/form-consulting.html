@@ -1,81 +1,45 @@
-<p-dialog maskStyleClass="backdrop-blur-sm" [(visible)]="visible" (onHide)="onClose()" [modal]="true"
-  [baseZIndex]="10000" styleClass="modern-modal" [style]="{ width: '90vw', maxWidth: '500px' }">
-
+<!-- Figma 753:25301 — consultation revenue pop-up. -->
+<p-dialog [(visible)]="visible" (onHide)="onClose()" [modal]="true" [baseZIndex]="10000" [draggable]="false"
+  styleClass="figma-modal" maskStyleClass="figma-modal-mask" [style]="{ width: '584px', maxWidth: 'calc(100vw - 32px)' }">
   <ng-template pTemplate="headless">
-    <div class="modern-form-container">
-
-      <!-- Header -->
-      <div class="form-header">
-        <div class="header-content">
-          <h3>{{ (objData() ? 'edit_consulting' : 'add_consulting') | translate }}</h3>
-          <p class="subtitle">{{ 'consulting_details' | translate }}</p>
+    <form class="figma-form" [formGroup]="Form()" (ngSubmit)="onSubmitData()" novalidate>
+      <header class="form-head">
+        <span class="head-icon"><img src="/assets/dashboard-v2/payment-wallet.png" alt="" width="32" height="32" /></span>
+        <div class="head-text">
+          <h2>{{ (objData()?.id ? 'edit_consulting' : 'record_consulting_title') | translate }}</h2>
+          <p>{{ 'record_consulting_hint' | translate }}</p>
         </div>
-        <img src="/assets/Img/LOGO-GOLD.svg" alt="logo" class="header-logo" />
-        <button class="close-icon-btn" (click)="closeDialog()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <button type="button" class="close" (click)="closeDialog()" [attr.aria-label]="'close' | translate"><app-dash-icon name="cancel-01" [size]="24" /></button>
+      </header>
+
+      <div class="form-body">
+        <div class="field">
+          <span class="label">{{ 'client_name' | translate }} *</span>
+          <p-select class="control" formControlName="customerId" [options]="customers()" optionLabel="fullName" optionValue="id"
+            [filter]="true" filterBy="fullName,phone,email" [placeholder]="'select_customer' | translate" appendTo="body" />
+          @if (getControlName('customerId')?.invalid && getControlName('customerId')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
+        </div>
+        <label class="field">
+          <span class="label">{{ 'consulting_amount_label' | translate }} *</span>
+          <input class="control" type="number" min="0" step="0.01" formControlName="value" [placeholder]="'consulting_amount_placeholder' | translate" />
+          @if (getControlName('value')?.invalid && getControlName('value')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
+        </label>
+        <label class="field">
+          <span class="label">{{ 'payment_date_label' | translate }} *</span>
+          <input class="control" type="date" formControlName="date" />
+          @if (getControlName('date')?.invalid && getControlName('date')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
+        </label>
+        <label class="field">
+          <span class="label">{{ 'consulting_type' | translate }} *</span>
+          <input class="control" type="text" formControlName="type" [placeholder]="'consulting_type_placeholder' | translate" />
+          @if (getControlName('type')?.invalid && getControlName('type')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
+        </label>
       </div>
 
-      <!-- Form -->
-      <form [formGroup]="Form()" (ngSubmit)="onSubmitData()" class="form-body">
-
-        <div class="inputs-wrapper">
-          <div class="input-group">
-            <label>{{ 'client_name' | translate }}</label>
-            <p-select formControlName="customerId" [options]="customers()" optionLabel="fullName" optionValue="id"
-              [filter]="true" filterBy="fullName,phone,email" [placeholder]="'select_customer' | translate"
-              appendTo="body" styleClass="w-full"></p-select>
-            <small class="error-msg" *ngIf="getControlName('customerId')?.invalid && getControlName('customerId')?.touched">
-              {{ 'filed_reqierd' | translate }}
-            </small>
-          </div>
-
-          <div class="input-group">
-            <label>{{ 'consulting_date' | translate }}</label>
-            <div class="input-wrapper">
-              <i class="fa-regular fa-calendar input-icon"></i>
-              <input formControlName="date" type="date" />
-            </div>
-            <small class="error-msg" *ngIf="getControlName('date')?.invalid && getControlName('date')?.touched">
-              {{ 'filed_reqierd' | translate }}
-            </small>
-          </div>
-
-          <div class="input-group">
-            <label>{{ 'consulting_value' | translate }}</label>
-            <div class="input-wrapper">
-              <i class="fa-solid fa-tag input-icon"></i>
-              <input formControlName="value" placeholder="0.00" type="number" />
-              <span class="currency-suffix">SAR</span>
-            </div>
-            <small class="error-msg" *ngIf="getControlName('value')?.invalid && getControlName('value')?.touched">
-              {{ 'filed_reqierd' | translate }}
-            </small>
-          </div>
-
-          <div class="input-group">
-            <label>{{ 'consulting_type' | translate }}</label>
-            <div class="input-wrapper">
-              <i class="fa-regular fa-keyboard input-icon"></i>
-              <input formControlName="type" placeholder="{{ 'consulting_type' | translate }}" type="text" />
-            </div>
-            <small class="error-msg" *ngIf="getControlName('type')?.invalid && getControlName('type')?.touched">
-              {{ 'filed_reqierd' | translate }}
-            </small>
-          </div>
-        </div>
-
-        <!-- Actions -->
-        <div class="form-actions">
-          <button type="button" class="btn-secondary" (click)="closeDialog()">
-            {{ 'close' | translate }}
-          </button>
-          <button type="submit" class="btn-primary">
-            {{ 'submit' | translate }} <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-
-      </form>
-    </div>
+      <footer class="form-actions">
+        <button type="submit" class="btn-primary">{{ (objData()?.id ? 'dashboard_v2_save_changes' : 'record_payment') | translate }}</button>
+        <button type="button" class="btn-secondary" (click)="closeDialog()">{{ 'cancel' | translate }}</button>
+      </footer>
+    </form>
   </ng-template>
 </p-dialog>

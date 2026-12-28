@@ -74,7 +74,7 @@ export class FormCustomer implements OnChanges {
         location: [''],
         agencyNumber: [''],
         nationalId: [''],
-        nationality: [''],
+        nationality: this.FB.nonNullable.control(''),
       }),
     );
   }

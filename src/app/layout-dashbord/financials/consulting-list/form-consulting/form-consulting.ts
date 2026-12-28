@@ -32,7 +32,7 @@ export class FormConsulting implements OnInit {
     this.Form().patchValue({
       customerId: value.customerId ?? null,
       date: value.date ? value.date.slice(0, 10) : '',
-      value: value.value !== undefined ? +value.value : 0,
+      value: value.value !== undefined ? +value.value : null,
       type: value.type ?? '',
     });
   }
@@ -66,7 +66,7 @@ export class FormConsulting implements OnInit {
       this.FB.group({
         customerId: [null, Validators.required],
         date: ['', Validators.required],
-        value: [0, [Validators.required, Validators.min(0)]],
+        value: [null, [Validators.required, Validators.min(0)]],
         type: ['', Validators.required],
       }),
     );
