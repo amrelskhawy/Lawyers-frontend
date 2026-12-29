@@ -123,6 +123,20 @@
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
     </label>
     <label class="filter-pill">
+      <select [value]="casesFilter()['caseDegree'] ?? ''" (change)="setFilter('caseDegree', $any($event.target).value)" aria-label="درجة القضية">
+        <option value="">درجة القضية</option>
+        @for (d of caseDegrees; track d.value) {<option [value]="d.value" [selected]="d.value === casesFilter()['caseDegree']">{{ d.label }}</option>}
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+    </label>
+    <label class="filter-pill">
+      <select [value]="casesFilter()['caseStage'] ?? ''" (change)="setFilter('caseStage', $any($event.target).value)" aria-label="حالة القضية">
+        <option value="">حالة القضية</option>
+        @for (s of caseStages; track s.value) {<option [value]="s.value" [selected]="s.value === casesFilter()['caseStage']">{{ s.label }}</option>}
+      </select>
+      <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
+    </label>
+    <label class="filter-pill">
       <select [value]="casesFilter()['lawyerId'] ?? ''" (change)="setFilter('lawyerId', $any($event.target).value)" aria-label="المسؤول">
         <option value="">المسؤول</option>
         @for (l of lawyers(); track l.id) {<option [value]="l.id" [selected]="l.id === casesFilter()['lawyerId']">{{ l.name }}</option>}

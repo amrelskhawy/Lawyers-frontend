@@ -4,7 +4,7 @@ import { Component, OnInit, computed, signal, TemplateRef, ViewChild } from '@an
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import {
-  CaseAssignmentStatus, CASE_DEGREE_OPTIONS, CASE_TYPE_OPTIONS, IDataCase,
+  CaseAssignmentStatus, CASE_DEGREE_OPTIONS, CASE_STAGE_OPTIONS, CASE_TYPE_OPTIONS, IDataCase,
   assignmentMoment, caseDegreeLabel, caseSessionLabel, caseSourceLabel, caseStatus, caseTypeLabel,
 } from '../../core/Models/case.model';
 import { canonicalToPickerHijri, gregorianToPickerHijri } from '../../core/utils/hijri-format';
@@ -69,6 +69,8 @@ export class ClientCases implements OnInit {
   });
   lawyers = signal<{ id: string; name: string }[]>([]);
   readonly caseTypes = CASE_TYPE_OPTIONS;
+  readonly caseDegrees = CASE_DEGREE_OPTIONS;
+  readonly caseStages = CASE_STAGE_OPTIONS;
   private activeRowMenu?: Popover;
 
   columns: IColumn[] = [];
@@ -251,7 +253,7 @@ export class ClientCases implements OnInit {
   }
 
   /** Sets (or, with '', clears) one server-side list filter. */
-  setFilter(key: 'caseType' | 'lawyerId', value: string) {
+  setFilter(key: 'caseType' | 'caseDegree' | 'caseStage' | 'lawyerId', value: string) {
     const next = { ...this.casesFilter() };
     if (value) next[key] = value;
     else delete next[key];

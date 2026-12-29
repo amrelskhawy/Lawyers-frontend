@@ -323,6 +323,16 @@ button {
   outline: none;
 }
 
+/* Form fields never show an active (gold) border or ring, on any screen.
+   Overrides the PrimeNG focus token and the per-component focus rules. */
+:is(input, select, textarea, .p-select, .p-inputtext, .p-inputwrapper, .p-multiselect, .p-datepicker,
+    .p-inputnumber, .p-password, .p-textarea, .p-autocomplete, .filter-pill, .search-field, .filed-search,
+    .control, .field-input, .hijri-input-wrapper):is(:focus, :focus-visible, :focus-within, .p-focus, .p-inputwrapper-focus) {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: #dde0e5 !important;
+}
+
 .error-message {
   color: var(--color-danger-main);
   text-align: center;
