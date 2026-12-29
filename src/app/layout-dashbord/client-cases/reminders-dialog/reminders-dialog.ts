@@ -139,7 +139,7 @@ export class RemindersDialog implements OnChanges {
   }
 
   get canSendAttachment(): boolean {
-    return ['ADMIN', 'MODERATOR', 'CONSULTANT'].includes(this.role);
+    return ['ADMIN', 'MODERATOR', 'RECEPTIONIST', 'CONSULTANT'].includes(this.role);
   }
 
   get isCaseHandler(): boolean {
@@ -215,8 +215,10 @@ export class RemindersDialog implements OnChanges {
     this.memoSent.set(false);
     this.memoError.set('');
     if (value?.id) {
-      this.loadTypes();
-      this.loadReminders(value.id);
+      if (this.role !== 'RECEPTIONIST') {
+        this.loadTypes();
+        this.loadReminders(value.id);
+      }
       this.loadAttachments(value.id);
     }
     this.applyCompletionState();

@@ -121,7 +121,7 @@ export const DASHBOARD_MENU: MenuItem[] = [
     label: 'financials',
     icon: 'wallet-01',
     route: '/dashboard/content/financials',
-    roles: ALL,
+    roles: ['ADMIN', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT'],
   },
   {
     section: 'dashboard_v2_finance',

@@ -74,7 +74,7 @@ export class Overview implements OnInit, OnDestroy {
     !item.exact && item.roles.includes(this.auth.currentUser()?.role ?? '')));
   readonly pinnedShortcuts = computed(() => this.availableShortcuts().filter(item => this.pinnedRoutes().has(item.route)));
   readonly availableSections = computed(() => OVERVIEW_SECTIONS.filter(section =>
-    (section.id !== 'finance' || this.manager()) &&
+    (section.id !== 'finance' || this.auth.currentUser()?.role === 'ADMIN') &&
     (section.id !== 'bookings' || this.frontDesk()) &&
     (section.id !== 'activity' || this.auth.currentUser()?.role === 'ADMIN')));
 

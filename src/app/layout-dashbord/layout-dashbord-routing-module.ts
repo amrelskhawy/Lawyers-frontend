@@ -238,10 +238,10 @@ const routes: Routes = [
         path: 'financials',
         component: Financials,
         // Any staff role reaches the same page, but the backend narrows non
-        // ADMIN/MODERATOR viewers to the clients they sourced — they never see
+        // ADMIN viewers to the clients they sourced — they never see
         // company or peer money. Temporary shared passcode on top of the role check.
         canActivate: [
-          roleGuard('ADMIN', 'MODERATOR', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT'),
+          roleGuard('ADMIN', 'RECEPTIONIST', 'LAWYER', 'CONSULTANT'),
           passcodeGuard,
         ],
       },

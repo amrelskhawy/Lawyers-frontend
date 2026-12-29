@@ -27,15 +27,15 @@
     } @else {
       <article class="kpi card-link" role="link" tabindex="0" (click)="openCard($event, ['/dashboard/content/client-cases'])" (keydown.enter)="openCard($event, ['/dashboard/content/client-cases'])"><div class="kpi-top"><button type="button" class="kpi-label" (click)="openSections()" aria-haspopup="dialog">{{ 'dashboard_v2_active_cases' | translate }}</button><span class="icon-tile blue"><span class="sprite customer"><img src="/assets/dashboard/31b56.png" alt="" /></span></span></div><strong>{{ overview()?.counts?.activeCases ?? '—' }}</strong><small>{{ 'dashboard_v2_your_active_cases' | translate }}</small></article>
     }
-    @if (manager()) {
+    @if (auth.currentUser()?.role === 'ADMIN') {
       <article role="link" tabindex="0" (click)="openCard($event, ['/dashboard/content/financials'])" (keydown.enter)="openCard($event, ['/dashboard/content/financials'])" class="kpi money card-link"><div class="kpi-top"><button type="button" class="kpi-label" (click)="openSections()" aria-haspopup="dialog">{{ 'dashboard_v2_outstanding_balance' | translate }}</button><span class="icon-tile"><img class="money-icon" src="/assets/dashboard/75363.png" alt="" /></span></div><strong>{{ overview()?.finance?.outstanding | number:'1.0-0' }} ر.س</strong><small>{{ overview()?.finance?.unpaidContracts ?? '—' }} فاتورة متأخرة</small><span class="kpi-trend danger"><small>{{ overview()?.finance?.unpaidContracts ?? '—' }} فاتورة</small><picture><source media="(max-width: 767px)" srcset="/assets/dashboard/overview/f8fb9fa80a709ff5.svg" /><img src="/assets/dashboard/611cf.svg" alt="" /></picture></span></article>
     }
   </div>
 
   }
-  @if ((manager() && sectionVisible('finance')) || sectionVisible('actions')) {
+  @if ((auth.currentUser()?.role === 'ADMIN' && sectionVisible('finance')) || sectionVisible('actions')) {
   <div class="row finance-row">
-    @if (manager() && sectionVisible('finance')) {
+    @if (auth.currentUser()?.role === 'ADMIN' && sectionVisible('finance')) {
       <article role="link" tabindex="0" (click)="openCard($event, ['/dashboard/content/financials'])" (keydown.enter)="openCard($event, ['/dashboard/content/financials'])" class="finance card-link">
         <header class="finance-head">
           <h2><button type="button" (click)="openSections()" aria-haspopup="dialog">{{ 'dashboard_v2_revenue' | translate }}</button></h2>

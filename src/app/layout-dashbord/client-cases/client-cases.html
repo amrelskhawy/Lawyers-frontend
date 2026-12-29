@@ -58,6 +58,9 @@
             }
             <button role="menuitem" (click)="onManageReminders(item, 'reminders')"><span>{{ 'reminders_title' | translate }}</span><app-dash-icon name="notification-01" [size]="13" /></button>
             <button role="menuitem" (click)="onManageReminders(item, 'session')"><span>{{ 'set_session_date_title' | translate }}</span><app-dash-icon name="clock-01" [size]="13" /></button>
+
+          }
+          @if (isReceptionist || (canViewReports && (!isLawyer || mySlotStatus(item) === 'ACCEPTED'))) {
             <button role="menuitem" (click)="onManageReminders(item, 'attachments')"><span>{{ 'attachments' | translate }}</span><app-dash-icon name="folder-details" [size]="13" /></button>
           }
           @if (item.customerId) {

@@ -152,7 +152,7 @@ export class Menue implements OnInit, OnDestroy {
 
       // ── Financials — all contracts for admin/moderator; a lawyer or
       //    consultant gets the same entry narrowed to their own clients ─
-      ...(isAdmin || isModerator || isLawyer ? [{
+      ...(isAdmin || isLawyer ? [{
         name: isLawyer ? 'my_financials' : 'financials',
         icon: 'fa-solid fa-sack-dollar',
         route: '/dashboard/content/financials',

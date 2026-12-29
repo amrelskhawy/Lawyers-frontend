@@ -104,7 +104,7 @@ export class RemindersDialog {
   }
 
   get canSendAttachment(): boolean {
-    return ['ADMIN', 'MODERATOR', 'CONSULTANT'].includes(this.role);
+    return ['ADMIN', 'MODERATOR', 'RECEPTIONIST', 'CONSULTANT'].includes(this.role);
   }
 
   get isCaseHandler(): boolean {
