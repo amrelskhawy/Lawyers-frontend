@@ -10,6 +10,8 @@ button { font: inherit; cursor: pointer; &:disabled { cursor: not-allowed; opaci
 .mark.attended.on { border-color: #1f6b45; background: #e6f4ec; color: #1f6b45; }
 .mark.missed.on { border-color: #c0392b; background: #fdf5f3; color: #c0392b; }
 .icon { padding: 4px 6px; border: 0; background: none; color: #6b7280; }
+.delete { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border: 1px solid #c0392b; border-radius: 10px; background: #fff; color: #a52f24; font-size: 13px; }
+.delete:hover:not(:disabled) { background: #fdf5f3; }
 .add { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .add app-hijri-datepicker { flex: 1; min-width: 170px; }
 .add input, .add select { height: 40px; padding: 0 10px; border: 1px solid #dde0e5; border-radius: 10px; font: inherit; }

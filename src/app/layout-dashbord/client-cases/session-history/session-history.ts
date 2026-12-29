@@ -66,6 +66,7 @@ export class SessionHistory {
   }
 
   remove(s: ICaseSession) {
+    if (!this.canEdit || this.busy()) return;
     if (!confirm(`حذف موعد ${this.hijri(s.hijriDate)} من السجل؟`)) return;
     this.send(this.data.delete<{ data: IDataCase }>(`cases/${this.caseId}/sessions/${s.id}`), () => this.cancelEdit());
   }

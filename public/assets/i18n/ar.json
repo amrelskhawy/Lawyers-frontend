@@ -1168,6 +1168,7 @@
   "session_upcoming": "قادمة",
   "session_edit": "تعديل الموعد",
   "session_delete": "حذف الموعد",
+  "session_clear_date": "مسح التاريخ المختار",
   "session_cancel_edit": "إلغاء التعديل",
   "session_history_empty": "لا توجد مواعيد بعد",
   "session_date": "موعد الجلسة القادمة",

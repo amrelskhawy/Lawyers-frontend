@@ -12,7 +12,7 @@
       }
       @if (canEdit) {
         <button type="button" class="icon" (click)="edit(s)" [attr.aria-label]="'session_edit' | translate"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-        <button type="button" class="icon" (click)="remove(s)" [disabled]="busy()" [attr.aria-label]="'session_delete' | translate"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+        <button type="button" class="delete" (click)="remove(s)" [disabled]="busy()"><i class="fa-solid fa-trash" aria-hidden="true"></i> {{ 'session_delete' | translate }}</button>
       }
     </li>
   } @empty {
@@ -43,6 +43,8 @@
     </button>
     @if (editingId()) {
       <button type="button" class="icon" (click)="cancelEdit()" [attr.aria-label]="'session_cancel_edit' | translate"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    } @else if (form.controls.date.value) {
+      <button type="button" class="delete" (click)="cancelEdit()" [disabled]="busy()"><i class="fa-solid fa-xmark" aria-hidden="true"></i> {{ 'session_clear_date' | translate }}</button>
     }
   </div>
 }

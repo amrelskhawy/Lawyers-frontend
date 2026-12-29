@@ -1168,6 +1168,7 @@
   "session_upcoming": "Upcoming",
   "session_edit": "Edit date",
   "session_delete": "Delete date",
+  "session_clear_date": "Clear selected date",
   "session_cancel_edit": "Cancel edit",
   "session_history_empty": "No dates yet",
   "session_date": "Next session date",
