@@ -28,8 +28,8 @@
     </button>
   </div>
 
-  <form [formGroup]="form" (ngSubmit)="submit()" class="user-form dialog-layout-form">
-      <div class="dialog-scroll-body">
+  <form id="user-editor-form" [formGroup]="form" (ngSubmit)="submit()" class="user-form">
+      <div class="user-form-fields">
       <!-- Profile image — prominent avatar at the top, before the names -->
       <div class="avatar-upload">
         <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
@@ -134,7 +134,8 @@
                 appendTo="body">
                 <ng-template pTemplate="selectedItem">
                   <span class="country-selected">
-                    {{ selectedCountry.code === '966' ? 'SA' : selectedCountry.flag }} +{{ selectedCountry.code }}
+                    <span class="country-flag" role="img" [attr.aria-label]="selectedCountry.name">{{ selectedCountry.flag }}</span>
+                    <span>+{{ selectedCountry.code }}</span>
                   </span>
                 </ng-template>
                 <ng-template pTemplate="item" let-country>
@@ -166,11 +167,11 @@
 
 
       </div>
-        <div class="form-actions">
-      <button type="submit" class="btn-save" [disabled]="saving() || uploadingImage()">{{ (isEdit ? 'dashboard_v2_save_changes' : 'dashboard_v2_create_user') | translate }}</button>
+  </form>
+
+    <div class="form-actions">
+      <button type="submit" form="user-editor-form" class="btn-save" [disabled]="saving() || uploadingImage()">{{ (isEdit ? 'dashboard_v2_save_changes' : 'dashboard_v2_create_user') | translate }}</button>
       <button type="button" class="btn-cancel" (click)="close()">{{ 'cancel' | translate }}</button>
     </div>
-
-  </form>
 
 </p-dialog>

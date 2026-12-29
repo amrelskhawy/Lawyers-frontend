@@ -72,20 +72,23 @@
   }
 }
 
-// The user editor renders its custom header inside PrimeNG's content slot.
+// User editor: fixed header and actions, with one independently scrolling form.
 .p-dialog.user-form-dialog {
   .p-dialog-content {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: hidden !important;
   }
-  .dialog-header { flex-shrink: 0; }
+  .dialog-header, .form-actions { position: static; }
   .user-form {
+    display: block;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-gutter: stable;
   }
-  .user-form > * { flex-shrink: 0; }
 }
 
 .p-dialog {
