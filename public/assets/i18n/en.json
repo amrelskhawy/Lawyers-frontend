@@ -1143,6 +1143,7 @@
   "send": "Send",
   "whatsapp_message_placeholder": "Write a message to send with the file...",
   "case_completed_label": "The case is fully completed",
+  "case_close_notify_label": "Send message to client",
   "next_session": "Next session",
   "no_reminders": "No reminders",
   "reminder_type": "Reminder type",

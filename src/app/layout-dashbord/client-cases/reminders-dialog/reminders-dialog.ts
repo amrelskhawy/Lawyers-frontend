@@ -196,6 +196,7 @@ export class RemindersDialog implements OnChanges {
   // Two-way binding setter: parent passes the case to manage reminders for.
   @Input() set objCase(value: IDataCase | null) {
     this.caseItem.set(value ?? null);
+    this.notifyClient.set(true);
     this.sessionSaved.set(false);
     this.noSessionDateReported.set(false);
     this.selectedDegree.set(value?.caseDegree ?? '');
@@ -580,12 +581,18 @@ export class RemindersDialog implements OnChanges {
 
   // --- Case completion -----------------------------------------------------
 
+  /** Whether closing the case also messages the client. */
+  notifyClient = signal(true);
+
   /** Toggle the case's "fully completed" state (cancels pending reminders). */
   toggleCompletion(completed: boolean) {
     const caseId = this.caseItem()?.id;
     if (!caseId) return;
     this.data
-      .patch<{ data: IDataCase }>(`cases/${caseId}/completion`, { completed })
+      .patch<{ data: IDataCase }>(`cases/${caseId}/completion`, {
+        completed,
+        notifyClient: this.notifyClient(),
+      })
       .subscribe((res) => {
         this.caseItem.set(res.data);
         this.applyCompletionState();

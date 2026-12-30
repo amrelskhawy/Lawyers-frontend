@@ -33,6 +33,12 @@
             <button type="button" class="link" (click)="backToChoices()"><app-dash-icon name="arrow-right-01" [size]="16" />{{ 'contract_payments_pick_contract' | translate }}</button>
           }
 
+          <dl class="totals">
+            <div><dt>{{ 'contract_total' | translate }}</dt><dd>{{ s.totalFees | number: '1.0-2' }} {{ currency }}</dd></div>
+            <div><dt>{{ 'total_paid' | translate }}</dt><dd>{{ s.paidTotal | number: '1.0-2' }} {{ currency }}</dd></div>
+            <div><dt>{{ 'remaining' | translate }}</dt><dd>{{ s.remaining | number: '1.0-2' }} {{ currency }}</dd></div>
+          </dl>
+
           @if (editingPayment || s.remaining > 0) {
             <form id="record-payment" class="fields" [formGroup]="form" (ngSubmit)="submit()">
               <div class="field">

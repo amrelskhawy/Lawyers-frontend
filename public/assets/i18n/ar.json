@@ -1143,6 +1143,7 @@
   "send": "إرسال",
   "whatsapp_message_placeholder": "اكتب رسالة لإرسالها مع الملف...",
   "case_completed_label": "تم الانتهاء من القضية بشكل كامل",
+  "case_close_notify_label": "مع إرسال الرسالة",
   "next_session": "موعد الجلسة القادمة",
   "no_reminders": "لا توجد تذكيرات",
   "reminder_type": "نوع التذكير",

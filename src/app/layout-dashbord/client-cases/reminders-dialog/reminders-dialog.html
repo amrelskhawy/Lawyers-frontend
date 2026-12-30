@@ -211,15 +211,22 @@
           </div>
 
           <!-- Case completion -->
-          <div class="rd-completion-bar" [class.completed]="isCompleted">
+          <div class="rd-completion-bar" [class.completed]="isCompleted" *ngIf="isStaff || isCompleted">
             <div class="rd-toggle-label">
               <i class="fa-solid"
                 [ngClass]="isCompleted ? 'fa-circle-check' : 'fa-circle-dot'"
                 aria-hidden="true"></i>
               <span>{{ 'case_completed_label' | translate }}</span>
+              <p-toggleswitch *ngIf="isStaff" [ngModel]="isCompleted" (ngModelChange)="toggleCompletion($event)"
+                [ngModelOptions]="{ standalone: true }"
+                [ariaLabel]="'case_completed_label' | translate"></p-toggleswitch>
             </div>
-            <p-toggleswitch [ngModel]="isCompleted" (ngModelChange)="toggleCompletion($event)"
-              [ngModelOptions]="{ standalone: true }"></p-toggleswitch>
+            <div class="rd-toggle-label" *ngIf="isStaff && !isCompleted">
+              <span>{{ 'case_close_notify_label' | translate }}</span>
+              <p-toggleswitch [ngModel]="notifyClient()" (ngModelChange)="notifyClient.set($event)"
+                [ngModelOptions]="{ standalone: true }"
+                [ariaLabel]="'case_close_notify_label' | translate"></p-toggleswitch>
+            </div>
           </div>
 
         </div>
