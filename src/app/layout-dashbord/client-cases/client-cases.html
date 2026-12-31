@@ -139,6 +139,7 @@
     <label class="filter-pill">
       <select [value]="casesFilter()['lawyerId'] ?? ''" (change)="setFilter('lawyerId', $any($event.target).value)" aria-label="المسؤول">
         <option value="">المسؤول</option>
+        @if (!isLawyer) {<option value="UNASSIGNED" [selected]="casesFilter()['lawyerId'] === 'UNASSIGNED'">بدون تكليف محامي</option>}
         @for (l of lawyers(); track l.id) {<option [value]="l.id" [selected]="l.id === casesFilter()['lawyerId']">{{ l.name }}</option>}
       </select>
       <app-dash-icon class="chevron" name="arrow-down-01" [size]="18" />
