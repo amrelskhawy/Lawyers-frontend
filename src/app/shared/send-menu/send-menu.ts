@@ -9,7 +9,7 @@ import { SendChannel } from '../../core/Models/send-channel.model';
   imports: [TranslatePipe],
   template: `
     <details #menu [class.disabled]="disabled()">
-      <summary [attr.aria-disabled]="disabled()" (click)="disabled() && $event.preventDefault()">
+      <summary [attr.aria-disabled]="disabled()" (click)="disabled() ? $event.preventDefault() : null">
         <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> ارسال
       </summary>
       <div class="choices">
