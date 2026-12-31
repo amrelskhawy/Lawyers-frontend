@@ -10,6 +10,10 @@ import { ILawyerFeesContract } from '../../core/Models/lawyer-fees-contract.mode
 import { LawyerFeesContractPreviewData } from '../../shared/lawyer-fees-contract-preview/lawyer-fees-contract-preview';
 import { COUNTRIES, Country } from '../../core/Models/countries.model';
 import { toIsoCalendarDate } from '../../core/utils/date-format';
+import { canCreateFeeContract } from '../../core/utils/fee-contract-access';
+import { Core } from '../../core/Servies/core';
+import { Auth } from '../../core/Servies/auth';
+import { TranslateService } from '@ngx-translate/core';
 
 type SaveStatus = 'idle' | 'unsaved' | 'saving' | 'saved' | 'error';
 
@@ -29,6 +33,9 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
     private data: Data,
     private route: ActivatedRoute,
     private router: Router,
+    private core: Core,
+    private translate: TranslateService,
+    private auth: Auth,
   ) { }
 
   caseId = signal<string>('');
@@ -80,6 +87,10 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
     this.caseId.set(caseId);
     this.buildForm();
     this.wireDirtyTracking();
+    if (!caseId && !id && !this.canCreate()) {
+      this.denyCreate();
+      return;
+    }
     this.bootstrap(caseId, id);
   }
 
@@ -167,6 +178,8 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
               ['/dashboard/content/lawyer-fees-contract/case', caseId, existing.id],
               { replaceUrl: true },
             );
+          } else if (!this.canCreate()) {
+            this.denyCreate();
           } else {
             const c = this.loadedCase();
             const phone = this.detectCountry(c?.customer?.phone ?? '');
@@ -181,6 +194,15 @@ export class LawyerFeesContract implements OnInit, OnDestroy {
         },
         error: () => { this.loading.set(false); this.saveStatus.set('error'); },
       });
+  }
+
+  private canCreate(): boolean {
+    return canCreateFeeContract(this.auth.currentUser()?.role);
+  }
+
+  private denyCreate() {
+    this.core._Error.next(this.translate.instant('contract_create_forbidden'));
+    this.back();
   }
 
   private patchContract(c: ILawyerFeesContract) {

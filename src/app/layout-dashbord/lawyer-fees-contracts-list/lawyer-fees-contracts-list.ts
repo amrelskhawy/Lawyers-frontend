@@ -9,6 +9,8 @@ import { ILawyerFeesContract } from '../../core/Models/lawyer-fees-contract.mode
 import { IColumn } from '../types/shared';
 import { Core } from '../../core/Servies/core';
 import { shareLink } from '../../core/utils/share-link';
+import { canCreateFeeContract } from '../../core/utils/fee-contract-access';
+import { Auth } from '../../core/Servies/auth';
 
 /** Per-currency fee totals returned with the list summary. */
 interface FeeCurrencyTotal { currency: string; total: number }
@@ -52,6 +54,8 @@ export class LawyerFeesContractsList implements OnInit {
   endpoint = signal<string>('lawyer-fees-contracts');
   columns: IColumn[] = [];
   searchFields = ['contractNumber', 'clientName', 'clientIdNumber'];
+
+  readonly canCreate = canCreateFeeContract(inject(Auth).currentUser()?.role);
 
   /** Contract the payments dialog is currently opened on. */
   activeContractId = signal<string | null>(null);

@@ -1569,6 +1569,7 @@
   "contract_draft": "مسودة",
   "contract_new_draft": "مسودة جديدة",
   "contract_draft_hint": "يُحفظ العقد كمسودة، ثم يمكن توليد PDF وإنشاء رابط التوقيع.",
+  "contract_create_forbidden": "لا تملك صلاحية إنشاء عقد جديد",
   "set_session_date_title": "تحديد موعد الجلسة",
   "dashboard_v2_back_to_form": "الرجوع للنموذج",
   "dashboard_v2_document_preview": "معاينة المستند",

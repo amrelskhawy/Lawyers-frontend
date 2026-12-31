@@ -15,7 +15,9 @@ describe('contract explicit save', () => {
     };
     component = new LawyerFeesContract(new FormBuilder(), api as any,
       { snapshot: { paramMap: convertToParamMap({ id: 'new' }) } } as any,
-      { url: '/dashboard/v2', navigate: jasmine.createSpy('navigate').and.resolveTo(true) } as any);
+      { url: '/dashboard/v2', navigate: jasmine.createSpy('navigate').and.resolveTo(true) } as any,
+      { _Error: { next: jasmine.createSpy('error') } } as any, { instant: (key: string) => key } as any,
+      { currentUser: () => ({ role: 'ADMIN' }) } as any);
     component.ngOnInit();
   });
 

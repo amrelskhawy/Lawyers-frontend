@@ -31,6 +31,7 @@
     [searchFields]="searchFields"
     [actionsTemplate]="actions"
     [dataMapper]="dataMapper"
+    [showAddButton]="canCreate"
     (addNew)="onAddNew()"
     (metaLoaded)="summary.set($event?.['summary'] ?? null)">
     <section crudSummary class="fee-metrics" [attr.aria-busy]="summary() === null">
@@ -38,7 +39,7 @@
       @for (card of metricCards(); track card.label) {<button type="button" class="metric-filter" [class.active]="status() === card.status" [attr.aria-pressed]="status() === card.status" (click)="status.set(card.status)"><div><span>{{ card.label | translate }}</span><i><img src="/assets/dashboard-v2/contract.png" alt="" /></i></div><strong>{{ card.value ?? '—' }}</strong></button>}
     </section>
     <div crudFilters class="fee-filters"><label class="filter-pill"><select [value]="status()" (change)="status.set($any($event.target).value)" [attr.aria-label]="'status' | translate"><option value="">{{ 'status' | translate }}</option><option value="DRAFT">{{ 'draft' | translate }}</option><option value="SENT">{{ 'sent' | translate }}</option><option value="SIGNED">{{ 'signed' | translate }}</option></select><app-dash-icon class="chevron" name="arrow-down-01" [size]="18" /></label><details class="contract-date-filter"><summary>{{ 'contract_date' | translate }}<app-dash-icon name="arrow-down-01" [size]="18" /></summary><div><label>{{ 'from' | translate }}<input type="date" [value]="contractFrom()" (change)="contractFrom.set($any($event.target).value)" /></label><label>{{ 'to' | translate }}<input type="date" [value]="contractTo()" (change)="contractTo.set($any($event.target).value)" /></label></div></details></div>
-    <button crudFilters type="button" class="create-contract" (click)="onAddNew()"><app-dash-icon name="add-01" [size]="24" />{{ 'dashboard_v2_create_fee_contract' | translate }}</button>
+    @if (canCreate) {<button crudFilters type="button" class="create-contract" (click)="onAddNew()"><app-dash-icon name="add-01" [size]="24" />{{ 'dashboard_v2_create_fee_contract' | translate }}</button>}
     <p crudAfterTable class="fee-note">{{ 'dashboard_v2_contract_data_note' | translate }}</p>
   </app-dashboard-crud-page>
 

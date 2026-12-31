@@ -1,5 +1,5 @@
 import { formatDate } from '@angular/common';
-import { Component, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
@@ -7,6 +7,8 @@ import { ILawyerFeesContract } from '../../core/Models/lawyer-fees-contract.mode
 import { IColumn } from '../types/shared';
 import { Core } from '../../core/Servies/core';
 import { shareLink } from '../../core/utils/share-link';
+import { canCreateFeeContract } from '../../core/utils/fee-contract-access';
+import { Auth } from '../../core/Servies/auth';
 
 @Component({
   selector: 'app-lawyer-fees-contracts-list',
@@ -22,6 +24,8 @@ export class LawyerFeesContractsList implements OnInit {
   endpoint = signal<string>('lawyer-fees-contracts');
   columns: IColumn[] = [];
   searchFields = ['contractNumber', 'clientName', 'clientIdNumber'];
+
+  readonly canCreate = canCreateFeeContract(inject(Auth).currentUser()?.role);
 
   /** Contract the payments dialog is currently opened on. */
   activeContractId = signal<string | null>(null);

@@ -1569,6 +1569,7 @@
   "contract_draft": "Draft",
   "contract_new_draft": "New draft",
   "contract_draft_hint": "The contract is saved as a draft; then you can generate the PDF and a signing link.",
+  "contract_create_forbidden": "You do not have permission to create a new contract",
   "set_session_date_title": "Set session date",
   "dashboard_v2_back_to_form": "Back to the form",
   "dashboard_v2_document_preview": "Document preview",
