@@ -43,12 +43,12 @@
     <div class="related">
       <span>{{ 'dashboard_v2_case_documents_and_actions' | translate }}</span>
       <div class="related-actions">
-        <a [routerLink]="['/dashboard/content/customers', caseData()!.customerId] | dashboardLink">{{ 'dashboard_v2_customer_file' | translate }}<app-dash-icon name="folder-details" [size]="18" /></a>
+        <a [routerLink]="['/dashboard/content/customers', caseData()!.customerId] | dashboardLink">{{ 'dashboard_v2_cases_file' | translate }}<app-dash-icon name="folder-details" [size]="18" /></a>
         @if (canReadReports) {<button type="button" class="desk" (click)="feeContract()">{{ 'dashboard_v2_lawyer_fee_contract' | translate }}<app-dash-icon name="agreement-03" [size]="18" /></button>}
         @if (canReadReports) {<button type="button" (click)="caseDialog.set('session')">تحديد موعد الجلسة<app-dash-icon name="clock-01" [size]="18" /></button>}
         @if (canReadReports) {<button type="button" (click)="meetingSummaryVisible.set(true)">ملخص الاجتماع<app-dash-icon name="printer" [size]="18" /></button>}
         @if (canReadReports) {<button type="button" class="desk" (click)="caseDialog.set('reminders')">التذكيرات ({{ remindersCount() }})<app-dash-icon name="notification-01" [size]="18" /></button>}
-        @if (canReadReports) {<button type="button" class="desk" (click)="caseDialog.set('attachments')">{{ 'dashboard_v2_customer_files' | translate }} ({{ attachmentsCount() }})<app-dash-icon name="folder-details" [size]="18" /></button>}
+        @if (canReadReports) {<button type="button" class="desk" (click)="caseDialog.set('attachments')">{{ 'attachments' | translate }} ({{ attachmentsCount() }})<app-dash-icon name="folder-details" [size]="18" /></button>}
       </div>
     </div>
 
