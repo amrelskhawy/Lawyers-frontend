@@ -8,7 +8,7 @@ export interface IReminderDayGroup {
 
 /** The reminders list as Figma 1516:69245 shows it: oldest first, headings for each near day and one for the rest of the week. */
 export function groupRemindersByDay(reminders: IReminder[], lang: string, now = new Date()): IReminderDayGroup[] {
-  const locale = lang === 'en' ? 'en-GB' : 'ar-u-nu-latn-ca-gregory';
+  const locale = lang === 'en' ? 'en-GB-u-ca-islamic-umalqura' : 'ar-u-nu-latn-ca-islamic-umalqura';
   const fullDay = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' });
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });

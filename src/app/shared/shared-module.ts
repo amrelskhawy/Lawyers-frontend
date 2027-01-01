@@ -1,3 +1,4 @@
+import { HijriPipe } from './hijri-pipe';
 import { SessionTimePicker } from './session-time-picker/session-time-picker';
 import { HistoryBack } from './history-back/history-back';
 import { DashboardLinkPipe } from './dashboard-link-pipe';
@@ -59,6 +60,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     ContactFab,
   ],
   imports: [
+    HijriPipe,
     HistoryBack,
     DashboardLinkPipe,
     CommonModule,
@@ -72,6 +74,7 @@ import { ContactFab } from './contact-fab/contact-fab';
     FormsModule,
   ],
   exports: [
+    HijriPipe,
     HistoryBack,
     DashboardLinkPipe,
     Header,

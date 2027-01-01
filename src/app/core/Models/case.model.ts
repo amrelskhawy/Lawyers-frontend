@@ -1,3 +1,4 @@
+import { formatHijri } from '../utils/hijri-format';
 import { format12h } from '../utils/time-format';
 
 export type CaseAssignmentStatus = 'UNASSIGNED' | 'PENDING' | 'ACCEPTED' | 'REJECTED';
@@ -229,16 +230,15 @@ export function caseSourceLabel(c: Pick<IDataCase, 'isCompany' | 'sourceLawyer'>
   return c.isCompany ? 'الشركة' : c.sourceLawyer?.name ?? '—';
 }
 
-/** Next session as "DD/MM/YYYY · h:mm ص" (Gregorian, local time); '—' when unscheduled. */
+/** Next session as "15 ذو الحجة 1447 · h:mm ص" (Hijri, local time); '—' when unscheduled. */
 export function caseSessionLabel(c: Pick<IDataCase, 'sessionDate' | 'sessionTime'>): string {
   if (!c.sessionDate) return '—';
   const d = new Date(c.sessionDate);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const date = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const date = formatHijri(d);
   return c.sessionTime ? `${date} · ${format12h(c.sessionTime, 'ar')}` : date;
 }
 
-/** When a pending request was sent, or a declined one refused, as "DD/MM/YYYY · h:mm ص". */
+/** When a pending request was sent, or a declined one refused, as "15 ذو الحجة 1447 · h:mm ص". */
 export function assignmentMoment(status: CaseAssignmentStatus, sentAt: string | null, rejectedAt: string | null): string {
   const at = status === 'PENDING' ? sentAt : status === 'REJECTED' ? rejectedAt : null;
   if (!at) return '';
