@@ -20,7 +20,6 @@ export class Customers implements OnInit {
 
   columns: IColumn[] = [];
   searchFields = ['fullName', 'email', 'phone', 'location'];
-  objdata = signal<IDataCustomer | null>(null);
   visibelform = signal<boolean>(false);
 
   consultingObjdata = signal<any>(null);
@@ -79,23 +78,16 @@ export class Customers implements OnInit {
     this.api.get<{ data: string[] }>('customers/locations').subscribe({ next: res => this.cities.set(res.data ?? []) });
   }
 
-  onEditData(item: IDataCustomer) {
-    this.visibelform.set(true);
-    this.objdata.set(item);
-  }
-
   onViewData(item: IDataCustomer) {
     navigateDashboard(this.router, ['/dashboard/content/customers', item.id]);
   }
 
   onHandelRespnseProccing() {
     this.visibelform.set(false);
-    this.objdata.set(null);
     this.crudPage.loadData();
   }
 
   ResetForm() {
-    this.objdata.set(null);
   }
 
   onAddConsulting(item: IDataCustomer) {

@@ -8,7 +8,6 @@
     @if (row.excerpt) { <p class="article-mobile-excerpt">{{ row.excerpt }}</p> }
     <footer class="article-mobile-actions">
       <button type="button" class="article-mobile-view" (click)="onView(row)">{{ (category === 'NEWS' ? 'dashboard_v2_view_news' : 'dashboard_v2_view_article') | translate }}</button>
-      <button type="button" [attr.aria-label]="'edit' | translate" (click)="onEdit(row)"><app-dash-icon name="edit" [size]="18" /></button>
       <button type="button" class="delete-btn" [attr.aria-label]="'delete' | translate" (click)="onDelete(row)"><app-dash-icon name="delete-02" [size]="18" /></button>
     </footer>
   </article>
@@ -39,9 +38,6 @@
   <div class="action-btn">
     <button [attr.aria-label]="'show' | translate" (click)="onView(item)" class="show-btn">
       <app-dash-icon name="eye" [size]="18" />
-    </button>
-    <button [attr.aria-label]="'edit' | translate" (click)="onEdit(item)" class="edit-btn">
-      <app-dash-icon name="edit" [size]="18" />
     </button>
     <button [attr.aria-label]="'delete' | translate" (click)="onDelete(item)" class="delete-btn">
       <app-dash-icon name="delete-02" [size]="18" />
@@ -103,6 +99,7 @@
   <app-show-article-data
     [visible]="visibelShow()"
     [objdata]="selectedArticle()"
-    (visibleChange)="visibelShow.set($event)">
+    (visibleChange)="visibelShow.set($event)"
+    (editRequested)="onEdit($event)">
   </app-show-article-data>
 </app-dashboard-crud-page>

@@ -14,6 +14,7 @@ export class ShowDataInDilog implements OnInit {
   objItem = signal<any>({});
   @Input() visible: boolean = false;
   @Output() visibleChange = new EventEmitter<boolean>();
+  @Output() editRequested = new EventEmitter<any>();
   @Input()
   set objdata(value: any) {
     this.objItem.set(value);
@@ -21,6 +22,12 @@ export class ShowDataInDilog implements OnInit {
   onClose() {
     this.visible = false;
     this.visibleChange.emit(false);
+  }
+
+  requestEdit() {
+    const item = this.objItem();
+    this.closeDialog();
+    this.editRequested.emit(item);
   }
 
   closeDialog() {

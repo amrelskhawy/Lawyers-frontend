@@ -28,9 +28,6 @@
 <ng-template #actions let-item let-onDelete="delete">
   <div class="row-actions">
     <button type="button" class="act" (click)="onView(item)" aria-label="عرض المهمة" title="عرض"><app-dash-icon name="eye" [size]="16" /></button>
-    @if (item.isMine) {
-      <button type="button" class="act" (click)="onEdit(item)" aria-label="تعديل المهمة" title="تعديل"><app-dash-icon name="edit" [size]="16" /></button>
-    }
     @if (item.canDelete) {
       <button type="button" class="act danger" (click)="onDelete(item)" aria-label="حذف المهمة" title="حذف"><app-dash-icon name="delete-02" [size]="16" /></button>
     }

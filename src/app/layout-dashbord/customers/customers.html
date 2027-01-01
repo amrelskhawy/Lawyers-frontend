@@ -35,7 +35,6 @@
 <ng-template #actions let-item let-onDelete="delete">
   <div class="row-actions">
     <button class="act" (click)="onViewData(item)"  [attr.aria-label]="'view' | translate"  [attr.title]="'view' | translate"><app-dash-icon name="eye" /></button>
-    <button class="act" (click)="onEditData(item)"  [attr.aria-label]="'edit' | translate"  [attr.title]="'edit' | translate"><app-dash-icon name="edit" /></button>
     <button class="act chat" (click)="onAddConsulting(item)"  [attr.aria-label]="'add_consulting' | translate"  [attr.title]="'add_consulting' | translate"><app-dash-icon name="message-multiple-01" /></button>
     <button class="act danger" (click)="onDelete(item)"  [attr.aria-label]="'delete' | translate"  [attr.title]="'delete' | translate"><app-dash-icon name="delete-02" /></button>
   </div>
@@ -73,7 +72,7 @@
     <app-date-range-filter label="created_at" [(from)]="createdFrom" [(to)]="createdTo" />
   </ng-container>
 
-  <app-form-customer (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"
+  <app-form-customer (ResSuccess)="onHandelRespnseProccing()"
     [(visible)]="visibelform"></app-form-customer>
   <app-form-consulting (ResSuccess)="onConsultingSuccess()" [objdata]="consultingObjdata()"
     [(visible)]="visibelConsultingForm"></app-form-consulting>

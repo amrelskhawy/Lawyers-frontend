@@ -88,7 +88,6 @@
     <ng-template #caseActions let-c>
           <div class="row-actions">
             <button class="act" (click)="openCase(c)" aria-label="عرض القضية"  [attr.title]="'view' | translate"><app-dash-icon name="eye" /></button>
-            <button class="act" (click)="openCase(c)"  [attr.aria-label]="'edit_case' | translate"  [attr.title]="'edit' | translate"><app-dash-icon name="edit" /></button>
             <div class="menu-anchor">
               <button class="act" (click)="toggleRowMenu($event, caseMenu)" aria-label="المزيد" title="المزيد" [attr.aria-expanded]="caseMenu.overlayVisible"><app-dash-icon name="more-vertical" /></button>
               <p-popover #caseMenu appendTo="body" styleClass="row-action-popover">
@@ -196,7 +195,7 @@
                   <td class="nowrap">{{ formatDateTime(f.createdAt) }}</td>
                   <td>
                     <div class="row-actions wide">
-                      <button class="act big" (click)="editFee(f)" aria-label="تعديل العقد" title="تعديل العقد"><app-dash-icon name="pencil-edit-02" [size]="18" /></button>
+                      <button class="act big" (click)="editFee(f)" [attr.aria-label]="'view' | translate" [attr.title]="'view' | translate"><app-dash-icon name="eye" [size]="18" /></button>
                       <button class="act big" (click)="feePayments(f)"  [attr.aria-label]="'contract_payments' | translate"  [attr.title]="'contract_payments' | translate"><app-dash-icon name="money-01" [size]="20" /></button>
                       <button class="act big danger" (click)="askDelete('fee', f.id)" aria-label="حذف العقد"  [attr.title]="'delete' | translate"><app-dash-icon name="delete-02" /></button>
                     </div>

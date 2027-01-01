@@ -11,6 +11,7 @@ import { IArticle, ARTICLE_SECTIONS } from '../../../core/Models/article.model';
 export class ShowArticleData {
   @Input() visible: boolean = false;
   @Output() visibleChange = new EventEmitter<boolean>();
+  @Output() editRequested = new EventEmitter<any>();
 
   @Input() set objdata(value: IArticle | null) {
     this.article.set(value ?? null);
@@ -24,6 +25,12 @@ export class ShowArticleData {
     if (!article?.slug) return '';
     const path = ARTICLE_SECTIONS[article.category ?? 'ARTICLE'].path;
     return `${window.location.origin}/${path}/${encodeURIComponent(article.slug)}`;
+  }
+
+  requestEdit() {
+    const item = this.article();
+    this.closeDialog();
+    this.editRequested.emit(item);
   }
 
   closeDialog() {

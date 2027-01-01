@@ -31,9 +31,6 @@
 <ng-template #actions let-item let-onDelete="delete">
   <div class="row-actions">
     <a class="act" role="link" [routerLink]="['/dashboard/content/client-cases', item.id] | dashboardLink" [attr.aria-label]="'dashboard_v2_view_case' | translate" [attr.title]="'dashboard_v2_view_case' | translate"><app-dash-icon name="eye" /></a>
-    @if (!isLawyer || mySlotStatus(item) === 'ACCEPTED' || mySlotStatus(item) === 'PENDING') {
-      <button type="button" class="act" (click)="onEditCase(item)" [attr.aria-label]="'edit' | translate" [attr.title]="'edit' | translate"><app-dash-icon name="edit" /></button>
-    }
     <div class="menu-anchor">
       <button class="act" (click)="toggleRowMenu($event, caseMenu)" aria-label="المزيد" title="المزيد" [attr.aria-expanded]="caseMenu.overlayVisible"><app-dash-icon name="more-vertical" [size]="16" /></button>
       <p-popover #caseMenu appendTo="body" styleClass="row-action-popover">

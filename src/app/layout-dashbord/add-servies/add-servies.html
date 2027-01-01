@@ -20,7 +20,6 @@
         </dl>
         <footer class="service-mobile-actions">
           <button type="button" class="service-view" (click)="onViewData(row)"><app-dash-icon name="eye" [size]="18" />{{ 'dashboard_v2_view_service' | translate }}</button>
-          <button type="button" [attr.aria-label]="'edit' | translate" (click)="onEditData(row)"><app-dash-icon name="pencil-edit-02" [size]="18" /></button>
           <button type="button" [attr.aria-label]="'share' | translate" (click)="onShare(row)"><app-dash-icon name="share-08" [size]="18" /></button>
           <button type="button" class="service-delete" [attr.aria-label]="'delete' | translate" (click)="onDelete(row)"><app-dash-icon name="delete-02" [size]="18" /></button>
         </footer>
@@ -33,7 +32,6 @@
 <ng-template #created let-item>{{ item.createdAt | date:'dd / MM / yyyy' }}</ng-template>
 <ng-template #price let-item><b>{{ item.price | number:'1.0-0' }}</b></ng-template>
 <ng-template #actions let-item let-onDelete="delete"><div class="service-actions">
-  <button type="button" [attr.aria-label]="'edit' | translate" (click)="onEditData(item)"><app-dash-icon name="pencil-edit-02" [size]="18" /></button>
   <button type="button" [attr.aria-label]="'delete' | translate" (click)="onDelete(item)"><app-dash-icon name="delete-02" [size]="18" /></button>
   <button type="button" [attr.aria-label]="'view' | translate" (click)="onViewData(item)"><app-dash-icon name="eye" [size]="18" /></button>
   <button type="button" [attr.aria-label]="'share' | translate" (click)="onShare(item)"><app-dash-icon name="share-08" [size]="18" /></button>
@@ -63,5 +61,5 @@
   <ng-container crudPrimary><button type="button" class="add-button" (click)="onAdd()">{{ 'add_service' | translate }}<app-dash-icon name="add-01" [size]="24" /></button></ng-container>
   <app-formservies (ResSuccess)="onHandelRespnseProccing()" [objdata]="objdata()"
     [(visible)]="visibelform"></app-formservies>
-  <app-show-data-in-dilog (visibleChange)="ResetForm()" [(visible)]="visibelAllData" [objdata]="objdata()"></app-show-data-in-dilog>
+  <app-show-data-in-dilog (visibleChange)="ResetForm()" [(visible)]="visibelAllData" [objdata]="objdata()" (editRequested)="onEditData($event)"></app-show-data-in-dilog>
 </app-dashboard-crud-page>
