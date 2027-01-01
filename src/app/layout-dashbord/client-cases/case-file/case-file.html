@@ -102,7 +102,7 @@
               <h3>{{ 'dashboard_v2_meeting_details' | translate }}</h3>
               <dl class="pairs">
                 <div><dt>{{ 'contract_date' | translate }}</dt><dd>{{ date(caseData()!.caseDate) }}</dd></div>
-                <div><dt>{{ 'hijri_date' | translate }}</dt><dd>{{ caseData()!.hijriDate || '—' }}</dd></div>
+                <div><dt>{{ 'hijri_date' | translate }}</dt><dd>{{ storedHijri(caseData()!.hijriDate) || '—' }}</dd></div>
                 <div class="wide"><dt>{{ 'session_receiver' | translate }}</dt><dd>{{ caseData()!.sessionReceiverName || '—' }}</dd></div>
               </dl>
               @if (caseData()!.freeNotes) {

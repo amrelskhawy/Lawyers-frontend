@@ -1,3 +1,4 @@
+import { formatHijri } from '../../core/utils/hijri-format';
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { formatDate } from '@angular/common';
 import { Component, OnInit, signal, ViewChild } from '@angular/core';
@@ -31,10 +32,10 @@ export class FieldVisitReportsList implements OnInit {
     ...item,
     index: index + 1,
     reviewDateFormatted: item.reviewDate
-      ? new Date(item.reviewDate).toLocaleDateString('en-GB')
+      ? formatHijri(item.reviewDate)
       : '—',
     createdAtFormatted: item.createdAt
-      ? formatDate(item.createdAt, 'yyyy/MM/dd h:mm a', 'en-US')
+      ? `${formatHijri(item.createdAt)} ${formatDate(item.createdAt, 'h:mm a', 'en-US')}`
       : '',
     statusLabel: item.sentToClientAt
       ? this.translate.instant('sent')

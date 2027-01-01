@@ -7,7 +7,7 @@ import {
   CaseAssignmentStatus, CASE_DEGREE_OPTIONS, CASE_STAGE_OPTIONS, CASE_TYPE_OPTIONS, IDataCase,
   assignmentMoment, caseDegreeLabel, caseSessionLabel, caseSourceLabel, caseStatus, caseTypeLabel,
 } from '../../core/Models/case.model';
-import { canonicalToPickerHijri, gregorianToPickerHijri } from '../../core/utils/hijri-format';
+import { formatHijri, formatStoredHijri } from '../../core/utils/hijri-format';
 import { format12h } from '../../core/utils/time-format';
 import { DashboardCrudPage, PageMeta } from '../dashboard-crud-page/dashboard-crud-page';
 import { Data } from '../../core/Servies/data';
@@ -150,12 +150,12 @@ export class ClientCases implements OnInit {
     sourceLawyerName: item.sourceLawyer?.name ?? '',
   });
 
-  /** "1448 / 01 / 09 - 9:00 AM" — Hijri session date plus the 12h session time. */
+  /** "9 محرم 1448 - 9:00 AM" — Hijri session date plus the 12h session time. */
   private formatNextSessionDate(item: IDataCase): string {
     const date = item.sessionHijriDate
-      ? canonicalToPickerHijri(item.sessionHijriDate)
+      ? formatStoredHijri(item.sessionHijriDate)
       : item.sessionDate
-        ? gregorianToPickerHijri(item.sessionDate)
+        ? formatHijri(item.sessionDate)
         : '';
     if (!date) return this.translate.instant('no_session_date');
     return item.sessionTime ? `${date} - ${format12h(item.sessionTime)}` : date;

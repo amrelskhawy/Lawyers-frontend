@@ -1,4 +1,4 @@
-import { formatDate } from '@angular/common';
+import { formatHijri } from '../../core/utils/hijri-format';
 import { Component, OnDestroy, OnInit, Optional, ViewChild, computed, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DashboardCrudPage } from '../dashboard-crud-page/dashboard-crud-page';
@@ -122,7 +122,7 @@ export class Tasks implements OnInit, OnDestroy {
       assigneeAvatars: this.toAvatars(item),
       createdByName: item.createdBy?.name ?? '',
       // Due dates are calendar days stored at UTC midnight, so format in UTC to keep the picked day.
-      dueDateLabel: due ? formatDate(due, 'dd/MM/yyyy', 'en-US', 'UTC') : '—',
+      dueDateLabel: due ? formatHijri(due, 'long', 'ar', 'UTC') : '—',
       // Overdue only matters while there is still work left on the task.
       isOverdue: !!due && due.getTime() < Date.now() && item.status !== 'DONE',
       isMine: item.createdById === this.myId,

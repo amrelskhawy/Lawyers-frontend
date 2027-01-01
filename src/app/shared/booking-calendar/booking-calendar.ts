@@ -32,7 +32,7 @@ export class BookingCalendar implements OnInit {
   private readonly records = signal<CalendarBooking[]>([]);
   @Input() set bookings(value: CalendarBooking[]) { this.records.set(value); }
   @Input() kind: 'bookings' | 'reminders' = 'bookings';
-  readonly system = signal<'gregorian' | 'islamic-umalqura'>('gregorian');
+  readonly system = signal<'gregorian' | 'islamic-umalqura'>('islamic-umalqura');
   @Input() loading = false;
   @Input() failed = false;
   @Output() rangeChange = new EventEmitter<{ from: string; to: string }>();

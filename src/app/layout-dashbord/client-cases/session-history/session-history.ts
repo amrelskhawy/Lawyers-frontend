@@ -3,7 +3,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { Data } from '../../../core/Servies/data';
 import { ICaseSession, IDataCase, SessionAttendance } from '../../../core/Models/case.model';
-import { canonicalToPickerHijri, pickerToCanonicalHijri } from '../../../core/utils/hijri-format';
+import { canonicalToPickerHijri, formatStoredHijri, pickerToCanonicalHijri } from '../../../core/utils/hijri-format';
 import { format12h } from '../../../core/utils/time-format';
 
 /** A case's court-session history: every date is kept, each with its attendance mark. */
@@ -20,7 +20,7 @@ export class SessionHistory {
   /** The case as returned by the server after any change. */
   @Output() changed = new EventEmitter<IDataCase>();
 
-  readonly hijri = canonicalToPickerHijri;
+  readonly hijri = formatStoredHijri;
   readonly time12 = (time: string) => format12h(time, 'ar');
   readonly form;
   editingId = signal<string | null>(null);

@@ -6,7 +6,7 @@
       <button (click)="openCustomerTab(row, 'bookings')"><b>{{ row._count?.bookings ?? 0 }}</b><span>{{ 'reservations' | translate }}</span></button>
       @if (canReadContracts) {<button (click)="openCustomerTab(row, 'fees')"><b>{{ row._count?.lawyerFeesContracts ?? 0 }}</b><span>{{ 'lawyer_fees_contracts' | translate }}</span></button>}
     </div>
-    <div class="customer-mobile-date"><small>{{ 'created_at' | translate }}: {{ row.createdAt | date:'yyyy-MM-dd' }}</small><button (click)="toggleDetails(row.id)" [attr.aria-expanded]="expandedCustomers().has(row.id)">{{ 'dashboard_v2_details' | translate }} <app-dash-icon name="arrow-down-01" [size]="14" /></button></div>
+    <div class="customer-mobile-date"><small>{{ 'created_at' | translate }}: {{ row.createdAt | hijri }}</small><button (click)="toggleDetails(row.id)" [attr.aria-expanded]="expandedCustomers().has(row.id)">{{ 'dashboard_v2_details' | translate }} <app-dash-icon name="arrow-down-01" [size]="14" /></button></div>
     @if (expandedCustomers().has(row.id)) {
       <div class="customer-mobile-details"><div><app-dash-icon name="mail-01" [size]="16" /><span>{{ 'email' | translate }}:</span><span dir="ltr">{{ row.email || '—' }}</span></div><div><app-dash-icon name="call-02" [size]="16" /><span>{{ 'phone' | translate }}:</span><span dir="ltr">{{ row.phone || '—' }}</span></div>
         <div class="customer-mobile-actions"><button class="view" (click)="onViewData(row)">{{ 'show' | translate }} <app-dash-icon name="eye" [size]="16" /></button><ng-container *ngTemplateOutlet="actions; context: { $implicit: row, delete: crudPage.deleteHandler }" /></div>
@@ -29,7 +29,7 @@
 </ng-template>
 <ng-template #emailCell let-row><span class="muted">{{ row.email || '—' }}</span></ng-template>
 <ng-template #dateCell let-row>
-  <span class="date-cell">{{ row.createdAt | date:'dd/MM/yyyy' }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</span>
+  <span class="date-cell">{{ row.createdAt | hijri }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</span>
 </ng-template>
 
 <ng-template #actions let-item let-onDelete="delete">

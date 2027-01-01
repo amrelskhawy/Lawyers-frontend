@@ -7,7 +7,7 @@
     </header>
     <dl>
       <div><dt>{{ 'dashboard_v2_holiday_time_range' | translate }}</dt><dd>@if (row.isFullDay) { — } @else { {{ row.startTime | time12:'ar' }} – {{ row.endTime | time12:'ar' }} }</dd></div>
-      <div><dt>{{ 'Date' | translate }}</dt><dd>{{ row.date | date:'d MMMM y':'+0300':'ar' }}</dd></div>
+      <div><dt>{{ 'Date' | translate }}</dt><dd>{{ row.date | hijri:'long':'ar':'Asia/Riyadh' }}</dd></div>
     </dl>
     <footer class="holiday-mobile-actions">
       <button type="button" class="holiday-delete" [attr.aria-label]="'delete' | translate" (click)="onDelete(row)"><app-dash-icon name="delete-02" [size]="18" /></button>
@@ -15,7 +15,7 @@
     </footer>
   </article>
 </ng-template>
-<ng-template #dateCell let-item>{{ item.date | date:'d MMMM y':'+0300':'ar' }}</ng-template>
+<ng-template #dateCell let-item>{{ item.date | hijri:'long':'ar':'Asia/Riyadh' }}</ng-template>
 <ng-template #typeCell let-item><span class="holiday-badge" [class.partial]="!item.isFullDay">{{ (item.isFullDay ? 'dashboard_v2_holiday_full_day' : 'dashboard_v2_holiday_period') | translate }}</span></ng-template>
 <ng-template #periodCell let-item><span class="holiday-period">@if (item.isFullDay) { — } @else {{{ item.startTime | time12:'ar' }} – {{ item.endTime | time12:'ar' }}}</span></ng-template>
 <ng-template #actions let-item let-onDelete="delete">

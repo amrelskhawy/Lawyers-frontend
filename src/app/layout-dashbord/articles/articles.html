@@ -2,7 +2,7 @@
   <article class="article-mobile-card">
     <header class="article-mobile-head">
       <span class="article-mobile-status" [ngClass]="'status-' + row.status">{{ 'article_status_' + row.status | translate }}</span>
-      <span class="article-mobile-date">{{ row.createdAt | date:'dd / MM / yyyy':'+0300' }}</span>
+      <span class="article-mobile-date">{{ row.createdAt | hijri:'long':'ar':'Asia/Riyadh' }}</span>
     </header>
     <h3>{{ row.title }}</h3>
     @if (row.excerpt) { <p class="article-mobile-excerpt">{{ row.excerpt }}</p> }
@@ -20,7 +20,7 @@
   </section>
 </ng-template>
 <ng-template #excerptCell let-item><span class="excerpt-cell" [title]="item.excerpt ?? ''">{{ item.excerpt || '—' }}</span></ng-template>
-<ng-template #createdCell let-item>{{ item.createdAt | date:'dd / MM / yyyy':'+0300' }}</ng-template>
+<ng-template #createdCell let-item>{{ item.createdAt | hijri:'long':'ar':'Asia/Riyadh' }}</ng-template>
 
 <ng-template #statusCell let-item>
   <button

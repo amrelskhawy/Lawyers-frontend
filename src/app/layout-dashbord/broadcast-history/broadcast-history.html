@@ -62,7 +62,7 @@
             <td><span class="status" [class.failed]="row.status === 'FAILED'" [class.pending]="row.status === 'PENDING'" [class.read]="row.status === 'SUBMITTED' && row.providerStatus === 'read'">{{ statusLabel(row) }}</span></td>
             <td class="muted message-id" dir="ltr" [title]="row.messageId ?? ''">{{ row.messageId || '—' }}</td>
             <td class="reason" [class.muted]="!row.failureReason" [title]="row.failureReason ?? ''">{{ row.failureReason || '—' }}</td>
-            <td class="muted date">{{ row.createdAt | date:'dd/MM/yyyy' }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</td>
+            <td class="muted date">{{ row.createdAt | hijri }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</td>
           </tr>
         } @empty {
           <tr><td colspan="8" class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا توجد رسائل مسجلة' }}</td></tr>
@@ -87,7 +87,7 @@
           <div><dt><app-dash-icon name="share-08" [size]="16" />معرّف الحملة</dt><dd dir="ltr">{{ shortId(row.broadcast.id) }}</dd></div>
         </dl>
         @if (row.failureReason) {<p class="delivery-error"><span>{{ 'dashboard_v2_failure_reason' | translate }}</span>{{ row.failureReason }}</p>}
-        <footer class="muted date"><span><app-dash-icon name="calendar-01" [size]="16" />تاريخ الإرسال</span><span>{{ row.createdAt | date:'dd/MM/yyyy' }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</span></footer>
+        <footer class="muted date"><span><app-dash-icon name="calendar-01" [size]="16" />تاريخ الإرسال</span><span>{{ row.createdAt | hijri }} · {{ row.createdAt | date:'HH:mm' | time12:'ar' }}</span></footer>
       </article>
     } @empty {
       <p class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا توجد رسائل مسجلة' }}</p>

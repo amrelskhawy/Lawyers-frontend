@@ -80,7 +80,7 @@ export class CasesCalendar implements OnInit {
     { value: 'done', label: 'مكتملة' },
   ];
 
-  readonly system = signal<CalendarSystem>('gregorian');
+  readonly system = signal<CalendarSystem>('hijri');
   readonly view = signal<CalendarView>('month');
   /** The selected day ("YYYY-MM-DD"); every view is centred on it. */
   readonly anchor = signal(this.grid.today());

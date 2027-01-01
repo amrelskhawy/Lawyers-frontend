@@ -1,3 +1,4 @@
+import { formatHijri } from '../../core/utils/hijri-format';
 import { Component, OnInit, TemplateRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Data } from '../../core/Servies/data';
@@ -87,7 +88,7 @@ export class SigningDocuments implements OnInit {
     customerName: doc.customer?.fullName ?? '—',
     senderName: doc.sentBy.name,
     caption: `${fileTypeLabel(doc.originalName)} · ${fileSizeLabel(doc.originalSize)}`,
-    sentDate: doc.sentAt ? new Date(doc.sentAt).toLocaleDateString('en-GB') : '—',
+    sentDate: doc.sentAt ? formatHijri(doc.sentAt) : '—',
     sentTime: doc.sentAt ? format12h(new Date(doc.sentAt).toTimeString().slice(0, 5), 'ar') : '',
     channel: SIGNING_CHANNELS.find((c) => c.value === doc.sentVia) ?? null,
     status: signingStatus(doc),

@@ -9,6 +9,7 @@ import { Auth } from '../../../core/Servies/auth';
 import { caseStatus, caseTypeLabel, IDataCase } from '../../../core/Models/case.model';
 import { ICasePaymentContract, IContractPayment } from '../../../core/Models/financials.model';
 import { CaseReportData } from '../case-report-template/case-report-template';
+import { formatStoredHijri } from '../../../core/utils/hijri-format';
 import { formatDayMonthYear } from '../../../core/utils/date-format';
 
 type Tab = 'data' | 'sessions' | 'visits' | 'payments' | 'follow-ups';
@@ -184,6 +185,7 @@ export class CaseFile implements OnInit {
   rangeEnd(total: number, page: number) { return Math.min(total, page * PAGE_SIZE); }
 
   // ── Formatting ──────────────────────────────────────────────────────
+  readonly storedHijri = formatStoredHijri;
   date(value: string | Date | null | undefined) { return formatDayMonthYear(value) ?? '—'; }
   dateTime(value: string | null | undefined) {
     if (!value) return '—';

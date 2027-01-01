@@ -2,7 +2,7 @@
   <header class="greeting">
     <button type="button" class="manage-sections" (click)="openSections()" aria-haspopup="dialog">{{ 'dashboard_v2_customize_hint' | translate }}</button>
     <div><div class="page-heading-with-back"><app-history-back /><h1>{{ greeting() }}، {{ auth.currentUser()?.name }}</h1></div>
-    <p>{{ today | date:'EEEE d MMMM y':'+0300':language() }} · لديك {{ overview()?.counts?.todaySessions ?? '—' }} جلسات و{{ overview()?.counts?.tasks ?? '—' }} مهام اليوم</p></div>
+    <p>{{ today | hijri:'weekday':language():'Asia/Riyadh' }} · لديك {{ overview()?.counts?.todaySessions ?? '—' }} جلسات و{{ overview()?.counts?.tasks ?? '—' }} مهام اليوم</p></div>
   </header>
   @if (failed()) {
     <div class="load-error" role="alert">{{ 'dashboard_v2_unable_to_load_overview' | translate }}<button (click)="load()">{{ 'dashboard_v2_retry' | translate }}</button></div>
@@ -88,8 +88,8 @@
         @for (group of sessionsByDay(); track group.day) {
           <section class="hearing-day" [class.expanded]="expandedDays().has(group.day)">
             <button class="day-heading" (click)="toggleDay(group.day)" [attr.aria-expanded]="expandedDays().has(group.day)">
-              <b class="day-number">{{ group.day | date:'d' }}</b>
-              <span class="day-text"><strong>{{ group.day | date:'EEEE، d MMMM y':'+0300':language() }}</strong><small>{{ group.sessions[0].sessionTime | time12:'ar' }} – {{ group.sessions[group.sessions.length - 1].sessionTime | time12:'ar' }}</small></span>
+              <b class="day-number">{{ group.day | hijri:'numeric' | slice:0:2 }}</b>
+              <span class="day-text"><strong>{{ group.day | hijri:'weekday':language():'Asia/Riyadh' }}</strong><small>{{ group.sessions[0].sessionTime | time12:'ar' }} – {{ group.sessions[group.sessions.length - 1].sessionTime | time12:'ar' }}</small></span>
               <em class="day-count">{{ countLabel(group.sessions.length) }}</em>
               <span class="day-toggle"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M5 7.5 9 11.5l4-4" stroke="#8a7033" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </button>
@@ -129,7 +129,7 @@
     @if (frontDesk() && sectionVisible('bookings')) {
       <article role="link" tabindex="0" (click)="openCard($event, ['/dashboard/content/reservations'])" (keydown.enter)="openCard($event, ['/dashboard/content/reservations'])" class="card list-card card-link"><header><h2><button type="button" (click)="openSections()" aria-haspopup="dialog">{{ 'dashboard_v2_consultation_bookings' | translate }}</button></h2><a [routerLink]="'/dashboard/content/reservations' | dashboardLink">{{ 'dashboard_v2_all_bookings' | translate }}</a></header>
         @for (booking of overview()?.bookings ?? []; track booking.id) {
-          <a class="item" [routerLink]="'/dashboard/content/reservations' | dashboardLink"><span class="avatar">{{ booking.customer.fullName.charAt(0) }}</span><span class="info"><b>{{ booking.customer.fullName }} · {{ booking.service.name_ar }}</b><small>{{ booking.date | date:'d MMMM':'+0300':language() }} · {{ booking.startTime | time12:'ar' }}</small></span><em class="chip" [class.confirmed]="booking.status === 'CONFIRMED'">{{ booking.status === 'CONFIRMED' ? 'مؤكد' : 'بانتظار التأكيد' }}</em></a>
+          <a class="item" [routerLink]="'/dashboard/content/reservations' | dashboardLink"><span class="avatar">{{ booking.customer.fullName.charAt(0) }}</span><span class="info"><b>{{ booking.customer.fullName }} · {{ booking.service.name_ar }}</b><small>{{ booking.date | hijri:'long':language():'Asia/Riyadh' }} · {{ booking.startTime | time12:'ar' }}</small></span><em class="chip" [class.confirmed]="booking.status === 'CONFIRMED'">{{ booking.status === 'CONFIRMED' ? 'مؤكد' : 'بانتظار التأكيد' }}</em></a>
         } @empty {<p class="empty-state">{{ 'dashboard_v2_no_upcoming_bookings' | translate }}</p>}
       </article>
     }
@@ -146,7 +146,7 @@
       <article role="link" tabindex="0" (click)="openCard($event, ['/dashboard/content/activity-logs'])" (keydown.enter)="openCard($event, ['/dashboard/content/activity-logs'])" class="card activity card-link"><header><h2><button type="button" (click)="openSections()" aria-haspopup="dialog">{{ 'activity_logs' | translate }}</button></h2><a [routerLink]="'/dashboard/content/activity-logs' | dashboardLink">{{ 'dashboard_v2_view_all' | translate }}</a></header>
         <div class="timeline">
           @for (log of overview()?.activity ?? []; track log.id) {
-            <a class="activity-row" [routerLink]="'/dashboard/content/activity-logs' | dashboardLink"><span class="dot-wrap"><i></i></span><span class="info"><b>{{ log.user?.name }} · {{ actionLabel(log.action) }} {{ resourceLabel(log.resource) }}</b><small>{{ log.createdAt | date:'d MMM، h:mm a':'+0300':language() }}</small></span></a>
+            <a class="activity-row" [routerLink]="'/dashboard/content/activity-logs' | dashboardLink"><span class="dot-wrap"><i></i></span><span class="info"><b>{{ log.user?.name }} · {{ actionLabel(log.action) }} {{ resourceLabel(log.resource) }}</b><small>{{ log.createdAt | hijri:'long':language():'Asia/Riyadh' }}، {{ log.createdAt | date:'h:mm a':'+0300':language() }}</small></span></a>
           } @empty {<p class="empty-state">{{ 'dashboard_v2_no_recent_activity' | translate }}</p>}
         </div>
       </article>

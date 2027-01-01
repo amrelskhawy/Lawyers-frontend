@@ -24,7 +24,7 @@
           </span>
           <span>{{ item.createdBy?.name }}</span>
           @if (item.publishedAt) {
-            <span>{{ item.publishedAt | date: 'mediumDate' }}</span>
+            <span>{{ item.publishedAt | hijri: 'long' }}</span>
           }
         </div>
 

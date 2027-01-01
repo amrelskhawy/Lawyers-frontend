@@ -1,3 +1,4 @@
+import { formatHijri } from '../../core/utils/hijri-format';
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { formatDate } from '@angular/common';
 import { Component, OnInit, signal, ViewChild } from '@angular/core';
@@ -33,10 +34,10 @@ export class SessionReportsList implements OnInit {
     reportNumberDisplay:
       item.reportNumber ?? (item.id ? item.id.slice(0, 4).toUpperCase() : ''),
     sessionDateFormatted: item.sessionDate
-      ? new Date(item.sessionDate).toLocaleDateString('en-GB')
+      ? formatHijri(item.sessionDate)
       : '—',
     createdAtFormatted: item.createdAt
-      ? formatDate(item.createdAt, 'yyyy/MM/dd h:mm a', 'en-US')
+      ? `${formatHijri(item.createdAt)} ${formatDate(item.createdAt, 'h:mm a', 'en-US')}`
       : '',
     statusLabel: item.sentToClientAt
       ? this.translate.instant('sent')

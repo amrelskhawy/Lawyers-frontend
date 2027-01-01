@@ -1,3 +1,5 @@
+import { formatHijri } from '../../../core/utils/hijri-format';
+import { CalendarGrid } from '../../cases-calendar/calendar-grid';
 import type { Popover } from 'primeng/popover';
 import { navigateDashboard } from '../../../core/utils/dashboard-navigation';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -36,7 +38,6 @@ interface Booking {
 interface CalendarDay { key: string; day: number; inMonth: boolean; bookings: Booking[] }
 
 const PAGE_SIZE = 10;
-const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const WEEKDAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
 export const BOOKING_STATUS: Record<BookingStatus, { label: string; color: string; soft: string }> = {
@@ -139,7 +140,9 @@ export class ClientDetails implements OnInit {
   readonly selectedDay = signal(dayKey(new Date()));
   readonly bookingSearch = signal('');
   readonly bookingStatusFilter = signal('');
-  readonly monthLabel = computed(() => `${MONTHS_AR[this.month().getMonth()]} ${this.month().getFullYear()}`);
+  private readonly grid = inject(CalendarGrid);
+  private readonly monthGrid = computed(() => this.grid.month('hijri', dayKey(this.month())));
+  readonly monthLabel = computed(() => `${this.monthGrid().name} ${this.monthGrid().year}`);
   readonly visibleBookings = computed(() => {
     const q = this.bookingSearch().trim().toLowerCase();
     return this.bookings().filter(b =>
@@ -157,36 +160,20 @@ export class ClientDetails implements OnInit {
     return byDay;
   });
   /** Six-or-fewer Sunday-first weeks covering the shown month. */
-  readonly weeks = computed<CalendarDay[][]>(() => {
-    const first = this.month();
-    const start = new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay());
-    const weeks: CalendarDay[][] = [];
-    for (let w = 0; w < 6; w++) {
-      const week: CalendarDay[] = [];
-      for (let d = 0; d < 7; d++) {
-        const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + d);
-        const key = dayKey(date);
-        week.push({ key, day: date.getDate(), inMonth: date.getMonth() === first.getMonth(), bookings: this.bookingsByDay().get(key) ?? [] });
-      }
-      if (w > 0 && !week.some(c => c.inMonth)) break;
-      weeks.push(week);
-    }
-    return weeks;
-  });
+  readonly weeks = computed<CalendarDay[][]>(() => this.monthGrid().weeks.map(week => week.map(cell =>
+    ({ key: cell.iso, day: cell.day, inMonth: cell.inMonth, bookings: this.bookingsByDay().get(cell.iso) ?? [] }))));
   readonly monthCounts = computed(() => {
     const counts = { PENDING: 0, COMPLETED: 0, CANCELLED: 0, CONFIRMED: 0 } as Record<BookingStatus, number>;
-    const m = this.month();
+    const days = new Set(this.monthGrid().weeks.flat().filter(c => c.inMonth).map(c => c.iso));
     for (const b of this.visibleBookings()) {
-      const d = b.date ? new Date(b.date) : null;
-      if (d && d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear()) counts[b.status]++;
+      if (b.date && days.has(dayKey(new Date(b.date)))) counts[b.status]++;
     }
     return counts;
   });
   readonly dayBookings = computed(() => this.bookingsByDay().get(this.selectedDay()) ?? []);
   readonly selectedDayLabel = computed(() => {
     const [y, m, d] = this.selectedDay().split('-').map(Number);
-    const date = new Date(y, m - 1, d);
-    return `${WEEKDAYS_AR[date.getDay()]}، ${d} ${MONTHS_AR[m - 1]}`;
+    return formatHijri(new Date(y, m - 1, d), 'weekday');
   });
 
   ngOnInit() {
@@ -213,7 +200,7 @@ export class ClientDetails implements OnInit {
       const upcoming = bookings.filter(b => b.date).map(b => new Date(b.date!)).sort((a, b) => a.getTime() - b.getTime());
       const target = upcoming.find(d => d >= new Date()) ?? upcoming[upcoming.length - 1];
       if (target) {
-        this.month.set(new Date(target.getFullYear(), target.getMonth(), 1));
+        this.month.set(target);
         this.selectedDay.set(dayKey(target));
       }
     });
@@ -264,14 +251,12 @@ export class ClientDetails implements OnInit {
   bookingDate(b: Booking) {
     if (!b.date) return '—';
     const d = new Date(b.date);
-    return `${WEEKDAYS_AR[d.getDay()]}، ${d.getDate()} ${MONTHS_AR[d.getMonth()]} ${d.getFullYear()}`;
+    return formatHijri(d, 'weekday');
   }
   firstName() { return (this.customer()?.fullName ?? '').trim().split(/\s+/)[0] ?? ''; }
 
   formatDate(value: string | null | undefined) {
-    if (!value) return '—';
-    const d = new Date(value);
-    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    return formatHijri(value) || '—';
   }
   formatDateTime(value: string | null | undefined) {
     if (!value) return '—';
@@ -282,7 +267,8 @@ export class ClientDetails implements OnInit {
   // ── Calendar ────────────────────────────────────────────────────────────
   shiftMonth(delta: number) {
     const m = this.month();
-    this.month.set(new Date(m.getFullYear(), m.getMonth() + delta, 1));
+    const [y, mo, d] = this.grid.step('hijri', 'month', dayKey(m), delta).split('-').map(Number);
+    this.month.set(new Date(y, mo - 1, d));
   }
   selectDay(day: CalendarDay) { this.selectedDay.set(day.key); }
 

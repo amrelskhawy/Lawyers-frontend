@@ -18,6 +18,7 @@ import { SendChannel } from '../../../core/Models/send-channel.model';
 import {
   canonicalToPickerHijri,
   gregorianToPickerHijri,
+  formatStoredHijri,
   pickerHijriToGregorian,
   pickerToCanonicalHijri,
 } from '../../../core/utils/hijri-format';
@@ -371,7 +372,7 @@ export class RemindersDialog implements OnChanges {
   get sessionDate(): string {
     const c = this.caseItem();
     if (!c?.sessionHijriDate) return '';
-    const date = canonicalToPickerHijri(c.sessionHijriDate);
+    const date = formatStoredHijri(c.sessionHijriDate);
     return c.sessionTime ? `${date} - ${format12h(c.sessionTime)}` : date;
   }
 

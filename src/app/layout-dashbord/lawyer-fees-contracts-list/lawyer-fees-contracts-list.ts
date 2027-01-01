@@ -1,3 +1,4 @@
+import { formatHijri } from '../../core/utils/hijri-format';
 import { Content } from '../content/content';
 import { navigateDashboard } from '../../core/utils/dashboard-navigation';
 import { formatDate } from '@angular/common';
@@ -73,23 +74,15 @@ export class LawyerFeesContractsList implements OnInit {
     contractNumberDisplay:
       item.contractNumber ?? (item.id ? item.id.slice(0, 4).toUpperCase() : ''),
     clientNameDisplay: item.clientName ?? item.customer?.fullName ?? this.translate.instant('dashboard_v2_not_linked_to_client'),
-    contractDateFormatted: item.contractDate ? this.formatDate(item.contractDate) : '—',
+    contractDateFormatted: item.contractDate ? formatHijri(item.contractDate) : '—',
     totalFeesFormatted: item.totalFees != null ? `${item.totalFees}` : '—',
     statusLabel: item.secondPartySignedAt
       ? this.translate.instant('signed')
       : item.sentToClientAt
         ? this.translate.instant('sent')
         : this.translate.instant('draft'),
-    createdAtFormatted: item.createdAt ? formatDate(item.createdAt, 'yyyy/MM/dd h:mm a', 'en-US') : '',
+    createdAtFormatted: item.createdAt ? `${formatHijri(item.createdAt)} ${formatDate(item.createdAt, 'h:mm a', 'en-US')}` : '',
   });
-
-  private formatDate(value: string | Date): string {
-    const d = value instanceof Date ? value : new Date(value);
-    if (isNaN(d.getTime())) return '';
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${d.getFullYear()}/${month}/${day}`;
-  }
 
   ngOnInit() {
     this.columns = [

@@ -18,7 +18,7 @@
             <li><app-dash-icon name="user-group" [size]="18" />{{ dataobj().customer?.fullName }}</li>
             @if (dataobj().customer?.phone) {<li><i class="fa-solid fa-phone" aria-hidden="true"></i><bdi dir="ltr">{{ dataobj().customer?.phone }}</bdi></li>}
             @if (dataobj().customer?.email) {<li><i class="fa-regular fa-envelope" aria-hidden="true"></i><bdi>{{ dataobj().customer?.email }}</bdi></li>}
-            <li><app-dash-icon name="calendar-01" [size]="18" /><bdi>{{ dataobj().date | date:'dd / MM / yyyy' }}</bdi></li>
+            <li><app-dash-icon name="calendar-01" [size]="18" /><bdi>{{ dataobj().date | hijri }}</bdi></li>
           </ul>
           <footer class="card-foot">
             <span><app-dash-icon name="clock-01" [size]="18" /><bdi dir="ltr">{{ dataobj().startTime | time12 }} – {{ dataobj().endTime | time12 }}</bdi></span>

@@ -13,7 +13,7 @@
       </summary>
       <div class="service-mobile-panel">
         <dl>
-          <div><dt><app-dash-icon name="calendar-01" [size]="16" />{{ 'dashboard_v2_created_on' | translate }}</dt><dd>{{ row.createdAt | date:'dd / MM / yyyy' }}</dd></div>
+          <div><dt><app-dash-icon name="calendar-01" [size]="16" />{{ 'dashboard_v2_created_on' | translate }}</dt><dd>{{ row.createdAt | hijri }}</dd></div>
           <div><dt><app-dash-icon name="user-group" [size]="16" />{{ 'is_installment_plans_label' | translate }}</dt><dd>{{ row.isInstallmentPlansFormatted }}</dd></div>
           <div><dt><app-dash-icon name="file-01" [size]="16" />{{ 'description_ar' | translate }}</dt><dd>{{ row.description_ar || '—' }}</dd></div>
           <div><dt><app-dash-icon name="file-01" [size]="16" />{{ 'description_en' | translate }}</dt><dd dir="ltr">{{ row.description_en || '—' }}</dd></div>
@@ -29,7 +29,7 @@
 </ng-template>
 <ng-template #descriptionAr let-item><span class="description-preview" [title]="item.description_ar">{{ item.description_ar }}</span></ng-template>
 <ng-template #descriptionEn let-item><span class="description-preview" dir="ltr" [title]="item.description_en">{{ item.description_en }}</span></ng-template>
-<ng-template #created let-item>{{ item.createdAt | date:'dd / MM / yyyy' }}</ng-template>
+<ng-template #created let-item>{{ item.createdAt | hijri }}</ng-template>
 <ng-template #price let-item><b>{{ item.price | number:'1.0-0' }}</b></ng-template>
 <ng-template #actions let-item let-onDelete="delete"><div class="service-actions">
   <button type="button" [attr.aria-label]="'delete' | translate" (click)="onDelete(item)"><app-dash-icon name="delete-02" [size]="18" /></button>

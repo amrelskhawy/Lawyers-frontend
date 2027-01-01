@@ -1,3 +1,4 @@
+import { formatHijri } from '../../core/utils/hijri-format';
 import { DatePipe } from '@angular/common';
 import { Component, ContentChild, EventEmitter, Input, Output, signal, TemplateRef } from '@angular/core';
 
@@ -56,7 +57,7 @@ export class Table<T extends object> {
 
   formatCell(columnKey: string, cellValue: any): string | number | null | undefined {
     if (columnKey === 'createdAt' || columnKey === 'updatedAt') {
-      return this.datePipe.transform(cellValue, 'yyyy/MM/dd h:mm a') || '';
+      return cellValue ? `${formatHijri(cellValue)} ${this.datePipe.transform(cellValue, 'h:mm a')}` : '';
     }
     return cellValue;
   }
