@@ -18,7 +18,7 @@ const FILTER_KEYS: FilterKey[] = [
 /** Same placeholder the backend writes for secret fields (core/audit/audit-values.ts). */
 const REDACTED = '[REDACTED]';
 
-const arDateTime = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' });
+const arDateTime = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', { dateStyle: 'medium', timeStyle: 'short' });
 const arNumber = new Intl.NumberFormat('ar-EG-u-nu-latn');
 
 /** Audit trail — every recorded write, expandable to its full details and field diff. */

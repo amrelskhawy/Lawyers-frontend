@@ -5,6 +5,7 @@
       <i class="fa-regular fa-calendar"></i>
     </button>
     <input type="text"
+           [attr.id]="inputId || null"
            readonly
            class="hijri-input"
            [value]="displayValue()"

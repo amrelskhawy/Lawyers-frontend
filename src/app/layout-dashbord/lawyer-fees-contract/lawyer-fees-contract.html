@@ -64,7 +64,7 @@
     <div class="signing-link-info">
       <i class="fa-solid fa-link"></i>
       <span class="label">{{ 'signing_link_ready' | translate }}</span>
-      <span class="ttl">{{ 'expires_at' | translate }} {{ signingExpiresAt() | date:'short' }}</span>
+      <span class="ttl">{{ 'expires_at' | translate }} {{ signingExpiresAt() | hijri }} {{ signingExpiresAt() | date:'shortTime' }}</span>
     </div>
     <input class="signing-link-input" [value]="signingUrl()" readonly dir="ltr" />
     <button type="button" class="btn-secondary" (click)="copySigningLink()">
@@ -78,7 +78,7 @@
     </button>
     <span *ngIf="whatsappSentAt()" class="whatsapp-sent-pill">
       <i class="fa-solid fa-check"></i>
-      {{ 'sent' | translate }} {{ whatsappSentAt() | date:'short' }}
+      {{ 'sent' | translate }} {{ whatsappSentAt() | hijri }} {{ whatsappSentAt() | date:'shortTime' }}
     </span>
     <button type="button" class="btn-email" (click)="sendSigningLinkEmail()"
       [disabled]="sendingEmail() || !customerEmail()"
@@ -88,7 +88,7 @@
     </button>
     <span *ngIf="emailSentAt()" class="whatsapp-sent-pill">
       <i class="fa-solid fa-check"></i>
-      {{ 'sent' | translate }} {{ emailSentAt() | date:'short' }}
+      {{ 'sent' | translate }} {{ emailSentAt() | hijri }} {{ emailSentAt() | date:'shortTime' }}
     </span>
   </div>
 
@@ -116,8 +116,7 @@
         <div class="row">
           <div class="input-group">
             <label>{{ 'contract_date' | translate }}</label>
-            <p-datepicker formControlName="contractDate" [showIcon]="true" dateFormat="dd/mm/yy" [showClear]="true"
-              appendTo="body" styleClass="w-full"></p-datepicker>
+            <app-hijri-datepicker valueType="date" formControlName="contractDate" [showClear]="true" />
           </div>
           <div class="input-group">
             <label>{{ 'hijri_date' | translate }}</label>

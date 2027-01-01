@@ -27,7 +27,7 @@
         <div class="field">
           <span class="label">{{ 'Date' | translate }} *</span>
           <div class="date-control">
-            <p-datepicker formControlName="date" [minDate]="minDate" [firstDayOfWeek]="6" dateFormat="yy-mm-dd" [placeholder]="'dashboard_v2_choose_date' | translate" appendTo="body" />
+            <app-hijri-datepicker valueType="date" formControlName="date" [placeholder]="'dashboard_v2_choose_date' | translate" [disablePast]="true" />
             <app-dash-icon name="calendar-01" [size]="18" />
           </div>
           @if (getControl('date')?.invalid && getControl('date')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}

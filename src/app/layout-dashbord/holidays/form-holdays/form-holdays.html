@@ -7,7 +7,7 @@
       <label class="field"><span class="label">{{ 'dashboard_v2_holiday_name' | translate }} *</span><input class="control" formControlName="name" [placeholder]="'dashboard_v2_holiday_name' | translate" />
         @if (getControlName('name')?.invalid && getControlName('name')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
       </label>
-      <div class="field"><label class="label" for="holiday-date">{{ 'Date' | translate }} *</label><p-datepicker inputId="holiday-date" formControlName="date" appendTo="body" dateFormat="dd/mm/yy" [placeholder]="'dashboard_v2_choose_date' | translate" />
+      <div class="field"><label class="label" for="holiday-date">{{ 'Date' | translate }} *</label><app-hijri-datepicker valueType="date" inputId="holiday-date" formControlName="date" [placeholder]="'dashboard_v2_choose_date' | translate" />
         @if (getControlName('date')?.invalid && getControlName('date')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
       </div>
       <div class="field holiday-type"><span class="label" id="holiday-type-label">{{ 'dashboard_v2_holiday_type' | translate }} *</span><div class="type-options" role="group" aria-labelledby="holiday-type-label">

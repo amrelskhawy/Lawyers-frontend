@@ -41,7 +41,7 @@
           <div class="field">
             <span class="label">تاريخ الاجتماع (ميلادي)</span>
             <div class="date-control">
-              <p-datepicker formControlName="caseDate" dateFormat="dd / mm / yy" placeholder="اختر التاريخ" appendTo="body" />
+              <app-hijri-datepicker valueType="date" formControlName="caseDate" placeholder="اختر التاريخ" />
               <app-dash-icon name="calendar-01" [size]="18" />
             </div>
           </div>

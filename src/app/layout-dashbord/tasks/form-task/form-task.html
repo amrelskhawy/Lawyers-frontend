@@ -36,7 +36,7 @@
         <div class="field">
           <span class="label">الاستحقاق</span>
           <div class="date-control">
-            <p-datepicker formControlName="dueDate" dateFormat="dd / mm / yy" placeholder="اختر تاريخ الاستحقاق" appendTo="body" />
+            <app-hijri-datepicker valueType="date" formControlName="dueDate" placeholder="اختر تاريخ الاستحقاق" />
             <app-dash-icon name="calendar-01" [size]="18" />
           </div>
         </div>

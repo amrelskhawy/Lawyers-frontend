@@ -69,23 +69,11 @@
       </label>
       <label class="filter-pill input-filter">
         <span>من</span>
-        <input
-          type="date"
-          aria-label="من تاريخ"
-          [value]="from()"
-          [max]="to()"
-          (change)="setFilter('from', $any($event.target).value)"
-        />
+        <app-hijri-datepicker valueType="iso" [showClear]="true" placeholder="من تاريخ" [ngModel]="from()" (ngModelChange)="setFilter('from', $event ?? '')" />
       </label>
       <label class="filter-pill input-filter">
         <span>إلى</span>
-        <input
-          type="date"
-          aria-label="إلى تاريخ"
-          [value]="to()"
-          [min]="from()"
-          (change)="setFilter('to', $any($event.target).value)"
-        />
+        <app-hijri-datepicker valueType="iso" [showClear]="true" placeholder="إلى تاريخ" [ngModel]="to()" (ngModelChange)="setFilter('to', $event ?? '')" />
       </label>
     </app-filter-sheet>
   </div>

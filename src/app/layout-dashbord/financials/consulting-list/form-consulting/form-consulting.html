@@ -26,7 +26,7 @@
         </label>
         <label class="field">
           <span class="label">{{ 'payment_date_label' | translate }} *</span>
-          <input class="control" type="date" formControlName="date" />
+          <app-hijri-datepicker valueType="iso" formControlName="date" />
           @if (getControlName('date')?.invalid && getControlName('date')?.touched) {<small class="error">{{ 'filed_reqierd' | translate }}</small>}
         </label>
         <label class="field">

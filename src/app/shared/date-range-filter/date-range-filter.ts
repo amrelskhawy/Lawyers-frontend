@@ -1,3 +1,5 @@
+import { FormsModule } from '@angular/forms';
+import { SharedModule } from '../shared-module';
 import { Component, ElementRef, inject, input, model, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { DashIcon } from '../dash-icon/dash-icon';
@@ -6,7 +8,7 @@ import { DashIcon } from '../dash-icon/dash-icon';
 @Component({
   selector: 'app-date-range-filter',
   standalone: true,
-  imports: [TranslateModule, DashIcon],
+  imports: [TranslateModule, DashIcon, FormsModule, SharedModule],
   host: { '(document:click)': 'closeOnOutsideClick($event)', '(keydown.escape)': 'open.set(false)' },
   template: `
     <button type="button" class="filter-pill" [class.active]="from() || to()" (click)="open.set(!open())" [attr.aria-expanded]="open()">
@@ -16,8 +18,8 @@ import { DashIcon } from '../dash-icon/dash-icon';
     </button>
     @if (open()) {
       <div class="date-panel" role="dialog" [attr.aria-label]="label() | translate">
-        <label>{{ 'from' | translate }}<input type="date" [value]="from()" (change)="from.set($any($event.target).value)" /></label>
-        <label>{{ 'dashboard_v2_to' | translate }}<input type="date" [value]="to()" (change)="to.set($any($event.target).value)" /></label>
+        <label>{{ 'from' | translate }}<app-hijri-datepicker valueType="iso" [showClear]="true" [ngModel]="from()" (ngModelChange)="from.set($event ?? '')" /></label>
+        <label>{{ 'dashboard_v2_to' | translate }}<app-hijri-datepicker valueType="iso" [showClear]="true" [ngModel]="to()" (ngModelChange)="to.set($event ?? '')" /></label>
         <div class="date-panel-actions">
           <button type="button" class="clear" (click)="clear()">{{ 'clear' | translate }}</button>
           <button type="button" class="apply" (click)="open.set(false)">{{ 'dashboard_v2_done' | translate }}</button>
@@ -41,6 +43,6 @@ export class DateRangeFilter {
   }
 
   closeOnOutsideClick(event: Event) {
-    if (!this.host.nativeElement.contains(event.target as Node)) this.open.set(false);
+    if (!event.composedPath().includes(this.host.nativeElement)) this.open.set(false);
   }
 }

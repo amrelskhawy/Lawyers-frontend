@@ -1,3 +1,4 @@
+import { formatHijri } from '../../core/utils/hijri-format';
 import {
   Component,
   ElementRef,
@@ -129,6 +130,9 @@ function buildMonthGrid(refDate: Date): {
   ],
 })
 export class HijriDatepicker implements ControlValueAccessor {
+  /** What the form holds: the Hijri string, a Gregorian `Date`, or Gregorian "YYYY-MM-DD". */
+  @Input() valueType: 'hijri' | 'date' | 'iso' = 'hijri';
+  @Input() inputId = '';
   @Input() placeholder = '';
   @Input() showClear = false;
   /** When true, days before today are greyed out and cannot be selected. */
@@ -147,7 +151,7 @@ export class HijriDatepicker implements ControlValueAccessor {
 
   readonly weekDays = WEEK_DAYS;
 
-  private onChange: (v: string | null) => void = () => {};
+  private onChange: (v: string | Date | null) => void = () => {};
   private onTouched: () => void = () => {};
 
   constructor(private elRef: ElementRef) {
@@ -156,18 +160,25 @@ export class HijriDatepicker implements ControlValueAccessor {
 
   /* ── ControlValueAccessor ── */
 
-  writeValue(val: string | null): void {
+  writeValue(val: string | Date | null): void {
     if (!val) {
       this.displayValue.set('');
       this.selectedGregorian = null;
       return;
     }
-    this.displayValue.set(val);
+    if (this.valueType !== 'hijri') {
+      // A bare "YYYY-MM-DD" parses as UTC; the time suffix keeps it a local day.
+      const date = new Date(typeof val === 'string' && val.length === 10 ? `${val}T00:00` : val);
+      this.selectedGregorian = date;
+      this.displayValue.set(formatHijri(date, 'numeric'));
+      return;
+    }
+    this.displayValue.set(val as string);
     // Parse "DD / MM / YYYY" hijri string → find a ref gregorian date
     // We store the string as-is; no reverse conversion needed for display
   }
 
-  registerOnChange(fn: (v: string | null) => void): void {
+  registerOnChange(fn: (v: string | Date | null) => void): void {
     this.onChange = fn;
   }
   registerOnTouched(fn: () => void): void {
@@ -219,7 +230,9 @@ export class HijriDatepicker implements ControlValueAccessor {
     const h = toHijri(cell.gregorian);
     const str = `${String(h.day).padStart(2, '0')} / ${String(h.month).padStart(2, '0')} / ${h.year}`;
     this.displayValue.set(str);
-    this.onChange(str);
+    const g = cell.gregorian;
+    const day = new Date(g.getFullYear(), g.getMonth(), g.getDate());
+    this.onChange(this.valueType === 'date' ? day : this.valueType === 'iso' ? day.toLocaleDateString('en-CA') : str);
     this.open.set(false);
   }
 
@@ -249,7 +262,7 @@ export class HijriDatepicker implements ControlValueAccessor {
   /* ── Close on outside click ── */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: Event) {
-    if (this.open() && !this.elRef.nativeElement.contains(event.target)) {
+    if (this.open() && !event.composedPath().includes(this.elRef.nativeElement)) {
       this.open.set(false);
     }
   }

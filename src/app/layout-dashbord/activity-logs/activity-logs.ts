@@ -146,7 +146,7 @@ const DETAIL_VALUES: Record<string, string> = {
 /** Detail keys whose value is an id or long text — not worth a pill. */
 const HIDDEN_DETAIL_KEYS = new Set(['case', 'notes', 'email', 'phone']);
 
-const arDate = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+const arDate = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',

@@ -53,9 +53,7 @@
           </div>
           <div class="input-group">
             <label>{{ 'session_date' | translate }}</label>
-            <p-datepicker formControlName="sessionDate" [showIcon]="true" dateFormat="dd/mm/yy" [showClear]="true"
-              appendTo="body" styleClass="w-full">
-            </p-datepicker>
+            <app-hijri-datepicker valueType="date" formControlName="sessionDate" [showClear]="true" />
           </div>
 
 
